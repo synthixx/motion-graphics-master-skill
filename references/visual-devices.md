@@ -44,7 +44,7 @@ Kit names in **bold** are in `assets/kit/mg.tsx`.
 | `cause-chain` | because, so, therefore | domino / arrow chain: cause hits, effect moves | 10 f per link, hit on the contact frame |
 | `stamp-hit` | problem, fear, debt, rejected | stamps/cracks land on the hero object; it shrinks or dims | stamp pop 10 f, object scale 0.95 |
 | `pressure-weight` | burden, pressure, risk | a weight presses the object down; it squashes | keys squash 0.9 / 1.04 / 1 |
-| `bg-flip` | the turn ("but…", "lekin…") | light ↔ dark background flips on the turn word | **Field** tone 0↔1, 10–14 f |
+| `bg-flip` | the turn ("but…", "however…") | light ↔ dark background flips on the turn word | **Field** tone 0↔1, 10–14 f |
 
 ## Process, how it works
 | id | Fits | Picture | Build |

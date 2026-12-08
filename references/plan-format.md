@@ -13,7 +13,7 @@
 ### S1 · "<sentence 1 exactly as in script.txt>"
 - Gets: after this line the viewer knows ___
 - Device: <id from visual-devices.md> (+ <id> for a sub-beat)
-- Picture: concrete frame description; sub-beats with their spoken word ("on 'das percent' the slice lifts out")
+- Picture: concrete frame description; sub-beats with their spoken word ("on 'ten percent' the slice lifts out")
 - Focal: the one object + its size (e.g. pie 65 % width)
 - Motion: what moves, how many frames, which easing; the hold
 - Depth: <background layer> / <object + its material + shadow> / <foreground: words, labels>
@@ -43,36 +43,36 @@ Rules plan_check enforces: one block per script line in order, every field fille
 - Type: Inter 700 for spoken words; JetBrains Mono for every number, date, the receipt
 - Sound: paper slides, one stamp, typed ticks, a low swell on the reveal; no music
 
-### S1 · "Ek aadmi ne Apple ka das percent sirf aath sau dollar mein bech diya!"
+### S1 · "One man sold ten percent of Apple for just eight hundred dollars!"
 - Gets: someone sold 10% of Apple for $800
 - Device: object-twist + price-tag
-- Picture: cream donut pie with the Apple logo in the hole; on "das percent" the amber 10% wedge lifts out; on "aath sau dollar" a paper tag "$800" swings onto it
+- Picture: cream donut pie with the Apple logo in the hole; on "ten percent" the amber 10% wedge lifts out; on "eight hundred dollars" a paper tag "$800" swings onto it
 - Focal: pie 65 % width, then the lifted slice
 - Motion: pie rotates in 22 f (enter, from blur); slice pulls out 14 f (move); tag pop 12 f + damped swing; hold
-- Depth: green field with drifting light / paper pie with drop shadow / words "Apple ka **10%** → sirf **$800**"
-- Words: Apple ka **10%** → sirf **$800**
+- Depth: green field with drifting light / paper pie with drop shadow / words "**10%** of Apple → just **$800**"
+- Words: **10%** of Apple → just **$800**
 - In: start — frame 0 already moving
 - Out: the slice slides back into the pie as the camera settles
 - SFX: paper slide on the pull; tick when the tag lands
 - Tests: mute ✓ · how ✓ · focal ✓ · chained ✓ · depth ✓
 
-### S5 · "Lekin use company ke karz ka darr tha, isliye sirf baarah din baad usne apna hissa aath sau dollar mein bech diya."
+### S5 · "But he feared the company's debts, so just twelve days later he sold his share for eight hundred dollars."
 - Gets: fear of debt → only 12 days later → sold for $800
 - Device: bg-flip + stamp-hit + calendar-tick + receipt
-- Picture: on "Lekin" the table turns dark; on "karz" three DEBT stamps hit the contract and it shrinks; on "baarah" a calendar ticks APR 1 → APR 12; on "hissa" the slice tears out of the contract; on "aath sau" a receipt prints "10% APPLE … $800" and the slice drops into it
+- Picture: on "But" the table turns dark; on "debts" three DEBT stamps hit the contract and it shrinks; on "twelve" a calendar ticks APR 1 → APR 12; on "share" the slice tears out of the contract; on "eight hundred" a receipt prints "10% APPLE … $800" and the slice drops into it
 - Focal: contract (70 % width) → calendar (50 %) → receipt (80 %, camera zooms 1.45)
 - Motion: stamps pop 10 f, 5 f apart; ticker linear 14 f; contract exits down 12 f; receipt prints 16 f; slice travel 14 f with speed blur
-- Depth: dark field / paper contract, calendar, receipt with shadows / words "**karz** ka darr"
-- Words: **karz** ka darr
-- In: bg-flip — light paper table turns dark on "Lekin"
+- Depth: dark field / paper contract, calendar, receipt with shadows / words "feared the **debts**"
+- Words: feared the **debts**
+- In: bg-flip — light paper table turns dark on "But"
 - Out: the receipt stays and grows a new line (S6)
 - SFX: one stamp on the first DEBT; a page flap on the calendar
 - Tests: mute ✓ · how ✓ · focal ✓ · chained ✓ · depth ✓
 
-### S7 · "Aaj Apple trillions dollar ki company hai, aur woh das percent aaj billions dollar ka hota."
+### S7 · "Today Apple is worth trillions, and that ten percent would be worth billions."
 - Gets: Apple is worth trillions now; that 10% would be billions
 - Device: scale-compare + ring-fill
-- Picture: camera pulls back hard: the receipt becomes a speck bottom-left; a giant ring with the Apple logo and "$ TRILLIONS" fills the frame; on "das percent" a 10% arc lights amber; "10% = **billions**" beside the tiny "$2,300"
+- Picture: camera pulls back hard: the receipt becomes a speck bottom-left; a giant ring with the Apple logo and "$ TRILLIONS" fills the frame; on "ten percent" a 10% arc lights amber; "10% = **billions**" beside the tiny "$2,300"
 - Focal: the ring (85 % width) against the speck
 - Motion: camera zoom 1.45 → 0.3 over 26 f with blur; ring draws 30 f; arc 14 f; hold
 - Depth: light field / ring + paper receipt with shadow / words

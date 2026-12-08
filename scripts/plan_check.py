@@ -91,7 +91,7 @@ def check(plan: str, script_lines: list[str], ids: set[str]) -> list[str]:
 
 def selfcheck():
     ids = {"object-twist", "price-tag", "split-whole", "receipt"}
-    blk = lambda s, d, mv, t="mute ✓ · how ✓ · focal ✓ · chained ✓ · depth ✓", w="Apple ka **10%**", pic="the duck": (
+    blk = lambda s, d, mv, t="mute ✓ · how ✓ · focal ✓ · chained ✓ · depth ✓", w="**10%** of Apple", pic="the duck": (
         f'### S · "{s}"\n- Gets: x\n- Device: {d}\n- Picture: {pic}\n- Focal: f\n- Motion: m\n- Depth: a / b / c\n- Words: {w}\n- In: {mv}\n- Out: o\n- SFX: none\n- Tests: {t}\n')
     head = "## World\n- World: w\n- Hero: duck — travels\n- Look: l\n\n"
     lines = ["One two.", "Three four!", "Five."]

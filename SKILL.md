@@ -1,6 +1,6 @@
 ---
 name: motion-graphics-master
-description: Use when someone gives a topic or a script and wants a motion-graphics video, explainer, story Short/Reel or promo (9:16 or 16:9), or asks for "motion graphic video", "animated explainer", "scene plan", "har sentence par visual", or complains a video looks flat, boring, generic, AI-made, not smooth or not premium.
+description: Use when someone gives a topic or a script and wants a motion-graphics video, explainer, story Short/Reel or promo (9:16 or 16:9), or asks for "motion graphic video", "animated explainer", "scene plan", "a visual for every sentence", or complains a video looks flat, boring, generic, AI-made, not smooth or not premium.
 ---
 
 # Motion graphics master

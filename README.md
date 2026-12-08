@@ -1,51 +1,161 @@
+<div align="center">
+
 # motion-graphics-master
 
-A Claude Code skill that turns **a topic or a script** into a premium, non-flat motion-graphics video in
-[Remotion](https://www.remotion.dev), without the user having to explain anything about motion design.
+**A Claude Code skill that turns a topic or a script into a premium, non-flat motion-graphics video in Remotion.**
+One hand-written, verified visual idea for every sentence. No motion-design knowledge needed.
 
-**The visual plan is the product.** Before any code, the skill writes one visual idea per sentence by hand, all living in
-ONE world around ONE hero object, and verifies every idea twice: by a linter (`plan_check.py`) and by five tests
-(mute, show-HOW, one focal object, chained, depth). Code comes last; a labelled contact sheet and a critic subagent check
-the result on screen. It never renders the final video: it opens Remotion Studio and you render.
+[![License: MIT](https://img.shields.io/badge/License-MIT-red.svg)](LICENSE)
+[![Claude Code skill](https://img.shields.io/badge/Claude%20Code-skill-D97757)](https://docs.claude.com/en/docs/claude-code/skills)
+[![Remotion 4](https://img.shields.io/badge/Remotion-4-0B84F3)](https://www.remotion.dev)
+[![Formats](https://img.shields.io/badge/9%3A16%20%C2%B7%2016%3A9-Shorts%20%C2%B7%20Reels%20%C2%B7%20TikTok%20%C2%B7%20YouTube-222)](#what-you-get)
+[![Stars](https://img.shields.io/github/stars/synthixx/motion-graphics-master-skill?style=social)](https://github.com/synthixx/motion-graphics-master-skill/stargazers)
 
-## What it does
-| Step | What happens |
+![One script in. One world, one hero object, one verified visual per sentence.](docs/hero.jpg)
+
+</div>
+
+## Why this exists
+
+Ask an AI agent for a "motion graphics video" and you usually get the same thing: cards popping in a void,
+a wipe between every scene, the voice-over pasted on screen as captions, the same slow zoom everywhere,
+and confetti to make it feel "premium". It looks AI-made.
+
+**motion-graphics-master fixes the part that actually decides quality: the visual plan.** Before a single line of
+code, the agent writes one visual idea per sentence, keeps them all inside ONE world around ONE hero object, and
+verifies every idea twice:
+
+1. **a linter** (`plan_check.py`): one block per sentence, ≤ 5 on-screen words per beat, max 2 cold cuts, no device
+   or transition 3× in a row, the hero object in at least half the scenes, 3 depth layers, known visual devices;
+2. **five tests** per sentence:
+   - **Mute test:** a stranger can tell the point with the sound off.
+   - **Show HOW, not THAT:** the picture shows the mechanism, change or comparison, not just a label or a logo.
+   - **One focal object:** it fills 50–80 % of the width.
+   - **Chained:** each scene grows out of the previous frame.
+   - **Not flat:** field → object with a real shadow → words.
+
+   An honest `?` on any test fails the check and forces a redesign.
+
+Only then does it build, check a labelled contact sheet, and hand the sheet to a critic subagent.
+
+## What you get
+
+| You give | You get |
 |---|---|
-| 1 Script | topic → facts with 2 sources, hook ≤ 14 words, one sentence per line (or keeps your script) |
-| 2 Timing | your TTS/voice → `words.json`; `voice_check.py` catches noise bursts, clicks, dead air |
-| 3 Plan | `plan.md`: World + Hero + Look, then one block per sentence from a catalog of ~40 visual devices |
-| 4 Verify | `plan_check.py` = PASS and all 5 tests ✓ (an honest `?` fails the check) |
-| 5–7 | real/legal assets only, `new_project.py` scaffold + kit (camera with motion blur, parallax, materials, shadows, light sweep, blur-in words…), 4–10 SFX on visual events |
-| 8 QA | parallel stills → labelled contact sheet → fix → critic subagent → fix its top 3 |
-| 9 Deliver | Remotion Studio opens; you render |
+| a topic ("how LEGO started") | a fact-checked script (2 sources per fact), voice timing, a verified visual plan, a Remotion project, sound effects, a QA contact sheet, Remotion Studio open and ready to render |
+| a script | the same, keeping your exact words |
+| your own voice-over / TTS | scene timing keyed to every spoken word (`words.json`) |
 
-**Fast lane:** the voice runs in the background while the plan and the film are built on estimated timing, a cheap side
-worker makes SFX/captions, and QA stills render 3 at a time. Same quality, about half the wall time.
+- **Formats:** 9:16 (YouTube Shorts, Instagram Reels, TikTok) and 16:9 (YouTube, explainers, product promos).
+- **Video types:** story Shorts, animated explainers, history and business stories, product videos.
+- **Never renders on its own.** It opens Remotion Studio and you press Render.
 
-**Token discipline:** references are read only at the step that names them; scripts do the mechanical work.
+## How it works
+
+| # | Step | Gate |
+|---|---|---|
+| 1 | **Script**: topic → facts with 2 sources, a hook of 14 words or fewer, one sentence per line | every line has one job |
+| 2 | **Timing**: your voice → `words.json`; `voice_check.py` finds noise bursts, clicks and dead air | 0 issues |
+| 3 | **Visual plan**: World + Hero + Look, then one block per sentence from a catalog of ~40 visual devices | `plan_check.py` = PASS |
+| 4 | **Self-verify**: the five tests on every block | all ✓ |
+| 5 | **Assets**: real and legal only (official logos, real screenshots, licensed photos); never emoji, never fake UI | every asset exists |
+| 6 | **Build**: `new_project.py` scaffold + kit (camera with motion blur, parallax, materials, shadows, light sweep, blur-in words, counters, rings) | `tsc` passes |
+| 7 | **Sound**: 4–10 SFX on visual events only, quiet music optional | volumes in range |
+| 8 | **Verify on screen**: parallel stills → labelled contact sheet → fix → critic subagent → fix its top 3 | QA checklist |
+| 9 | **Deliver**: Remotion Studio opens | you render |
+
+### Fast lane: half the wall time, same quality
+The slow steps run in parallel:
+- The voice (TTS + alignment) runs in the background while the plan and the film are built on estimated timing.
+- One cheap side worker makes the SFX and the captions.
+- The critic reviews while Studio opens.
+- QA stills render 3 at a time, so a full 27-frame re-check takes about 15 s.
+
+The plan and the film are never split across workers, because one author keeps one world coherent.
+
+### Token discipline
+References are read only at the step that names them, and scripts do the mechanical work: scaffold, timing, plan
+lint, stills and the contact sheet. In testing, an agent wrote a complete 7-sentence plan after reading 3 files.
+
+## Tested, not just written
+
+The skill was built test-first:
+1. **Without the skill**, an agent planned a LEGO Short:
+   - 4–6 things per sentence;
+   - a wipe between every scene;
+   - captions repeating the voice;
+   - the same push-in every time;
+   - dust and confetti as decoration;
+   - guessed timings.
+2. **With the skill**, a fresh agent produced:
+   - one workbench world with a wooden duck as the travelling hero;
+   - zero wipes;
+   - a PASS from the linter on the first try.
+3. Its remaining weaknesses were turned into new checks.
+
+The hero image above shows frames from the real video built end to end with it.
 
 ## Install
-Copy this folder into your skills directory:
+
 ```bash
 git clone https://github.com/synthixx/motion-graphics-master-skill ~/.claude/skills/motion-graphics-master
 ```
-Then ask Claude Code for a "motion graphic video" about a topic, or paste a script.
 
-Requirements: Node 18+ (Remotion 4), Python 3.10+. `sheet.py` needs Pillow; `voice_check.py` / `splice_line.py` need
-numpy + soundfile (`uv run --with pillow --with numpy --with soundfile python …` works without installing).
-Self-checks: `python scripts/plan_check.py --selfcheck`, `scripts/new_project.py --selfcheck`, `scripts/est_timing.py --selfcheck`.
+Then, in Claude Code: *"make a motion graphic video about how LEGO started"*, or paste your script.
 
-## Layout
+**Requirements:**
+- Node 18+ and Remotion 4 (`new_project.py` installs it, or links a shared `node_modules`).
+- Python 3.10+.
+- `sheet.py` needs Pillow, and `voice_check.py` / `splice_line.py` need numpy + soundfile. Without installing anything:
+  `uv run --with pillow --with numpy --with soundfile python …`
+
+**Self-checks:**
+
+```bash
+python scripts/plan_check.py --selfcheck
+python scripts/new_project.py --selfcheck
+python scripts/est_timing.py --selfcheck
 ```
-SKILL.md                 the loop, the 5 tests, failure table, QA checklist
-references/              script.md, visual-devices.md, plan-format.md (with a real worked example), premium.md, sound.md, critic.md
-assets/kit/              mg.tsx (motion primitives), fonts.ts
-assets/fonts/            Inter 400/700, JetBrains Mono 700 (SIL OFL 1.1)
+
+## Repository layout
+```
+SKILL.md                 the loop, the five tests, the failure table, the QA checklist
+references/
+  visual-devices.md      meaning → picture catalog (~40 devices: price-tag, scale-compare, morph-chain, bg-flip…)
+  plan-format.md         the plan template + a real worked example
+  premium.md             the anti-flat contract in numbers: timing, easing by purpose, depth, scale, text
+  script.md · sound.md · critic.md
+assets/kit/mg.tsx        motion primitives for Remotion (pure functions of the frame, deterministic)
 assets/template/         tsconfig, remotion.config, qa-stills.mjs (parallel stills)
-scripts/                 new_project.py, est_timing.py, plan_check.py, sheet.py, voice_check.py, splice_line.py
+assets/fonts/            Inter 400/700, JetBrains Mono 700 (SIL OFL 1.1)
+scripts/                 new_project.py · est_timing.py · plan_check.py · sheet.py · voice_check.py · splice_line.py
 ```
+
+## FAQ
+
+**Does it work with other agents (Codex, Cursor, Gemini CLI)?**
+`SKILL.md` follows the open Agent Skills format, and everything else is plain Markdown and Python. Any agent that can
+read a skill folder and run scripts can follow it.
+
+**Do I need a voice-over first?**
+No. `est_timing.py` makes placeholder timing so you can plan and build. Drop in the real voice later: scenes are keyed
+to sentence and word timing, so they move with it.
+
+**Can I use my own brand, channel rules or voice?**
+Yes. Put them in a channel file or a small overlay skill. The skill reads that first, and your rules win.
+
+**Is the output free to use commercially?**
+The skill is MIT. Remotion has its own license: free for individuals and small teams, while larger companies may need a
+paid license.
+
+## Contributing
+New visual devices, better checks and worked examples are welcome. Open an issue or a PR. If this skill saved you a
+weekend of keyframing, a ⭐ helps other creators find it.
 
 ## License
-Code and docs: MIT (see `LICENSE`). Fonts: Inter (© The Inter Project Authors) and JetBrains Mono
-(© The JetBrains Mono Project Authors), both under the SIL Open Font License 1.1 (`assets/fonts/OFL.txt`).
-Remotion has its own license: free for individuals and small teams, companies may need a paid license.
+Code and docs: [MIT](LICENSE). Fonts: Inter (© The Inter Project Authors) and JetBrains Mono (© The JetBrains Mono
+Project Authors), SIL Open Font License 1.1 (`assets/fonts/OFL.txt`).
+
+<sub>Keywords: Claude Code skill, Agent Skills, AI video generation, motion graphics, Remotion, script to video,
+text to video, animated explainer, YouTube Shorts, Instagram Reels, TikTok, faceless video, storyboard, scene plan,
+React video, AI agent.</sub>
