@@ -15,6 +15,34 @@ One hand-written, verified visual idea for every sentence. No motion-design know
 
 </div>
 
+## New: creator raw → motion edit (before/after mode)
+
+Give it **raw talking-head footage** instead of a script. It edits like a human editor, then shows the result
+as a before/after Reel for selling an editing service.
+
+![Raw interview (left) vs the edit (right): 6:39 of raw footage cut to a 17-second creator edit](docs/before-after.jpg)
+
+1. **Watch the raw first**: contact sheet + transcript.
+2. **Paper edit with `raw_review.py`**: it groups retakes and keeps the most complete take, drops false starts and
+   "um"s, cuts every pause over 0.35 s **by ear** (audio energy, because Whisper timestamps stretch over pauses),
+   and trims dangling "so…/and…". It writes a `review.md` with KEEP/DROP and the reason for each line; you
+   override anything in `cuts.txt`.
+3. **Build** with the before/after kit:
+   - raw and edited cards play the same cut list in sync;
+   - a source timecode under the raw card jumps at every cut, so viewers see what was removed;
+   - two-tier captions: a small setup line plus a big punch word that pops in 1–2 frames when spoken;
+   - flash punch-ins and focus brackets;
+   - cutaways on numbers and nouns.
+4. **Mix:** music bed under the voice, SFX on visual changes, master at −14 LUFS.
+
+The style numbers come from measuring 7 successful before/after Reels, not from guessing:
+- a visual change every 1.3–3.4 s;
+- 3.1–4.1 spoken words/s after the edit;
+- pauses under 5 % of runtime;
+- −14 LUFS.
+
+The demo uses NASA public-domain raw interview footage (not affiliated with or endorsed by NASA).
+
 ## Why this exists
 
 Ask an AI agent for a "motion graphics video" and you usually get the same thing: cards popping in a void,
@@ -124,11 +152,14 @@ references/
   visual-devices.md      meaning → picture catalog (~40 devices: price-tag, scale-compare, morph-chain, bg-flip…)
   plan-format.md         the plan template + a real worked example
   premium.md             the anti-flat contract in numbers: timing, easing by purpose, depth, scale, text
+  creator-raw-motion-edit.md   raw talking-head → creator edit / before-after showcase
   script.md · sound.md · critic.md
 assets/kit/mg.tsx        motion primitives for Remotion (pure functions of the frame, deterministic)
 assets/template/         tsconfig, remotion.config, qa-stills.mjs (parallel stills)
-assets/fonts/            Inter 400/700, JetBrains Mono 700 (SIL OFL 1.1)
+assets/kit/before-after.tsx   synced raw/edited cards, cut audio, two-tier captions, focus brackets, flash punch
+assets/fonts/            Inter, JetBrains Mono, Bebas Neue, Instrument Serif (SIL OFL 1.1)
 scripts/                 new_project.py · est_timing.py · plan_check.py · sheet.py · voice_check.py · splice_line.py
+                         raw_review.py · cut_list.py   (raw footage → best takes, silence cuts, cut list)
 ```
 
 ## FAQ
@@ -153,9 +184,9 @@ New visual devices, better checks and worked examples are welcome. Open an issue
 weekend of keyframing, a ⭐ helps other creators find it.
 
 ## License
-Code and docs: [MIT](LICENSE). Fonts: Inter (© The Inter Project Authors) and JetBrains Mono (© The JetBrains Mono
-Project Authors), SIL Open Font License 1.1 (`assets/fonts/OFL.txt`).
+Code and docs: [MIT](LICENSE). Fonts: Inter (© The Inter Project Authors), JetBrains Mono (© The JetBrains Mono
+Project Authors), Bebas Neue (© Dharma Type) and Instrument Serif (© The Instrument Serif Project Authors), SIL Open Font License 1.1 (`assets/fonts/OFL.txt`).
 
 <sub>Keywords: Claude Code skill, Agent Skills, AI video generation, motion graphics, Remotion, script to video,
 text to video, animated explainer, YouTube Shorts, Instagram Reels, TikTok, faceless video, storyboard, scene plan,
-React video, AI agent.</sub>
+React video, AI agent, video editing, auto editing, silence removal, jump cuts, captions, before and after, talking head.</sub>

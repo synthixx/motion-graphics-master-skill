@@ -1,6 +1,6 @@
 ---
 name: motion-graphics-master
-description: Use when someone gives a topic or a script and wants a motion-graphics video, explainer, story Short/Reel or promo (9:16 or 16:9), or asks for "motion graphic video", "animated explainer", "scene plan", "a visual for every sentence", or complains a video looks flat, boring, generic, AI-made, not smooth or not premium.
+description: Use when someone gives a topic or a script and wants a motion-graphics video, explainer, story Short/Reel or promo (9:16 or 16:9), or asks for "motion graphic video", "animated explainer", "scene plan", "a visual for every sentence", or complains a video looks flat, boring, generic, AI-made, not smooth or not premium. Also when given raw talking-head footage to edit into a creator-style Reel (silence trim, retakes, captions, punch-ins) or a before/after "raw vs edited" showcase for an editing service.
 ---
 
 # Motion graphics master
@@ -11,6 +11,10 @@ per sentence, all living in ONE world around ONE hero object, timed by the voice
 
 Channel/brand overlay: if the project has a channel file (voice, CTA, brand, "don't reuse" rules — e.g.
 `channels/<name>/STRATEGY.md` or a channel overlay skill), read it first; it wins over defaults here.
+
+**Mode: creator raw → motion edit.** Input is raw talking-head footage, not a script → follow
+`references/creator-raw-motion-edit.md` (watch raw → `raw_review.py` best takes + silence cuts → `cut_list.py` →
+edit plan → build with `assets/kit/before-after.tsx`). Steps 6–9 below still apply.
 
 ## Token discipline (ponytail for video)
 - Read a reference file only at the step that names it. Never read all of them up front.
@@ -77,3 +81,6 @@ Never split the plan or `Film.tsx` across workers: one hand keeps one world cohe
 - `assets/kit/mg.tsx` (EASE, ramp, keys, camAt, Camera with motion blur, Parallax, material(), Shadow, LightSweep, BlurWords, InlineSlot, morphBox, Counter, Ring, Field, Grain, Vignette), `assets/kit/fonts.ts`, `assets/fonts/`, `assets/template/`.
 - `scripts/`: `new_project.py`, `est_timing.py`, `plan_check.py`, `sheet.py`, `voice_check.py`, `splice_line.py` (swap one re-voiced line).
   Python 3.10+; `sheet.py` needs Pillow, `voice_check.py`/`splice_line.py` need numpy + soundfile (`uv run --with pillow --with numpy --with soundfile python …` works without installing). Every script has `--selfcheck` except sheet/voice_check/splice_line.
+- `references/creator-raw-motion-edit.md`: raw footage → edited Reel / before-after showcase (measured style numbers, treatment menu, layout).
+- `assets/kit/before-after.tsx` (CutVideo, CutAudio, Card, Pill, SourceTimecode, DuoCaption, FocusBrackets, flashPunch); fonts add Bebas Neue (DISPLAY) + Instrument Serif italic (SERIF).
+- `scripts/raw_review.py` (raw clip → retakes/best take, silence cuts by ear, review.md + cuts.txt), `scripts/cut_list.py` (cuts.txt → edit-time words.json + cuts.json).
