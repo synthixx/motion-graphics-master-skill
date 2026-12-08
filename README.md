@@ -20,7 +20,7 @@ One hand-written, verified visual idea for every sentence. No motion-design know
 Give it **raw talking-head footage** instead of a script. It edits like a human editor, then shows the result
 as a before/after Reel for selling an editing service.
 
-![Raw interview (left) vs the edit (right): 6:39 of raw footage cut to a 17-second creator edit](docs/before-after.jpg)
+![Before/after showcase: the same continuous raw clip (left) edited with zoom punch-ins, in-frame captions and motion graphics (right)](docs/before-after.jpg)
 
 1. **Watch the raw first**: contact sheet + transcript.
 2. **Paper edit with `raw_review.py`**: it groups retakes and keeps the most complete take, drops false starts and
