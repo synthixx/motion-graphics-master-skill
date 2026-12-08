@@ -1,0 +1,34 @@
+# Sound: voice first, then few, exact effects
+
+## 1. Voice gate (before planning scenes)
+- Use the user's TTS / voice clone / recording (channel file says which). Output `vo.wav` + `words.json`
+  (`{"words":[{text,start,end}], "lines":[{text,start,end}]}`; Whisper/forced alignment if the TTS gives no times).
+- `python <skill>/scripts/voice_check.py vo.wav --png spec.png` (deps: numpy, soundfile; ffmpeg for the png).
+  BURST = pitchless noise burst, CLICK = hard cut, GAP = dead air > 0.9 s. Any issue → re-voice that line before planning:
+  scene timing comes from this exact file.
+- One bad line: re-voice only that line (new seed) into a sub-folder, copy `scripts/splice_line.py` next to `vo.wav`,
+  run `python splice_line.py <line index> <subdir>`: it swaps the line in, fades joins, silences the old cut-off tail,
+  shifts all later times. Re-run voice_check.
+- No TTS available: `scripts/est_timing.py` makes a placeholder `words.json`; say so to the user, and re-time when the voice exists.
+
+## 2. Music (optional)
+Quiet: −24 to −26 dB under the voice (Remotion `volume` ≈ 0.06–0.09). Pro motion videos are music-led; most cuts get NO effect.
+
+## 3. SFX: 4–10 per Short, only on visual events that matter
+| Visual event | Sound | Place |
+|---|---|---|
+| card/object lands, card flips | short low thump ~50 ms | onset 2–3 f before the landing frame |
+| click, tick, word highlight, tag lands | dry tick | on the frame (or 1 f before) |
+| object travels across | whoosh sized to the move | peak on the fastest frame |
+| big reveal / turn | ~0.3 s near-silence, then a hit or soft swell | on the lock frame |
+| stamp / impact | stamp/press | 1–2 f before contact |
+| CTA | one soft low hit | when the avatar/keyword locks |
+Never: marimba/bells/chimes as effects, braams, explosions, long risers. Never two effects on one frame.
+Volume 0.15–0.35. If a whoosh is consciously noticed, it's too loud.
+
+## 4. Where sounds come from (pick what the machine has)
+- **earshot** (if installed): `earshot make "<what you hear>" -o sfx/x.wav`; if the reply names the wrong kind
+  (marimba, synth), use a named design: `--sound tick/soft`, `thump/soft`, `stamp/press`, `page/turn`, `paper/card`,
+  `rise/breath --dur 0.9`, `whoosh/sweep`.
+- Freesound CC0 (credit file), the project's own SFX library, or `video-shotcraft`'s `sfx-source.py` if present.
+- Put files in `public/sfx/`; in code: `<Sequence from={frame}><Audio src={staticFile('sfx/x.wav')} volume={0.25}/></Sequence>`.

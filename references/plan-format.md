@@ -1,0 +1,89 @@
+# plan.md format (plan_check.py reads exactly this)
+
+```markdown
+# Plan: <title>
+
+## World
+- World: ONE place every scene lives in (a desk seen from above, a city at night, one long UI canvas, a museum wall…)
+- Hero: <short name> — ONE object that travels through the whole video and carries the meaning (name it in most blocks)
+- Look: background colours (dark ↔ light rhythm), ONE accent (only on the hero/keyword), materials
+- Type: fonts that exist in the project (kit: Inter 700/400, JetBrains Mono); numbers in mono
+- Sound: 1 line (texture of SFX, music yes/no)
+
+### S1 · "<sentence 1 exactly as in script.txt>"
+- Gets: after this line the viewer knows ___
+- Device: <id from visual-devices.md> (+ <id> for a sub-beat)
+- Picture: concrete frame description; sub-beats with their spoken word ("on 'das percent' the slice lifts out")
+- Focal: the one object + its size (e.g. pie 65 % width)
+- Motion: what moves, how many frames, which easing; the hold
+- Depth: <background layer> / <object + its material + shadow> / <foreground: words, labels>
+- Words: ≤ 5 per beat, beats split by →, keyword in **bold** (or `none`)
+- In: start | morph | travel | match | bg-flip | zoom | fold | cut — plus how
+- Out: how the last frame becomes the next scene
+- SFX: event → sound (or none)
+- Tests: mute ✓ · how ✓ · focal ✓ · chained ✓ · depth ✓
+```
+
+Syntax: several devices joined by ` + `, depth layers by ` / `, word beats by ` → `. Quotes inside the sentence are fine.
+**Honest tests**: a test you'd score below ~80 % is `?`, not ✓. `?` fails the check, so redesign that block (better device, fewer things).
+Long line = 2–4 sub-beats in ONE block, one focal object per sub-beat; more than 4 means the picture is crowded.
+Size while planning: focal 50–80 % of the width (9:16 usable 960 px; wide rows wrap or stack); words in that beat's free zone inside y 240–1600.
+
+Rules plan_check enforces: one block per script line in order, every field filled, known device ids (or `custom: …`),
+≤ 5 words per beat, S1 `In: start`, ≤ 2 `cut`, the hero's short name in ≥ half the blocks, no `?` in Tests, no device or transition 3× in a row, ≥ 4 different devices
+(or half the sentences), Depth ≥ 3 layers, all 5 tests ✓. It can't judge taste: that's your step-4 self-score and the critic.
+
+## Worked example (real, built 2026-12-08: "He sold 10% of Apple for $800", 9 sentences)
+
+```markdown
+## World
+- World: a flat top-down paper "ledger table"; every object is paper lying on it; the camera only travels and zooms
+- Hero: slice — the amber 10% slice: cut from the pie → in the contract → sold into the receipt → speck beside a giant ring
+- Look: deep green #0F3D30 ↔ cream #F2EBDD; ONE accent amber #FFB21A (slice, its numbers, CTA keyword); debt red only on stamps
+- Type: Inter 700 for spoken words; JetBrains Mono for every number, date, the receipt
+- Sound: paper slides, one stamp, typed ticks, a low swell on the reveal; no music
+
+### S1 · "Ek aadmi ne Apple ka das percent sirf aath sau dollar mein bech diya!"
+- Gets: someone sold 10% of Apple for $800
+- Device: object-twist + price-tag
+- Picture: cream donut pie with the Apple logo in the hole; on "das percent" the amber 10% wedge lifts out; on "aath sau dollar" a paper tag "$800" swings onto it
+- Focal: pie 65 % width, then the lifted slice
+- Motion: pie rotates in 22 f (enter, from blur); slice pulls out 14 f (move); tag pop 12 f + damped swing; hold
+- Depth: green field with drifting light / paper pie with drop shadow / words "Apple ka **10%** → sirf **$800**"
+- Words: Apple ka **10%** → sirf **$800**
+- In: start — frame 0 already moving
+- Out: the slice slides back into the pie as the camera settles
+- SFX: paper slide on the pull; tick when the tag lands
+- Tests: mute ✓ · how ✓ · focal ✓ · chained ✓ · depth ✓
+
+### S5 · "Lekin use company ke karz ka darr tha, isliye sirf baarah din baad usne apna hissa aath sau dollar mein bech diya."
+- Gets: fear of debt → only 12 days later → sold for $800
+- Device: bg-flip + stamp-hit + calendar-tick + receipt
+- Picture: on "Lekin" the table turns dark; on "karz" three DEBT stamps hit the contract and it shrinks; on "baarah" a calendar ticks APR 1 → APR 12; on "hissa" the slice tears out of the contract; on "aath sau" a receipt prints "10% APPLE … $800" and the slice drops into it
+- Focal: contract (70 % width) → calendar (50 %) → receipt (80 %, camera zooms 1.45)
+- Motion: stamps pop 10 f, 5 f apart; ticker linear 14 f; contract exits down 12 f; receipt prints 16 f; slice travel 14 f with speed blur
+- Depth: dark field / paper contract, calendar, receipt with shadows / words "**karz** ka darr"
+- Words: **karz** ka darr
+- In: bg-flip — light paper table turns dark on "Lekin"
+- Out: the receipt stays and grows a new line (S6)
+- SFX: one stamp on the first DEBT; a page flap on the calendar
+- Tests: mute ✓ · how ✓ · focal ✓ · chained ✓ · depth ✓
+
+### S7 · "Aaj Apple trillions dollar ki company hai, aur woh das percent aaj billions dollar ka hota."
+- Gets: Apple is worth trillions now; that 10% would be billions
+- Device: scale-compare + ring-fill
+- Picture: camera pulls back hard: the receipt becomes a speck bottom-left; a giant ring with the Apple logo and "$ TRILLIONS" fills the frame; on "das percent" a 10% arc lights amber; "10% = **billions**" beside the tiny "$2,300"
+- Focal: the ring (85 % width) against the speck
+- Motion: camera zoom 1.45 → 0.3 over 26 f with blur; ring draws 30 f; arc 14 f; hold
+- Depth: light field / ring + paper receipt with shadow / words
+- Words: **trillions** → 10% = **billions**
+- In: travel — the pull-back from the receipt is the transition
+- Out: ring fades; camera returns to the receipt, which folds into the quote card
+- SFX: low swell under the pull-back
+- Tests: mute ✓ · how ✓ · focal ✓ · chained ✓ · depth ✓
+```
+
+Lessons from that build (fold them into new plans):
+- The critic's main hit was **scale**: paper objects at 40 % width felt empty in 9:16. Zoom the camera so the focal object fills 50–80 %.
+- Words placed under an object collide when the object grows: put words in the free zone of THAT beat, not one fixed spot.
+- Short lines in non-English TTS get spread (estimated) word times: key quick beats on the first reliable word plus fixed offsets.
