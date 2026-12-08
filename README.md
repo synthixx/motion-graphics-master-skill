@@ -27,7 +27,7 @@ worker makes SFX/captions, and QA stills render 3 at a time. Same quality, about
 ## Install
 Copy this folder into your skills directory:
 ```bash
-git clone https://github.com/synthixx/motion-graphics-master ~/.claude/skills/motion-graphics-master
+git clone https://github.com/synthixx/motion-graphics-master-skill ~/.claude/skills/motion-graphics-master
 ```
 Then ask Claude Code for a "motion graphic video" about a topic, or paste a script.
 
