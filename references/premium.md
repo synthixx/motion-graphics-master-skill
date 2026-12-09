@@ -9,7 +9,7 @@ remotion-motion-graphics skill, cinematic-camera skills, an earshot study of 39 
 3. **Words are spoken, not written**: 1–5 words appear on the voice (blur → sharp), one keyword restyled.
 4. **The object IS the meaning** (a scale for loyalty, a ring for "system", an upload card for "upload").
 5. **Real UI, real photos, real logos**, rebuilt cleanly. No fake dashboards.
-6. **Light ↔ dark (or colour) rhythm** per beat; soft drifting gradient fields; glow only on the ONE active thing.
+6. **Light ↔ dark (or colour) rhythm** per beat; low-contrast grounds (no blue-cyan or purple-pink gradients); glow only on the ONE thing that is a light source. Anti-AI rules: `references/taste.md`.
 7. **Motion blur on fast moves, then a hold**; numbers count, rings fill with good easing.
 
 ## Anti-flat contract (every frame)
