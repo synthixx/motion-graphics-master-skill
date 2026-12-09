@@ -18,7 +18,8 @@ export const TitleOpener: React.FC<Props> = ({ name, tagline, kicker, look = LOO
   const size = Math.min(L.type.mega * 1.4, fitFont(name, 'Inter', 700, L.safe.w * (L.portrait ? 0.9 : 0.62)));
   const lock = at + name.length * 1.6 + 16;
   const streak = ramp(f, lock - 4, 22, EASE.move);           // 0→1 across the name, once
-  const push = keys(f, [[0, 1.05], [meta.dur, 1.0]], EASE.enter);
+  // settle from 1.06, then a slow dolly-in for the rest of the hold (a static title card reads as a dead frame)
+  const push = keys(f, [[0, 1.06], [lock + 10, 1.0]], EASE.enter) + Math.max(0, f - lock - 10) * 0.0009;
   // light leak: one warm source off-frame, drifting a few % (real light moves slowly)
   const lx = (light.includes('r') ? 108 : -8) + Math.sin(f / 70) * 3, ly = (light.includes('b') ? 108 : -8) + Math.cos(f / 90) * 3;
   const leak = 0.55 + 0.2 * ramp(f, 0, 40, EASE.enter);

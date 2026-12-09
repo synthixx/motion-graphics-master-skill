@@ -16,6 +16,19 @@ with tracked rights, a checked sound mix. No editing or motion-design knowledge 
 
 </div>
 
+## New in V3
+
+| | V2 | V3 |
+|---|---|---|
+| Building blocks | primitives only; every agent re-invents each shot | **30 moves** (`assets/kit/moves/`): crash zoom, 3D space tour, particles that form words, dolly-through, beat-flip cascade, exploded view, map route, chart that draws itself…; typed props, aspect-aware 9:16 + 16:9, catalog `references/moves.md` |
+| Music-led | none | `beats.py` → shots on bar lines, `beatF(n)` for hits |
+| Taste | premium.md | + `taste.md`: the "AI look" tells (purple/cyan gradients, neon glow, aurora blobs) and their fixes; palettes retuned |
+| QA | contact sheet + mix | + `motion_check.py` (motion, dead air, focal fill; calibrated on 6 reference reels); ambient camera drift by default |
+| Gallery | none | `gallery/index.html`: every move in both aspects (previews rendered by `gallery/lab/previews.mjs`) |
+
+Benchmarks (music-led 16:9 and 9:16 films beat V2 on motion and focal fill; numbers and what is still better done by
+hand): [`docs/V3_NOTES.md`](docs/V3_NOTES.md).
+
 ## New in V2
 
 | | V1 | V2 |
@@ -180,16 +193,21 @@ references/
   plan-format.md         V2 beat-led shots + V1 template + a real worked example
   media.md               B-roll director, SFX, music, rights manifest
   style-profile.md       learn a look from reference videos; learn by recreating
+  moves.md               generated move catalog (scripts/moves_catalog.py --check)
+  taste.md               the AI-look tells and their fixes
   premium.md             the anti-flat contract in numbers: timing, easing by purpose, depth, scale, text
   creator-raw-motion-edit.md   raw talking-head → creator edit / before-after showcase
   script.md · sound.md · critic.md
 assets/kit/mg.tsx        motion primitives for Remotion (pure functions of the frame, deterministic)
+assets/kit/moves/        30 aspect-aware moves (meta + props + demo); look.ts · fx.tsx · stage3d.tsx · kinetic.tsx engine
+gallery/                 index.html (static move gallery), lab/ (stills.mjs, previews.mjs), moves.json
 assets/template/         tsconfig, remotion.config, qa-stills.mjs (parallel stills)
 assets/kit/before-after.tsx   synced raw/edited cards, cut audio, two-tier captions, focus brackets, flash punch
 assets/fonts/            Inter, JetBrains Mono, Bebas Neue, Instrument Serif (SIL OFL 1.1)
 scripts/                 new_project.py · est_timing.py · plan_check.py · sheet.py · voice_check.py · splice_line.py
                          media.py (search/look/get/check/credits) · mix_check.py · ref_study.py
                          raw_review.py · cut_list.py   (raw footage → best takes, silence cuts, cut list)
+                         beats.py · motion_check.py · moves_catalog.py   (V3)
 docs/                    V2 audit, reference research, architecture + decisions, test strategy + results
 ```
 

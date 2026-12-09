@@ -16,12 +16,12 @@ export const IconOrbit: React.FC<Props> = ({ center, badges, caption, look = LOO
   const f = useCurrentFrame();
   const L = useLayout();
   const n = badges.length;
-  const R = L.safe.w * (L.portrait ? 0.4 : 0.26), tilt = 0.32;                 // ellipse: rx = R, ry = R * tilt
+  const R = L.safe.w * (L.portrait ? 0.4 : 0.34), tilt = 0.32;                 // ellipse: rx = R, ry = R * tilt
   const spin = (f / 30) * 0.55 * (1 - ramp(f, dockAt - 20, 30, EASE.enter)) + 0.4; // slows to a stop before docking
   const dock = ramp(f, dockAt, 26, EASE.move);
-  const bs = L.u * (L.portrait ? 12 : 8.5);
+  const bs = L.u * (L.portrait ? 13 : 12);
   const rowW = n * bs + (n - 1) * L.u * 1.6;
-  const cs = L.u * (L.portrait ? 28 : 18);
+  const cs = L.u * (L.portrait ? 30 : 26);
   return (
     <AbsoluteFill style={{ background: `linear-gradient(180deg, ${look.bg}, ${look.bg2})`, fontFamily: SANS }}>
       {/* centre object */}

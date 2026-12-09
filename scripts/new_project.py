@@ -52,15 +52,20 @@ export const Root: React.FC = () => (
 );
 """
 MAIN = """import React from 'react';
-import { AbsoluteFill%(aimp)s } from 'remotion';
+import { AbsoluteFill, useCurrentFrame%(aimp)s } from 'remotion';
 import { useFonts } from './fonts';
 import { Film } from './Film';
 
+// ambient camera: a slow continuous breathe + drift over the whole film (never resets, so no jump at any cut);
+// holds stay alive instead of reading as dead frames. Remove (drift = false) for UI demos that must stay pixel-still.
+const drift = true;
 export const Main: React.FC<{ qa?: number[] }> = () => {
   useFonts();
+  const f = useCurrentFrame();
+  const s = drift ? 1.03 + 0.012 * Math.sin(f / 61) : 1, x = drift ? Math.sin(f / 83) * 0.5 : 0, y = drift ? Math.cos(f / 97) * 0.4 : 0;
   return (
-    <AbsoluteFill>
-      <Film />%(audio)s
+    <AbsoluteFill style={{ overflow: 'hidden' }}>
+      <AbsoluteFill style={{ transform: `translate(${x}%%, ${y}%%) scale(${s})` }}><Film /></AbsoluteFill>%(audio)s
     </AbsoluteFill>
   );
 };

@@ -13,6 +13,11 @@ surprised → sure`). Moods change on **turns in the story**, not on every sente
 | podcast / 2+ speakers | **podcast** | the speaker who talks; reaction shots; quote cards | follow the speaker | slow zooms, cut on speaker change | off or very low | almost none |
 | a screen recording / tutorial | **tutorial** | the real recording, zoomed to the action; cursor highlights | 1 step = 1 shot | zoom to the click, hold until it's read | off or very low | soft clicks |
 | a CTA / ad / promo, < 20 s | **promo** | the offer + one proof; kinetic type allowed | 1–1.5 s shots | fast, beat-synced | on, drives the cut | on beats |
+| a music track, no voice (launch film, showreel, teaser) | **music-led** | moves from `moves.md` cut on bars: kinetic type, product, data | 1–2 bars per shot (`--bars`) | every cut and accent on a beat (`beatF(n)`); camera slams ≤ 3 per film, other beats move elements only | the track IS the timeline | few, on accents only |
+
+Music-led setup: `python S/scripts/beats.py music.mp3 -o beats.json --len 30` (gate: `grid_fit` ≥ 0.8; lower = the grid
+drifts, pick another track or section), then `python S/scripts/new_project.py <dir> --music music.mp3 --beats beats.json
+--len 30 --bars 2`: `L[i]` are bar lines from the track's best steady section, `beatF(n)` = frame of beat n.
 
 Format: 9:16 for Shorts/Reels/TikTok (safe zone y 240–1600), 16:9 for YouTube long-form, 1:1 only if asked.
 Long-form (> 90 s): split the script into sequences of 20–60 s, each with its own small world and an `Arc`; the

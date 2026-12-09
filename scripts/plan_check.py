@@ -13,6 +13,7 @@ FIELDS = ["Gets", "Device", "Picture", "Focal", "Motion", "Depth", "Words", "In"
 MOVES = {"start", "morph", "travel", "match", "bg-flip", "zoom", "fold", "cut"}
 TESTS = ["mute", "how", "focal", "chained", "depth"]
 CATALOG = Path(__file__).resolve().parents[1] / "references" / "visual-devices.md"
+MOVE_LIB = CATALOG.with_name("moves.md")  # V3 move library ids are valid devices too
 
 
 def norm(s):
@@ -20,7 +21,7 @@ def norm(s):
 
 
 def device_ids():
-    return set(re.findall(r"^\| `([a-z0-9-]+)` \|", CATALOG.read_text(encoding="utf-8"), re.M))
+    return {i for c in (CATALOG, MOVE_LIB) if c.exists() for i in re.findall(r"^\| `([a-z0-9-]+)` \|", c.read_text(encoding="utf-8"), re.M)}
 
 
 def check(plan: str, script_lines: list[str], ids: set[str]) -> list[str]:
@@ -75,7 +76,7 @@ def check(plan: str, script_lines: list[str], ids: set[str]) -> list[str]:
                 continue
             pid = "custom" if part.startswith("custom:") else part.split()[0].strip("`")
             if pid != "custom" and pid not in ids:
-                errs.append(f"{tag}: unknown device '{pid}' (use an id from visual-devices.md or 'custom: …')")
+                errs.append(f"{tag}: unknown device '{pid}' (use an id from visual-devices.md / moves.md or 'custom: …')")
             first = first or (part if pid == "custom" else pid)
         devs.append(first)
         w = f.get("Words", "")
