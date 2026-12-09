@@ -22,9 +22,10 @@ export const words = (data as { words: T[] }).words;
 export const lines = (data as { lines: T[] }).lines;
 export const FPS = %(fps)d;
 export const TOTAL = Math.round((lines[lines.length - 1].end + 1.0) * FPS);
-/** frame of the nth spoken `text` (word as written in the script, case-insensitive, no punctuation) */
+const key = (s: string) => s.toLowerCase().replace(/[^\\p{L}\\p{N}%%$'-]/gu, ''); // Whisper keeps punctuation ("Hi,")
+/** frame of the nth spoken `text` (case-insensitive, punctuation ignored) */
 export const wf = (text: string, nth = 0): number => {
-  const w = words.filter((x) => x.text.toLowerCase() === text.toLowerCase())[nth];
+  const w = words.filter((x) => key(x.text) === key(text))[nth];
   if (!w) throw new Error(`word "${text}" #${nth} not in words.json`);
   return Math.round(w.start * FPS);
 };
@@ -113,6 +114,7 @@ def selfcheck():
         (t / "w.json").write_text(json.dumps({"words": [{"text": "hi", "start": 0, "end": 0.4}], "lines": [{"text": "hi", "start": 0, "end": 0.4}]}), encoding="utf-8")
         make(t / "p", t / "w.json", None, "1920x1080", 30, None, install=False)
         assert "width={1920}" in (t / "p/src/Root.tsx").read_text() and "Audio" not in (t / "p/src/Main.tsx").read_text()
+        assert "replace(/[^\\p{L}\\p{N}%$'-]/gu" in (t / "p/src/timeline.ts").read_text(encoding="utf-8")
         assert (t / "p/src/mg.tsx").exists() and any((t / "p/public/fonts").iterdir())
     print("selfcheck ok")
 

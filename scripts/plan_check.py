@@ -2,6 +2,9 @@
 usage: python plan_check.py plan.md script.txt        exit 0 = PASS, 1 = FAIL (lists every problem)
        python plan_check.py --selfcheck
 It cannot judge taste; the 5 tests are your hand-written verdicts, and the critic checks them on screen.
+Two block styles: V1 `### S3 · "<line 3>"` (one block per line) or V2 shots `### B4 · L3 · "<part of line 3>"` /
+`### B5 · L4-6 · "<lines 4 to 6>"` (split a line into shots, or hold one shot over several lines). V2 plans also need
+`- Mode:` and `- Arc:` in the World header. `- Hero: none — <why>` turns the hero rule off (talking head, B-roll led).
 """
 import re, sys
 from pathlib import Path
@@ -24,23 +27,41 @@ def check(plan: str, script_lines: list[str], ids: set[str]) -> list[str]:
     errs = []
     if not re.search(r"^## World", plan, re.M):
         errs.append("missing '## World' header")
-    for k in ("World", "Hero", "Look"):
+    v2 = bool(re.search(r"^### [^\n]*·\s*L\d", plan, re.M))
+    for k in ("World", "Hero", "Look") + (("Mode", "Arc") if v2 else ()):
         if not re.search(rf"^- {k}:\s*\S", plan, re.M):
             errs.append(f"World header: '- {k}:' missing or empty")
     blocks = re.split(r"^### ", plan, flags=re.M)[1:]
-    if len(blocks) != len(script_lines):
+    if not v2 and len(blocks) != len(script_lines):
         errs.append(f"{len(blocks)} scene blocks for {len(script_lines)} script lines (need one per line)")
+    covered, last = set(), 0
     devs, moves, hero_hits = [], [], 0
     hm = re.search(r"^- Hero:\s*(.+?)\s+(?:—|–|-)\s", plan, re.M)
     hero = hm.group(1).strip().strip("*`").lower() if hm else ""
-    if not hero or len(hero.split()) > 4:
+    if hero == "none":  # talking head / B-roll led: continuity comes from the speaker or the world, not an object
+        hero = ""
+    elif not hero or len(hero.split()) > 4:
         errs.append("World header: write '- Hero: <1-3 word name> — <how it travels>' (the name is checked in the blocks)")
         hero = ""
     for n, b in enumerate(blocks, 1):
-        tag = f"S{n}"
         head = b.splitlines()[0]
+        tag = head.split("·")[0].strip() if v2 else f"S{n}"
         q = re.search(r'"(.+)"', head)
-        if n <= len(script_lines) and (not q or norm(q.group(1)) != norm(script_lines[n - 1])):
+        if v2:
+            r = re.search(r"·\s*L(\d+)(?:\s*[-–]\s*L?(\d+))?\s*·", head)
+            if not r:
+                errs.append(f"{tag}: V2 heading needs ' · L<n> · ' or ' · L<a>-<b> · '")
+                continue
+            a, z = int(r.group(1)), int(r.group(2) or r.group(1))
+            if not 1 <= a <= z <= len(script_lines) or a < last:
+                errs.append(f"{tag}: lines L{a}-{z} out of range or out of order")
+            else:
+                want = norm(" ".join(script_lines[a - 1:z]))
+                if not q or (norm(q.group(1)) != want if z > a else norm(q.group(1)) not in want):
+                    errs.append(f"{tag}: heading text isn't {'lines' if z > a else 'part of line'} L{a}{f'-{z}' if z > a else ''}")
+                covered |= set(range(a, z + 1))
+                last = a
+        elif n <= len(script_lines) and (not q or norm(q.group(1)) != norm(script_lines[n - 1])):
             errs.append(f"{tag}: heading sentence doesn't match script line {n}")
         f = {m.group(1): m.group(2).strip() for m in re.finditer(r"^- ([A-Za-z]+):[ \t]*(.*)$", b, re.M)}
         for k in FIELDS:
@@ -75,6 +96,8 @@ def check(plan: str, script_lines: list[str], ids: set[str]) -> list[str]:
         if "✗" in t or "?" in t or any(not re.search(rf"{x}\s*✓", t) for x in TESTS):
             errs.append(f"{tag}: Tests must be all ✓ ({' · '.join(x + ' ✓' for x in TESTS)}); a ? or ✗ means redesign this block")
         hero_hits += bool(hero) and hero in b.lower()
+    if v2 and (miss := sorted(set(range(1, len(script_lines) + 1)) - covered)):
+        errs.append(f"script lines with no shot: {', '.join(f'L{m}' for m in miss)}")
     if hero and blocks and hero_hits < (len(blocks) + 1) // 2:
         errs.append(f"hero '{hero}' named in only {hero_hits}/{len(blocks)} blocks (need ≥ half): keep ONE hero object travelling")
     if moves.count("cut") > 2:
@@ -101,6 +124,14 @@ def selfcheck():
     e = " | ".join(check(bad, lines, ids))
     for s in ("unknown device 'sparkles'", "max 5", "S1: 'In' must be 'start'", "S2: Tests", "3 cold cuts", "named in only 1/3"):
         assert s in e, (s, e)
+    h2 = head.replace("- Look: l", "- Look: l\n- Mode: explainer\n- Arc: curious → sure")
+    b2 = lambda id_, ln, s_, d, mv: blk(s_, d, mv).replace("### S · ", f"### {id_} · {ln} · ")
+    v2 = h2 + b2("B1", "L1", "One", "object-twist", "start") + b2("B2", "L1", "two.", "split-whole", "zoom") + b2("B3", "L2-3", "Three four! Five.", "receipt", "travel")
+    assert check(v2, lines, ids) == [], check(v2, lines, ids)
+    e = " | ".join(check(head + b2("B1", "L1", "One two.", "receipt", "start") + b2("B2", "L3", "Six", "receipt", "zoom"), lines, ids))
+    for s in ("'- Mode:'", "B2: heading text", "no shot: L2"):
+        assert s in e, (s, e)
+    assert check(good.replace("Hero: duck", "Hero: none"), lines, ids) == []
     assert device_ids(), "catalog ids not found"
     print("selfcheck ok")
 

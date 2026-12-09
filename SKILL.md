@@ -1,86 +1,88 @@
 ---
 name: motion-graphics-master
-description: Use when someone gives a topic or a script and wants a motion-graphics video, explainer, story Short/Reel or promo (9:16 or 16:9), or asks for "motion graphic video", "animated explainer", "scene plan", "a visual for every sentence", or complains a video looks flat, boring, generic, AI-made, not smooth or not premium. Also when given raw talking-head footage to edit into a creator-style Reel (silence trim, retakes, captions, punch-ins) or a before/after "raw vs edited" showcase for an editing service.
+description: Use when someone gives a topic, a script, a voice-over or raw footage and wants a finished video - motion-graphics explainer, documentary or history story, product promo, story Short/Reel, talking-head or interview edit (9:16 or 16:9) - or asks for "motion graphic video", "animated explainer", "scene plan", "storyboard", "B-roll", "make it look like this reference", or complains a video looks flat, boring, generic, AI-made, not smooth or not premium. Also for a before/after "raw vs edited" showcase for an editing service, and for building a reusable style profile from reference videos.
+license: MIT
+compatibility: Agent Skills standard (Claude Code, Codex, Gemini CLI, Cursor…). Needs a shell, Node 18+ (Remotion 4), Python 3.10+, ffmpeg. Image input recommended for QA. No paid API required.
 ---
 
 # Motion graphics master
 
-The user gives a **topic or a script**. You deliver a premium, non-flat motion-graphics video in Remotion without
-asking them anything about motion design. **The visual plan is the product**: one hand-written, verified visual idea
-per sentence, all living in ONE world around ONE hero object, timed by the voice. Code comes last.
+The user gives a **topic, script, voice-over or raw footage**. You direct and deliver the video in Remotion without
+asking them editing, storyboard, sound or motion-design questions. **The storyboard is the product**: understand the
+whole story, cut it into shots by meaning, give every shot a verified visual idea, keep one coherent world, time it
+to the voice. Code comes last. Then test what was actually rendered: pictures AND sound.
 
-Channel/brand overlay: if the project has a channel file (voice, CTA, brand, "don't reuse" rules — e.g.
-`channels/<name>/STRATEGY.md` or a channel overlay skill), read it first; it wins over defaults here.
+Overlays: a channel/brand file (`channels/<name>/STRATEGY.md`, an overlay skill) or a `STYLE_PROFILE.md` wins over
+defaults here. Raw talking-head input → also read `references/creator-raw-motion-edit.md` (continuous by default).
 
-**Mode: creator raw → motion edit.** Input is raw talking-head footage, not a script → follow
-`references/creator-raw-motion-edit.md` (watch raw → `raw_review.py` best takes + silence cuts → `cut_list.py` →
-edit plan → build with `assets/kit/before-after.tsx`). Steps 6–9 below still apply.
+## Token discipline
+- Read a reference file only at the step that names it. Scripts do the mechanical work; don't hand-write it.
+- One `src/Film.tsx` world built from the kit (`assets/kit/mg.tsx`). Look at ONE contact sheet per QA pass.
+- Don't re-read files you just wrote. Never deliver a render the user didn't ask for: open Studio; a small QA
+  preview render for `mix_check.py` is fine.
 
-## Token discipline (ponytail for video)
-- Read a reference file only at the step that names it. Never read all of them up front.
-- Scripts do the mechanical work: scaffold, timing, plan check, stills + contact sheet. Don't hand-write what a script does.
-- One `src/Film.tsx` world built from the kit (`assets/kit/mg.tsx`). Don't rewrite primitives the kit has.
-- Look at ONE labelled contact sheet per QA pass, not single stills. After a fix, re-render only the frames you changed.
-- Don't re-read files you just wrote. Don't render the video unless the user explicitly asks; open Studio instead.
-- The critic is one cheap subagent (sonnet) with only the sheet, the plan and `references/premium.md`.
-
-## The loop (every step, in order; S = `<skill dir>`)
+## The loop (S = this skill's folder)
 
 | # | Step | Do | Gate |
 |---|---|---|---|
-| 1 | **Script** | Topic → `references/script.md` (facts with 2 sources, hook, ≤ 22 words per line). Script given → keep the words; split one sentence per line into `script.txt`. | every line has one job |
-| 2 | **Timing** | Real voice (user's TTS) → `vo.wav` + `words.json` (`{words:[{text,start,end}], lines:[…]}`); run `python S/scripts/voice_check.py vo.wav` (needs numpy, soundfile). No TTS → `python S/scripts/est_timing.py script.txt -o words.json` (placeholder, ~2.6 words/s). | voice_check 0 issues |
-| 3 | **Visual plan** | Read `references/visual-devices.md` + `references/plan-format.md`. Write `plan.md`: World/Hero/Look header, then one block per sentence: classify the sentence's meaning → pick a device → write the block by hand. | `python S/scripts/plan_check.py plan.md script.txt` = PASS |
-| 4 | **Self-verify on paper** | Score every block on the 5 tests below; any ✗ → redesign that block (not the whole plan), re-run plan_check. | all ✓ |
-| 5 | **Assets** | Only real, legal assets: official logos (Simple Icons), real screenshots, licensed photos; otherwise build the object in code. Never emoji, never fake UI or invented numbers. | each asset in the plan exists |
-| 6 | **Build** | `python S/scripts/new_project.py <dir> --words words.json [--audio vo.wav] [--node-modules <shared dir>] [--size 1080x1920]`; write `src/Film.tsx`, timing only from `L[i]`, `LE[i]`, `wf('word', n)`. Numbers: `references/premium.md`. | `npx tsc --noEmit` |
-| 7 | **Sound** | `references/sound.md`: 4–10 SFX on visual events only, quiet music optional. | volumes in range |
-| 8 | **Verify on screen** | `node qa-stills.mjs` (entry/mid/end of every sentence) → `python S/scripts/sheet.py <project>` → look at `out/sheet.jpg` against the plan → fix → re-render changed frames → critic subagent (`references/critic.md`) → fix its top 3. | checklist below all ✓ |
-| 9 | **Deliver** | Open Remotion Studio (`npx remotion studio`), give the link + what to check. The user renders. | Studio plays |
+| 0 | **Direct** | Read the whole input. `references/modes.md` → `Mode` + `Arc` (mood turns). Reference videos given or a profile exists → `references/style-profile.md`. | mode, arc, profile written in the plan header |
+| 1 | **Script** | Topic → `references/script.md` (facts with 2 sources, hook, ≤ 22 words per line). Script given → keep the words, one sentence per line in `script.txt`. | every line has one job |
+| 2 | **Timing** | Real voice → `vo.wav` + `words.json` (`{words:[{text,start,end}], lines:[…]}`), `python S/scripts/voice_check.py vo.wav`. No TTS yet → `python S/scripts/est_timing.py script.txt -o words.json` (placeholder). | voice_check 0 issues |
+| 3 | **Storyboard** | Read `references/visual-devices.md` + `references/plan-format.md`. Write `plan.md` as beat-led shots (`### B3 · L2 · "…"`, `### B4 · L3-4 · "…"`): split a line with two ideas, hold one picture over lines that share it, vary shot size, name holds. | `python S/scripts/plan_check.py plan.md script.txt` = PASS |
+| 4 | **Self-verify** | Score every shot on the 5 tests below; any ✗ → redesign that shot, not the plan. | all ✓ |
+| 5 | **Media** | Real, legal assets only; B-roll/photos/SFX/music via `python S/scripts/media.py search|get|add` (`references/media.md`). Otherwise build the object in code. No emoji, fake UI or invented numbers. | `python S/scripts/media.py check` = PASS |
+| 6 | **Build** | `python S/scripts/new_project.py <dir> --words words.json [--audio vo.wav] [--size 1080x1920]`; write `src/Film.tsx`; timing only from `L[i]`, `LE[i]`, `wf('word', n)`. Numbers: `references/premium.md`. | `npx tsc --noEmit` |
+| 7 | **Sound** | `references/sound.md`: music bed via kit `musicBed` (on by default, see modes), 4–10 SFX on visual events. | volumes in range |
+| 8 | **Verify** | Pictures: `node qa-stills.mjs` → `python S/scripts/sheet.py <dir>` → check `out/sheet.jpg` against the plan → fix. Sound: `npx remotion render src/index.ts Main out/preview.mp4 --scale 0.5 --crf 28` → `python S/scripts/mix_check.py out/preview.mp4 --words public/audio/words.json`. Then the creative critic + polish pass (`references/critic.md`). | checklist below all ✓ |
+| 9 | **Deliver** | Open Remotion Studio (`npx remotion studio`), give the link, what to check, and `python S/scripts/media.py credits` for the description. The user renders. | Studio plays |
 
-## Fast lane: run the slow parts in parallel (same quality, ~half the wall time)
-| Lane | What runs | Joins at |
-|---|---|---|
-| A, background | the voice (TTS + alignment is the slowest step: minutes) starts as soon as `script.txt` exists | step 8: copy `vo.wav` + `words.json` into `public/audio/`, re-run qa-stills |
-| B, you | plan → plan_check → `est_timing.py` → `new_project.py` → `Film.tsx` built on the estimated timing | — (timing is keyed to `L`/`LE`/`wf`, so the real voice drops in unchanged) |
-| C, one cheap subagent (sonnet) | SFX files, `publish.md`/captions, channel log rows; never `src/` | step 7 |
-| D, background subagent | the critic, while you open Studio | step 9 |
-Never split the plan or `Film.tsx` across workers: one hand keeps one world coherent. `qa-stills.mjs` renders 3 stills at once
-(`QA_JOBS`); a re-pass after a fix takes ~15 s, so check the full sheet every pass instead of guessing.
+Speed: start the voice (slowest step) in the background as soon as `script.txt` exists and build on `est_timing.py`
+times; the real `words.json` drops in unchanged because everything is keyed to `L`/`LE`/`wf`. A helper may fetch
+media or write captions in parallel, but ONE hand writes the plan and `Film.tsx`.
 
-## The 5 tests every sentence's visual must pass (step 4 and again on the sheet)
-1. **Mute test**: with the sound off, a stranger can say the sentence's point from the middle frame.
-2. **Show HOW, not THAT**: the picture shows the mechanism, change or comparison, not just a label or a logo.
-3. **One focal object**, big (50–80 % of the width), everything else quiet. Two or more focal points = redesign.
-4. **Chained**: it grows out of the previous frame (morph, camera travel, match, background flip). Max 2 cold cuts per video, only as a punch.
-5. **Not flat**: ≥ 3 depth layers (field → object with real shadow → words/foreground), a material (paper, glass, metal, light), a purposeful camera or object move, then a hold.
+## The 5 tests every shot must pass (step 4 and again on the sheet)
+1. **Mute test**: with the sound off, a stranger can say the shot's point from its middle frame.
+2. **Show HOW, not THAT**: the picture shows the mechanism, change, comparison or real evidence, not a label or logo.
+3. **One focal object**, big (50–80 % of the width), everything else quiet.
+4. **Chained**: it grows out of the previous frame (morph, camera travel, match, bg flip, speaker → thumbnail). Max 2 cold cuts per video, only as a punch.
+5. **Not flat**: ≥ 3 depth layers (field → object or footage with real shadow → words), a material, a purposeful move, then a hold. A deliberate `hold` on a face, photo or quote passes.
 
-## What the visual plan must avoid (seen in agents without this skill)
+## What the storyboard must avoid
 | Failure | Instead |
 |---|---|
-| 4–6 things in one sentence (date ticker + silhouette + map + chart + stamp) | one device per sub-beat, one focal object at a time |
-| Wipes/flashes/scatters between every scene, disconnected sets | one world + a hero object that travels; camera moves between places |
-| On-screen text repeating the voice ("BIGGEST TOY COMPANY") | 1–5 spoken words, blur-in on the word, one keyword restyled; the picture carries the rest |
-| Same move every scene ("slow push on each") | vary the device and the transition; nothing 3× in a row |
-| Decoration: dust, confetti, risers, chimes, "#1 badge", spring on everything | every move shows cause, change, place, amount or state; easing by purpose |
-| Times guessed ("0–3.5 s"), fonts that aren't installed, unverified facts | timing from `words.json`; kit fonts or loaded fonts only; facts with 2 sources |
+| exactly one visual per sentence, every shot the same length | shots by meaning: split, merge, hold; vary length and size |
+| 4–6 things in one shot | one device per sub-beat, one focal object at a time |
+| random wipes/flashes, disconnected sets | one world (or one per sequence) + transitions that carry meaning |
+| on-screen text repeating the voice | 1–5 spoken words, one keyword restyled; the picture carries the rest |
+| stock clip that shows the topic, not the beat | an action query, a better clip, or build it in code |
+| motion on everything, mood change every line | holds; mood turns only at the Arc's turns |
+| guessed times, uninstalled fonts, unverified facts, unclear licences | `words.json`, kit/loaded fonts, 2 sources, `media.py check` |
 
 ## QA checklist (step 8)
-- [ ] every sentence's middle frame shows its planned picture; the 5 tests pass on the sheet
-- [ ] hero object visible and continuous; ≤ 2 cold cuts; no transition or device 3× in a row
-- [ ] focal object fills 50–80 % width; nothing clipped/overlapping; text inside safe zone (9:16: y 240–1600, x 60–1020)
-- [ ] words appear when spoken (check 3 sentences); keyword restyled; fonts loaded, no fallback
+- [ ] every shot's middle frame shows its planned picture; the 5 tests pass on the sheet
+- [ ] hero/world continuous; ≤ 2 cold cuts; no device or transition 3× in a row
+- [ ] focal object 50–80 % width; nothing clipped/overlapping; text in the safe zone (9:16: y 240–1600, x 60–1020)
+- [ ] words appear when spoken (check 3 shots); keyword restyled; fonts loaded (no "font failed" in the console)
 - [ ] fast moves blurred, then hold ≥ 15 f; no linear easing except tickers/progress
-- [ ] SFX only on events, 0.15–0.35 volume; music ≤ 0.09; no two hits on one frame
-- [ ] critic's top 3 fixed; `npx tsc --noEmit` passes; Studio plays
+- [ ] `mix_check.py` PASS (−14 ± 2 LUFS, true peak ≤ −1 dBTP, voice ≥ 8 LU over the bed); SFX on events only
+- [ ] `media.py check` PASS; critic's top 3 fixed + polish pass; `npx tsc --noEmit` passes; Studio plays
+
+## When the agent can't do something
+| Missing | Do instead |
+|---|---|
+| image input | build the sheet anyway; tell the user the visual review was skipped and what to look at in Studio |
+| subagents | run the critic prompt yourself after the sheet, before re-reading the plan |
+| network / API key | local or user files (`media.py add`), or build the picture in code; say which shots changed |
+| TTS / voice | `est_timing.py`; tell the user the timing is a placeholder |
+| Chrome for Remotion | `npx remotion browser ensure`; if that fails, report the exact error, don't fake QA |
 
 ## Files
-- `references/script.md`: topic → script, facts, hook, CTA. `references/visual-devices.md`: meaning → device catalog (the idea bank).
-- `references/plan-format.md`: plan.md template + a real worked example. `references/premium.md`: anti-flat numbers, easing, depth, scale.
-- `references/sound.md`: voice gate, SFX, music. `references/critic.md`: the critic subagent prompt.
-- `assets/kit/mg.tsx` (EASE, ramp, keys, camAt, Camera with motion blur, Parallax, material(), Shadow, LightSweep, BlurWords, InlineSlot, morphBox, Counter, Ring, Field, Grain, Vignette), `assets/kit/fonts.ts`, `assets/fonts/`, `assets/template/`.
-- `scripts/`: `new_project.py`, `est_timing.py`, `plan_check.py`, `sheet.py`, `voice_check.py`, `splice_line.py` (swap one re-voiced line).
-  Python 3.10+; `sheet.py` needs Pillow, `voice_check.py`/`splice_line.py` need numpy + soundfile (`uv run --with pillow --with numpy --with soundfile python …` works without installing). Every script has `--selfcheck` except sheet/voice_check/splice_line.
-- `references/creator-raw-motion-edit.md`: raw footage → edited Reel / before-after showcase (measured style numbers, treatment menu, layout).
-- `assets/kit/before-after.tsx` (CutVideo, CutAudio, Card, Pill, SourceTimecode, DuoCaption, FocusBrackets, flashPunch); fonts add Bebas Neue (DISPLAY) + Instrument Serif italic (SERIF).
-- `scripts/raw_review.py` (raw clip → retakes/best take, silence cuts by ear, review.md + cuts.txt), `scripts/cut_list.py` (cuts.txt → edit-time words.json + cuts.json).
+- `references/`: `modes.md` (mode + mood routing), `script.md`, `plan-format.md` (V2 shots + V1), `visual-devices.md`
+  (meaning → device; footage devices), `premium.md`, `sound.md`, `media.md` (B-roll, SFX, music, rights),
+  `style-profile.md` (learn a look from references), `critic.md`, `creator-raw-motion-edit.md` (raw footage, before/after).
+- `assets/kit/mg.tsx` (EASE, ramp, keys, camAt, Camera, Parallax, material, Shadow, LightSweep, BlurWords, InlineSlot,
+  morphBox, Counter, Ring, Field, Grain, Vignette, musicBed), `assets/kit/before-after.tsx`, `assets/kit/fonts.ts`, `assets/fonts/`, `assets/template/`.
+- `scripts/`: `new_project.py`, `est_timing.py`, `plan_check.py`, `sheet.py`, `voice_check.py`, `splice_line.py`,
+  `media.py`, `mix_check.py`, `ref_study.py`, `raw_review.py`, `cut_list.py`. Python 3.10+ and ffmpeg; extras:
+  `sheet.py` Pillow; `voice_check`/`splice_line` numpy + soundfile; `ref_study` numpy + Pillow; `raw_review`
+  faster-whisper + numpy (`uv run --with … python …` works without installing). Most have `--selfcheck`.

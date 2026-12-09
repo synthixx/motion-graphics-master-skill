@@ -9,7 +9,7 @@ if (typeof document !== 'undefined') {
     new FontFace('Bebas Neue', `url(${staticFile('fonts/BebasNeue-Regular.ttf')})`).load(),
     new FontFace('Instrument Serif', `url(${staticFile('fonts/InstrumentSerif-Italic.ttf')})`, { style: 'italic' }).load(),
     new FontFace('JetBrains Mono', `url(${staticFile('fonts/JetBrainsMono-700.woff2')})`, { weight: '400 700' }).load(),
-  ]).then((fs) => { fs.forEach((x) => document.fonts.add(x)); continueRender(h); }).catch(() => continueRender(h));
+  ]).then((fs) => { fs.forEach((x) => document.fonts.add(x)); continueRender(h); }).catch((e) => { console.error('font failed, fallback in use:', e); continueRender(h); });
 }
 export const SANS = 'Inter, sans-serif';
 export const MONO = '"JetBrains Mono", monospace';

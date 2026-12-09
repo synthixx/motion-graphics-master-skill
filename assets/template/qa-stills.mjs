@@ -11,6 +11,7 @@ const chromiumOptions = { gl: 'angle' };
 const browser = await openBrowser('chrome', { chromiumOptions });
 const composition = await selectComposition({ serveUrl, id: process.env.COMP ?? 'Main', inputProps: {}, puppeteerInstance: browser });
 const frames = process.argv.length > 2 ? process.argv.slice(2).map(Number) : composition.props.qa;
+if (!frames?.length) throw new Error(`no frames: pass them (node qa-stills.mjs 10 200) or give composition ${composition.id} a qa prop`);
 fs.mkdirSync('out/qa', { recursive: true });
 if (process.argv.length <= 2) for (const x of fs.readdirSync('out/qa')) fs.rmSync('out/qa/' + x); // full pass = fresh sheet; single frames overwrite in place
 const queue = [...frames];
@@ -22,4 +23,4 @@ const worker = async () => {
 };
 await Promise.all(Array.from({ length: Number(process.env.QA_JOBS ?? 3) }, worker));
 await browser.close({ silent: true });
-console.log(`TOTAL ${composition.durationInFrames} frames = ${(composition.durationInFrames / 30).toFixed(1)} s · ${frames.length} stills in ${((Date.now() - t0) / 1000).toFixed(0)} s`);
+console.log(`TOTAL ${composition.durationInFrames} frames = ${(composition.durationInFrames / composition.fps).toFixed(1)} s · ${frames.length} stills in ${((Date.now() - t0) / 1000).toFixed(0)} s`);

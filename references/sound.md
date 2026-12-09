@@ -11,8 +11,11 @@
   shifts all later times. Re-run voice_check.
 - No TTS available: `scripts/est_timing.py` makes a placeholder `words.json`; say so to the user, and re-time when the voice exists.
 
-## 2. Music (optional)
+## 2. Music (on by default for most modes: `modes.md`)
 Quiet: −24 to −26 dB under the voice (Remotion `volume` ≈ 0.06–0.09). Pro motion videos are music-led; most cuts get NO effect.
+Use the kit's `musicBed(f, words, FPS, TOTAL)` as the volume: low under speech, up in pauses, fades. Where to get a
+legal track, and how to record it: `media.md`. Check the real mix on a preview render with `scripts/mix_check.py`
+(13 of 13 studied reference reels sit at −14 to −17.5 LUFS; 12 at −14 ± 0.4).
 
 ## 3. SFX: 4–10 per Short, only on visual events that matter
 | Visual event | Sound | Place |
@@ -30,5 +33,6 @@ Volume 0.15–0.35. If a whoosh is consciously noticed, it's too loud.
 - **earshot** (if installed): `earshot make "<what you hear>" -o sfx/x.wav`; if the reply names the wrong kind
   (marimba, synth), use a named design: `--sound tick/soft`, `thump/soft`, `stamp/press`, `page/turn`, `paper/card`,
   `rise/breath --dur 0.9`, `whoosh/sweep`.
-- Freesound CC0 (credit file), the project's own SFX library, or `video-shotcraft`'s `sfx-source.py` if present.
+- `python <skill>/scripts/media.py search openverse audio "<physical event>"` (mostly Freesound CC0, licence recorded),
+  the project's own SFX library, or `video-shotcraft`'s `sfx-source.py` if present. Every file goes in media.json.
 - Put files in `public/sfx/`; in code: `<Sequence from={frame}><Audio src={staticFile('sfx/x.wav')} volume={0.25}/></Sequence>`.

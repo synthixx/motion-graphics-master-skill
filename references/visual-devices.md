@@ -73,6 +73,16 @@ Kit names in **bold** are in `assets/kit/mg.tsx`.
 | `word-slot` | a short phrase with one key noun | words blur in, an icon slot opens between them | **BlurWords** + **InlineSlot** |
 | `cta-reward` | comment/subscribe/link line | keyword big + a preview of the reward (checklist, file, card) + avatar | calm, hold ≥ 1 s at the end |
 
+## Real footage (documentary, talking head, product; files must be in media.json)
+| id | Fits | Picture | Build |
+|---|---|---|---|
+| `footage` | the beat is a real event, place or object you can show | a legal clip/photo that shows THIS beat, framed as a card/page/phone or graded into the world | `OffthreadVideo` `trimBefore`, card + shadow |
+| `archive-pan` | a real old photo, document, scan | the still lies in the world; the camera pushes to the detail the voice names | **Camera** 1 → 1.3 over the whole line, hold |
+| `speaker-punch` | emphasis in talking-head footage | the speaker, continuous; zoom in on the stressed word, back out at the line end; flash punch once per video | `flashPunch` / zoom 1.0 → 1.35 in 4–6 f |
+| `caption-in-frame` | the spoken words matter (talking head, quotes) | two-tier caption INSIDE the video frame at chest height: small setup + big punch word in the accent | `DuoCaption`, words pop on their frame, hard out |
+| `speaker-pip` | a cutaway while the voice continues | speaker shrinks to a thumbnail; the cutaway (chips, ring, phone, map) fills the frame | box morph 9 f, back at the next turn |
+| `hold` | a face, a real quote, the last line | nothing moves; the picture earns the time | `Motion: hold — N f` |
+
 ## Choosing well
 - Prefer devices that keep the **same hero object** (the slice in the pie → in the contract → in the receipt).
 - Long sentence = 2–3 sub-beats, each its own device, chained.

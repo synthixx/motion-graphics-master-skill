@@ -8,7 +8,17 @@ strips, scene-cut detection, loudness and onset analysis); numbers are medians, 
 `S` = this skill's folder (`motion-graphics-master`). One project folder per video; the Reel and its before/after
 showcase are two compositions in the SAME Remotion project on the same `edit/` cut list.
 
-## The editor's order (never skip a step)
+## Default: keep the raw continuous, edit ON it (user correction, 2026-12-08)
+A showcase / creator edit of a clip that is already a good take is **not trimmed**: the speaker plays continuously
+(same `trimBefore` in both cards, lips in sync) and the edit is everything on top: zoom in/out on emphasis
+(`speaker-punch`), captions INSIDE the video frame (`caption-in-frame`, never a headline band above the cards),
+cutaways with the speaker as a thumbnail (`speaker-pip`), chips/rings/phones as motion graphics, SFX, music bed.
+Run steps 2–4 (paper edit, silence and retake cuts) only when the raw really has retakes, false starts or long
+dead air, or the user asks for a cut-down. Choose one continuous 12–40 s stretch with a clear start and end instead.
+Proven recipe: pick ONE reference reel, measure it (`ref_study.py` + full frames), and rebuild its layout, beat
+timing and motion on the raw (see `style-profile.md` → "Learn by recreating"); a mismatch list is the fastest teacher.
+
+## The editor's order (cut-down mode: retakes / dead air / user asked for a shorter edit)
 | # | Step | Do | Gate |
 |---|---|---|---|
 | 1 | **Watch the raw first** | 1 frame / 10 s contact sheet (`ffmpeg -vf "fps=1/10,scale=240:-1,tile=8x5"`) + listen to the transcript. Note: framing, light, slates, where the good answers are. | you can say what the clip is about and where the best 15–40 s are |

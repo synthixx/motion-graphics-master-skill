@@ -163,3 +163,14 @@ export const Grain: React.FC<{ opacity?: number }> = ({ opacity = 0.06 }) => {
 export const Vignette: React.FC<{ strength?: number }> = ({ strength = 0.35 }) => (
   <AbsoluteFill style={{ pointerEvents: 'none', background: `radial-gradient(ellipse 85% 75% at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,${strength}) 100%)` }} />
 );
+
+/* ---------- music bed: quiet under speech, breathes up in pauses, fades at both ends ----------
+   <Audio src={staticFile('music/bed.mp3')} volume={(f) => musicBed(f, words, FPS, TOTAL)} />   (words from timeline.ts) */
+export const musicBed = (f: number, words: { start: number; end: number }[], fps: number, total: number,
+  { under = 0.07, pause = 0.13, fade = 20, gap = 0.6 } = {}) => {
+  const t = f / fps;
+  // in a pause = no word within `gap`/2 s; ramps over ~0.3 s so the bed never pumps
+  const near = words.reduce((m, w) => Math.min(m, t < w.start ? w.start - t : t > w.end ? t - w.end : 0), 9);
+  const v = mix(under, pause, interpolate(near, [gap / 2, gap / 2 + 0.3], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }));
+  return v * interpolate(f, [0, fade, total - fade, total], [0, 1, 1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+};
