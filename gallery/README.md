@@ -7,7 +7,9 @@
   - Studio: `npx remotion studio gallery/lab/index.ts --public-dir assets`
   - Previews: `node gallery/lab/previews.mjs all 0.4` → `gallery/previews/<comp>.mp4|.jpg` (≈ 25 min for all on a GTX 970)
 
-Previews are not committed (they would bloat every clone). To publish: upload `gallery/previews/*` as assets of a
-GitHub release (`gh release upload v3.0.0 gallery/previews/*`) and serve the page from GitHub Pages; open it with
-`index.html?media=https://github.com/<owner>/<repo>/releases/download/v3.0.0/`. Locally: `python -m http.server`
-in `gallery/` and open `http://localhost:8000`.
+Previews are not committed (they would bloat every clone). They are published as assets of the
+[v3.0.0 release](https://github.com/synthixx/motion-graphics-master-skill/releases/tag/v3.0.0) (120 files: an mp4 + a
+jpg poster per move and aspect). To see the gallery with them: run `python -m http.server 8000` in `gallery/` and open
+`http://localhost:8000/?media=https://github.com/synthixx/motion-graphics-master-skill/releases/download/v3.0.0/`
+(or render them locally with `previews.mjs` and open `http://localhost:8000` without `?media`).
+New release: `gh release upload <tag> gallery/previews/*`.
