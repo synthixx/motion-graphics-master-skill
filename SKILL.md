@@ -28,12 +28,12 @@ defaults here. Raw talking-head input → also read `references/creator-raw-moti
 | 0 | **Direct** | Read the whole input. `references/modes.md` → `Mode` + `Arc` (mood turns). Reference videos given or a profile exists → `references/style-profile.md`. | mode, arc, profile written in the plan header |
 | 1 | **Script** | Topic → `references/script.md` (facts with 2 sources, hook, ≤ 22 words per line). Script given → keep the words, one sentence per line in `script.txt`. | every line has one job |
 | 2 | **Timing** | Real voice → `vo.wav` + `words.json` (`{words:[{text,start,end}], lines:[…]}`), `python S/scripts/voice_check.py vo.wav`. No TTS yet → `python S/scripts/est_timing.py script.txt -o words.json` (placeholder). | voice_check 0 issues |
-| 3 | **Storyboard** | Read `references/visual-devices.md` + `references/plan-format.md`. Write `plan.md` as beat-led shots (`### B3 · L2 · "…"`, `### B4 · L3-4 · "…"`): split a line with two ideas, hold one picture over lines that share it, vary shot size, name holds. | `python S/scripts/plan_check.py plan.md script.txt` = PASS |
+| 3 | **Storyboard** | Read `references/visual-devices.md` + `references/plan-format.md` + `references/moves.md` (30 ready, aspect-aware heavy moves: 3D camera tours, crash zoom, particles, data, kinetic type; prefer one when its meaning fits; promos and music-led films can be a chain of moves, but a voice-led documentary stays ONE world with a travelling camera and uses moves as sub-beats inside it: measured, the chain moved less) + `references/taste.md` (anti-AI look). Write `plan.md` with a `Brief` as beat-led shots (`### B3 · L2 · "…"`, `### B4 · L3-4 · "…"`): split a line with two ideas, hold one picture over lines that share it, vary shot size, name holds. | `python S/scripts/plan_check.py plan.md script.txt` = PASS |
 | 4 | **Self-verify** | Score every shot on the 5 tests below; any ✗ → redesign that shot, not the plan. | all ✓ |
 | 5 | **Media** | Real, legal assets only; B-roll/photos/SFX/music via `python S/scripts/media.py search|get|add` (`references/media.md`). Otherwise build the object in code. No emoji, fake UI or invented numbers. | `python S/scripts/media.py check` = PASS |
-| 6 | **Build** | `python S/scripts/new_project.py <dir> --words words.json [--audio vo.wav] [--size 1080x1920]`; write `src/Film.tsx`; timing only from `L[i]`, `LE[i]`, `wf('word', n)`. Numbers: `references/premium.md`. | `npx tsc --noEmit` |
+| 6 | **Build** | `python S/scripts/new_project.py <dir> --words words.json [--audio vo.wav] [--size 1080x1920]` (music-led: `--music m.mp3 --beats beats.json`, see `modes.md`); write `src/Film.tsx` from kit + `src/moves/*`; timing only from `L[i]`, `LE[i]`, `wf('word', n)`, `beatF(n)`. `src/Main.tsx` keeps a slow ambient camera drift on the whole film (holds never go dead); switch it off only for pixel-still UI demos. Numbers: `references/premium.md`. | `npx tsc --noEmit` |
 | 7 | **Sound** | `references/sound.md`: music bed via kit `musicBed` (on by default, see modes), 4–10 SFX on visual events. | volumes in range |
-| 8 | **Verify** | Pictures: `node qa-stills.mjs` → `python S/scripts/sheet.py <dir>` → check `out/sheet.jpg` against the plan → fix. Sound: `npx remotion render src/index.ts Main out/preview.mp4 --scale 0.5 --crf 28` → `python S/scripts/mix_check.py out/preview.mp4 --words public/audio/words.json`. Then the creative critic + polish pass (`references/critic.md`). | checklist below all ✓ |
+| 8 | **Verify** | Pictures: `node qa-stills.mjs` → `python S/scripts/sheet.py <dir>` → check `out/sheet.jpg` against the plan → fix. Sound: `npx remotion render src/index.ts Main out/preview.mp4 --scale 0.5 --crf 28` → `python S/scripts/mix_check.py out/preview.mp4 --words public/audio/words.json` → `python S/scripts/motion_check.py out/preview.mp4` (motion median ≥ 0.2, no dead air > 2 s). Then the creative critic + polish pass (`references/critic.md`). | checklist below all ✓ |
 | 9 | **Deliver** | Open Remotion Studio (`npx remotion studio`), give the link, what to check, and `python S/scripts/media.py credits` for the description. The user renders. | Studio plays |
 
 Speed: start the voice (slowest step) in the background as soon as `script.txt` exists and build on `est_timing.py`
@@ -57,6 +57,8 @@ media or write captions in parallel, but ONE hand writes the plan and `Film.tsx`
 | stock clip that shows the topic, not the beat | an action query, a better clip, or build it in code |
 | motion on everything, mood change every line | holds; mood turns only at the Arc's turns |
 | guessed times, uninstalled fonts, unverified facts, unclear licences | `words.json`, kit/loaded fonts, 2 sources, `media.py check` |
+| the "AI look": blue-cyan / purple-pink gradients, glow on everything, colourful smoke | grounded palette, quiet ground, glow only on light sources (`taste.md`) |
+| flat slides: small centred text on an empty frame (motion median < 0.2) | a library move: camera travel in 3D, crash zoom, particles, data that draws itself |
 
 ## QA checklist (step 8)
 - [ ] every shot's middle frame shows its planned picture; the 5 tests pass on the sheet
@@ -65,6 +67,7 @@ media or write captions in parallel, but ONE hand writes the plan and `Film.tsx`
 - [ ] words appear when spoken (check 3 shots); keyword restyled; fonts loaded (no "font failed" in the console)
 - [ ] fast moves blurred, then hold ≥ 15 f; no linear easing except tickers/progress
 - [ ] `mix_check.py` PASS (−14 ± 2 LUFS, true peak ≤ −1 dBTP, voice ≥ 8 LU over the bed); SFX on events only
+- [ ] `motion_check.py` PASS; greyscale middle frame still reads (`taste.md`)
 - [ ] `media.py check` PASS; critic's top 3 fixed + polish pass; `npx tsc --noEmit` passes; Studio plays
 
 ## When the agent can't do something
@@ -77,12 +80,15 @@ media or write captions in parallel, but ONE hand writes the plan and `Film.tsx`
 | Chrome for Remotion | `npx remotion browser ensure`; if that fails, report the exact error, don't fake QA |
 
 ## Files
-- `references/`: `modes.md` (mode + mood routing), `script.md`, `plan-format.md` (V2 shots + V1), `visual-devices.md`
+- `references/`: `moves.md` (generated move catalog), `taste.md` (anti-AI look), `modes.md` (mode + mood routing, music-led), `script.md`, `plan-format.md` (V2 shots + V1), `visual-devices.md`
   (meaning → device; footage devices), `premium.md`, `sound.md`, `media.md` (B-roll, SFX, music, rights),
   `style-profile.md` (learn a look from references), `critic.md`, `creator-raw-motion-edit.md` (raw footage, before/after).
 - `assets/kit/mg.tsx` (EASE, ramp, keys, camAt, Camera, Parallax, material, Shadow, LightSweep, BlurWords, InlineSlot,
-  morphBox, Counter, Ring, Field, Grain, Vignette, musicBed), `assets/kit/before-after.tsx`, `assets/kit/fonts.ts`, `assets/fonts/`, `assets/template/`.
+  morphBox, Counter, Ring, Field, Grain, Vignette, musicBed), `look.ts` (LOOKS, useLayout: 9:16/16:9 safe zones + type scale),
+  `fx.tsx` (ShaderField, Swarm particles, DrawPath, morphPath, InkReveal, FastBlur, fitFont), `stage3d.tsx` (3D camera = pose⁻¹),
+  `kinetic.tsx` (Kinetic, WordSwap), `moves/` (30 moves), `before-after.tsx`, `fonts.ts` (`useFonts()`), `assets/fonts/`, `assets/template/`.
+- `gallery/lab`: every move as `<id>-v` / `<id>-h`; `node gallery/lab/stills.mjs <ids> auto:4` → contact sheets. `gallery/index.html`: browse the moves.
 - `scripts/`: `new_project.py`, `est_timing.py`, `plan_check.py`, `sheet.py`, `voice_check.py`, `splice_line.py`,
-  `media.py`, `mix_check.py`, `ref_study.py`, `raw_review.py`, `cut_list.py`. Python 3.10+ and ffmpeg; extras:
+  `media.py`, `mix_check.py`, `motion_check.py`, `beats.py`, `moves_catalog.py`, `ref_study.py`, `raw_review.py`, `cut_list.py`. Python 3.10+ and ffmpeg; extras:
   `sheet.py` Pillow; `voice_check`/`splice_line` numpy + soundfile; `ref_study` numpy + Pillow; `raw_review`
   faster-whisper + numpy (`uv run --with … python …` works without installing). Most have `--selfcheck`.

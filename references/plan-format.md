@@ -5,14 +5,16 @@
 
 ## World
 - World: ONE place every scene lives in (a desk seen from above, a city at night, one long UI canvas, a museum wall…)
-- Hero: <short name> — ONE object that travels through the whole video and carries the meaning (name it in most blocks)
+- Hero: <1–3 word name> — ONE object that travels through the whole video and carries the meaning (name it in most blocks)
 - Look: background colours (dark ↔ light rhythm), ONE accent (only on the hero/keyword), materials
 - Type: fonts that exist in the project (kit: Inter 700/400, JetBrains Mono); numbers in mono
 - Sound: 1 line (texture of SFX, music yes/no)
+- Brief: (V3) 2–3 sentences a director would say: the feeling, the energy curve (e.g. calm → build → peak → rest),
+  the look with real hues (start from a `LOOKS` preset, change hues; `references/taste.md`), one thing the film must NOT look like
 
 ### S1 · "<sentence 1 exactly as in script.txt>"
 - Gets: after this line the viewer knows ___
-- Device: <id from visual-devices.md> (+ <id> for a sub-beat)
+- Device: <id from visual-devices.md or a move id from moves.md> (+ <id> for a sub-beat)
 - Picture: concrete frame description; sub-beats with their spoken word ("on 'ten percent' the slice lifts out")
 - Focal: the one object + its size (e.g. pie 65 % width)
 - Motion: what moves, how many frames, which easing; the hold
@@ -25,6 +27,8 @@
 ```
 
 Syntax: several devices joined by ` + `, depth layers by ` / `, word beats by ` → `. Quotes inside the sentence are fine.
+**Every field is required** in every block (plan_check fails on a missing one), `SFX` too: write `none` if a
+sentence has no sound yet. `In` must be one of the listed words. Save plan.md as **UTF-8** (Windows Python: `open(p, 'w', encoding='utf-8')`).
 **Honest tests**: a test you'd score below ~80 % is `?`, not ✓. `?` fails the check, so redesign that block (better device, fewer things).
 Long line = 2–4 sub-beats in ONE block, one focal object per sub-beat; more than 4 means the picture is crowded.
 Size while planning: focal 50–80 % of the width (9:16 usable 960 px; wide rows wrap or stack); words in that beat's free zone inside y 240–1600.
