@@ -5,6 +5,7 @@ usage (run from the project dir, or pass -p <project>):
   python media.py search openverse audio "paper slide"       # no key; SFX (mostly Freesound CC0 previews)
   python media.py search nasa video "osiris-rex sample"       # no key; NASA public domain (read the description)
   python media.py search pexels video "typing on laptop"      # needs PEXELS_API_KEY (free); also: pexels photo
+  python media.py look                                        # numbered thumbnail sheet of the last search → media/candidates.jpg
   python media.py get 2                                       # download candidate #2 of the last search → public/<kind>/
   python media.py add public/video/me.mp4 --license own --source "recorded by the user"   # your own / client files
   python media.py check      # every media file in public/ has a manifest entry with a usable licence → exit 0
@@ -43,7 +44,7 @@ def search(provider, kind, query, n):
                  {"q": query, "page_size": n, "license_type": "commercial,modification"})
         return [dict(id=f"openverse-{r['id']}", kind=kind, title=r["title"], url=r["url"], page=r["foreign_landing_url"],
                      creator=r.get("creator") or "", license=f"{r['license']}".lower(), license_url=r.get("license_url", ""),
-                     credit=r.get("attribution") or "", info=f"{r.get('provider')} {round((r.get('duration') or 0) / 1000, 1) or ''}s" if kind == 'audio' else str(r.get('provider')),
+                     credit=r.get("attribution") or "", thumb=r.get("thumbnail") or "", info=f"{r.get('provider')} {round((r.get('duration') or 0) / 1000, 1) or ''}s" if kind == 'audio' else str(r.get('provider')),
                      provider="Openverse") for r in d["results"]]
     if provider == "nasa":
         assert kind in ("image", "video"), "nasa: image | video"
@@ -53,6 +54,7 @@ def search(provider, kind, query, n):
             m = it["data"][0]
             desc = m.get("description", "")
             out.append(dict(id=f"nasa-{m['nasa_id']}", kind=kind, title=m.get("title", ""), url="", nasa_id=m["nasa_id"],
+                            thumb=next((l["href"] for l in it.get("links", []) if l.get("render") == "image"), ""), desc=desc[:300],
                             page=f"https://images.nasa.gov/details/{m['nasa_id']}", creator=m.get("center", "NASA"),
                             license="pdm", license_url="https://www.nasa.gov/nasa-brand-center/images-and-media/",
                             credit=f"{m.get('title', '')}: NASA", info=m.get("date_created", "")[:10],
@@ -69,23 +71,24 @@ def search(provider, kind, query, n):
                 f = min((f for f in v["video_files"] if (f.get("height") or 0) >= 1080) or v["video_files"], key=lambda f: f.get("height") or 9e9)
                 out.append(dict(id=f"pexels-{v['id']}", kind="video", title=v["url"].rstrip("/").split("/")[-1], url=f["link"], page=v["url"],
                                 creator=v["user"]["name"], license="pexels", license_url="https://www.pexels.com/license/",
-                                credit=f"Video by {v['user']['name']} on Pexels", info=f"{v['duration']}s {f.get('width')}x{f.get('height')}", provider="Pexels"))
+                                credit=f"Video by {v['user']['name']} on Pexels", thumb=v.get("image", ""), info=f"{v['duration']}s {f.get('width')}x{f.get('height')}", provider="Pexels"))
             return out
         d = _get("https://api.pexels.com/v1/search", {"query": query, "per_page": n}, {"Authorization": key})
         return [dict(id=f"pexels-{p['id']}", kind="image", title=p.get("alt") or str(p["id"]), url=p["src"]["original"], page=p["url"],
                      creator=p["photographer"], license="pexels", license_url="https://www.pexels.com/license/",
-                     credit=f"Photo by {p['photographer']} on Pexels", info=f"{p['width']}x{p['height']}", provider="Pexels") for p in d["photos"]]
+                     credit=f"Photo by {p['photographer']} on Pexels", thumb=p["src"]["medium"], info=f"{p['width']}x{p['height']}", provider="Pexels") for p in d["photos"]]
     sys.exit(f"unknown provider {provider}: openverse | nasa | pexels")
+
+
+def pick_file(hrefs, kind):
+    """best NASA asset file: large/medium before orig (orig videos can be GBs)."""
+    pref = ("~large.mp4", "~medium.mp4", "~orig.mp4", ".mp4") if kind == "video" else ("~large.jpg", "~orig.jpg", ".jpg", ".png")
+    return next((h.replace("http://", "https://").replace(" ", "%20") for p in pref for h in hrefs if h.endswith(p)), None)
 
 
 def nasa_file(nasa_id, kind):
     hrefs = [i["href"] for i in _get(f"https://images-api.nasa.gov/asset/{urllib.parse.quote(nasa_id)}")["collection"]["items"]]
-    pref = ("~orig.mp4", "~large.mp4", "~medium.mp4", ".mp4") if kind == "video" else ("~large.jpg", "~orig.jpg", ".jpg", ".png")
-    for p in pref:
-        for h in hrefs:
-            if h.endswith(p):
-                return h.replace("http://", "https://").replace(" ", "%20")
-    sys.exit(f"no {kind} file in NASA asset {nasa_id}")
+    return pick_file(hrefs, kind) or sys.exit(f"no {kind} file in NASA asset {nasa_id}")
 
 
 def load(p: Path):
@@ -149,6 +152,8 @@ def credits(proj: Path):
 
 def selfcheck():
     assert rights("cc0")["commercial"] and rights("by-sa")["attribution"] and not rights("by-nc")["commercial"]
+    h = ["http://x/a~orig.jpg", "http://x/a~large.jpg", "http://x/a~orig.mp4", "http://x/a~medium.mp4"]
+    assert pick_file(h, "image") == "https://x/a~large.jpg" and pick_file(h, "video") == "https://x/a~medium.mp4"
     assert not rights("by-nd")["modify"] and not rights("mystery")["known"] and rights("own")["commercial"]
     with tempfile.TemporaryDirectory() as t:
         p = Path(t)
@@ -172,12 +177,14 @@ if __name__ == "__main__":
     if "--selfcheck" in sys.argv:
         selfcheck(); sys.exit()
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["search", "get", "add", "check", "credits"])
+    ap.add_argument("cmd", choices=["search", "look", "get", "add", "check", "credits"])
     ap.add_argument("args", nargs="*")
     ap.add_argument("-p", "--project", default=".")
     ap.add_argument("-n", type=int, default=8)
     ap.add_argument("--license"); ap.add_argument("--source", default=""); ap.add_argument("--credit", default="")
+    ap.add_argument("--dir", help="public/ sub-folder for get (default img | video | sfx; use music for tracks)")
     ap.add_argument("--as", dest="name", help="file name for get (default: the candidate id)")
+    ap.add_argument("--max-mb", type=int, default=300, help="refuse bigger downloads (NASA originals can be GBs)")
     ap.add_argument("--allow-nc", action="store_true", help="non-commercial project: accept NC licences")
     a = ap.parse_args()
     proj = Path(a.project)
@@ -187,17 +194,45 @@ if __name__ == "__main__":
         save(proj / "media/candidates.json", c)
         for i, x in enumerate(c):
             print(f"{i:2d}  {x['license']:6s} {x['info'][:22]:22s} {x['title'][:50]:50s} {x['page']}")
+            if x.get("desc"):
+                print(f"      {x['desc'][:150]}")
         print(f"{len(c)} candidates → media/candidates.json. Look at them (page link) before `get`: relevance first, then quality.")
+    elif a.cmd == "look":  # needs Pillow; audio has no thumbnail (listen to the page instead)
+        from io import BytesIO
+        from PIL import Image, ImageDraw
+        c = load(proj / "media/candidates.json")
+        W, H, cols = 320, 200, 4
+        sheet = Image.new("RGB", (W * cols, (H + 24) * ((len(c) + cols - 1) // cols)), "#202020")
+        d = ImageDraw.Draw(sheet)
+        for i, x in enumerate(c):
+            X, Y = (i % cols) * W, (i // cols) * (H + 24)
+            try:
+                with urllib.request.urlopen(urllib.request.Request(x["thumb"].replace(" ", "%20"), headers=UA), timeout=30) as r:
+                    im = Image.open(BytesIO(r.read())).convert("RGB")
+                im.thumbnail((W - 4, H)); sheet.paste(im, (X + 2, Y + 24))
+            except Exception as e:  # noqa: BLE001  (a missing thumbnail must not stop the sheet)
+                d.text((X + 6, Y + 60), f"no thumbnail: {type(e).__name__}", fill="#ff8080")
+            d.text((X + 6, Y + 6), f"#{i} {x['title'][:34]}", fill="#ffd060")
+        sheet.save(proj / "media/candidates.jpg", quality=85)
+        print(proj / "media/candidates.jpg")
     elif a.cmd == "get":
         x = load(proj / "media/candidates.json")[int(a.args[0])]
         url = x["url"] or nasa_file(x["nasa_id"], x["kind"])
         ext = Path(urllib.parse.urlparse(url).path).suffix.lower() or ".bin"
-        sub = {"image": "img", "video": "video", "audio": "sfx"}[x["kind"]]
+        sub = a.dir or {"image": "img", "video": "video", "audio": "sfx"}[x["kind"]]
         dst = proj / "public" / sub / f"{a.name or re.sub(r'[^A-Za-z0-9_-]+', '-', x['id'])[:60]}{ext}"
         dst.parent.mkdir(parents=True, exist_ok=True)
-        with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=120) as r, open(dst, "wb") as f:
-            while chunk := r.read(1 << 20):
-                f.write(chunk)
+        part = dst.with_name(dst.name + ".part")  # a killed download never looks like a finished file
+        with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=120) as r:
+            size = int(r.headers.get("Content-Length") or 0)
+            if size > a.max_mb * 2**20:
+                sys.exit(f"{size / 2**20:.0f} MB > --max-mb {a.max_mb}: pick another candidate or raise --max-mb")
+            with open(part, "wb") as f:
+                while chunk := r.read(1 << 20):
+                    f.write(chunk)
+                    if f.tell() > a.max_mb * 2**20:
+                        f.close(); part.unlink(); sys.exit(f"over --max-mb {a.max_mb} while downloading: stopped, nothing kept")
+        part.replace(dst)
         add_entry(proj, dst, {**x, "url": url})
         print(f"{dst} ({dst.stat().st_size // 1024} KB) + media.json entry [{x['license']}]")
     elif a.cmd == "add":

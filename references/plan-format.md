@@ -33,6 +33,37 @@ Rules plan_check enforces: one block per script line in order, every field fille
 ≤ 5 words per beat, S1 `In: start`, ≤ 2 `cut`, the hero's short name in ≥ half the blocks, no `?` in Tests, no device or transition 3× in a row, ≥ 4 different devices
 (or half the sentences), Depth ≥ 3 layers, all 5 tests ✓. It can't judge taste: that's your step-4 self-score and the critic.
 
+## V2: beat-led shots (default for new plans; V1 one-block-per-line plans still pass)
+
+Plan the story before the shots: read the whole script, mark the hook, the turns and the payoff, then cut it into
+**shots by meaning, not by punctuation**. Headings name the script lines each shot covers; the World header gets
+`Mode`, `Arc` and `Profile`:
+
+```markdown
+## World
+- World: … (as above)
+- Hero: <name> — <how it travels>      (or `- Hero: none — talking head` / `none — B-roll led`)
+- Look: … · - Type: … · - Sound: …     (one line each, as above)
+- Mode: documentary                     (references/modes.md)
+- Arc: curious → uneasy → surprised → sure
+- Profile: none                         (or the STYLE_PROFILE.md path)
+
+### B1 · L1 · "One man sold ten percent of Apple"
+### B2 · L1 · "for just eight hundred dollars!"
+### B3 · L2-3 · "<all of line 2> <all of line 3>"
+```
+Each shot has the same 11 fields as above. `L3` = a part of line 3 (the quote must be inside line 3); `L2-3` = all
+of lines 2 and 3 in one shot. Shots go in script order; every line needs at least one shot.
+
+**When to split a line**: it has two pictures (two numbers, a before and an after, a "but"), or it runs longer than
+~4 s and its second half needs a different focal object. **When to merge lines**: they describe the same picture
+(a list, a build-up, a quote and its speaker) and a new shot would only re-show it. **When to hold**: a real photo,
+face, quote or payoff the viewer must read: `Motion: hold — 40 f` and no new device.
+Extra rules for shots: `Gets:` says what changes in the viewer's head (a shot that changes nothing is cut or
+merged); `Device: footage` (or another footage device) for real B-roll/archive/talking head, with the file in
+`Picture:` and in media.json; change shot size between neighbours (wide → close → detail) unless a hold is the
+point; mood changes only at the `Arc` turns, written in `In:` ("bg-flip — the problem starts").
+
 ## Worked example (real, built 2026-12-08: "He sold 10% of Apple for $800", 9 sentences)
 
 ```markdown

@@ -9,6 +9,11 @@
 - One bad line: re-voice only that line (new seed) into a sub-folder, copy `scripts/splice_line.py` next to `vo.wav`,
   run `python splice_line.py <line index> <subdir>`: it swaps the line in, fades joins, silences the old cut-off tail,
   shifts all later times. Re-run voice_check.
+- **Level the voice before building** (most TTS output is quiet: a Kokoro voice measured −22 LUFS in a V2 benchmark):
+  `ffmpeg -i vo.wav -af "loudnorm=I=-14:TP=-1.5:LRA=11" vo_n.wav`, keep the original sample rate (`-ar <same>`), replace
+  `vo.wav`. `mix_check.py` on the preview catches it if you forget. A leveled voice leaves less headroom: an
+  impact SFX at 0.35 on a spoken word pushed true peak to −0.7 dBTP; keep hits that land on speech ≤ 0.22.
+  Find a peak: `ffmpeg -i preview.mp4 -af "asetnsamples=4800,astats=metadata=1:reset=1,ametadata=print:key=lavfi.astats.Overall.Peak_level" -f null -`.
 - No TTS available: `scripts/est_timing.py` makes a placeholder `words.json`; say so to the user, and re-time when the voice exists.
 
 ## 2. Music (on by default for most modes: `modes.md`)

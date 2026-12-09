@@ -16,7 +16,7 @@ surprised → sure`). Moods change on **turns in the story**, not on every sente
 
 Format: 9:16 for Shorts/Reels/TikTok (safe zone y 240–1600), 16:9 for YouTube long-form, 1:1 only if asked.
 Long-form (> 90 s): split the script into sequences of 20–60 s, each with its own small world and an `Arc`; the
-hero may change between sequences, but say it in the plan (`### B12 · L30 · … In: travel — new sequence: …`).
+hero may change between sequences: say it in the first shot of the new sequence (`- In: travel — new sequence: the lab`).
 
 ## Mood → treatment (per beat, only at a turn)
 | Mood | Light / colour | Motion | Sound |

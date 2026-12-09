@@ -2,8 +2,9 @@
 
 # motion-graphics-master
 
-**A Claude Code skill that turns a topic or a script into a premium, non-flat motion-graphics video in Remotion.**
-One hand-written, verified visual idea for every sentence. No motion-design knowledge needed.
+**An Agent Skill (Claude Code, Codex, Gemini CLI, Cursor) that turns a topic, script, voice-over or raw footage into a
+finished, non-generic video in Remotion.** A beat-led storyboard with a verified visual for every shot, legal B-roll
+with tracked rights, a checked sound mix. No editing or motion-design knowledge needed.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-red.svg)](LICENSE)
 [![Claude Code skill](https://img.shields.io/badge/Claude%20Code-skill-D97757)](https://docs.claude.com/en/docs/claude-code/skills)
@@ -15,15 +16,30 @@ One hand-written, verified visual idea for every sentence. No motion-design know
 
 </div>
 
-## New: creator raw → motion edit (before/after mode)
+## New in V2
 
-Give it **raw talking-head footage** instead of a script. It edits like a human editor, then shows the result
-as a before/after Reel for selling an editing service.
+| | V1 | V2 |
+|---|---|---|
+| Storyboard | one visual per sentence (forced) | shots by meaning: split a line, hold one picture over several lines (`B3 · L2-4`); V1 plans still pass |
+| Direction | every input treated as an explainer | mode (explainer, documentary, product, talking head, podcast, tutorial, promo) + mood arc picked from the input |
+| Media | "use legal assets" (unchecked) | `media.py`: search NASA, Openverse (images + SFX, no key) and Pexels (free key), look at a thumbnail sheet, download, rights manifest, `check` gate, credit lines |
+| Sound | volumes set by number | `musicBed` ducking under speech; `mix_check.py` measures the real render (−14 LUFS, true peak, voice over bed, dead air) |
+| Style | this repo's taste only | `ref_study.py` measures your reference videos (cuts, motion, holds, colours, loudness, hits/s) → your `STYLE_PROFILE.md` |
+| Raw footage | trimmed into jump cuts | continuous by default: zoom in/out, captions inside the frame, cutaways |
+| QA | contact sheet + critic | + generic-output check, polish pass, fallbacks when an agent has no vision or subagents |
+
+Benchmarks and test results: [`docs/TEST_STRATEGY.md`](docs/TEST_STRATEGY.md). Design notes: [`docs/`](docs/).
+
+## Creator raw → motion edit (before/after mode)
+
+Give it **raw talking-head footage** instead of a script. By default the take stays **continuous** (nothing cut);
+the edit is zoom in/out on emphasis, captions inside the video frame, cutaways and motion graphics, shown as a
+before/after Reel for selling an editing service. Cut-down mode (below) is for raw with retakes or dead air.
 
 ![Before/after showcase: the same continuous raw clip (left) edited with zoom punch-ins, in-frame captions and motion graphics (right)](docs/before-after.jpg)
 
 1. **Watch the raw first**: contact sheet + transcript.
-2. **Paper edit with `raw_review.py`**: it groups retakes and keeps the most complete take, drops false starts and
+2. **Cut-down mode only — paper edit with `raw_review.py`**: it groups retakes and keeps the most complete take, drops false starts and
    "um"s, cuts every pause over 0.35 s **by ear** (audio energy, because Whisper timestamps stretch over pauses),
    and trims dangling "so…/and…". It writes a `review.md` with KEEP/DROP and the reason for each line; you
    override anything in `cuts.txt`.
@@ -126,16 +142,24 @@ The hero image above shows frames from the real video built end to end with it.
 ## Install
 
 ```bash
+# Claude Code
 git clone https://github.com/synthixx/motion-graphics-master-skill ~/.claude/skills/motion-graphics-master
+# Codex, Gemini CLI, Cursor (shared Agent Skills folder)
+git clone https://github.com/synthixx/motion-graphics-master-skill ~/.agents/skills/motion-graphics-master
 ```
 
-Then, in Claude Code: *"make a motion graphic video about how LEGO started"*, or paste your script.
+Then ask: *"make a motion graphic video about how LEGO started"*, paste your script, or give a raw clip.
+The skill follows the open [Agent Skills](https://agentskills.io/specification) format. Tested end to end in Claude
+Code; a smaller model (Haiku) followed the storyboard steps to a passing plan. Codex, Gemini CLI and Cursor read the
+same format but were **not** tested here (see `docs/TEST_STRATEGY.md`).
 
 **Requirements:**
 - Node 18+ and Remotion 4 (`new_project.py` installs it, or links a shared `node_modules`).
 - Python 3.10+.
-- `sheet.py` needs Pillow, and `voice_check.py` / `splice_line.py` need numpy + soundfile. Without installing anything:
-  `uv run --with pillow --with numpy --with soundfile python …`
+- ffmpeg on PATH (`mix_check.py`, `ref_study.py`, voice and raw tools).
+- `sheet.py` / `media.py look` need Pillow; `voice_check.py` / `splice_line.py` need numpy + soundfile; `ref_study.py`
+  numpy + Pillow. Without installing anything: `uv run --with pillow --with numpy --with soundfile python …`
+- Optional: `PEXELS_API_KEY` (free) for Pexels B-roll. Everything else works without keys.
 
 **Self-checks:**
 
@@ -143,14 +167,19 @@ Then, in Claude Code: *"make a motion graphic video about how LEGO started"*, or
 python scripts/plan_check.py --selfcheck
 python scripts/new_project.py --selfcheck
 python scripts/est_timing.py --selfcheck
+python scripts/media.py --selfcheck
+python scripts/mix_check.py --selfcheck
 ```
 
 ## Repository layout
 ```
 SKILL.md                 the loop, the five tests, the failure table, the QA checklist
 references/
-  visual-devices.md      meaning → picture catalog (~40 devices: price-tag, scale-compare, morph-chain, bg-flip…)
-  plan-format.md         the plan template + a real worked example
+  modes.md               input → mode, mood arc, media mix, pacing
+  visual-devices.md      meaning → picture catalog (~45 devices incl. footage, speaker-punch, caption-in-frame, hold)
+  plan-format.md         V2 beat-led shots + V1 template + a real worked example
+  media.md               B-roll director, SFX, music, rights manifest
+  style-profile.md       learn a look from reference videos; learn by recreating
   premium.md             the anti-flat contract in numbers: timing, easing by purpose, depth, scale, text
   creator-raw-motion-edit.md   raw talking-head → creator edit / before-after showcase
   script.md · sound.md · critic.md
@@ -159,7 +188,9 @@ assets/template/         tsconfig, remotion.config, qa-stills.mjs (parallel stil
 assets/kit/before-after.tsx   synced raw/edited cards, cut audio, two-tier captions, focus brackets, flash punch
 assets/fonts/            Inter, JetBrains Mono, Bebas Neue, Instrument Serif (SIL OFL 1.1)
 scripts/                 new_project.py · est_timing.py · plan_check.py · sheet.py · voice_check.py · splice_line.py
+                         media.py (search/look/get/check/credits) · mix_check.py · ref_study.py
                          raw_review.py · cut_list.py   (raw footage → best takes, silence cuts, cut list)
+docs/                    V2 audit, reference research, architecture + decisions, test strategy + results
 ```
 
 ## FAQ
