@@ -8,13 +8,23 @@ Two block styles: V1 `### S3 · "<line 3>"` (one block per line) or V2 shots `##
 V4 (V2 plans): `- Idea: <chosen> — rejected: <A>; <B>`, `- Hero moment: <shot> — <why it is screenshot-worthy>`,
 `- System: <smooth|twos> · <shutter|smear|crisp> · accent = <meaning>` in the header, and `- Weight: 1|2|3` per shot
 (1 connective, 2 supporting, 3 the point): at least one 3, at most a quarter of the shots are 3.
+V6 (V2 plans): `- Theme: <themes.json name or custom: ...>`, `- Background: <mesh|studio|edge|grid|paper|dots|footage>`,
+`- Captions: <style> at <where>` (never a top band) and `- Assets: <real logos/screens/photos>`; every brand the
+script SAYS must appear in Assets (shown as its real mark, references/art-direction.md, Logos).
 """
-import re, sys
+import json, re, sys
 from pathlib import Path
 
 FIELDS = ["Gets", "Device", "Picture", "Focal", "Motion", "Depth", "Words", "In", "Out", "SFX", "Tests"]
 MOVES = {"start", "morph", "travel", "match", "bg-flip", "zoom", "fold", "cut"}
 TESTS = ["mute", "how", "focal", "chained", "depth"]
+BRANDS = {"chatgpt": "openai", "openai": "openai", "claude": "claude", "anthropic": "anthropic", "gemini": "googlegemini",
+          "perplexity": "perplexity", "copilot": "githubcopilot", "notion": "notion", "slack": "slack", "stripe": "stripe",
+          "chrome": "googlechrome", "gmail": "gmail", "youtube": "youtube", "instagram": "instagram", "tiktok": "tiktok",
+          "whatsapp": "whatsapp", "figma": "figma", "github": "github", "shopify": "shopify", "excel": "excel", "spotify": "spotify",
+          "netflix": "netflix", "uber": "uber", "airbnb": "airbnb", "apple": "apple", "google": "google", "meta": "meta",
+          "facebook": "facebook", "linkedin": "linkedin", "zapier": "zapier", "canva": "canva", "paypal": "paypal"}
+THEMES = Path(__file__).resolve().parents[1] / "assets" / "kit" / "themes.json"
 CATALOG = Path(__file__).resolve().parents[1] / "references" / "visual-devices.md"
 MOVE_LIB = CATALOG.with_name("moves.md")  # V3 move library ids are valid devices too
 
@@ -39,6 +49,22 @@ def check(plan: str, script_lines: list[str], ids: set[str]) -> list[str]:
         im = re.search(r"^- Idea:.*?rejected:\s*(.+)$", plan, re.M)
         if not im or len([x for x in re.split(r"\s*;\s*", im.group(1)) if x.strip()]) < 2:
             errs.append("World header: '- Idea: <chosen> — rejected: <A>; <B>' (two other ideas of a different kind, so the first idea isn't the only one)")
+        for k in ("Theme", "Background", "Captions", "Assets"):
+            if not re.search(rf"^- {k}:\s*\S", plan, re.M):
+                errs.append(f"World header (V6): '- {k}:' missing (art-direction.md: theme, ground, captions and real assets are designed, not defaults)")
+        tm = re.search(r"^- Theme:\s*([\w-]+)", plan, re.M)
+        if tm and tm.group(1).lower() != "custom" and THEMES.exists():
+            names = {k for k in json.loads(THEMES.read_text(encoding="utf-8")) if not k.startswith("_")}
+            if tm.group(1) not in names:
+                errs.append(f"Theme '{tm.group(1)}' is not in themes.json ({', '.join(sorted(names))}), or write 'custom: <bg/ink/accent/fonts>'")
+        cm = re.search(r"^- Captions:(.*)$", plan, re.M)
+        if cm and re.search(r"\btop\b", cm.group(1), re.I) and not re.search(r"\b(not|no|never) top\b", cm.group(1), re.I):
+            errs.append("Captions: no top caption band (owner rejected it); centre-low in the theme style, or none")
+        am = re.search(r"^- Assets:(.*)$", plan, re.M)
+        spoken = set(re.findall(r"[a-z]+", " ".join(script_lines).lower()))
+        for word, slug in BRANDS.items():
+            if word in spoken and am and word not in am.group(1).lower() and slug not in am.group(1).lower():
+                errs.append(f"Assets: the script says '{word}' but Assets has no real mark for it (python scripts/logo.py <project> {slug})")
         sm = re.search(r"^- System:(.*)$", plan, re.M)
         if sm and not re.search(r"\b(shutter|smear|crisp)\b", sm.group(1)):
             errs.append("World header: System needs ONE blur grammar: shutter, smear or crisp (premium.md)")
@@ -148,13 +174,18 @@ def selfcheck():
     for s in ("unknown device 'sparkles'", "max 5", "S1: 'In' must be 'start'", "S2: Tests", "3 cold cuts", "named in only 1/3"):
         assert s in e, (s, e)
     h2 = head.replace("- Look: l", "- Look: l\n- Mode: explainer\n- Arc: curious → sure\n- Idea: a duck — rejected: a chart; a quiz\n"
-                      "- Hero moment: B3 — the duck splits\n- System: smooth · shutter · accent = the duck")
+                      "- Hero moment: B3 — the duck splits\n- System: smooth · shutter · accent = the duck\n"
+                      "- Theme: signal\n- Background: studio\n- Captions: center-pill at 0.74\n- Assets: duck photo (Pexels)")
     b2 = lambda id_, ln, s_, d, mv, w="2": blk(s_, d, mv).replace("### S · ", f"### {id_} · {ln} · ") + f"- Weight: {w}\n"
     v2 = h2 + b2("B1", "L1", "One", "object-twist", "start") + b2("B2", "L1", "two.", "split-whole", "zoom") + b2("B3", "L2-3", "Three four! Five.", "receipt", "travel", "3")
     assert check(v2, lines, ids) == [], check(v2, lines, ids)
     e = " | ".join(check(v2.replace("rejected: a chart; a quiz", "rejected: a chart").replace("· shutter ·", "·").replace("- Weight: 2", "- Weight: 3"), lines, ids))
     for s in ("rejected: <A>; <B>", "ONE blur grammar", "3 shots are Weight 3 (max 1"):
         assert s in e, (s, e)
+    e = " | ".join(check(v2.replace("- Theme: signal", "- Theme: neon").replace("center-pill at 0.74", "top band").replace('"One"', '"Ask ChatGPT"'), ["Ask ChatGPT two.", "Three four!", "Five."], ids))
+    for s in ("Theme 'neon'", "no top caption", "says 'chatgpt'"):
+        assert s in e, (s, e)
+    assert "'- Captions:' missing" in " | ".join(check(v2.replace("- Captions: center-pill at 0.74\n", ""), lines, ids))
     assert "no shot has Weight 3" in " | ".join(check(v2.replace("- Weight: 3", "- Weight: 1"), lines, ids))
     e = " | ".join(check(head + b2("B1", "L1", "One two.", "receipt", "start") + b2("B2", "L3", "Six", "receipt", "zoom"), lines, ids))
     for s in ("'- Mode:'", "B2: heading text", "no shot: L2"):

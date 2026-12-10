@@ -16,6 +16,26 @@ with tracked rights, a checked sound mix. No editing or motion-design knowledge 
 
 </div>
 
+## New in V6: art direction (colour, type, ground, captions, real logos, diagrams, smoothness)
+V5 got the timing right; a user still rejected a film as "a generic template": flat background, top caption band,
+no real logos, cards that seemed to stick. V6 fixes the look, not only the motion.
+- **14 contrast-checked themes** (`assets/kit/themes.json`, `theme_check.py`): 60-30-10 colour, one accent that
+  means something, a display + text font pair, radius and caption style per look. Pick by mood, then change one thing.
+- **11 new OFL type families**: Geist, Geist Mono, Space Grotesk, Sora, Unbounded, Manrope, Syne, Instrument Sans,
+  Fraunces, Anton and DM Serif Display, all loaded by `fonts.ts` → `FONT[key]`.
+- **Designed backgrounds** (`bg.tsx`): mesh, studio, edge, grid, paper and dots. They drift, carry grain, put their
+  brightest light behind the subject, and use no blur filters, so Studio previews stay smooth on a 4 GB GPU.
+- **Captions that are design, not a band on top** (`captions.tsx`): center-pill, center-color, highlighter, box,
+  karaoke, lower and none. Each shows ≤ 3 words, every word on its spoken frame. `plan_check` fails a top band.
+- **Real logos** (`logo.py` → Simple Icons): unaltered marks, the brand colour, credits logged. `LogoBadge` gives the
+  mark depth; `Slab` makes UI cards objects with an edge. `plan_check` fails a brand the voice names with no mark.
+- **Diagrams** (`diagram.tsx`): `Flow`, `Loop` and `Stack`; edges draw, then dots flow along them on the verbs.
+- **Smoothness, measured** (`smooth_check.py`): finds 1-frame jumps and freezes. Kit `track()` starts every move
+  from rest with ease-in-out. `FastBlur` runs only in the final render.
+- **The reference bar** (`bar_check.py`): pace, motion, fill, colourfulness and palette compared with a reference
+  you like, plus a side-by-side board. `shot_find.py` searches a video-shotcraft shot library by meaning.
+- New reference: [`references/art-direction.md`](references/art-direction.md).
+
 ## New in V5: what is said is what is seen
 - **Five ways in**: a topic, a script, a script with your own visual notes, a talking head, or raw footage. The skill
   routes each through the same four stages: script → visual plan → build → check.

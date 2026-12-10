@@ -2,7 +2,7 @@
 // a pose by applying its INVERSE to the world (camera = pose⁻¹), so "looking at card 3" is just camera = POSES[3].
 import React from 'react';
 import { AbsoluteFill, useVideoConfig } from 'remotion';
-import { EASE, Ease, mix } from './mg';
+import { EASE, Ease, M, mix } from './mg';
 
 export type Pose = { x: number; y: number; z: number; rx: number; ry: number; rz: number; s: number };
 export const P = (p: Partial<Pose> = {}): Pose => ({ x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, s: 1, ...p });
@@ -36,7 +36,7 @@ export const Stage3D: React.FC<{ cam: Pose; perspective?: number; blur?: number;
   return (
     <AbsoluteFill style={{ perspective, perspectiveOrigin: '50% 50%', overflow: 'hidden', ...style }}>
       <div style={{ position: 'absolute', left: width / 2, top: height / 2, transformStyle: 'preserve-3d', transform: camCss(cam),
-        filter: blur > 0.4 ? `blur(${blur.toFixed(1)}px)` : undefined }}>
+        filter: blur > 0.15 ? `blur(${blur.toFixed(1)}px)` : undefined }}>
         {children}
       </div>
     </AbsoluteFill>
@@ -53,4 +53,26 @@ export const Obj: React.FC<{ pose: Pose; w: number; h: number; children?: React.
 export const focus = (activeIndex: number, i: number) => {
   const d = Math.min(2, Math.abs(activeIndex - i));
   return { opacity: 1 - d * 0.39, filter: d > 0.05 ? `blur(${(d * 3.5).toFixed(1)}px)` : undefined } as React.CSSProperties;
+};
+
+/* ---------- V6 smooth tracks ----------
+ * Measured cause of "cards get stuck / glitch" (frame-diff spikes 8-30x the median): an object that is ALREADY
+ * VISIBLE and resting starts a move with an ease-out (softLand, snapSettle, whip). Ease-out = full speed on frame 1,
+ * so the eye sees a jump. Rule: from rest, ease in-out; ease-out only for things arriving from off-screen/invisible.
+ * track() enforces it: a segment that leaves a resting key with a front-loaded ease is switched to M.softInOut,
+ * unless that key is marked `enter` (the object was not visible before it). scripts/smooth_check.py measures the result. */
+export type TKey = [number, Pose, Ease?, 'enter'?];
+/** true when an ease covers > 25 % of its travel in the first 10 % of time (an ease-out) */
+export const frontLoaded = (e: Ease) => e(0.1) > 0.25;
+export const track = (f: number, K: TKey[]) => {
+  let i = 0;
+  while (i < K.length - 2 && f >= K[i + 1][0]) i++;
+  const [f0, a, eIn, tag] = K[i], [f1, b, e1] = K[Math.min(i + 1, K.length - 1)];
+  // at rest on key i unless the segment INTO it ended at speed (accelExit, crashOut, cruise: back-loaded eases)
+  const restBefore = i === 0 || !eIn || (eIn(1) - eIn(0.9)) / 0.1 < 0.5;
+  let ease = e1 ?? M.softInOut;
+  if (restBefore && tag !== 'enter' && frontLoaded(ease)) ease = M.softInOut;
+  const t = ease(Math.min(1, Math.max(0, (f - f0) / Math.max(1, f1 - f0))));
+  const k = (key: keyof Pose) => mix(a[key], b[key], t);
+  return { x: k('x'), y: k('y'), z: k('z'), rx: k('rx'), ry: k('ry'), rz: k('rz'), s: k('s') } as Pose;
 };
