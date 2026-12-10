@@ -28,3 +28,10 @@ Studied in 2026-12; everything below is written in our own words and code unless
 | [mattypark/Motion-graphics-skill](https://github.com/mattypark/Motion-graphics-skill) | none stated | ideas only: the intensity scale and the kinetic-type vocabulary, rewritten |
 | [zhuyansen/awesome-claude-video-skills](https://github.com/zhuyansen/awesome-claude-video-skills) | — | the no-skill baseline arm in the benchmark (from its 16-skill test) |
 | [dmtrKovalenko/fframes](https://github.com/dmtrKovalenko/fframes) | MIT | nothing included; noted as a much faster renderer to evaluate later |
+
+## V6 assets
+| Source | Licence | What V6 includes |
+|---|---|---|
+| [Google Fonts](https://github.com/google/fonts): Geist, Geist Mono (Vercel), Space Grotesk, Sora, Unbounded, Manrope, Syne, Instrument Sans, Fraunces, Anton, DM Serif Display | SIL Open Font License 1.1 (`assets/fonts/OFL.txt`) | the font files in `assets/fonts/`, unmodified |
+| [Simple Icons](https://simpleicons.org) | CC0-1.0 (icon data) | nothing bundled; `scripts/logo.py` downloads marks per project. The marks are trademarks of their owners: identification only, unaltered |
+| [video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft) | see its repository | nothing bundled; `scripts/shot_find.py` searches a local copy if you installed it |

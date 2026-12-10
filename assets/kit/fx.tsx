@@ -2,7 +2,7 @@
 // motion blur only where things move fast. All pure functions of the frame. Needs @remotion/paths, @remotion/noise,
 // @remotion/motion-blur (new_project.py adds them). Render with --gl angle.
 import React, { useLayoutEffect, useMemo, useRef } from 'react';
-import { AbsoluteFill, useCurrentFrame, useVideoConfig } from 'remotion';
+import { AbsoluteFill, getRemotionEnvironment, useCurrentFrame, useVideoConfig } from 'remotion';
 import { CameraMotionBlur } from '@remotion/motion-blur';
 import { evolvePath, getLength, getPointAtLength, interpolatePath } from '@remotion/paths';
 import { noise3D } from '@remotion/noise';
@@ -180,9 +180,11 @@ export const InkReveal: React.FC<{ progress: number; x: number; y: number; seed?
 
 /* ---------- motion blur only where it matters ---------- */
 // real sub-frame blur costs `samples`x render time, so wrap only fast moments: windows = [[from, to], ...]
-export const FastBlur: React.FC<{ windows: [number, number][]; samples?: number; shutter?: number; children: React.ReactNode }> = ({ windows, samples = 6, shutter = 180, children }) => {
+// V6: blur only in the final render by default. In Studio the sub-frame copies make a 4 GB GPU drop frames, which
+// reads as stutter; pass preview to see it in Studio anyway.
+export const FastBlur: React.FC<{ windows: [number, number][]; samples?: number; shutter?: number; preview?: boolean; children: React.ReactNode }> = ({ windows, samples = 6, shutter = 180, preview, children }) => {
   const f = useCurrentFrame();
-  const fast = windows.some(([a, b]) => f >= a && f <= b);
+  const fast = (preview || getRemotionEnvironment().isRendering) && windows.some(([a, b]) => f >= a && f <= b);
   return fast ? <CameraMotionBlur samples={samples} shutterAngle={shutter}>{children}</CameraMotionBlur> : <>{children}</>;
 };
 

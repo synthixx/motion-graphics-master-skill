@@ -6,7 +6,7 @@ usage: python new_project.py <project dir> --words words.json [--audio vo.wav] [
                              shots = every --bars bars from beats.json's suggested start; timeline gets BEAT + beatF(n)
        python new_project.py --selfcheck
 Creates: package.json, tsconfig, remotion.config.ts, qa-stills.mjs, src/{index.ts, Root.tsx, timeline.ts, Main.tsx,
-Film.tsx (one placeholder per sentence), the whole kit (mg, look, fx, stage3d, kinetic, fonts) + moves/},
+Film.tsx (one placeholder per sentence), the whole kit (mg, look, fx, stage3d, kinetic, fonts; V6 theme+themes.json, bg, captions, brand, diagram) + moves/},
 public/{audio, sfx, img, fonts[, music]}.
 """
 import argparse, json, os, shutil, subprocess, sys, tempfile
@@ -114,7 +114,7 @@ def make(dst: Path, words: Path | None, audio: Path | None, size: str, fps: int,
     for f in (A / "fonts").iterdir():
         shutil.copy(f, dst / "public" / "fonts" / f.name)
     for f in (A / "kit").iterdir():  # whole kit, flat in src/ (moves/ import '../mg' etc.)
-        if f.suffix in (".ts", ".tsx"):
+        if f.suffix in (".ts", ".tsx", ".json"):  # .json = themes.json (V6 look library)
             shutil.copy(f, dst / "src" / f.name)
     shutil.copytree(A / "kit" / "moves", dst / "src" / "moves")
     (dst / "public" / "audio" / "words.json").write_text(json.dumps(d, indent=1), encoding="utf-8")
@@ -154,6 +154,7 @@ def selfcheck():
         make(t / "p", t / "w.json", None, "1920x1080", 30, None, install=False)
         assert "width={1920}" in (t / "p/src/Root.tsx").read_text() and "Audio" not in (t / "p/src/Main.tsx").read_text()
         assert "replace(/[^\\p{L}\\p{N}%$'-]/gu" in (t / "p/src/timeline.ts").read_text(encoding="utf-8")
+        assert (t / "p/src/themes.json").exists() and (t / "p/src/captions.tsx").exists()
         assert (t / "p/src/mg.tsx").exists() and (t / "p/src/fx.tsx").exists() and (t / "p/src/moves/index.ts").exists() and any((t / "p/public/fonts").iterdir())
         assert "beatF" in (t / "p/src/timeline.ts").read_text(encoding="utf-8")
         # music mode: shots on bar lines from the cut-in, music trimmed to it

@@ -1,0 +1,101 @@
+{
+  "_doc": "V6 look library (references/art-direction.md). 60-30-10: bg/bg2 = the calm 60 %, surface/ink = the 30 % subject, accent = the 10 % that marks the ONE thing. blobs = the 2-3 light colours of the backdrop. display/text/mono = keys of FONT in fonts.ts. captions = a style id of captions.tsx. Checked by scripts/theme_check.py (contrast: ink/bg >= 7, mute/bg >= 3, onAccent/accent >= 4.5 or display-size 3).",
+  "signal": {
+    "mood": ["tech", "explainer", "editorial"], "dark": false,
+    "bg": "#EEEBE4", "bg2": "#E6E2D9", "surface": "#FBF9F4", "line": "rgba(27,28,32,0.12)",
+    "ink": "#1B1C20", "mute": "#6F6D66", "accent": "#C93A12", "accent2": "#1B1C20", "onAccent": "#FFFFFF",
+    "blobs": ["#FFFFFF", "#F2C9B5", "#E9E4DA"], "backdrop": "studio",
+    "display": "geist", "text": "geist", "mono": "geistMono", "displayWeight": 700, "tracking": -0.035, "radius": 28, "captions": "center-pill"
+  },
+  "mintlab": {
+    "mood": ["saas", "finance", "fresh", "promo"], "dark": false,
+    "bg": "#EEF5EA", "bg2": "#E3EFDD", "surface": "#FFFFFF", "line": "rgba(14,42,27,0.12)",
+    "ink": "#0E2A1B", "mute": "#4D6655", "accent": "#167A42", "accent2": "#C4F25A", "onAccent": "#FFFFFF",
+    "blobs": ["#C4F25A", "#2E8B57", "#F6FFF0"], "backdrop": "mesh",
+    "display": "sora", "text": "manrope", "mono": "geistMono", "displayWeight": 700, "tracking": -0.03, "radius": 32, "captions": "center-color"
+  },
+  "forest": {
+    "mood": ["saas", "growth", "promo", "finance"], "dark": true,
+    "bg": "#0B1F16", "bg2": "#0F2A1E", "surface": "#F4F8F1", "line": "rgba(239,247,234,0.12)",
+    "ink": "#EFF7EA", "mute": "#9DB5A4", "accent": "#C6F65A", "accent2": "#2E8B57", "onAccent": "#0B1F16",
+    "blobs": ["#1F6B45", "#9BE15D", "#0E3B27"], "backdrop": "mesh",
+    "display": "sora", "text": "manrope", "mono": "geistMono", "displayWeight": 700, "tracking": -0.03, "radius": 32, "captions": "center-color"
+  },
+  "cobalt": {
+    "mood": ["saas", "b2b", "trust", "explainer"], "dark": false,
+    "bg": "#F2F3F7", "bg2": "#E8EAF2", "surface": "#FFFFFF", "line": "rgba(15,20,48,0.12)",
+    "ink": "#0F1430", "mute": "#5A607A", "accent": "#2346E8", "accent2": "#FFB547", "onAccent": "#FFFFFF",
+    "blobs": ["#C9D4FF", "#FFFFFF", "#DCE3FF"], "backdrop": "mesh",
+    "display": "spaceGrotesk", "text": "inter", "mono": "geistMono", "displayWeight": 700, "tracking": -0.03, "radius": 24, "captions": "box"
+  },
+  "ember": {
+    "mood": ["ai", "tech", "dev", "night"], "dark": true,
+    "bg": "#0D1015", "bg2": "#141922", "surface": "#F4F1EC", "line": "rgba(236,232,225,0.12)",
+    "ink": "#ECE8E1", "mute": "#8D9099", "accent": "#FF6A3D", "accent2": "#E9C46A", "onAccent": "#0D1015",
+    "blobs": ["#3A1C12", "#FF6A3D", "#1A2130"], "backdrop": "edge",
+    "display": "geist", "text": "geist", "mono": "geistMono", "displayWeight": 700, "tracking": -0.035, "radius": 26, "captions": "center-pill"
+  },
+  "noirlime": {
+    "mood": ["dev", "data", "tech", "energetic"], "dark": true,
+    "bg": "#0F100D", "bg2": "#161812", "surface": "#1B1E16", "line": "rgba(242,242,234,0.12)",
+    "ink": "#F2F2EA", "mute": "#959A88", "accent": "#D4FF3A", "accent2": "#F2F2EA", "onAccent": "#0F100D",
+    "blobs": ["#1E2414", "#5D7A12", "#0F100D"], "backdrop": "grid",
+    "display": "spaceGrotesk", "text": "inter", "mono": "geistMono", "displayWeight": 700, "tracking": -0.03, "radius": 18, "captions": "highlighter"
+  },
+  "paperpress": {
+    "mood": ["story", "history", "documentary", "editorial"], "dark": false,
+    "bg": "#EFE9DE", "bg2": "#E8E0D2", "surface": "#F8F4EC", "line": "rgba(40,30,20,0.14)",
+    "ink": "#1D1915", "mute": "#6E6458", "accent": "#D43F24", "accent2": "#1F3FBF", "onAccent": "#FFFFFF",
+    "blobs": ["#F8F1E2", "#E3D5BD", "#EFE9DE"], "backdrop": "paper",
+    "display": "fraunces", "text": "instrumentSans", "mono": "mono", "displayWeight": 650, "tracking": -0.02, "radius": 6, "captions": "highlighter"
+  },
+  "sandsage": {
+    "mood": ["lifestyle", "wellness", "calm", "consumer"], "dark": false,
+    "bg": "#F0E5D5", "bg2": "#E9DBC6", "surface": "#F9F2E7", "line": "rgba(80,50,20,0.14)",
+    "ink": "#2A1D12", "mute": "#7A644D", "accent": "#3E6B4F", "accent2": "#C2562B", "onAccent": "#FFFFFF",
+    "blobs": ["#F7EBD8", "#D9C3A1", "#C9D6C2"], "backdrop": "mesh",
+    "display": "dmSerif", "text": "manrope", "mono": "mono", "displayWeight": 400, "tracking": -0.01, "radius": 30, "captions": "lower"
+  },
+  "arctic": {
+    "mood": ["health", "clean", "saas", "medical"], "dark": false,
+    "bg": "#F4F7F9", "bg2": "#EAF0F4", "surface": "#FFFFFF", "line": "rgba(15,27,36,0.10)",
+    "ink": "#0F1B24", "mute": "#56656F", "accent": "#CC2840", "accent2": "#2B6CB0", "onAccent": "#FFFFFF",
+    "blobs": ["#DDE8F0", "#B9D3E6", "#FFFFFF"], "backdrop": "mesh",
+    "display": "instrumentSans", "text": "inter", "mono": "geistMono", "displayWeight": 700, "tracking": -0.025, "radius": 26, "captions": "center-color"
+  },
+  "graphitegold": {
+    "mood": ["luxury", "cinematic", "brand", "finance"], "dark": true,
+    "bg": "#101010", "bg2": "#171717", "surface": "#1C1C1C", "line": "rgba(255,255,255,0.10)",
+    "ink": "#F2EFE9", "mute": "#8C8984", "accent": "#D9B77A", "accent2": "#F2EFE9", "onAccent": "#101010",
+    "blobs": ["#2A2418", "#6B5532", "#101010"], "backdrop": "edge",
+    "display": "fraunces", "text": "inter", "mono": "mono", "displayWeight": 500, "tracking": -0.02, "radius": 8, "captions": "lower"
+  },
+  "indigoamber": {
+    "mood": ["ai", "premium", "night", "explainer"], "dark": true,
+    "bg": "#100E1E", "bg2": "#171430", "surface": "#F5F2FF", "line": "rgba(240,236,255,0.12)",
+    "ink": "#F1EEFA", "mute": "#9993B5", "accent": "#FFB547", "accent2": "#7C6CF0", "onAccent": "#100E1E",
+    "blobs": ["#2B2160", "#4A3AB8", "#171430"], "backdrop": "mesh",
+    "display": "unbounded", "text": "geist", "mono": "geistMono", "displayWeight": 600, "tracking": -0.02, "radius": 26, "captions": "center-pill"
+  },
+  "sunrise": {
+    "mood": ["consumer", "energetic", "promo", "creator"], "dark": false,
+    "bg": "#FFF4E6", "bg2": "#FFEAD3", "surface": "#FFFFFF", "line": "rgba(42,20,10,0.12)",
+    "ink": "#2A140A", "mute": "#7A5A48", "accent": "#C8391A", "accent2": "#FFB000", "onAccent": "#FFFFFF",
+    "blobs": ["#FFC9A3", "#FF8A4C", "#FFE9C7"], "backdrop": "mesh",
+    "display": "syne", "text": "manrope", "mono": "geistMono", "displayWeight": 800, "tracking": -0.03, "radius": 30, "captions": "box"
+  },
+  "studiowhite": {
+    "mood": ["product", "hardware", "minimal", "launch"], "dark": false,
+    "bg": "#F5F5F3", "bg2": "#EBEBE8", "surface": "#FFFFFF", "line": "rgba(17,17,17,0.10)",
+    "ink": "#111111", "mute": "#6B6B68", "accent": "#CF2A20", "accent2": "#111111", "onAccent": "#FFFFFF",
+    "blobs": ["#FFFFFF", "#E2E2DE", "#F5F5F3"], "backdrop": "studio",
+    "display": "geist", "text": "geist", "mono": "geistMono", "displayWeight": 650, "tracking": -0.04, "radius": 22, "captions": "center-color"
+  },
+  "deepsea": {
+    "mood": ["science", "nature", "data", "calm"], "dark": true,
+    "bg": "#06161F", "bg2": "#0A2230", "surface": "#EEF6F6", "line": "rgba(230,244,244,0.12)",
+    "ink": "#E6F4F4", "mute": "#8BA9B0", "accent": "#FFD166", "accent2": "#3DBFA0", "onAccent": "#06161F",
+    "blobs": ["#0F4C5C", "#13304A", "#0A2230"], "backdrop": "dots",
+    "display": "sora", "text": "inter", "mono": "geistMono", "displayWeight": 650, "tracking": -0.025, "radius": 24, "captions": "karaoke"
+  }
+}
