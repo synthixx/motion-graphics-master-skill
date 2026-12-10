@@ -51,12 +51,33 @@ Plan the story before the shots: read the whole script, mark the hook, the turns
 - Mode: documentary                     (references/modes.md)
 - Arc: curious → uneasy → surprised → sure
 - Profile: none                         (or the STYLE_PROFILE.md path)
-
-### B1 · L1 · "One man sold ten percent of Apple"
-### B2 · L1 · "for just eight hundred dollars!"
-### B3 · L2-3 · "<all of line 2> <all of line 3>"
+- Idea: <the chosen idea in one line> — rejected: <another idea>; <a third, of a different KIND>
+- Hero moment: B7 — <the one screenshot-worthy frame that gets the hardest work: 3D, a shader, a dense build>
+- System: smooth · shutter · accent = <one meaning: "the light", "done", "on">
 ```
-Each shot has the same 11 fields as above. `L3` = a part of line 3 (the quote must be inside line 3); `L2-3` = all
+
+**V4 header lines** (plan_check enforces them on V2 plans):
+- `Idea`: write the first idea, then two more of a different KIND before choosing (one world documentary, a held
+  single object, a typographic essay, a real-evidence montage, a joke with a character, a UI documentary of one task;
+  a "X becomes Y becomes Z" chain is the most over-used). Cover-the-topic test: swap the subject for a competitor's or
+  another story's; if the film still works, it is the category's film, not this one.
+- `Hero moment`: the one frame worth a screenshot. Build it first (step 6) and look at it before the rest.
+- `System`: clock (`smooth` or `twos`), ONE blur grammar (`shutter` / `smear` / `crisp`), the accent's one meaning (premium.md).
+
+**Weight per shot** (`- Weight: 1|2|3`, required on V2 shots): 1 = connective (fast, small, a cut or a word swap),
+2 = supporting, 3 = the point (slower, larger, held to reading time + 0.5–1 s, its own sound). At least one 3 and at
+most a quarter of the shots. Animating every shot the same is the number-one AI tell.
+
+```markdown
+### B1 · L1 · "One man sold ten percent of Apple"
+- Weight: 2
+- Gets: …   (the 11 fields as above)
+### B2 · L1 · "for just eight hundred dollars!"
+- Weight: 3
+### B3 · L2-3 · "<all of line 2> <all of line 3>"
+- Weight: 1
+```
+Each shot has the same 11 fields as above, plus `Weight`. `L3` = a part of line 3 (the quote must be inside line 3); `L2-3` = all
 of lines 2 and 3 in one shot. Shots go in script order; every line needs at least one shot.
 
 **When to split a line**: it has two pictures (two numbers, a before and an after, a "but"), or it runs longer than

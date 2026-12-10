@@ -15,6 +15,35 @@ export const EASE = {
 };
 export type Ease = (t: number) => number;
 
+/* ---------- measured eases (V4) ----------
+ * 12 curves fitted to 4,288 moves measured frame by frame in 53 professional films. Curve math and frame medians from
+ * motionmaxxing (Apache-2.0, github.com/Tejashmakwana/motionmaxxing, see THIRD_PARTY.md). Prefer these for new work:
+ * land = M.softLand 12 f · hero/CTA land = M.snapSettle 11 f · leave = M.accelExit 13 f · into a cut = M.crashOut 17 f ·
+ * medium move = M.glide 10 f · fades/drift/counters = M.cruise · opacity/blur ramps = M.softInOut · late lean = M.popOver (rare) */
+const g = (fn: Ease): Ease => (t) => (t <= 0 ? 0 : t >= 1 ? 1 : fn(t));
+const pOut = (p: number): Ease => (t) => 1 - Math.pow(1 - t, p);
+const pIn = (p: number): Ease => (t) => Math.pow(t, p);
+const norm1 = (fn: Ease): Ease => { const n = fn(1); return (t) => fn(t) / n; };
+const spring = (c: number, om: number) => norm1((t) => 1 - Math.exp(-c * t) * (Math.cos(om * t) + (c / om) * Math.sin(om * t)));
+export const M = {
+  crashIn: g(norm1((t) => (1 + 2 * Math.exp(-t / 0.218)) * (1 - Math.exp(-t / 0.19)))), // passes its mark at once (1.18 at t .27)
+  popOver: g(spring(2.67, 4.36)),      // late lean past the mark, 1.08 at t .72; < 9 % of moves
+  bounceHard: g(spring(1.34, 5.07)),   // 1.48 overshoot: the ONE visible spring of a film, if any
+  snapSettle: g(norm1((t) => 0.942 * (1 - Math.exp(-t / 0.118)) + 0.058 * t)), // 54 % of travel in the first 10 %
+  softLand: g(norm1((t) => 1 - Math.exp(-3.41 * t))), // the workhorse landing: text, panels, cards
+  whip: g(pOut(2.52)),                 // big fast decelerating move, 7-8 f
+  glide: g(pOut(1.7)),                 // gentle medium move, camera push
+  cruise: g((t) => t),                 // linear: fades, drift, counters, camera creep
+  softInOut: g((t) => { const a = Math.pow(t, 1.42), b = Math.pow(1 - t, 1.42); return a / (a + b); }), // opacity, blur, ground ramps
+  gentleIn: g(pIn(2.07)),              // exit starts, slow push into a cut
+  accelExit: g(pIn(2.6)),              // leaving: ends at peak speed
+  crashOut: g(pIn(3.97)),              // hard acceleration into a cut
+};
+/** measured median frames @30 fps for each ease (scale by fps/30) */
+export const MF = { crashIn: 10, popOver: 15, bounceHard: 22, snapSettle: 11, softLand: 12, whip: 7, glide: 10, cruise: 9, softInOut: 9, gentleIn: 9, accelExit: 13, crashOut: 17 };
+/** on-twos clock: every pose holds 2 frames (choose it once per film, in the plan's System line) */
+export const twos = (f: number) => Math.floor(f / 2) * 2;
+
 /** 0→1 progress of a move that starts at `at` and lasts `dur` frames (clamped) */
 export const ramp = (f: number, at: number, dur: number, ease: Ease = EASE.enter) =>
   interpolate(f, [at, at + Math.max(1, dur)], [0, 1], { easing: ease, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
@@ -53,6 +82,27 @@ export const Parallax: React.FC<{ keys: CamKey[]; factor: number; ease?: Ease; c
   const f = useCurrentFrame();
   const c = camAt(K, f, ease), o = K[0];
   return <AbsoluteFill style={{ transform: `translate(${-(c.x - o[1]) * k}px, ${-(c.y - o[2]) * k}px) scale(${1 + (c.z - o[3]) * k})` }}>{children}</AbsoluteFill>;
+};
+/** reveal/reframe snap (measured): zoom jumps `from`→ from + (to-from)*(1-ratio) in ONE frame at `at`, then a softLand tail.
+ *  ratio 0.56-0.77 of the gap is closed by the tail; use instead of one long global ease-out zoom */
+export const snapZoom = (f: number, at: number, from: number, to: number, tail = 14, ratio = 0.65) =>
+  f < at ? from : mix(from + (to - from) * (1 - ratio), to, M.softLand(Math.min(1, (f - at) / tail)));
+/** dive into a detail at a constant octave rate: interpolate log(scale), so 1→20× reads as one steady plunge */
+export const dive = (f: number, at: number, dur: number, to: number, ease: Ease = EASE.move) =>
+  Math.exp(Math.log(to) * ease(Math.max(0, Math.min(1, (f - at) / dur))));
+/** push/pull size measured by duration: 6 f punch 1.25×, 12-18 f 1.4×, 20-45 f 1.5×, slow drift 2.4× */
+export const pushFor = (frames: number) => (frames <= 6 ? 1.25 : frames <= 18 ? 1.4 : frames <= 45 ? 1.5 : 2.4);
+/** directional smear (smear grammar only): blur along the travel axis, peak on the move's first frame, halving per frame.
+ *  wrap the moving thing; dx/dy = this frame's displacement in px */
+export const Smear: React.FC<{ id: string; dx: number; dy?: number; children: React.ReactNode }> = ({ id, dx, dy = 0, children }) => {
+  const sx = Math.min(60, Math.abs(dx) * 0.6), sy = Math.min(60, Math.abs(dy) * 0.6);
+  if (sx < 0.5 && sy < 0.5) return <>{children}</>;
+  return (
+    <>
+      <svg width={0} height={0} style={{ position: 'absolute' }}><filter id={id}><feGaussianBlur stdDeviation={`${sx.toFixed(1)} ${sy.toFixed(1)}`} /></filter></svg>
+      <div style={{ filter: `url(#${id})` }}>{children}</div>
+    </>
+  );
 };
 
 /* ---------- words: blur-in reveal on the spoken word, one keyword restyled ---------- */

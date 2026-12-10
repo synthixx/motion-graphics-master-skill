@@ -20,6 +20,44 @@ The tell is not the motion. It's the colour, the light and the type.
 - One light source per scene: `LightSweep` or a glow on the hero, not both on everything.
 - Before QA: look at the middle frame in greyscale. If the only thing that makes it interesting is colour/glow, the design is weak.
 
+## Never ship (delete the element; don't justify it) — `scripts/film_lint.py` catches the mechanical ones
+1. **Page chrome / HUD**: a film or brand name in a corner, tracked-caps labels, counters ("01 / 04", "STEP 2"), timecodes, fps/resolution text, progress bars, corner brackets, scene labels over a shot.
+2. **Deck layouts**: a held left headline block with media on the right, a kicker above a headline, title-then-content, header/body/footer.
+3. **Generic web-component UI**: a rounded card with a status dot and "label · $value", skeleton bars, "Good morning" cards, invented names or numbers where real ones exist.
+4. **The topic's first association** (a rocket for "launch", a shield for "security", a brain for "AI", a glow for "fire").
+5. **Invented proof**: stat walls, a stat slide (big centred number over a small label) with an unsourced number, on-screen disclaimers.
+6. **Slogan copy**: one-word-sentence triplets, "Not just X. It's Y.", "Unlock", "Meet X", "the future of".
+7. **The house style as a default**: a giant cropped word, texture inside the letters, a colour flood or circle wipe between every beat, a dot that becomes the logo, an X-becomes-Y-becomes-logo chain, a headline typed with a caret.
+8. **A flat swatch per scene, or a small card on a void** (a 0.3 W object on empty ground for a 1 s read).
+9. **A pinned object**: the same pill or dock at the same coordinates through 3+ shots.
+10. **A web-footer ending**: logo + tagline + button + URL, or any end card held past 1.4 s.
+11. **Self-certification**: "looks great" with no `NOTE.md`, no quoted check numbers; a film nobody looked at.
+
+## The default mind (run on the PLAN, step 4)
+Slop is what comes out when no decision was made. Each of these is fine if you chose it for a reason you can say in one
+sentence about THIS film; otherwise redesign:
+| Reach | Notice-it question |
+|---|---|
+| a page, not a picture (headline + sub + device) | would this frame work as a slide or a website hero? |
+| showing everything with equal weight | what is the ONE thing? what did I leave out on purpose? (Weight budget) |
+| states, not events (things fade in and hold) | what moves, what does it cause, what changes? |
+| premium pastiche (near-black, radial glow, gold spark, serif italic, tracked caps) | is the ground dark because the story is, or because dark feels expensive? |
+| a picture under each noun | does the picture have its own job apart from the sentence? |
+| effects as quality (a new technique every shot) | which effect does the idea need? delete the rest |
+| minimalism as a hiding place (small thing on black, long holds) | empty because the idea wants silence, or because I didn't build the world? where is the screenshot frame? |
+Self-check: swap the logo/topic and colours: is this the same film I'd make for anything else?
+
+## When the "tell" is right (taste is conditional)
+| Usually a tell | Works when |
+|---|---|
+| centred still end card | it follows sustained motion, echoes the opening, arrived by cause, 0.6–1.4 s |
+| soft glow | it is a real light source or the subject's own material, one per frame |
+| dissolve / blur transition | it copies a real gesture (focus pull, whip) or the dissolve IS the meaning (fading memory, privacy) |
+| hard colour flip | the colour change is the story beat and an object carries across the cut |
+| centred line on a flat field | paced to a voice at speech rate, the type never jumps, and a second visual voice adds wit |
+| a number counting up | the number is the real point and its size matters, tied to a cause |
+| fade to black, calm ending | the story is calm and the film breathed throughout |
+
 ## Quick check (step 8)
 - [ ] no blue-cyan or purple-pink gradient grounds; ground contrast is low
 - [ ] glow only on light sources, ≤ 1 per frame

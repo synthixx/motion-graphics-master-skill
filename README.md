@@ -16,6 +16,22 @@ with tracked rights, a checked sound mix. No editing or motion-design knowledge 
 
 </div>
 
+## New in V4: directed, measured motion
+
+V3 gave the agent heavy moves; V4 gives it a director's judgment and pro timing. Studied from
+[motionmaxxing](https://github.com/Tejashmakwana/motionmaxxing) (4,288 moves measured in 53 professional films,
+Apache-2.0) and folded into our Remotion engine; plan and credits in [`docs/V4_PLAN.md`](docs/V4_PLAN.md).
+
+| | V3 | V4 |
+|---|---|---|
+| Easing | 6 guessed curves | **12 measured eases** (`M.softLand`, `M.snapSettle`, `M.accelExit`, `M.popOver`…) with their measured frame counts (`MF`) |
+| Timing | guessed tables | measured medians: move 10 f, entry 12 f, opacity 6 f, exit 13 f, CTA 6 f, stagger 1–3 f uneven |
+| Camera | keyframes + one ease | `snapZoom` (one-frame snap + tail), `dive` (constant-octave zoom), `pushFor` (push size by duration) |
+| Direction | world + hero | `Idea` with two rejected alternatives, a screenshot-worthy `Hero moment` built first, one film `System` (clock, blur grammar, accent meaning) |
+| Emphasis | every shot alike | `Weight` 1/2/3 per shot, at most a quarter are "the point" (plan_check enforces it) |
+| Taste | AI-look tells | + "Never ship" list, the default-mind questions, when a "tell" is right |
+| QA | motion numbers | + `film_lint.py` (page chrome, HUD counters, emoji, tracked caps, nondeterminism) and render gates G0/G2/G3 in `motion_check.py`; honest `NOTE.md` instead of self-certification |
+
 ## New in V3
 
 | | V2 | V3 |

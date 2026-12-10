@@ -5,6 +5,9 @@ It cannot judge taste; the 5 tests are your hand-written verdicts, and the criti
 Two block styles: V1 `### S3 · "<line 3>"` (one block per line) or V2 shots `### B4 · L3 · "<part of line 3>"` /
 `### B5 · L4-6 · "<lines 4 to 6>"` (split a line into shots, or hold one shot over several lines). V2 plans also need
 `- Mode:` and `- Arc:` in the World header. `- Hero: none — <why>` turns the hero rule off (talking head, B-roll led).
+V4 (V2 plans): `- Idea: <chosen> — rejected: <A>; <B>`, `- Hero moment: <shot> — <why it is screenshot-worthy>`,
+`- System: <smooth|twos> · <shutter|smear|crisp> · accent = <meaning>` in the header, and `- Weight: 1|2|3` per shot
+(1 connective, 2 supporting, 3 the point): at least one 3, at most a quarter of the shots are 3.
 """
 import re, sys
 from pathlib import Path
@@ -29,14 +32,21 @@ def check(plan: str, script_lines: list[str], ids: set[str]) -> list[str]:
     if not re.search(r"^## World", plan, re.M):
         errs.append("missing '## World' header")
     v2 = bool(re.search(r"^### [^\n]*·\s*L\d", plan, re.M))
-    for k in ("World", "Hero", "Look") + (("Mode", "Arc") if v2 else ()):
+    for k in ("World", "Hero", "Look") + (("Mode", "Arc", "Idea", "Hero moment", "System") if v2 else ()):
         if not re.search(rf"^- {k}:\s*\S", plan, re.M):
             errs.append(f"World header: '- {k}:' missing or empty")
+    if v2:
+        im = re.search(r"^- Idea:.*?rejected:\s*(.+)$", plan, re.M)
+        if not im or len([x for x in re.split(r"\s*;\s*", im.group(1)) if x.strip()]) < 2:
+            errs.append("World header: '- Idea: <chosen> — rejected: <A>; <B>' (two other ideas of a different kind, so the first idea isn't the only one)")
+        sm = re.search(r"^- System:(.*)$", plan, re.M)
+        if sm and not re.search(r"\b(shutter|smear|crisp)\b", sm.group(1)):
+            errs.append("World header: System needs ONE blur grammar: shutter, smear or crisp (premium.md)")
     blocks = re.split(r"^### ", plan, flags=re.M)[1:]
     if not v2 and len(blocks) != len(script_lines):
         errs.append(f"{len(blocks)} scene blocks for {len(script_lines)} script lines (need one per line)")
     covered, last = set(), 0
-    devs, moves, hero_hits = [], [], 0
+    devs, moves, hero_hits, weights = [], [], 0, []
     hm = re.search(r"^- Hero:\s*(.+?)\s+(?:—|–|-)\s", plan, re.M)
     hero = hm.group(1).strip().strip("*`").lower() if hm else ""
     if hero == "none":  # talking head / B-roll led: continuity comes from the speaker or the world, not an object
@@ -97,10 +107,21 @@ def check(plan: str, script_lines: list[str], ids: set[str]) -> list[str]:
         if "✗" in t or "?" in t or any(not re.search(rf"{x}\s*✓", t) for x in TESTS):
             errs.append(f"{tag}: Tests must be all ✓ ({' · '.join(x + ' ✓' for x in TESTS)}); a ? or ✗ means redesign this block")
         hero_hits += bool(hero) and hero in b.lower()
+        if v2:
+            wt = (f.get("Weight", "").split() or [""])[0]
+            if wt not in ("1", "2", "3"):
+                errs.append(f"{tag}: 'Weight:' must be 1 (connective), 2 (supporting) or 3 (the point)")
+            weights.append(wt)
     if v2 and (miss := sorted(set(range(1, len(script_lines) + 1)) - covered)):
         errs.append(f"script lines with no shot: {', '.join(f'L{m}' for m in miss)}")
     if hero and blocks and hero_hits < (len(blocks) + 1) // 2:
         errs.append(f"hero '{hero}' named in only {hero_hits}/{len(blocks)} blocks (need ≥ half): keep ONE hero object travelling")
+    if v2 and blocks and all(w in ("1", "2", "3") for w in weights):
+        n3, cap = weights.count("3"), max(1, len(blocks) // 4)
+        if n3 == 0:
+            errs.append("no shot has Weight 3: name the point of the film (the payoff gets the hold, the size, its own sound)")
+        elif n3 > cap:
+            errs.append(f"{n3} shots are Weight 3 (max {cap} = a quarter): emphasis is spent, not spread")
     if moves.count("cut") > 2:
         errs.append(f"{moves.count('cut')} cold cuts (max 2)")
     for name, seq in (("device", devs), ("transition", moves[1:])):
@@ -125,10 +146,15 @@ def selfcheck():
     e = " | ".join(check(bad, lines, ids))
     for s in ("unknown device 'sparkles'", "max 5", "S1: 'In' must be 'start'", "S2: Tests", "3 cold cuts", "named in only 1/3"):
         assert s in e, (s, e)
-    h2 = head.replace("- Look: l", "- Look: l\n- Mode: explainer\n- Arc: curious → sure")
-    b2 = lambda id_, ln, s_, d, mv: blk(s_, d, mv).replace("### S · ", f"### {id_} · {ln} · ")
-    v2 = h2 + b2("B1", "L1", "One", "object-twist", "start") + b2("B2", "L1", "two.", "split-whole", "zoom") + b2("B3", "L2-3", "Three four! Five.", "receipt", "travel")
+    h2 = head.replace("- Look: l", "- Look: l\n- Mode: explainer\n- Arc: curious → sure\n- Idea: a duck — rejected: a chart; a quiz\n"
+                      "- Hero moment: B3 — the duck splits\n- System: smooth · shutter · accent = the duck")
+    b2 = lambda id_, ln, s_, d, mv, w="2": blk(s_, d, mv).replace("### S · ", f"### {id_} · {ln} · ") + f"- Weight: {w}\n"
+    v2 = h2 + b2("B1", "L1", "One", "object-twist", "start") + b2("B2", "L1", "two.", "split-whole", "zoom") + b2("B3", "L2-3", "Three four! Five.", "receipt", "travel", "3")
     assert check(v2, lines, ids) == [], check(v2, lines, ids)
+    e = " | ".join(check(v2.replace("rejected: a chart; a quiz", "rejected: a chart").replace("· shutter ·", "·").replace("- Weight: 2", "- Weight: 3"), lines, ids))
+    for s in ("rejected: <A>; <B>", "ONE blur grammar", "3 shots are Weight 3 (max 1"):
+        assert s in e, (s, e)
+    assert "no shot has Weight 3" in " | ".join(check(v2.replace("- Weight: 3", "- Weight: 1"), lines, ids))
     e = " | ".join(check(head + b2("B1", "L1", "One two.", "receipt", "start") + b2("B2", "L3", "Six", "receipt", "zoom"), lines, ids))
     for s in ("'- Mode:'", "B2: heading text", "no shot: L2"):
         assert s in e, (s, e)

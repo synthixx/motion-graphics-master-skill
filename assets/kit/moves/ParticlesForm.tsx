@@ -18,7 +18,7 @@ export const ParticlesForm: React.FC<Props> = ({ words, caption, look = LOOKS.au
   const stages = useMemo(() => {
     const out = [scatterPoints(n, L.W, L.H, 5)];
     words.forEach((w, i) => {
-      const px = fitFont(w, fam, wt, L.safe.w * 0.92, L.type.mega * 1.3);
+      const px = fitFont(w, fam, wt, L.safe.w * 0.92, L.type.mega * (w.length <= 2 ? 3 : 1.3)); // short words ("X", "5") would sit at ~20 % width
       out.push(textPoints(w, `${wt} ${px}px ${fam}`, L.W / 2, L.cy - L.u * 4, n, 11 + i));
     });
     return out.filter((s) => s.length === n);

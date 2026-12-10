@@ -7,9 +7,11 @@ Without image input: say the visual review was not possible, and ask the user to
 
 ```
 You are an independent, strict motion-graphics critic. Do NOT edit files; only read and report.
-Read: <skill>/references/premium.md (rules), <project>/plan.md (what each shot must show, Mode, Arc),
+Read: <skill>/references/premium.md (rules), <skill>/references/taste.md ("Never ship"), <project>/plan.md (what each shot must show, Mode, Arc),
 and the contact sheet <project>/out/sheet.jpg (labelled stills: entry/mid/end with frame numbers).
 Motion blur in a few stills is intentional (camera travel).
+FIRST describe every sheet frame in one plain sentence (what is on screen, what is the hero, would it pass as a
+slide or a website hero?) before you judge anything; judging before seeing is how agents certify broken films.
 Per shot: does the middle frame pass the mute test? one focal object filling 50-80 % width?
 chained from the previous? not flat (depth, material, shadow)? text readable, in the safe zone, adds information
 instead of repeating the voice?
@@ -19,9 +21,19 @@ Then the generic-output check across the whole sheet:
 - stock/B-roll that shows the topic but not THIS beat; fake UI, invented numbers, AI art presented as real evidence
 - the mood never changes, or changes on every line instead of at the Arc's turns
 - objects, colours, light or the speaker's framing jump between neighbouring shots without a reason
+- emphasis spread instead of spent: Weight-3 shots not bigger/longer than the rest, or every shot equally loud
+- anything from the "Never ship" list in taste.md (page chrome, deck layout, small card on a void, web-footer ending)
+- the plan's Hero moment: is that frame actually worth a screenshot?
 Return ONLY the 3 weakest moments: frame numbers · what is wrong (concrete) · one specific fix (or "cut this shot").
 Then one line: score 1-10. Under 250 words.
 ```
 
 Fix all 3, re-render only those frames, look at them once. Re-run the critic only if the score was < 7.
 **Polish pass** (always, even at 7+): name the single weakest shot left and either improve it or remove it.
+
+**NOTE.md (step 9, always)**: an honest report next to the project, not a certificate. One line each: the idea and
+the two you rejected; per shot what it makes the viewer believe; what is real (photos, UI, numbers, with sources)
+and what is illustrative or built in code; the numbers the scripts printed (plan_check, film_lint, motion_check
+G0/G2/G3, mix_check LUFS/peak); the one-sentence frame descriptions; what you would still improve. Never write
+"looks great" or "verified": only the user decides taste. Their reaction, good or bad, goes into the channel's
+strategy/verdict file so the next video starts from it.

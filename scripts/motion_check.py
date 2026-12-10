@@ -1,9 +1,14 @@
 """motion_check.py: does the rendered preview MOVE like premium motion graphics? Numbers, not taste.
 
-usage: python motion_check.py preview.mp4 [--shots 0,3.9,7.7,...] [--end-hold 2.5] [--json out.json]
+usage: python motion_check.py preview.mp4 [--expect SECONDS] [--shots 0,3.9,7.7,...] [--end-hold 1.4] [--json out.json]
        python motion_check.py --selfcheck
+Gates (FAIL is fixed, never argued; V4, after the motionmaxxing render gates):
+  G0 render   decodes, not blank (>= 5 % of frames have picture), moves, length = --expect (+-0.15 s) when given
+  G2 flat     no run of MORE than 3 frames that are one flat field (a dip <= 3 f inside a transition is fine)
+  G3 end      the picture-unchanged end hold <= --end-hold (1.4 s); under 0.6 s = NOTE (ends mid-motion, fine if meant);
+              in a cut-led film the last shot (last cut -> end) > 25 % of the film = WARN
 Measures (on a 160 px grey proxy, every frame):
-  dead air    longest stretch where nothing on screen changes (> 2.0 s = FAIL, the end card may hold --end-hold s)
+  dead air    longest stretch where nothing on screen changes (> 2.0 s = FAIL)
   motion      median frame change; < 0.2 = under-animated (FAIL). 6 premium reference reels: 0.26-3.5
   no rest     share of frames below ambient drift; < 8 % = everything moves all the time, nothing lands (FAIL)
   focal fill  per sampled frame: share of the frame covered by the content box (detail above the soft background).
@@ -45,7 +50,7 @@ def fill(fr):
     return float((y1 - y0) * (x1 - x0) / (fr.shape[0] * fr.shape[1]))
 
 
-def analyse(F, fps, end_hold=2.5, shots=None):
+def analyse(F, fps, end_hold=1.4, shots=None, expect=None):
     d = np.abs(np.diff(F, axis=0)).mean(axis=(1, 2)) if len(F) > 1 else np.zeros(1)
     still = d < 0.08
     runs, cur, start = [], 0, 0
@@ -67,13 +72,38 @@ def analyse(F, fps, end_hold=2.5, shots=None):
     fills = [(i / fps, fill(F[min(i, len(F) - 1)])) for i in idx]
     fmed = float(np.median([x for _, x in fills])) if fills else 0.0
     sec = [float(d[int(s * fps):int((s + 1) * fps)].mean()) for s in range(int(dur))] if len(d) else []
-    issues = []
+    issues, notes = [], []
+    # G0 render exists
+    content = F.std(axis=(1, 2)) > 2.0
+    if content.mean() < 0.05: issues.append(f"G0 blank render: only {content.mean():.0%} of frames have any picture")
+    if (d > 0.08).mean() < 0.05: issues.append("G0 the picture does not move")
+    if expect and abs(dur - expect) > 0.15 + 1 / fps: issues.append(f"G0 length {dur:.2f} s, plan says {expect:.2f} s")
+    # G2 no flat run > 3 frames
+    flat = (F.std(axis=(1, 2)) < 1.5) & ((F.max(axis=(1, 2)) - F.min(axis=(1, 2))) < 8)
+    run, best, at = 0, 0, 0
+    for i, x in enumerate(flat):
+        run = run + 1 if x else 0
+        if run > best: best, at = run, i - run + 1
+    if best > 3: issues.append(f"G2 {best} flat frames at {at / fps:.2f} s: an empty field; keep the world on screen (a dip <= 3 f is fine)")
+    # G3 end hold and final shot
+    tail = 0
+    for x in d[::-1]:
+        if x >= 0.35: break
+        tail += 1
+    tail_s = tail / fps
+    if tail_s > end_hold: issues.append(f"G3 end card held {tail_s:.1f} s > {end_hold} s: end once, shorter, or keep it alive")
+    elif tail_s < 0.6: notes.append(f"G3 end hold {tail_s:.2f} s < 0.6 s: the film ends mid-motion (fine if meant)")
+    cut_t = []
+    for i in np.nonzero(d > 28)[0]:  # frames within 3 of each other are one cut
+        if not cut_t or (i + 1) / fps - cut_t[-1] > 3 / fps: cut_t.append(round(float(i + 1) / fps, 2))
+    if len(cut_t) >= 2 and dur - cut_t[-1] > 0.25 * dur:
+        notes.append(f"G3 last shot {dur - cut_t[-1]:.1f} s is > 25 % of the film: does the ending drag?")
     if dead > 2.0: issues.append(f"dead air {dead:.1f} s at {[round(t, 1) for t, l in worst if l == dead][0]} s: nothing moves; add a slow push, drift or the next beat")
     if hold < 0.08: issues.append(f"only {hold:.0%} of frames rest: nothing lands; hold key frames 12-20 f after each move")
     if med < 0.2: issues.append(f"motion median {med:.2f} < 0.2 (6 reference reels: 0.26-3.5): under-animated, most frames almost still; "
                                 "add camera travel, object moves, ambient drift")
     warns = [f"focal fill median {fmed:.2f} < 0.15: objects may be too small; scale the hero to 50-80 % width"] if fmed < 0.15 else []
-    return {"duration": round(dur, 2), "dead_air_s": round(dead, 2), "hold_share": round(hold, 3), "motion_median": round(med, 2), "focal_fill_median": round(fmed, 3),
+    return {"duration": round(dur, 2), "end_hold_s": round(tail_s, 2), "flat_run_f": best, "cuts_at": cut_t, "notes": notes, "dead_air_s": round(dead, 2), "hold_share": round(hold, 3), "motion_median": round(med, 2), "focal_fill_median": round(fmed, 3),
             "weakest_frames": sorted(((round(t, 1), round(x, 2)) for t, x in fills), key=lambda p: p[1])[:4],
             "cuts_per_10s": round(cuts / dur * 10, 2), "changes_per_10s": round(changes / dur * 10, 2),
             "energy": [round(e, 2) for e in sec], "issues": issues, "warnings": warns}
@@ -102,6 +132,12 @@ def selfcheck():
     F3 = [frame(40, 6) + (i % 2) * 0.1 for i in range(120)]  # tiny, nearly still (ambient flicker only)
     r3 = analyse(np.array(F3), fps)
     assert any("under-animated" in i for i in r3["issues"]) and r3["warnings"], r3
+    r4 = analyse(np.zeros((60, h, W), np.float32), fps, expect=5)  # black 2 s render, plan said 5 s
+    j = " | ".join(r4["issues"])
+    assert "G0 blank" in j and "does not move" in j and "G0 length" in j and "G2 60 flat" in j, j
+    F5 = [frame(30 + i, 50) for i in range(90)] + [frame(120, 50)] * 75  # 2.5 s frozen end card
+    assert any("G3 end card" in i for i in analyse(np.array(F5), fps)["issues"])
+    assert not any(i.startswith("G") for i in analyse(np.array(F5[:120]), fps)["issues"])  # 1 s end hold is fine
     print("selfcheck ok")
 
 
@@ -111,15 +147,18 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("video")
     ap.add_argument("--shots", help="comma list of seconds to sample for focal fill (default: every second)")
-    ap.add_argument("--end-hold", type=float, default=2.5)
+    ap.add_argument("--end-hold", type=float, default=1.4)
+    ap.add_argument("--expect", type=float, help="planned length in seconds (G0)")
     ap.add_argument("--json")
     a = ap.parse_args()
     F, fps = frames(a.video)
-    r = analyse(F, fps, a.end_hold, [float(x) for x in a.shots.split(",")] if a.shots else None)
+    r = analyse(F, fps, a.end_hold, [float(x) for x in a.shots.split(",")] if a.shots else None, a.expect)
     print(f"{r['duration']} s · dead air {r['dead_air_s']} s · motion {r['motion_median']} · rest {r['hold_share']:.0%} · focal fill {r['focal_fill_median']} · "
           f"cuts/10s {r['cuts_per_10s']} · changes/10s {r['changes_per_10s']}".replace("·", "|"))
     print("energy " + spark(r["energy"]))
     print("weakest fill (s, fill): " + ", ".join(f"{t}:{x}" for t, x in r["weakest_frames"]))
     if a.json: json.dump(r, open(a.json, "w"), indent=1)
+    print(f"end hold {r['end_hold_s']} s | longest flat run {r['flat_run_f']} f | cuts at {r['cuts_at'][:12]}")
     for w in r["warnings"]: print("WARN " + w)
+    for n in r["notes"]: print("NOTE " + n)
     print("FAIL\n- " + "\n- ".join(r["issues"]) if r["issues"] else "PASS")
