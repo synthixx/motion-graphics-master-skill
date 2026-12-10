@@ -33,6 +33,7 @@ legal track, and how to record it: `media.md`. Check the real mix on a preview r
 | CTA | one soft low hit | when the avatar/keyword locks |
 Never: marimba/bells/chimes as effects, braams, explosions, long risers. Never two effects on one frame.
 Volume 0.15–0.35. If a whoosh is consciously noticed, it's too loud.
+Music-led promos and launch films mostly let one track carry the film and give only 1–3 moments a sound of their own (a beat of silence before the reveal, one signature hit); score every event only in a voice-led explainer. Use recorded sounds, not synthesised imitations. Many identical hits in lockstep fuse into a tone: vary the sample and break the timing by 1–3 f. Over a bass-heavy track keep ONE sub hit; high-pass the other effects (~150 Hz).
 
 ## 4. Where sounds come from (pick what the machine has)
 - **earshot** (if installed): `earshot make "<what you hear>" -o sfx/x.wav`; if the reply names the wrong kind

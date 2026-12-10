@@ -12,3 +12,19 @@ V4 adapts from it, in our own words and code:
   importance budget (`Weight`), the idea/hero-moment/system plan lines and the honest NOTE.md report.
 No files, frames, films, fonts or bundled third-party components (GSAP, three.js) from that repository are included.
 The Apache-2.0 license text: https://www.apache.org/licenses/LICENSE-2.0
+
+## V5 sources
+Studied in 2026-12; everything below is written in our own words and code unless the line says otherwise.
+
+| Source | Licence | What V5 took |
+|---|---|---|
+| [nexu-io/openmotion](https://github.com/nexu-io/openmotion) | Apache-2.0 | section-timing statistics measured from 119 of its catalog's Motion.md breakdowns (`references/plan-format.md` § Film structure); the Keep / Replace idea for reference-driven films; the five divergent bias-check briefs (`benchmark/README.md`). No catalog text is copied. |
+| [hughminhphan/motion-kit](https://github.com/hughminhphan/motion-kit) | MIT | the duration-from-distance formula (`durFor` in `assets/kit/mg.tsx`); the "agent default look" diagnosis (even staggers, everything fading or blurring in) |
+| [alchaincyf/huashu-motion](https://github.com/alchaincyf/huashu-motion) | MIT | the empty-poster and flat-opening thresholds (`scripts/motion_check.py`), the three tests in failure order and the director's notes (`references/critic.md`), the slide test and its five ways out, measured launch-film rhythm (`references/modes.md`), verdict kinds (preference / observed / verified) |
+| [alexgreensh/anidoodle](https://github.com/alexgreensh/anidoodle) | Apache-2.0 | confirmation of "prove the hardest frame first" (already in V4) |
+| [vincentsch/explainroo](https://github.com/vincentsch/explainroo) | MIT | the filler-word warning in `scripts/script_check.py` |
+| [feitangyuan/onetake](https://github.com/feitangyuan/onetake) | PolyForm Noncommercial | ideas only, no text or code: shot-length variety as a check (our `sync_check.py` cadence), carry at every boundary, no stock MG clip-art, sparse scoring of music-led films, the operator camera |
+| [Vincentwei1021/anything2explainer](https://github.com/Vincentwei1021/anything2explainer) | PolyForm Noncommercial | ideas only, no text or code: explainer narration principles (`references/script.md` §4b), announcing transitions as a script failure, long-form built from a 30 s style sample |
+| [mattypark/Motion-graphics-skill](https://github.com/mattypark/Motion-graphics-skill) | none stated | ideas only: the intensity scale and the kinetic-type vocabulary, rewritten |
+| [zhuyansen/awesome-claude-video-skills](https://github.com/zhuyansen/awesome-claude-video-skills) | — | the no-skill baseline arm in the benchmark (from its 16-skill test) |
+| [dmtrKovalenko/fframes](https://github.com/dmtrKovalenko/fframes) | MIT | nothing included; noted as a much faster renderer to evaluate later |

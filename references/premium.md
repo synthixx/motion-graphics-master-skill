@@ -43,12 +43,15 @@ All moves pooled: median **10 f**. 13 % are 2–3 f snaps, 12 % run over 1 s.
 | Designed breath before a payoff | 0.6–1.5 s, one living thing on it | — |
 | End hold (resolved, something alive) | 0.6–1.4 s; the CTA beat ≤ 25 % of the film | — |
 
+Distance sets the length, not habit: `durFor(px, weight)` (kit) gives ~11 f for 100 px, ~16 f for 400 px, ~23 f across 1080 px; heavy things x1.35, light x0.7. Exits run ~0.65x their entrance.
+
 ## Easing rules (measured)
 - **Land decelerates, leave accelerates.** 58 % of landings ease out; 37 % of leavings ease in (scale exits 42 %, blur-outs 63 %). Don't ease-out exits by default.
 - **Entries spend two decaying channels** (offset, scale or blur); opacity is only a 4–6 f helper. 16 % of entries are a 1-frame hard cut: use that for UI rows and state changes.
 - **Overshoot is rare, late and small**: < 9 % of moves, peaking late (t ≈ 0.7, `M.popOver`); ~1 in 8 moves in hooks, 1 in 18 in proofs. **One visible spring per film** at most (`M.bounceHard`), on the payoff.
 - **Arrival decelerates from oversize**: logos 1.4–3.75×, cursors 1.5–5×, a thesis word from ~0.39 H, cards from 1.4–3.3× camera scale. Nothing identity-bearing grows from 0. Spend scale once; the ending gets smaller. Growth from small is fine only when the growth IS the content (a dot becoming the next scene, a 1-frame tile cascade).
 - Linear only for drift, fades, counters, progress, tickers.
+- **Travel bends**: give x and y different eases (x `M.glide`, y `M.softLand`) so a thrown thing arcs instead of sliding on a ruler.
 - Old names still work: `EASE.enter` ≈ landing, `EASE.exit` ≈ leaving, `EASE.move` = in-out travel, `EASE.pop` = overshoot (rare now).
 
 ## Camera (measured)
@@ -60,6 +63,8 @@ All moves pooled: median **10 f**. 13 % are 2–3 f snaps, 12 % run over 1 s.
 | Dive into a detail | `dive`: log-scale at a constant octave rate, toward a feature of the object (not its centre) so it exits the frame edge |
 | Hold | the camera never parks: ≥ 1 px/f or 0.5–1 % scale creep; if the camera must be still, move something else |
 | End of a shot | end still moving (accelerating exit, still-shrinking lockup); the next shot inherits the speed |
+| Operator feel | lead the subject: key the camera ~3 f ahead of where it lands; a small settle on landings; a slow two-sine float only while travelling, zero on holds |
+| Reframing on every beat | reads as a metronome swinging left-right; move the camera only when the beat gives it a reason (a new place, a scale change, following the hero) |
 | One camera group | the whole world moves as ONE transform; cursors and screen-fixed captions sit outside it; text is never zoomed alone |
 
 ## One film system (decide once, write it in the plan's `System:` line)
@@ -88,6 +93,9 @@ Cut on motion: shots start already moving on frame 0; no crossfades between scen
 - ≤ 5 words per beat, on the spoken word; one keyword restyled (size, accent colour for 4–8 f on arrival then ink, or a second face). Emphasis by size, then colour, then isolation; weight last.
 - Size by role (% of frame height): headline 7–11 %, supporting 5–7 %, hero number 22–29 % (spent once), readable UI text ≥ 4 %, below 2 % is texture.
 - **Act out the ONE key word** once per film: "split" splits, "wider" widens its own tracking, "only the important part" leaves every word but one.
+- Kinetic vocabulary to pick from (one per film as a signature, not all): word swap in the same slot, tracking collapse into a lockup, scramble-decode for a code/ID, an accent echo trail on one fast word, keyword at 2–4× the filler size with filler words thin and quiet.
+- **How each word arrives**: most supporting words simply cut on (1 frame) or settle their tracking; blur-in and masked rise-from-below are the most common agent-video tells, keep them for at most the hero line. Blur belongs to fast motion, not to appearing. Several things never start on the same frame: a lead, then uneven reactions (0, 4, 9, 15, 22 f).
+- **The keyword gets a readable moment**: the camera may move, but it delivers the word (big, square-on, not crowded, held >= 0.45 s), never grazes it.
 - No typewriter headlines; type only inside the product's own input, with a hand-written irregular rhythm.
 - Numbers: a hero claim counts and lands on a round value; product data lands un-round; a number that is only texture appears complete (no count-up). Two compared quantities share one height and baseline.
 - Words in the free zone of their beat; 9:16 safe zone y 240–1600, x 60–1020. Load fonts (kit `fonts.ts`).

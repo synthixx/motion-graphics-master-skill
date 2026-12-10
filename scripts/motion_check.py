@@ -50,6 +50,14 @@ def fill(fr):
     return float((y1 - y0) * (x1 - x0) / (fr.shape[0] * fr.shape[1]))
 
 
+def empty_poster(fr):
+    """frame 0 is the thumbnail feeds show: nearly no pixels off the median grey and almost no edges = blank/black/lone mark
+    (thresholds measured by huashu-motion, MIT: subject-first films 7-94 % such pixels and 2-18 % edges, empty < 2.5 % / 1.2 %)"""
+    far = float((np.abs(fr - np.median(fr)) > 16).mean())
+    edges = float((np.abs(np.diff(fr, axis=1)) > 20).mean())
+    return far < 0.03 and edges < 0.012
+
+
 def analyse(F, fps, end_hold=1.4, shots=None, expect=None):
     d = np.abs(np.diff(F, axis=0)).mean(axis=(1, 2)) if len(F) > 1 else np.zeros(1)
     still = d < 0.08
@@ -103,6 +111,14 @@ def analyse(F, fps, end_hold=1.4, shots=None, expect=None):
     if med < 0.2: issues.append(f"motion median {med:.2f} < 0.2 (6 reference reels: 0.26-3.5): under-animated, most frames almost still; "
                                 "add camera travel, object moves, ambient drift")
     warns = [f"focal fill median {fmed:.2f} < 0.15: objects may be too small; scale the hero to 50-80 % width"] if fmed < 0.15 else []
+    if len(F) and empty_poster(F[0]):
+        warns.append("frame 0 is nearly empty: it is the thumbnail feeds show; open on the subject already in frame, moving")
+    head_still = [l for t, l in runs if t < 5 and l >= 1.5]
+    if dur >= 6 and sec and (max(sec[:5]) < 1.5 or head_still):
+        warns.append(f"flat opening: strongest second of the first 5 s moves {max(sec[:5]):.2f}"
+                     + (f", still {head_still[0]:.1f} s" if head_still else "") + "; open on a big move and land the first beat before 5 s (unless calm was asked)")
+    if len(sec) >= 6 and np.mean(sec) > 0 and np.std(sec) / np.mean(sec) < 0.35:
+        notes.append(f"energy is very even (contrast {np.std(sec) / np.mean(sec):.2f} < 0.35): give it fast and slow stretches, a burst and a stop")
     return {"duration": round(dur, 2), "end_hold_s": round(tail_s, 2), "flat_run_f": best, "cuts_at": cut_t, "notes": notes, "dead_air_s": round(dead, 2), "hold_share": round(hold, 3), "motion_median": round(med, 2), "focal_fill_median": round(fmed, 3),
             "weakest_frames": sorted(((round(t, 1), round(x, 2)) for t, x in fills), key=lambda p: p[1])[:4],
             "cuts_per_10s": round(cuts / dur * 10, 2), "changes_per_10s": round(changes / dur * 10, 2),
@@ -124,6 +140,7 @@ def selfcheck():
     F = [frame(40, 6)] * 90 + [frame(30 + i, 50) for i in range(90)] + [frame(120, 50)] * 45
     r = analyse(np.array(F), fps)
     assert r["dead_air_s"] >= 2.9, r
+    assert any("frame 0" in w for w in r["warnings"]) and any("flat opening" in w for w in r["warnings"]), r["warnings"]
     assert any("dead air" in i for i in r["issues"]), r["issues"]
     F2 = [frame(30 + (i % 60), 55) for i in range(150)]  # always moving, big
     r2 = analyse(np.array(F2), fps)

@@ -20,6 +20,15 @@ Pick ONE reference and rebuild its edit beat by beat on different, legal footage
 lengths, type scale, SFX placement). Compare your stills to `strip.jpg` side by side; every mismatch you fix is a
 rule for the profile. The recreation is a private study exercise; deliver original work, not a copy.
 
+## Keep / Replace (when one reference drives a new video)
+Write two lines in the plan header before any shot: `- Keep:` the reference's invariants (section order, camera
+path, reveal timing, reading holds, sound sync points) and `- Replace:` what this video changes (subject, copy,
+brand, assets, aspect ratio). Copy timing as relations ("the phrase holds 1.2 s after the portal opens"), not as
+absolute seconds; longer copy → split or redesign that beat, never shrink the type until it is unreadable. Review
+the remake against the reference at matching moments and list every gap you leave. Free measured breakdowns of
+~290 brand films (section timing tables, palettes, objects, what stays/what changes) live in the openmotion catalog
+(`library/templates/catalog/*/source/motion.md`, Apache-2.0); read one as a starting structure, never as a look to copy.
+
 ## Use one
 Read the profile before step 3. Its numbers become defaults (shot length, SFX ceiling, loudness target for
 `mix_check.py --target`, motion busyness); its art direction fills the plan's `Look/Type/Sound` lines. The script

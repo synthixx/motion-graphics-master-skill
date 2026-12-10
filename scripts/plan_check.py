@@ -75,7 +75,8 @@ def check(plan: str, script_lines: list[str], ids: set[str]) -> list[str]:
         elif n <= len(script_lines) and (not q or norm(q.group(1)) != norm(script_lines[n - 1])):
             errs.append(f"{tag}: heading sentence doesn't match script line {n}")
         f = {m.group(1): m.group(2).strip() for m in re.finditer(r"^- ([A-Za-z]+):[ \t]*(.*)$", b, re.M)}
-        for k in FIELDS:
+        user = f.get("Source", "").lower().startswith("user")  # the user's own visual note IS this block: never redesign it
+        for k in (("Picture", "Words") if user else FIELDS):
             if not f.get(k):
                 errs.append(f"{tag}: field '{k}' missing or empty")
         d = f.get("Device", "")
@@ -85,7 +86,7 @@ def check(plan: str, script_lines: list[str], ids: set[str]) -> list[str]:
             if not part:
                 continue
             pid = "custom" if part.startswith("custom:") else part.split()[0].strip("`")
-            if pid != "custom" and pid not in ids:
+            if pid != "custom" and pid not in ids and not user:
                 errs.append(f"{tag}: unknown device '{pid}' (use an id from visual-devices.md / moves.md or 'custom: …')")
             first = first or (part if pid == "custom" else pid)
         devs.append(first)
@@ -96,15 +97,15 @@ def check(plan: str, script_lines: list[str], ids: set[str]) -> list[str]:
                 if c > 5:
                     errs.append(f"{tag}: words beat '{beat.strip()}' has {c} words (max 5)")
         mv = (f.get("In", "").split() or [""])[0].strip("—-:,").lower()
-        if mv not in MOVES:
+        if mv not in MOVES and not user:
             errs.append(f"{tag}: 'In' must start with one of {sorted(MOVES)}")
-        if n == 1 and mv != "start":
+        if n == 1 and mv != "start" and not user:
             errs.append("S1: 'In' must be 'start' (frame 0 already moving)")
         moves.append(mv)
-        if len([x for x in re.split(r"\s+/\s+", f.get("Depth", "")) if x.strip()]) < 3:
+        if not user and len([x for x in re.split(r"\s+/\s+", f.get("Depth", "")) if x.strip()]) < 3:
             errs.append(f"{tag}: Depth needs ≥ 3 layers separated by ' / '")
         t = f.get("Tests", "")
-        if "✗" in t or "?" in t or any(not re.search(rf"{x}\s*✓", t) for x in TESTS):
+        if not user and ("✗" in t or "?" in t) or not user and any(not re.search(rf"{x}\s*✓", t) for x in TESTS):
             errs.append(f"{tag}: Tests must be all ✓ ({' · '.join(x + ' ✓' for x in TESTS)}); a ? or ✗ means redesign this block")
         hero_hits += bool(hero) and hero in b.lower()
         if v2:
@@ -159,6 +160,8 @@ def selfcheck():
     for s in ("'- Mode:'", "B2: heading text", "no shot: L2"):
         assert s in e, (s, e)
     assert check(good.replace("Hero: duck", "Hero: none"), lines, ids) == []
+    ub = '### S · "Five."\n- Source: user\n- Picture: the owner\'s note: a red cup on a desk\n- Words: none\n'
+    assert check(good.replace(good[good.index('### S · "Five."'):], ub), lines, ids) == [], "user-sourced block must pass as written"
     assert device_ids(), "catalog ids not found"
     print("selfcheck ok")
 

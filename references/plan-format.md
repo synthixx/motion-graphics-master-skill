@@ -89,6 +89,31 @@ merged); `Device: footage` (or another footage device) for real B-roll/archive/t
 `Picture:` and in media.json; change shot size between neighbours (wide → close → detail) unless a hold is the
 point; mood changes only at the `Arc` turns, written in `In:` ("bg-flip — the problem starts").
 
+## Word cues: what is said is what is seen (V5)
+Start from the word map: `python S/scripts/sync_check.py words words.json` lists every content word with its time.
+In each shot write the change on its word as `on 'word' → what changes` (multi-word: `on "eight hundred" → …`;
+the first word is the timing key, used in code as `wf('eight')`). Every **number**, **name** (a multi-word name
+counts once) and **bold** word of the shot's text needs a cue or must appear in `Words`. `Motion: hold …` shots need
+none. Gates: `sync_check.py plan` (step 3), `sync_check.py code` (step 6: each cue timed with `wf()`), `sync_check.py
+render` (step 8: the picture really changes within −3…+6 f of each cue, ≥ 80 % of cues).
+
+## Film structure (measured, 119 professional brand films; openmotion catalog, `THIRD_PARTY.md`)
+Group shots into **sections** (one idea each, shown in the plan as `### Section: <name>`; optional). Medians, not
+targets: a film of ~44 s (26–66) has ~10 sections of **~4 s (3–6)**, a new section every ~4 s. The opening section
+is ≤ 4 s and states the claim, and **frame 0 is the poster** feeds show before play: the subject is already in
+it, moving (never a blank, black or lone small mark the film builds from; `motion_check` warns); the last is ~3 s and is a lockup (brand, CTA or the
+hook's answer: 51 of 119 end on the brand). No single section takes more than ~20 % of the film. Product films
+repeat one beat three times with rising stakes (task → result, task 2 → result, task 3 → results wall), then sum up.
+
+**Slide test** (each section): one thing on a ground with a caption under it is a slide, however well it eases. Give that stretch one of: full bleed (the material is the frame) · macro (cut to the detail that changed, large) · in space (a row or wall in perspective, the camera stepping along it) · all at once (every version flies out into a wall, one pulled forward) · collision (two things meet, one comes out). Never the same way out twice in a row. Captions and tags keep ONE screen position for the whole film while the world changes behind them, and never sit over the thing they describe.
+
+## The user's own visual notes (input 3)
+When the user gives a visual prompt per sentence (or a shot list), each note becomes ONE shot with `- Source: user`
+and the note copied word for word into `Picture`. plan_check then only needs `Picture` and `Words` in that block and
+never asks you to redesign it (no device id, depth or tests required). Fill the other fields only where the note is
+silent, and keep any wording the user gave (colours, objects, on-screen text). Shots the user left open are designed
+normally and pass every check.
+
 ## Worked example (real, built 2026-12-08: "He sold 10% of Apple for $800", 9 sentences)
 
 ```markdown

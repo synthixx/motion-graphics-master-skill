@@ -4,6 +4,18 @@ Read the input once, pick ONE mode (hybrids: pick the lead mode, borrow one row 
 header as `- Mode:` and the emotional journey as `- Arc:` (3–5 moods for the whole video, e.g. `curious → uneasy →
 surprised → sure`). Moods change on **turns in the story**, not on every sentence; a 30 s Short has 2–4 turns.
 
+**Intensity (write it in `System:`, e.g. `smooth · shutter · intensity 3`)**: how much decorative motion the message
+can carry. The more trust or clarity the message needs, the less decoration; every effect must serve attention,
+emphasis or a transition.
+| Intensity | Fits | Allowed | Avoid |
+|---|---|---|---|
+| 1 restrained | finance, health, corporate, B2B | slow pushes, clean type, generous space | flashes, glitch, shake |
+| 2 clarity-first | product/SaaS explainer, tutorial | UI zooms, cursor, focus pulls, subtle SFX | gimmicks, hard flashes |
+| 3 medium | documentary, educational story (default) | one world + camera travel, moves as sub-beats, a few hero hits | effects that cover content |
+| 4 high | social ad, promo, music-led | kinetic type, punch zooms, beat cuts | slow intros |
+| 5 hyper | editing showcase, creator hook reel | a new look per sentence, flashes, whips, SFX on most beats | dead frames > 1.5 s |
+The measured "one world" rule (V3) is intensity 3; intensity 5 creator reels may change world every sentence.
+
 | Input looks like | Mode | Picture leads with | Shots | Camera / pace | Music | SFX |
 |---|---|---|---|---|---|---|
 | a topic or script explaining how/why something works | **explainer** | one built world + hero object (V1 default) | 1 shot per idea; long lines split | travel + morphs, holds 15–30 f | light, optional | 4–10 on events |
@@ -15,6 +27,11 @@ surprised → sure`). Moods change on **turns in the story**, not on every sente
 | a CTA / ad / promo, < 20 s | **promo** | the offer + one proof; kinetic type allowed | 1–1.5 s shots | fast, beat-synced | on, drives the cut | on beats |
 | a music track, no voice (launch film, showreel, teaser) | **music-led** | moves from `moves.md` cut on bars: kinetic type, product, data | 1–2 bars per shot (`--bars`) | every cut and accent on a beat (`beatF(n)`); camera slams ≤ 3 per film, other beats move elements only | the track IS the timeline | few, on accents only |
 
+Promo / launch / music-led rhythm (21 launch films measured, huashu-motion, MIT): most cut 10+ times a minute, median
+shot 1.2–2.2 s; most have ONE burst of 5–8 cuts inside 5 s at 30–60 % of the length, framed by 1.5–4 s shots; tempo
+77–130 BPM (median ~105); a hook inside 3 s. Cutting strictly on every beat all the way through is rare (2 of 11).
+Voice-led explainers and documentaries cut far less: they follow the voice, not this table.
+
 Music-led setup: `python S/scripts/beats.py music.mp3 -o beats.json --len 30` (gate: `grid_fit` ≥ 0.8; lower = the grid
 drifts, pick another track or section), then `python S/scripts/new_project.py <dir> --music music.mp3 --beats beats.json
 --len 30 --bars 2`: `L[i]` are bar lines from the track's best steady section, `beatF(n)` = frame of beat n.
@@ -22,6 +39,7 @@ drifts, pick another track or section), then `python S/scripts/new_project.py <d
 Format: 9:16 for Shorts/Reels/TikTok (safe zone y 240–1600), 16:9 for YouTube long-form, 1:1 only if asked.
 Long-form (> 90 s): split the script into sequences of 20–60 s, each with its own small world and an `Arc`; the
 hero may change between sequences: say it in the first shot of the new sequence (`- In: travel — new sequence: the lab`).
+Long-form build: make the first 30 s fully (it is the style sample: type size, pace, look), show it, then build the rest. Shared looks, colours and helpers live in one common file all sequences import, so parallel builders never align by copying each other. Each sequence ends on the question the next answers (`script.md` §4b).
 
 ## Mood → treatment (per beat, only at a turn)
 | Mood | Light / colour | Motion | Sound |
