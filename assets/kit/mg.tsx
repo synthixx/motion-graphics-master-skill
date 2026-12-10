@@ -91,6 +91,8 @@ export const snapZoom = (f: number, at: number, from: number, to: number, tail =
 export const dive = (f: number, at: number, dur: number, to: number, ease: Ease = EASE.move) =>
   Math.exp(Math.log(to) * ease(Math.max(0, Math.min(1, (f - at) / dur))));
 /** push/pull size measured by duration: 6 f punch 1.25×, 12-18 f 1.4×, 20-45 f 1.5×, slow drift 2.4× */
+// frames for a move of `px` pixels; weight 0.7 light, 1 normal, 1.35 heavy (formula: hughminhphan/motion-kit, MIT)
+export const durFor = (px: number, weight = 1, fps = 30) => Math.max(2, Math.round((9 + 1.15 * Math.sqrt(Math.abs(px))) * weight * fps / 60));
 export const pushFor = (frames: number) => (frames <= 6 ? 1.25 : frames <= 18 ? 1.4 : frames <= 45 ? 1.5 : 2.4);
 /** directional smear (smear grammar only): blur along the travel axis, peak on the move's first frame, halving per frame.
  *  wrap the moving thing; dx/dy = this frame's displacement in px */

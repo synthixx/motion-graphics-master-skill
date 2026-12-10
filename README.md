@@ -16,6 +16,21 @@ with tracked rights, a checked sound mix. No editing or motion-design knowledge 
 
 </div>
 
+## New in V5: what is said is what is seen
+- **Five ways in**: a topic, a script, a script with your own visual notes, a talking head, or raw footage. The skill
+  routes each through the same four stages: script → visual plan → build → check.
+- **Script master** for topic-only requests: research with two sources per fact, hook patterns, a natural pass and an
+  explainer pass (one spine, why before how, one running example), then `script_check.py` fails AI phrasing, announcing
+  transitions, over-long lines and hooks, and hands a paste-ready block to your TTS.
+- **Word sync, checked three times**: every number and name in the voice needs a cue in the plan (`sync_check.py plan`),
+  a `wf()` in the code (`code`), and a real picture change within −3…+6 frames of the word in the render (`render`).
+  `sync_check.py vo` diffs what the voice said against the script; `plan` also flags metronome cadence and long stretches with no change.
+- **Your visual notes win**: a shot marked `Source: user` keeps your words and skips the design checks.
+- **Taste memory**: `taste/verdicts.md` holds your reactions (with kinds: your words, seen once, verified twice); the skill reads the nearest one before every film.
+- **New render checks**: an empty first frame (the thumbnail) and a flat opening are flagged.
+- **Measured structure**: section lengths from 119 professional brand films, launch-film rhythm from 21 more.
+- **A blind benchmark** (`benchmark/`): three fixed briefs, a no-skill baseline, and a page you judge without knowing which version made what.
+
 ## New in V4: directed, measured motion
 
 V3 gave the agent heavy moves; V4 gives it a director's judgment and pro timing. Studied from

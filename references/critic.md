@@ -15,6 +15,7 @@ slide or a website hero?) before you judge anything; judging before seeing is ho
 Per shot: does the middle frame pass the mute test? one focal object filling 50-80 % width?
 chained from the previous? not flat (depth, material, shadow)? text readable, in the safe zone, adds information
 instead of repeating the voice?
+Then the three tests, in the order films fail them: (1) is it THIS subject? cover the logo or the name: could the film be about a competitor or any other story? (2) does the energy have a shape (a hook inside 3 s, a burst, a stop, a peak, a landing) or is it one level throughout? (3) is any stretch a slide (one thing on a ground with a caption under it), however well it eases in?
 Then the generic-output check across the whole sheet:
 - the same composition, metaphor, device or zoom 3+ times; every shot the same length; predictable rhythm
 - movement, glow, particles or zooms with no reason in the story; nothing ever holds still
@@ -27,6 +28,8 @@ Then the generic-output check across the whole sheet:
 Return ONLY the 3 weakest moments: frame numbers · what is wrong (concrete) · one specific fix (or "cut this shot").
 Then one line: score 1-10. Under 250 words.
 ```
+
+The notes demanding directors give most: same energy everywhere, no burst, no stop · the opening is not one strong idea · visually thin (one ground and one line colour for the whole film) · fallback or ugly fonts, text over the picture it describes · nothing that could only be this subject.
 
 Fix all 3, re-render only those frames, look at them once. Re-run the critic only if the score was < 7.
 **Polish pass** (always, even at 7+): name the single weakest shot left and either improve it or remove it.
