@@ -29,3 +29,25 @@ Warm cream radial #fdecd8 centre -> #f8e0c6 edge. A white blurred cloud ellipse 
 
 ## What the AI sheet gave (and did not)
 Heroes from the owner's 6-item sheet fit the reference geometry well; at a 1254 px sheet each item is only 360-570 px, so a hero shown at 900 px is soft: ask the generator for 4096 px. The king/editor/spartan had faces and different poses than the reference: placement was fitted by height + bottom edge, not by pixels.
+
+## Hand-off between cards (measured at all 7 cuts, hero centroid/area over 9 f before and 12 f after each cut; owner asked "how does it enter, leave, and the next one come")
+The outgoing hero never just vanishes and the next one never just appears: they travel the SAME direction (a conveyor), so the cut reads as one continuous motion.
+| cut | outgoing hero (last 9 f) | incoming hero (first 12 f) |
+|---|---|---|
+| 1 king → editor | slides LEFT 15 px of 360 (4 %), accelerating | enters from the RIGHT, 61 px (17 %) travel, decelerating, area 875→812 (scales down 7 %) |
+| 2 editor → spartan | slides LEFT 14 px | enters from the RIGHT, 60 px travel, scale 0.95→1.05 grows into place |
+| 3 spartan → phone card | RISES 17 px and shrinks 8 % | enters from BELOW, 73 px travel, no sideways move |
+| 5 phone card → note | zoom-out shrink 4 % | note arrives 8 % LARGE and scales down into place |
+| 6 note → big card | drifts RIGHT 19 px | enters from BELOW, 10 px rise |
+| 7 big card → dark CTA | holds still | dark card is static, long rise sound instead |
+Numbers (canvas x3): exit travel 45-110 px over 7-9 f (ease-in, quadratic); entry travel 180-220 px sideways or ~220 px from below over ~12 f to 90 % (exp settle tau 5-8 f). Pair them: exit LEFT → enter from RIGHT; exit UP → enter from BELOW. Kit: `Hero` (`from`, `exit`, `exitAt`).
+
+## Sound (measured on the reference audio, voice RMS -13.6 dBFS)
+- One whoosh/hit per transition, **3-8 f BEFORE the cut** (not on it): at 1.61 s (cut 1.77), 5.59 s (cut 5.73), 9.31 s, 11.68 s, 13.62 s; a mid-card turn sound at 7.47 s; the long 515 ms rise at 16.20 s before the CTA card. None at the cut that falls inside a spoken word.
+- Length 75-215 ms (2-6 f); a 515 ms rise only before the ending. Level: RMS **-8 to -16 dB below the voice (median -12 dB)**, peak -6 to -15 dBFS; broadband (0.4-9 kHz), no tonal bed.
+- The sounds sit in the voice GAPS: the mix is gated (digital silence ~ -118 dB between words), hits are not allowed to collide with words.
+- Typing: high band (3-9 kHz) is +4.6 dB above the voice's own high band while typing (-22.4 vs -27.0 dB), so ticks are audible but small; ~30 ticks/s.
+- Music bed: ~ -23 dB RMS in the gaps (about -10 dB under the voice); our `musicBed` -24 dB is in range. Kit defaults: `Hit` v 0.2 (≈ -12 dB re voice after loudnorm), TypedKey vol 0.22, at `c - 5`, len 6.
+
+## Card 2 timeline = code now
+The coloured bars under the editor in the reference are AI paint. Kit `TimelineBars` (sm2.tsx) builds a moving motion-graphic timeline in code: 5 perspective-tilted tracks (yellow/cyan/yellow/teal/blue rounded clips, 1.3 px/f scroll, rows at different speeds), purple/pink markers bobbing above the top track, slides in from the left with the hero (exp settle tau 8). Place x -60, y 1530, w 1000 so it overlaps the hero's lower-left like the reference.

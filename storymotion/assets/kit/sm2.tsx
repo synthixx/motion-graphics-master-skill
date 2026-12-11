@@ -96,3 +96,32 @@ export const Hero: React.FC<{ src: string; left: number; top: number; w: number;
       WebkitMaskImage: fade ? 'linear-gradient(#000 62%, transparent 92%)' : undefined }} />
   );
 };
+
+/** Code-built motion-graphic edit timeline (replaces the AI-painted bars of DXtv card 2): perspective-tilted tracks of rounded clips scrolling
+ *  left, purple/pink audio markers rising from the top track, soft depth blur; slides in with the hero. x,y = left/top of the block (canvas px). */
+export const TimelineBars: React.FC<{ a: number; x: number; y: number; w?: number; speed?: number; from?: number; tilt?: number }> = ({ a, x, y, w = 620, speed = 1.3, from = -420, tilt = -3 }) => {
+  const f = useCurrentFrame(), n = Math.max(0, f - a);
+  const k = Math.exp(-n / 8) + Math.pow(Math.max(0, 1 - n / 4), 2);
+  const rows: [string, number[]][] = [
+    ['#f2b630', [260, 120, 190, 90, 240, 150, 200]], ['#3fb6d3', [150, 220, 110, 260, 130, 210]],
+    ['#f2b630', [200, 90, 250, 140, 180, 120, 160]], ['#2f9fb8', [240, 140, 180, 100, 230, 170]], ['#2f7fd6', [130, 260, 150, 200, 120, 240]],
+  ];
+  const loop = 1200;
+  return (
+    <div style={{ position: 'absolute', left: x, top: y, width: w, height: 330, overflow: 'visible', transform: `translateX(${from * k}px) perspective(900px) rotateY(8deg) rotateZ(${tilt}deg)`, transformOrigin: '0% 50%', opacity: f < a ? 0 : 1 }}>
+      {Array.from({ length: 14 }, (_, i) => {
+        const bx = (i * 47 + 20) % 330, hh = 30 + ((i * 53) % 90), c = i % 3 === 0 ? '#d36bd8' : i % 3 === 1 ? '#b894f0' : '#e48be0';
+        return <div key={'m' + i} style={{ position: 'absolute', left: bx, top: 10 - hh * 0.15 - (i % 2) * 8, width: 12, height: hh, borderRadius: 3, background: c, opacity: 0.9, transform: `translateY(${Math.sin((f + i * 7) / 9) * 6}px)` }} />;
+      })}
+      {rows.map(([col, lens], r) => {
+        let acc = 0; const off = (n * speed * (1 + r * 0.12)) % loop;
+        return (
+          <div key={r} style={{ position: 'absolute', left: 0, top: 80 + r * 62, width: w, height: 48, overflow: 'hidden', filter: `blur(${r % 2 ? 1.2 : 0.4}px)` }}>
+            {[...lens, ...lens, ...lens].map((l, i) => { const lx = acc - off; acc += l * 1.5 + 10;
+              return <div key={i} style={{ position: 'absolute', left: lx, width: l * 1.5, height: 46, borderRadius: 8, background: `linear-gradient(${col}, ${col}cc)`, boxShadow: '0 4px 8px rgba(0,0,0,.18)' }} />; })}
+          </div>
+        );
+      })}
+    </div>
+  );
+};
