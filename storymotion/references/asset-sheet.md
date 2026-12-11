@@ -7,7 +7,7 @@ While he does that, run the voice in the background. If he says "skip", fall bac
 (owner pack → stock).
 
 ## Build the prompt from the plan
-1. List every hero the plan needs (≤ 6 per sheet so each item gets ≥ 700 px; more → sheet 2, 3). Ask the generator for 4096 px / highest resolution:
+1. List every hero the plan needs, as many as the script really uses (owner 2026-12-11: no padding, and 9+ per sheet is fine IF the generator gives 4096 px: each item must still get ≥ 700 px, else split into sheet 2, 3; a 1254 px sheet of 6 gave 360-570 px items, soft when shown big). Leave wide gutters: two items that touch merge into one cut-out (spartan + bust did) and must be cropped by hand. Ask the generator for 4096 px / highest resolution:
    a 1254 px sheet of 9 items gave 140-390 px heroes (soft when shown at 600-1000 px). Add 1-2 spares the story might use (a chrome star,
    a second pose). An object used twice in the plan is listed once.
 2. Describe each item as **object + material + angle**, never a scene: "vintage brass alarm clock, 3/4 front view".
@@ -59,3 +59,7 @@ index.jpg: every item whole, no halo, order matches the names. A merged pair →
 AI images from the owner's own generator account are his to use (check that generator's terms for commercial use).
 Log each as `"source": "AI asset sheet (<generator>)"` in credits.json. Realistic people or scenes → tick YouTube's
 AI disclosure in publish.md. Never prompt for real people, brands or logos.
+
+
+## Premium wording that worked (owner's sheet, 2026-12-11, T3 recreation)
+`cinematic hyper-detailed 3D character render, black chrome and dark charcoal materials with ONE copper-orange accent, dramatic soft rim light, sharp edges, photoreal micro-detail` + per item `<subject> in strict side profile / front three-quarter, waist-up, cut off cleanly at the chest`. Result: crowned king, TV-head editor, Spartan, gold music note, masked suit, blindfolded marble bust, all usable.

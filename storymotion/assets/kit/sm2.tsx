@@ -1,7 +1,7 @@
 // sm2.tsx: storymotion kit v3 additions measured from DXtv / DRhM / DWbR (templates T2-T4).
 // Typed keys with tick sounds, selection handles, drawn ribbon, highlight bars, corner gobo, hit sound.
 import React from 'react';
-import { Audio, Sequence, staticFile, useCurrentFrame } from 'remotion';
+import { Audio, Img, Sequence, staticFile, useCurrentFrame } from 'remotion';
 import { M, mix, ramp } from './mg';
 import { FPS } from './timeline';
 import { Look, POP } from './sm';
@@ -76,5 +76,23 @@ export const Hi: React.FC<{ text: string; at: number; x?: number; y: number; siz
         <span style={{ position: 'relative', fontFamily: font, fontWeight: 700, fontSize: size, color, opacity: tx, filter: tx < 0.99 ? `blur(${(1 - tx) * 8}px)` : undefined, whiteSpace: 'nowrap' }}>{text}</span>
       </div>
     </div>
+  );
+};
+
+/** Hero with the MEASURED hard-cut motion of DXtv (ref bbox traces, matched within 5 px of 640): near-instant arrival (first 4 f),
+ *  exponential settle tau ~7.5-8 f from `from` (canvas px), optional scale-in `s0`, slow `drift` px/f + `push` scale/f while held,
+ *  then a fast ease-in slide-out `exit` px over the last `exitF` (7) frames before the hard cut. Anchored bottom-left (left/top = final top-left).
+ *  `fade` = bottom mask for heroes that should dissolve into a cloud/ground. */
+export const Hero: React.FC<{ src: string; left: number; top: number; w: number; a: number; from: [number, number]; s0?: number; tau?: number;
+  drift?: [number, number]; push?: number; exit?: [number, number]; exitAt?: number; exitF?: number; fade?: boolean }> =
+  ({ src, left, top, w, a, from, s0 = 1, tau = 8, drift = [0, 0], push = 0, exit = [0, 0], exitAt, exitF = 7, fade }) => {
+  const f = useCurrentFrame(), n = Math.max(0, f - a);
+  const k = Math.exp(-n / tau) + Math.pow(Math.max(0, 1 - n / 4), 2) * 1.6;
+  const e = exitAt === undefined ? 0 : Math.pow(Math.min(1, Math.max(0, (f - exitAt) / exitF)), 2);
+  const s = (1 + (s0 - 1) * Math.exp(-n / tau)) * (1 + push * n);
+  return (
+    <Img src={staticFile(src)} style={{ position: 'absolute', left, top, width: w, transformOrigin: '0% 100%', opacity: f < a ? 0 : 1,
+      transform: `translate(${from[0] * k + drift[0] * n + exit[0] * e}px, ${from[1] * k + drift[1] * n + exit[1] * e}px) scale(${s})`,
+      WebkitMaskImage: fade ? 'linear-gradient(#000 62%, transparent 92%)' : undefined }} />
   );
 };

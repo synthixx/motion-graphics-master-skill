@@ -18,7 +18,7 @@ Load `ponytail` + `karpathy-guidelines` too. Owner speaks Roman Urdu; owner rend
 | **T3 Editorial king** | DXtv | creators, founders, premium character-led | hard cut + hit | **typed letter by letter** + handwritten aside | `Film.T3-editorial.example.tsx`, `references/templates/T3-editorial-king.md` |
 | **T4 Grey gobo product** | DWbR | brand / product breakdowns | soft cross-fade | words fade in | `Film.T4-gobo.example.tsx`, `references/templates/T4-grey-gobo-product.md` |
 | **T5-T9** prop parade (DbYV), biography world-hop (DaFp), silhouette→noir list (Da6i), raw-vs-edit (DXpQ), navy statue in a phone frame (DcVR) | spec only, no proof | see file | | | `references/templates/T5-T9-other-reels.md` |
-Read the template's spec before planning; its numbers beat the generic grammar below where they differ. `references/templates/PROOFS.md` has the honest comparison numbers of each proof.
+`references/templates/T3-exact-recreation.md` has the measured px/timing of a 1:1 recreation (hero motion curve, type sizes, layout) and `scripts/ref_trace.py` (cuts, bbox trace, ref-vs-ours board) is how to learn any new reel with numbers. Read the template's spec before planning; its numbers beat the generic grammar below where they differ. `references/templates/PROOFS.md` has the honest comparison numbers of each proof.
 
 ## The grammar (non-negotiable; numbers in references/style.md)
 1. **One spoken phrase = one card.** Each card has a small **setup line** (typed word by word on the voice), ONE huge

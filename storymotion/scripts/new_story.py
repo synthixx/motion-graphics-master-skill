@@ -27,6 +27,9 @@ FACES = """  // storymotion faces (SIL OFL)
   face('Oswald', 'Oswald-VF.ttf', { weight: '200 700' }).load(),
   face('Playfair Display', 'PlayfairDisplay-Italic-VF.ttf', { style: 'italic', weight: '400 900' }).load(),
   face('UnifrakturMaguntia', 'UnifrakturMaguntia-Book.ttf').load(),
+  face('Montserrat', 'Montserrat-VF.ttf', { weight: '100 900' }).load(),
+  face('Kalam', 'Kalam-Regular.ttf', { weight: '400' }).load(),
+  face('Kalam', 'Kalam-Light.ttf', { weight: '300' }).load(),
 """
 MAIN = """import React from 'react';
 import { AbsoluteFill%(imp)s } from 'remotion';

@@ -8,12 +8,12 @@ Motion is code, never AI. Numbers/graphs are code. Pictures are AI only where th
 ## The three images (Look Lock)
 | | Image | Holds | Used for |
 |---|---|---|---|
-| **A** | **Hero sheet** | ≤ 6 items (objects, characters, a pose strip of one character, state pairs such as bulb off/on, door shut/open) | cut-outs (`split_sheet.py`) the film animates |
+| **A** | **Hero sheet** | as many items as the script needs (≤ 6 at 2048 px, 9+ only at 4096 px; wide gutters or touching items merge) (objects, characters, a pose strip of one character, state pairs such as bulb off/on, door shut/open) | cut-outs (`split_sheet.py`) the film animates |
 | **B** | **Ground + parts sheet** | ≤ 6 background plates (paper with light, window panes, gobo shadow, grid, texture) and graphic parts (ribbon, tape, frame, torn paper, sticker shapes) | grounds and overlays; cut or used as a full-frame ground |
 | **C** | **Style frame** | ONE finished keyframe of the film: ground + hero + type position + palette, the exact look wanted | **not cut**: it is the reference the review compares against (`style_match.py`) |
 
 2 images (A + C) are enough for a ≤ 25 s film with one look and ≤ 6 heroes; 3 (A + B + C) for 30-60 s or when the
-grounds should be photographic. More than 6 heroes → a second A sheet in the SAME style line (copy the line verbatim).
+grounds should be photographic. Heroes that no longer get ≥ 700 px each → a second A sheet in the SAME style line (copy the line verbatim).
 Order: write C's prompt first (it fixes the palette), reuse its palette words in A and B.
 
 ## Resolution gate (measured: a 1254 px sheet of 9 items gave 140-390 px heroes, soft at 600-1000 px)
