@@ -48,7 +48,11 @@ def split(src: Path, out: Path, names: list[str] | None = None, key: bool = Fals
         crop = sheet.crop(box).convert("RGBA")
         if key:  # soft colour key: distance from bg 20→60 maps to alpha 0→255
             d = np.abs(np.asarray(crop)[..., :3].astype(np.int16) - bg).max(axis=2)
-            crop.putalpha(Image.fromarray(np.clip((d - 20) * 255 / 40, 0, 255).astype(np.uint8)))
+            al = np.clip((d - 20) * 255 / 40, 0, 255)
+            lab, _ = ndi.label(d < 30)  # background = only the near-bg area connected to the crop edge: white faces / screens INSIDE an item stay opaque
+            edge = np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))
+            al = np.where(np.isin(lab, edge[edge > 0]), al, 255)
+            crop.putalpha(Image.fromarray(al.astype(np.uint8)))
         name = names[i] if names and i < len(names) else f"{i + 1:02d}"
         tmp = out / f"_{name}.png"
         crop.save(tmp)

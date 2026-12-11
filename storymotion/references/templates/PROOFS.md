@@ -16,3 +16,9 @@ Layout, type hierarchy, palette, hard-cut rhythm, typed key with cursor, notific
   If a film must feel busier, raise `Cut idle` to 1.5-2 and add a second moving device per card.
 - Fonts are visual candidates (Poppins ExtraBold for Montserrat, Oswald/Playfair for the condensed / italic faces); a render-and-diff font match is still to do.
 - T5-T9 (Da6i, DbYV, DaFp, DXpQ, DcVR) are not studied yet.
+
+## Full-film test: Synthixx "Your website looks fine to you" (2026-12-11, 23 s, 8 cards, AI sheet heroes)
+- Built from T3 look with calm dissolves + static text (`push={0}`) after the owner saw text wobble in the hard-cut version.
+- `smooth_check` PASS (0 spikes, 0 freezes; the CTA card needed spinning gobos); `mix_check` PASS -14.6 LUFS.
+- `bar_check` vs DXtv: cuts/10s ok, fill ok, colourful ok, **motion LOW 0.41x** (static text is deliberate; references are compressed clips, see above).
+- Found + fixed: `split_sheet.py --key` removed white faces/screens inside items; now only edge-connected background is keyed.
