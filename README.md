@@ -2,7 +2,7 @@
 
 # motion-graphics-master
 
-**An Agent Skill (Claude Code, Codex, Gemini CLI, Cursor) that turns a topic, script, voice-over or raw footage into a
+**An AI video agent skill for Claude Code, Codex, Gemini CLI and Cursor: AI motion graphics, Remotion explainers, Shorts, Reels and TikTok videos from a script. It turns a topic, script, voice-over or raw footage into a
 finished, non-generic video in Remotion.** A beat-led storyboard with a verified visual for every shot, legal B-roll
 with tracked rights, a checked sound mix. No editing or motion-design knowledge needed.
 
@@ -16,15 +16,22 @@ with tracked rights, a checked sound mix. No editing or motion-design knowledge 
 
 </div>
 
-## Results: two films made with this skill
-Each was built from a plain script: one world, one hero object, one verified visual per sentence (9:16, ~35-39 s, Roman Hindi voice).
+## Results: films made with these skills
+Built from a plain script: one world, one hero object, one verified visual per sentence (9:16, ~28 s each).
 
-| "Apple ka 10% sirf $800" (35 s) | "LEGO pehle lakdi ki battakh banata tha" (39 s) |
+| AI agent loop (motion-graphics-master) | Flamingo story (motion-graphics-master) |
 |---|---|
-| [![Apple 10 percent](docs/results/apple-10-percent.jpg)](docs/results/apple-10-percent.mp4) | [![LEGO wooden duck](docs/results/lego-wooden-duck.jpg)](docs/results/lego-wooden-duck.mp4) |
+| [![AI agent loop motion graphic video](docs/results/ai-agent-loop.jpg)](docs/results/ai-agent-loop.mp4) | [![Flamingo story motion graphic video](docs/results/flamingo-v5.jpg)](docs/results/flamingo-v5.mp4) |
 
-Click a poster to play the video. Also in this repo: [`storymotion/`](storymotion/), a second skill for calm one-phrase-per-card
-voice reels (setup words + one huge key word + a cut-out hero object).
+### storymotion reels (Alight-Motion style voice reels)
+One phrase per card: setup words, one huge key word, a cut-out hero, calm dissolves.
+
+| AI insaan | Attention | Learning recreation (silent) |
+|---|---|---|
+| [![storymotion AI insaan reel](docs/results/storymotion-ai-insaan.jpg)](docs/results/storymotion-ai-insaan.mp4) | [![storymotion attention reel](docs/results/storymotion-attention.jpg)](docs/results/storymotion-attention.mp4) | [![storymotion learning recreation](docs/results/storymotion-learn-dxtv.jpg)](docs/results/storymotion-learn-dxtv.mp4) |
+
+Click a poster to play the video. The last one is a study exercise (a reference reel's layout and timing re-measured and rebuilt with new assets), published without audio.
+Also in this repo: [`storymotion/`](storymotion/), a second skill for calm one-phrase-per-card voice reels.
 
 ## New: Look Lock (2-3 AI images carry a whole video) + storymotion templates
 - `references/ai-asset-sheets.md`: the skill writes 2-3 image prompts (A hero/character sheet, B grounds + graphic parts, C one style frame); you paste them into any image generator, `scripts/split_sheet.py` cuts the sheet into cut-outs. Motion, graphs and type stay code.
