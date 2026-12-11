@@ -50,6 +50,9 @@ Load `ponytail` + `karpathy-guidelines` too. Owner speaks Roman Urdu; owner rend
    to the top (y 180) on cards whose hero fills the bottom; light version on dark cards. Never over a hero, key or chip.
 7. **Ending:** a punch card (crowd, spotlight, walking figure) then the CTA / comment keyword the account uses.
 
+
+**Invention stories:** for the Inventions channel (or any "invention story" request) follow `references/inventions-story.md`: research + script + card table + asset-sheet prompt, then STOP; build the whole video when the owner returns the sheet.
+
 ## Loop: script → plan → asset sheet → build → check (each step has a gate)
 0. **Topic + script, only if the owner gave none** (references/script.md): pick the account, a topic not in its video
    log, and write a 12-60 s picture-first script (12-25 s for one idea) (hook → turn → proof → lesson → comment-keyword CTA), every phrase
