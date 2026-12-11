@@ -167,20 +167,26 @@ export const Key: React.FC<{ text: string; at: number; look: Look; y: number; si
 
 /* ---------- cut-outs (PNG with alpha): pop, tint, sticker outline, halftone ---------- */
 export type CutProps = { src: string; at: number; x: number; y: number; w: number; look?: Look; pop?: 'pop' | 'fade' | 'none'; tint?: boolean | string;
-  sticker?: boolean; halftone?: boolean; shadow?: boolean; rot?: number; float?: number; flip?: boolean; tintAmt?: number; spin?: number; style?: React.CSSProperties };
+  sticker?: boolean; halftone?: boolean; shadow?: boolean; rot?: number; float?: number; flip?: boolean; tintAmt?: number; spin?: number; idle?: number; popF?: number; from?: [number, number]; s0?: number; style?: React.CSSProperties };
 /** x,y = centre in px. pop: scale .7→1 + blur 12→0, 16 f with a long tail (measured 0.0-0.6 s decay). float: idle bob px. */
-export const Cut: React.FC<CutProps> = ({ src, at: a, x, y, w, look, pop = 'pop', tint, sticker, halftone, shadow = true, rot = 0, float = 6, flip, tintAmt = 0.7, spin = 0, style }) => {
+export const Cut: React.FC<CutProps> = ({ src, at: a, x, y, w, look, pop = 'pop', tint, sticker, halftone, shadow = true, rot = 0, float = 6, flip, tintAmt = 0.7, spin = 0, idle = 1, popF = 30, from, s0 = 0.7, style }) => {
   const f = useCurrentFrame();
-  const t = pop === 'none' ? 1 : ramp(f, a, 16, pop === 'pop' ? M.softLand : M.softInOut), o = pop === 'none' ? 1 : ramp(f, a, 8, M.softInOut);
-  const s = pop === 'pop' ? mix(0.7, 1, t) : 1, bob = Math.sin((f - a) / 34) * float;
+  const t = pop === 'none' ? 1 : ramp(f, a, popF, pop === 'pop' ? M.softLand : M.softInOut), o = pop === 'none' ? 1 : ramp(f, a, 8, M.softInOut);
+  const n = Math.max(0, f - a); // slow arrival (popF), then the hero never rests: sway, drift, breathe, slow push
+  const s = (pop === 'pop' ? mix(s0, 1, t) : 1) * (1 + idle * (0.025 * Math.sin(n / 78) + n * 0.0003)), bob = Math.sin((f - a) / 34) * float;
+  const sway = idle * 2.4 * Math.sin(n / 52), dx = idle * 9 * Math.sin(n / 64);
   const url = staticFile(src), col = typeof tint === 'string' ? tint : look?.tint;
   const outline = sticker ? 'drop-shadow(5px 0 0 #fff) drop-shadow(-5px 0 0 #fff) drop-shadow(0 5px 0 #fff) drop-shadow(0 -5px 0 #fff) ' : '';
   const filt = `${outline}${shadow ? 'drop-shadow(0 22px 26px rgba(40,20,10,.35)) ' : ''}${t < 0.99 ? `blur(${((1 - t) * 12).toFixed(1)}px)` : ''}`;
   const mask = { WebkitMaskImage: `url(${url})`, WebkitMaskSize: '100% 100%', maskImage: `url(${url})`, maskSize: '100% 100%' } as React.CSSProperties;
   return (
-    <div style={{ position: 'absolute', left: x - w / 2, top: y, width: w, transform: `translateY(-50%) translateY(${bob}px) rotate(${rot + (f - a) * spin + (1 - t) * -18}deg) scale(${s}) ${flip ? 'scaleX(-1)' : ''}`, opacity: o, filter: filt || undefined, ...style }}>
+    <div style={{ position: 'absolute', left: x - w / 2, top: y, width: w, transform: `translateY(-50%) translate(${dx + (from ? (1 - t) * from[0] : 0)}px, ${bob + (from ? (1 - t) * from[1] : 0)}px) rotate(${rot + sway + (f - a) * spin + (1 - t) * -18}deg) scale(${s}) ${flip ? 'scaleX(-1)' : ''}`, opacity: o, filter: filt || undefined, ...style }}>
       <div style={{ position: 'relative', filter: halftone ? 'grayscale(1) contrast(1.3) brightness(1.05)' : undefined }}>
-        <Img src={url} style={{ width: '100%', display: 'block' }} />
+        <Img src={url} style={{
+          width: '100%',
+          display: 'block',
+          translate: "6px 6px"
+        }} />
         {tint && col && <div style={{ position: 'absolute', inset: 0, background: col, mixBlendMode: 'color', opacity: tintAmt, ...mask }} />}
         {halftone && <div style={{ position: 'absolute', inset: 0, backgroundImage: 'radial-gradient(circle, rgba(0,0,0,.8) 1.6px, transparent 2.3px)', backgroundSize: '7px 7px', mixBlendMode: 'multiply', ...mask }} />}
       </div>

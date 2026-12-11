@@ -1,0 +1,80 @@
+// sm2.tsx: storymotion kit v3 additions measured from DXtv / DRhM / DWbR (templates T2-T4).
+// Typed keys with tick sounds, selection handles, drawn ribbon, highlight bars, corner gobo, hit sound.
+import React from 'react';
+import { Audio, Sequence, staticFile, useCurrentFrame } from 'remotion';
+import { M, mix, ramp } from './mg';
+import { FPS } from './timeline';
+import { Look, POP } from './sm';
+
+/** one soft sound at frame f (file in public/sfx). */
+export const Hit: React.FC<{ f: number; file: string; v?: number; len?: number }> = ({ f, file, v = 0.12, len = 45 }) => (
+  <Sequence from={Math.max(0, Math.round(f))} durationInFrames={len}><Audio src={staticFile(`sfx/${file}`)} volume={v} /></Sequence>
+);
+
+/** KEY typed letter by letter (DXtv: ~30 letters/s hype; calm reels 12-16/s). One soft tick per letter, a lower "land" tick on the last.
+ *  All letters are laid out from frame 0 (opacity 0) so centred text never shifts while typing. */
+export const TypedKey: React.FC<{ text: string; at: number; look: Look; y: number; size?: number; x?: number; align?: 'center' | 'left'; color?: string; font?: string;
+  weight?: number; cps?: number; sound?: boolean; vol?: number; cursor?: boolean; upper?: boolean; tracking?: number }> =
+  ({ text, at: a, look, y, size = 150, x, align = 'center', color, font, weight = 800, cps = 14, sound = true, vol = 0.1, cursor = true, upper, tracking = 0.02 }) => {
+  const f = useCurrentFrame();
+  const step = FPS / cps, chars = Array.from(text), n = chars.length;
+  const shown = f < a ? 0 : Math.min(n, Math.floor((f - a) / step) + 1);
+  const lastF = a + (n - 1) * step;
+  const settle = ramp(f, lastF, 8, M.softLand);
+  const typing = f >= a && f < lastF + 6;
+  const col = color ?? look.key;
+  return (
+    <>
+      <div style={{ position: 'absolute', top: y, left: x ?? 0, right: x === undefined ? 0 : undefined, textAlign: align, fontFamily: font ?? look.fKey, fontSize: size, fontWeight: weight,
+        color: col, lineHeight: 1, whiteSpace: 'pre', textTransform: (upper ?? look.upper) ? 'uppercase' : undefined, letterSpacing: `${tracking}em`, textShadow: look.keyShadow,
+        transform: `scale(${f > lastF ? mix(1.02, 1, settle) : 1})`, transformOrigin: align === 'left' ? 'left center' : 'center' }}>
+        {chars.map((c, i) => {
+          const o = Math.min(1, Math.max(0, (f - (a + i * step)) / 3));
+          return <span key={i} style={{ opacity: o, display: 'inline-block', transform: `translateY(${(1 - o) * 5}px)` }}>{c === ' ' ? ' ' : c}</span>;
+        })}
+        {cursor && typing && shown > 0 && Math.floor(f / 2) % 2 === 0 && <span style={{ display: 'inline-block', width: size * 0.05, height: size * 0.8, background: col, marginLeft: size * 0.04, verticalAlign: 'middle' }} />}
+      </div>
+      {sound && chars.map((c, i) => c === ' ' ? null : (
+        <Sequence key={i} from={Math.max(0, Math.round(a + i * step))} durationInFrames={8}>
+          <Audio src={staticFile(`sfx/${i === n - 1 ? 'type-land.wav' : `type-tick-${(i % 3) + 1}.wav`}`)} volume={i === n - 1 ? vol * 1.4 : vol} />
+        </Sequence>
+      ))}
+    </>
+  );
+};
+
+/** Alight-style selection box: dashed rectangle + 8 handles around a hero, visible `dur` frames, then fades. */
+export const Handles: React.FC<{ at: number; x: number; y: number; w: number; h: number; color?: string; dur?: number }> = ({ at: a, x, y, w, h, color = '#8a8a8a', dur = 15 }) => {
+  const f = useCurrentFrame(), o = Math.min(ramp(f, a, 5, M.softInOut), 1 - ramp(f, a + dur, 8, M.softInOut));
+  if (o <= 0.01) return null;
+  const sq = (px: number, py: number, k: string) => <div key={k} style={{ position: 'absolute', left: px - 7, top: py - 7, width: 14, height: 14, background: color, borderRadius: 2 }} />;
+  return (
+    <div style={{ position: 'absolute', left: x - w / 2, top: y - h / 2, width: w, height: h, opacity: o, border: `2px dashed ${color}`, boxSizing: 'border-box' }}>
+      {[[0, 0], [w, 0], [0, h], [w, h], [w / 2, 0], [w / 2, h], [0, h / 2], [w, h / 2]].map(([px, py], i) => sq(px, py, `${i}`))}
+    </div>
+  );
+};
+
+/** brand-colour ribbon drawn across the frame (DWbR): a wave of thickness `t`, drawn in `dur` f with a slight overshoot, optional tail fade. */
+export const Ribbon: React.FC<{ at: number; y: number; amp?: number; t?: number; color?: string; dur?: number; fadeAt?: number; fromRight?: boolean }> = ({ at: a, y, amp = 150, t = 40, color = '#2a2bd9', dur = 20, fadeAt, fromRight }) => {
+  const f = useCurrentFrame(), p = ramp(f, a, dur, M.softLand), o = fadeAt === undefined ? 1 : 1 - ramp(f, fadeAt, 10, M.softInOut);
+  const len = 1500, path = `M -20 ${y - amp} C 240 ${y - amp - 40}, 380 ${y + amp}, 640 ${y + amp * 0.6} S 980 ${y - amp * 0.2}, 1100 ${y + amp * 0.5}`;
+  return (
+    <svg viewBox="0 0 1080 1920" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: o, transform: fromRight ? 'scaleX(-1)' : undefined }}>
+      <path d={path} fill="none" stroke={color} strokeWidth={t} strokeLinecap="butt" strokeDasharray={len * 1.2} strokeDashoffset={len * 1.2 * (1 - p)} />
+    </svg>
+  );
+};
+
+/** words on a coloured bar that wipes in (DRhM "Discipline / Motivation"). */
+export const Hi: React.FC<{ text: string; at: number; x?: number; y: number; size?: number; bar?: string; color?: string; font?: string; wipe?: number; align?: 'center' | 'left'; full?: boolean }> = ({ text, at: a, x, y, size = 70, bar = '#7a0f1c', color = '#fff', font = POP, wipe = 8, align = 'center', full }) => {
+  const f = useCurrentFrame(), p = ramp(f, a, wipe, M.softInOut), tx = ramp(f, a + 2, 8, M.softInOut);
+  return (
+    <div style={{ position: 'absolute', top: y, left: x ?? 0, right: x === undefined ? 0 : undefined, display: 'flex', justifyContent: align === 'center' ? 'center' : 'flex-start' }}>
+      <div style={{ position: 'relative', padding: `${size * 0.1}px ${size * 0.35}px`, overflow: 'hidden', width: full ? '100%' : undefined, boxSizing: 'border-box', textAlign: align }}>
+        <div style={{ position: 'absolute', inset: 0, background: bar, transform: `scaleX(${p})`, transformOrigin: 'left center' }} />
+        <span style={{ position: 'relative', fontFamily: font, fontWeight: 700, fontSize: size, color, opacity: tx, filter: tx < 0.99 ? `blur(${(1 - tx) * 8}px)` : undefined, whiteSpace: 'nowrap' }}>{text}</span>
+      </div>
+    </div>
+  );
+};

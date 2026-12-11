@@ -48,6 +48,11 @@ def make(dst: Path, words: Path, audio: Path | None, music: Path | None, nm: Pat
     new_project.make(dst, words, audio, "1080x1920", 30, nm, install=install)
     src = dst / "src"
     shutil.copy(SKILL / "assets" / "kit" / "sm.tsx", src / "sm.tsx")
+    shutil.copy(SKILL / "assets" / "kit" / "sm2.tsx", src / "sm2.tsx")  # typed keys, handles, ribbon, highlight bars, hit sound
+    sys.path.insert(0, str(SKILL / "scripts"))
+    from make_ticks import make as make_ticks
+    (dst / "public" / "sfx").mkdir(parents=True, exist_ok=True)
+    make_ticks(dst / "public" / "sfx")  # type-tick-1..3.wav + type-land.wav
     for f in (SKILL / "assets" / "fonts").iterdir():
         shutil.copy(f, dst / "public" / "fonts" / f.name)
     fonts = (src / "fonts.ts").read_text(encoding="utf-8")

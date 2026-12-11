@@ -26,6 +26,12 @@ Each was built from a plain script: one world, one hero object, one verified vis
 Click a poster to play the video. Also in this repo: [`storymotion/`](storymotion/), a second skill for calm one-phrase-per-card
 voice reels (setup words + one huge key word + a cut-out hero object).
 
+## New: Look Lock (2-3 AI images carry a whole video) + storymotion templates
+- `references/ai-asset-sheets.md`: the skill writes 2-3 image prompts (A hero/character sheet, B grounds + graphic parts, C one style frame); you paste them into any image generator, `scripts/split_sheet.py` cuts the sheet into cut-outs. Motion, graphs and type stay code.
+- `references/motion-map.md`: every visual kind -> motion recipe -> how it is reviewed.
+- `scripts/style_match.py`: after the build, compares QA stills with the style frame (palette dE, brightness, side-by-side board).
+- `storymotion/` now has 9 reel templates: T2-T4 with proof recreations (`storymotion/references/templates/`), T5-T9 as specs, a typed-key kit with soft typing ticks, and hero motion rules (slow arrival, idle drift, corner stars).
+
 ## New in V6: art direction (colour, type, ground, captions, real logos, diagrams, smoothness)
 V5 got the timing right; a user still rejected a film as "a generic template": flat background, top caption band,
 no real logos, cards that seemed to stick. V6 fixes the look, not only the motion.

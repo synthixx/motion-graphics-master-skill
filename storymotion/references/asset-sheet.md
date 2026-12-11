@@ -7,7 +7,8 @@ While he does that, run the voice in the background. If he says "skip", fall bac
 (owner pack → stock).
 
 ## Build the prompt from the plan
-1. List every hero the plan needs (≤ 9 per sheet; more → sheet 2). Add 1-2 spares the story might use (a chrome star,
+1. List every hero the plan needs (≤ 6 per sheet so each item gets ≥ 700 px; more → sheet 2, 3). Ask the generator for 4096 px / highest resolution:
+   a 1254 px sheet of 9 items gave 140-390 px heroes (soft when shown at 600-1000 px). Add 1-2 spares the story might use (a chrome star,
    a second pose). An object used twice in the plan is listed once.
 2. Describe each item as **object + material + angle**, never a scene: "vintage brass alarm clock, 3/4 front view".
    Characters: describe the person ONCE in a "Character" line and list only poses after it, so every pose is the same
@@ -18,7 +19,7 @@ While he does that, run the voice in the background. If he says "skip", fall bac
 ## Prompt template (fill the <...>; keep every "no ..." line, they make the split clean)
 ```
 Create ONE square image (2048x2048): an asset sheet of <N> separate items for a motion-graphics video,
-arranged in a neat <3x3> grid, each item centred in its own cell with lots of empty space around it.
+arranged in a neat <3x2> grid, each item centred in its own cell with lots of empty space around it.
 
 Background: one flat, uniform, solid <light grey #E8E8E8> colour everywhere. No gradient, no texture, no floor,
 no drop shadows, no reflections, no cell borders.

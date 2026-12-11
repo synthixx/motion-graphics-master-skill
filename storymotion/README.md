@@ -1,12 +1,9 @@
-# storymotion (Claude Code skill)
+# storymotion v2 (owner request 2026-12-11)
 
-Turns a script (or just a topic) into a 9:16 Remotion reel: one spoken phrase per card, small setup words typed in on the
-voice, one huge KEY word, a cut-out hero object on a disc or ring, lit paper grounds and calm soft dissolves between cards.
-Writes the script, plus one AI image prompt that holds every asset on a single sheet; `scripts/split_sheet.py` then cuts
-the sheet into transparent PNGs. Never renders the final video.
+Adds: step 0 topic + script writing (references/script.md), the AI asset-sheet image prompt for every film
+(references/asset-sheet.md) and scripts/split_sheet.py (one sheet → many cut-outs + index.jpg, tested on a
+6-item sheet with rembg + selfcheck). SKILL.md loop is now: script → plan → asset sheet (one pause) → build → check.
 
-Install: copy this folder to `~/.claude/skills/storymotion/`. Open `SKILL.md` first.
-Needs Remotion 4, Python with Pillow, scipy and rembg. It builds on [motion-graphics-master](../) for its scaffold and checks
-(`smooth_check.py`, `bar_check.py`, `mix_check.py`). Paths such as `engine/tts.py` and `channels/` belong to the author's
-studio: swap in your own TTS and account notes. Fonts are SIL OFL (`assets/fonts/`). Do not reuse footage, music or logos of
-any reel you study.
+Install (run from D:\Desktop\videostudio):
+  Copy-Item -Recurse -Force _skill-staging\storymotion-v2\* .claude\skills\storymotion\
+(README.md lands there too; harmless.)
