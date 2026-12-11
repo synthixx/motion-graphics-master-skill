@@ -125,3 +125,18 @@ export const TimelineBars: React.FC<{ a: number; x: number; y: number; w?: numbe
     </div>
   );
 };
+
+/** Soft drifting mist/smoke band: hides the flat bottom of a cut-out (references either crop the hero with the frame edge or fade its base into smoke/cloud).
+ *  y/h = band position (canvas px); `color` = r,g,b of the ground so it melts into it. Drifts 0.15 px/f, never still. */
+export const Mist: React.FC<{ y?: number; h?: number; color?: string }> = ({ y = 1500, h = 420, color = '252,244,230' }) => {
+  const f = useCurrentFrame();
+  return (
+    <div style={{ position: 'absolute', left: 0, top: y, width: 1080, height: h, overflow: 'hidden', pointerEvents: 'none' }}>
+      {Array.from({ length: 6 }, (_, i) => (
+        <div key={i} style={{ position: 'absolute', left: i * 210 - 160 + Math.sin(f / 60 + i) * 40 + f * 0.15 * (i % 2 ? 1 : -1), top: h * 0.3 + Math.cos(f / 50 + i) * 18 + (i % 3) * 30,
+          width: 520, height: 260, borderRadius: '50%', background: `rgb(${color})`, opacity: 0.6, filter: 'blur(46px)' }} />
+      ))}
+      <div style={{ position: 'absolute', inset: 0, background: `linear-gradient(rgba(${color},0), rgba(${color},.96) 80%)` }} />
+    </div>
+  );
+};

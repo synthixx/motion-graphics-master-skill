@@ -1,6 +1,6 @@
 """split_sheet.py: cut an AI "asset sheet" (many items on one flat background) into separate storymotion cut-outs.
 
-usage: python split_sheet.py <sheet.png|jpg> <out_dir> [--names a,b,c] [--key] [--gap 0.012] [--hard] [--max 1200]
+usage: python split_sheet.py <sheet.png|jpg> <out_dir> [--names a,b,c] [--key] [--gap 0.012] [--hard] [--max 1200] [--holes name,name]
   --names  file names in the prompt's item order (left→right, top→bottom); default 01, 02, ...
   --key    colour-key alpha only (no rembg): faster, fine for hard-edged objects
   --gap    closing radius as a fraction of the sheet size: bigger joins parts of one item, smaller splits touching items
@@ -35,7 +35,7 @@ def items(sheet: Image.Image, gap: float) -> list[tuple[int, int, int, int]]:
 
 
 def split(src: Path, out: Path, names: list[str] | None = None, key: bool = False, gap: float = 0.012,
-          hard: bool = False, mx: int = 1200) -> list[Path]:
+          hard: bool = False, mx: int = 1200, holes: tuple = ()) -> list[Path]:
     sheet = Image.open(src).convert("RGB")
     boxes = items(sheet, gap)
     out.mkdir(parents=True, exist_ok=True)
@@ -51,7 +51,12 @@ def split(src: Path, out: Path, names: list[str] | None = None, key: bool = Fals
             al = np.clip((d - 20) * 255 / 40, 0, 255)
             lab, _ = ndi.label(d < 30)  # background = only the near-bg area connected to the crop edge: white faces / screens INSIDE an item stay opaque
             edge = np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))
-            al = np.where(np.isin(lab, edge[edge > 0]), al, 255)
+            name = names[i] if names and i < len(names) else f"{i + 1:02d}"
+            if name not in holes:  # --holes a,b: items with see-through openings (frames, rings): plain colour key so the opening goes transparent
+                al = np.where(np.isin(lab, edge[edge > 0]), al, 255)
+            sl, ns = ndi.label(al > 20)  # drop slivers of neighbouring items (< 12 % of the biggest part)
+            if ns > 1:
+                sz = ndi.sum(al > 20, sl, range(1, ns + 1)); al = np.where(np.isin(sl, 1 + np.where(sz >= 0.12 * sz.max())[0]), al, 0)
             crop.putalpha(Image.fromarray(al.astype(np.uint8)))
         name = names[i] if names and i < len(names) else f"{i + 1:02d}"
         tmp = out / f"_{name}.png"
@@ -91,5 +96,5 @@ if __name__ == "__main__":
     a = sys.argv[1:]
     opt = lambda k, d: a[a.index(k) + 1] if k in a else d  # noqa: E731
     fs = split(Path(a[0]), Path(a[1]), opt("--names", "").split(",") if "--names" in a else None, "--key" in a,
-               float(opt("--gap", 0.012)), "--hard" in a, int(opt("--max", 1200)))
+               float(opt("--gap", 0.012)), "--hard" in a, int(opt("--max", 1200)), tuple(opt("--holes", "").split(",")))
     print(f"{len(fs)} cut-outs -> {a[1]} (check index.jpg)")
