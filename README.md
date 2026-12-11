@@ -12,9 +12,19 @@ with tracked rights, a checked sound mix. No editing or motion-design knowledge 
 [![Formats](https://img.shields.io/badge/9%3A16%20%C2%B7%2016%3A9-Shorts%20%C2%B7%20Reels%20%C2%B7%20TikTok%20%C2%B7%20YouTube-222)](#what-you-get)
 [![Stars](https://img.shields.io/github/stars/synthixx/motion-graphics-master-skill?style=social)](https://github.com/synthixx/motion-graphics-master-skill/stargazers)
 
-![One script in. One world, one hero object, one verified visual per sentence.](docs/hero.jpg)
+![One script in. One world, one hero object, one verified visual per sentence.](docs/results/hero.jpg)
 
 </div>
+
+## Results: two films made with this skill
+Each was built from a plain script: one world, one hero object, one verified visual per sentence (9:16, ~35-39 s, Roman Hindi voice).
+
+| "Apple ka 10% sirf $800" (35 s) | "LEGO pehle lakdi ki battakh banata tha" (39 s) |
+|---|---|
+| [![Apple 10 percent](docs/results/apple-10-percent.jpg)](docs/results/apple-10-percent.mp4) | [![LEGO wooden duck](docs/results/lego-wooden-duck.jpg)](docs/results/lego-wooden-duck.mp4) |
+
+Click a poster to play the video. Also in this repo: [`storymotion/`](storymotion/), a second skill for calm one-phrase-per-card
+voice reels (setup words + one huge key word + a cut-out hero object).
 
 ## New in V6: art direction (colour, type, ground, captions, real logos, diagrams, smoothness)
 V5 got the timing right; a user still rejected a film as "a generic template": flat background, top caption band,
@@ -100,7 +110,6 @@ Give it **raw talking-head footage** instead of a script. By default the take st
 the edit is zoom in/out on emphasis, captions inside the video frame, cutaways and motion graphics, shown as a
 before/after Reel for selling an editing service. Cut-down mode (below) is for raw with retakes or dead air.
 
-![Before/after showcase: the same continuous raw clip (left) edited with zoom punch-ins, in-frame captions and motion graphics (right)](docs/before-after.jpg)
 
 1. **Watch the raw first**: contact sheet + transcript.
 2. **Cut-down mode only — paper edit with `raw_review.py`**: it groups retakes and keeps the most complete take, drops false starts and
