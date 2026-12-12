@@ -37,3 +37,30 @@ Owner 2026-12-11: "script likh kr ruk jao, mujhe image prompt do; jab main image
 4. Check: stills of every card (describe each in a sentence), QA render at 0.5 → `smooth_check` PASS, `mix_check` PASS; `bar_check` vs a calm reference is informational.
 5. Studio on a free port (terminal tab + preview), update `SERIES_30_SHORTS.md` row, write `publish.md` (title, description with the sources, 5 hashtags). No final render: the owner renders.
 6. Report in Roman Urdu: what was built, numbers, what is soft (sheet resolution), what he must do.
+
+## "First X" series rules (owner 2026-12-11, from The First Wheel; do not repeat these mistakes)
+- **Deliver together in the first message:** script, card table, asset-sheet prompt, AND `publish.md` (YouTube title + 2 alt titles + description with sources + AI disclosure, Instagram/TikTok caption, Instagram caption for the Promo that ends "Comment SKILL"). Never wait to be asked.
+- **Every script ends:** "Like, share, and follow for the next first invention." Voice: `af_bella` speed 0.76 (Adam rejected), ~2.4-2.6 words/s.
+- **Two compositions per topic:** `Main` (full frame, owner uploads) + `Promo` (copy `rm/2026-12-inventions-first-wheel/src/Promo.tsx`: storyboard thumbs left, real video right, tagline, editor timeline with `public/audio/env.json` waveform and `public/sb/s1-9.jpg` thumbs from QA stills).
+- **Smooth (motion-graphics-master smooth_check mindset):** hero idle must be tiny (sway 0.5 deg, drift 2 px, bob half, no arrival rotation: local `sm.tsx` Cut), cards drift in only 2 % (`<Shot dist={0.02} inF={40} outF={16} push={0}>`), one frame jump = fail. Run `smooth_check.py` and `mix_check.py` on a 0.5 QA render BEFORE showing Studio.
+- **SFX:** whoosh 0.55 (`Hit` 18 f before each change), big typed keys vol 0.36, one soft tick per small setup/aside word (`Ln` wrapper in Film.tsx, vol 0.2, same everywhere). Target mix -14 LUFS.
+- **Facts:** 2 sources saved in `sources.md`, uncertain claims as "the story goes" / "nobody knows".
+- **Promo must not hardcode phrases** (First Fire crashed with `phrase "The oldest" not in words.json`): export `cards()` from Film.tsx (the card start frames) and use `const C = cards()` in Promo.tsx. Open `/Promo` in Studio and check the console before reporting done.
+- **Per-video options, NOT defaults (only The First Fire used them; owner 2026-12-11 "ab is video par dhyan na dena, agli videos par asar na pade"):** the default look for every other video stays the clean white/cream professional theme of The First Wheel. Do not copy the dark ember theme, per-scene lighting, loop ending or louder transition whoosh unless the owner asks for them in that video.
+- **Loop ending (First Fire only):** the video does NOT end with the like/share/follow sentence (it breaks the loop and the voice of "Like" leaked). Script ends on the punch line; CTA lives in the caption only. Cut the voice in a silent gap (check energy per 50 ms, words.json timings can be off by 0.2 s), card 1 starts fully visible (`enter='none'`), the last card's backdrop melts back to card 1's colours, and a whoosh sits on the loop point. Promo must never fade in from blank.
+- **Transition sfx recipe (First Fire only, use when asked):** `sk-big-whoosh-swipe.mp3` 0.5 at change-16 plus `wyz-boom-hit-soft.wav` 0.35 on the new card.
+- **Promo voice silent in Studio:** many sfx Sequences use up Remotion's 5 shared audio tags. Put the voice `<Audio>` FIRST in Promo.tsx and add `Config.setNumberOfSharedAudioTags(40)` to remotion.config.ts (restart Studio).
+
+## Measured style rules v2 (owner 2026-12-12; overrides the voice/SFX/motion lines above where they differ)
+Source: deep reverse engineering of 14 reference reels, `D:\VideoArchive\refs\storymotion\DNA.md` (numbers),
+`TEMPLATES.md` (3 buildable templates), per-reel eye notes `<id>/deep/eye.md`. Test build: `rm/2026-12-synthixx-style-test`.
+- **Voice:** male Kokoro `am_liam` at speed 1.0 (owner's pick 2026-12-12; 3.5 w/s, melody spread 5.3 semitones vs af_bella 2.9;
+  am_puck / am_fenrir are the backups). Never af_bella 0.76 again for this series. Loudnorm -13.5 LUFS.
+- **Never still:** world/hero zoom ≥ 2 %/s forever, no stretch > 0.5 s without motion. Entries settle in 8-10 frames
+  (fast-out ease, no overshoot), then drift. Camera/page moves use a soft-start soft-stop ease (else 1-frame spike).
+- **Sound:** one soft sound per ARRIVING element (pop / materialise / tick / shimmer), 1-2 frames before the picture;
+  exits silent; no whoosh by default. Music bed always on, ~10 dB under the voice.
+- **Type:** small setup 2.5-4 % of height + one accent 5-8 % in a second face (condensed, italic serif or colour). No giant bold.
+- **Ground:** clean light ground + soft contact shadows under every object; slow ornaments (stars ≤ 0.2°/f).
+- **Events:** ≥ 1 visual event every 2 s (satellite, chip, ring, number, word). Picture leads the voice by 1-3 frames.
+- Run `D:\VideoArchive\refs\storymotion\_scripts\deep.py` on the QA render and compare with the reference median row in DNA.md.

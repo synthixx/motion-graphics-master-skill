@@ -53,6 +53,14 @@ Load `ponytail` + `karpathy-guidelines` too. Owner speaks Roman Urdu; owner rend
 
 **Invention stories:** for the Inventions channel (or any "invention story" request) follow `references/inventions-story.md`: research + script + card table + asset-sheet prompt, then STOP; build the whole video when the owner returns the sheet.
 
+## Measured rules v2 (owner 2026-12-12, from 14 reference reels; numbers beat the older notes above)
+Voice male Kokoro `am_liam` @1.0 (loudnorm -13.5). Nothing still > 0.5 s (world/hero zoom ≥ 2 %/s or camera travel).
+Entries settle in 8-10 f with a fast-out ease and keep drifting; camera/page moves use a soft-start soft-stop ease.
+One soft sound per ARRIVING element (1-2 f before it), exits silent, no whoosh by default, music bed always on.
+Key word 5-8 % of frame height in a second face (no giant bold), small words 2.5-4 %. ≥ 4 visual events per 10 s.
+Three ready looks + kit: `assets/template/looks/` (Ink One-Take, Paper Line, Studio Card). Check with
+`scripts/deep.py <qa.mp4> <transcript.json> <outdir>` (settle, zoom, events, sync, text size, SFX, bed).
+
 ## Loop: script → plan → asset sheet → build → check (each step has a gate)
 0. **Topic + script, only if the owner gave none** (references/script.md): pick the account, a topic not in its video
    log, and write a 12-60 s picture-first script (12-25 s for one idea) (hook → turn → proof → lesson → comment-keyword CTA), every phrase

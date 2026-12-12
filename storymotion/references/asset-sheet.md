@@ -63,3 +63,9 @@ AI disclosure in publish.md. Never prompt for real people, brands or logos.
 
 ## Premium wording that worked (owner's sheet, 2026-12-11, T3 recreation)
 `cinematic hyper-detailed 3D character render, black chrome and dark charcoal materials with ONE copper-orange accent, dramatic soft rim light, sharp edges, photoreal micro-detail` + per item `<subject> in strict side profile / front three-quarter, waist-up, cut off cleanly at the chest`. Result: crowned king, TV-head editor, Spartan, gold music note, masked suit, blindfolded marble bust, all usable.
+
+## Owner likeness + full scenes (owner 2026-12-12)
+- **People scenes use the owner's face.** Whenever a card needs a person (king with a crown, founder, inventor, worker...), give a SECOND prompt next to the asset-sheet prompt: the owner attaches his own photo in the image generator (ChatGPT image / Gemini accept a reference photo) and the prompt says:
+  `Use the person in the attached photo as the character. Keep his face, skin tone, hair and beard exactly the same (same identity). Show him as <role + clothes + props, e.g. a medieval king wearing a gold jewelled crown and a red velvet robe>, <pose>, 3/4 view, full body/waist-up, isolated on a flat solid green #00B140 background, studio light, no text.` One pose per line; same identity in every pose.
+  Not for real historical people presented as fact (Otis, Edison): there the owner plays the role only if he asks; mark AI scenes in the description.
+- **Whole scenes, not only objects:** the generator can also make an empty 9:16 background plate (`<place>, empty, no people, no text, 1080x1920, soft depth of field`) so the hero cut-outs animate over it with parallax. Never ask for a flat finished scene with the hero baked in: it cannot move.
