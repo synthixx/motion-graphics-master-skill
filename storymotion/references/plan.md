@@ -1,30 +1,46 @@
-# plan.md format + card recipes
+# StoryMotion visual plan: script-led art direction
 
 ```
 # storymotion plan: "<title>" (<len> s, voice <id>, bed <file + licence>)
-- Look: <LOOKS key> (+ accent if changed); dark cards: <which>
-- Faces: <setup face> + <key face>; one emotive word in <script face>: "<word>"
-- Assets: <file → source → licence> (owner pack first)
+- Look: <LOOKS key> (+ accent if changed); why this look fits the story
+- Faces: <setup face> + <key face>; one emotive word in <script face>
+- Visual system: <palette, materials, recurring motif, camera language>
+- Assets: <file → source → licence>
+- Creator appearances: <beats where the owner's reference identity adds value; otherwise none>
 
-| # | spoken phrase | setup line | KEY | hero + treatment | device | enter → exit |
-|---|---|---|---|---|---|---|
-| 1 | Why do most people quit | Why do most people | QUIT | man head in hands, B&W | flower gobo x2 | none → ul |
+| # | spoken phrase | idea / emotional job | setup line | KEY | visual concept + composition | asset group | device | enter → exit |
+|---|---|---|---|---|---|---|---|---|
+| 1 | Why do most people quit | show the weight of starting | Why do most people | QUIT | tiny worker pushing an enormous stone clock uphill; low forced-perspective angle | clock-worker-diorama | flower gobo x2 | none → ul |
 ```
-Rules: one row per phrase (split long sentences at the stressed word; 1.2-3.0 s per card); the KEY is the word the
-voice stresses (usually a noun or verb), never a filler; diagonals alternate; ≤ 2 dark cards; ≤ 1 hero per card; the
-same hero / device never twice in a row; last card = punch + CTA.
 
-## Card recipes (pick per phrase; every recipe is in assets/template/Film.example.tsx or the proof)
-| recipe | when the phrase is about | pieces |
+## Planning rules
+
+- Plan from meaning, not from a preselected asset list. Every visual must clarify, intensify or surprise in service of the spoken line.
+- For each beat, explore direct symbol, surreal metaphor and scale/interaction concept before choosing the strongest one.
+- A beat may use one simple hero or one grouped composition. A grouped composition can contain a character, oversized object, miniature platform and supporting props when they form one readable idea.
+- Do not impose a quota for men, women, people, animals, robots or objects. The script chooses the subject. Avoid defaulting to the same black-suit man or repeating the same visual grammar.
+- Use the creator's likeness only where it adds narrative value. Keep creator appearances varied and recognizable; never use it to impersonate a real historical person.
+- The asset group must be independently removable against flat green. The final background, poster layout, typography, lighting environment and camera animation are designed in EffectCraft.
+- Use a clear focal hierarchy inside each grouped asset: one dominant hero, one clear interaction, only the minimum supporting props. Avoid clutter that makes keying or animation difficult.
+- Vary wide / medium / close framing, low / high / top-down camera, silhouette, material and scale. Do not repeat the same camera angle or composition three beats in a row.
+- If a concept needs too many details to read at the intended size, simplify it or split it into a dedicated image prompt. Never shrink a complex composition into a crowded grid.
+- The spoken KEY must be visible in the concept, not merely represented by a generic decorative object. Add a one-line rationale when the metaphor is not immediately obvious.
+- Preserve the existing EffectCraft template, card timing, typography and render rules. This plan changes visual concept selection and asset prompting, not the renderer.
+
+## Asset-sheet handoff
+
+The asset-sheet prompt is built from the `asset group` column. Keep one numbered cell per independently removable visual idea. A cell can be a single object or a self-contained grouped miniature/surreal composition. Name the cutouts in the same order as the prompt. Match the sheet grid to the image generator's real output resolution; complex assets get fewer cells or their own sheet.
+
+## Card recipes
+
+| recipe | use when | composition direction |
 |---|---|---|
-| Hero on disc | a thing / idea (time, money, brain, direction) | Disc + Cut (tint or natural) + Line + Key |
-| Sticker halftone | memory, mind, "the old way", grit | Disc in accent + Cut sticker halftone |
-| Orbit | something precious / watched | Cut + Ring dash spin (+ red dots) |
-| Big head from corner | a person thinking / feeling | huge Cut entering from a corner + Disc 1.1 x width, Line left-aligned |
-| Arc chips | a list of 3-4 items | Arc with icon chips, Line left "They use / You" |
-| Bricks | process, editing, building, stacking | Tracks (+ playhead or stagger rows) |
-| Ring phrase | a transformation ("turn X into Y") | Ring drawn around Line + Key |
-| Noir glow | the problem / the twist | Ground noir inside the Shot + Glow key + one grey hero, hard cut in/out |
-| Spotlight | resolve / courage / ending | Spot + B&W statue or figure |
-| Gobo paper | intro / motivational | LOOKS.mono + Flower x2 + Grid/Barcode |
-| Tape | "new", warning, announcement | Tape across the bottom third |
+| Hero on disc | one clear idea or object | isolated hero with tactile material and deliberate angle |
+| Miniature scale | scale, effort, ambition, time, systems | tiny people interacting with a giant object; exaggerated perspective |
+| Forced perspective | distance, power, access, transformation | near object dominates foreground; distant character appears to reach or react |
+| Surreal hybrid | identity, technology, creativity, automation | character and object fused into one readable silhouette |
+| Diorama cluster | process, ecosystem, teamwork, cause/effect | tiny self-contained world on a compact platform; one dominant focal point |
+| Character moment | emotion, decision, founder story | expressive pose and silhouette; role-specific clothing |
+| Object interaction | use, workflow, mechanism | hands/character physically operating, opening, carrying or transforming the hero |
+| Abstract made tangible | invisible concepts | material metaphor such as glass, metal, paper, threads, magnets or sculptural forms |
+
