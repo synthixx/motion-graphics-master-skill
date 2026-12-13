@@ -78,8 +78,7 @@ Three ready looks + kit: `assets/template/looks/` (Ink One-Take, Paper Line, Stu
    **This is the one pause.** Start the voice in the background meanwhile:
    `uv run engine/tts.py --file <script.txt> -o projects/<slug>/audio/vo.wav --voice <v> --max-pause 0.35`
    (Jawad Zaheer channel: his cloned voice per `Jawad Zaheer/MASTER_WORKFLOW.md`). Gate: words.json has every word.
-3. **Assets.** Resolution gate: a hero shown at width W needs ≥ W/2.5 source px; the generator often returns 1254 px sheets, so ask it for 4096 / highest
-   resolution and ≤ 6 items per sheet (references/asset-sheet.md), or upscale 2.5x with Lanczos + unsharp (done in the AI-reel proof, still soft).
+3. **Assets.** Resolution gate: source width must be at least 1.3× the intended on-screen display width. Ask for the highest available output and size the grid to the actual resolution; complex grouped concepts need fewer cells or a separate sheet (references/asset-sheet.md). Never rely on aggressive upscaling to rescue a crowded, soft sheet.
    T3 characters: prompt cue "cinematic hyper-detailed 3D character, black chrome armour, copper and red accents, dramatic rim light, standing on soft clouds,
    isolated on flat grey, no text" (references/templates/T3-editorial-king.md). The owner's sheet → `python scripts/split_sheet.py <sheet> rm/<slug>/public/img --names <plan order>`
    → look at index.jpg (whole items, no halo, right names). Anything missing, or the owner says "skip": the owner's
