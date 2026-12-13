@@ -101,9 +101,8 @@ glassmorphism UI cards floating 3D dark; cinematic title design film grain light
   stone) + one key light + atmosphere (haze, bokeh) + "cinematic, extreme realism, high-end campaign, no text, no
   logos". The hero stands on a DIORAMA, not on white. The stage props are in the same palette as the hero.
 - A concept hero is a letter or logo GROWN from a material (an "a" made of wood and flowers): the idea is the object.
-- So our prompts say: subject (as a symbol) + material + stage + light + camera + palette + finish + negative.
-  FOR OUR ASSET PROMPTS (owner 2026-12-13): keep subject + material + light + camera + finish + negative, but the stage/diorama is
-  NOT painted into the image: each prop is its own isolated item on flat green, and we build the stage ourselves in EffectCraft.
+- So prompts say: subject (as a symbol) + interaction + material + stage + light + camera + palette + finish + negative.
+  FOR OUR ASSET PROMPTS: a self-contained miniature stage/diorama is allowed INSIDE one asset's silhouette when it is part of the concept. The area outside that grouped cutout remains flat green; no full-frame background plate. Separate unrelated concepts into separate cells.
 
 ## 5. Design-first method (owner insight: design the scene from the assets, then animate it)
 
@@ -123,14 +122,8 @@ texture + finish | sfx cue | hook / loop / comment role`.
 
 ## 6. Asset rule: AI makes isolated assets on green, WE design the poster (owner correction 2026-12-13)
 
-**Division of labour (non-negotiable):** the image generator only makes ASSETS: isolated objects (and the owner's likeness) on a flat
-chroma-green #00B140 background, no scene, no text, no layout. The scene, poster, type, grid, colour, light, camera and motion are
-designed by us in EffectCraft (look = the template picked by the rotation rule in `templates/INDEX.md`; cream editorial is only one of 13). A generated image that already contains a finished
-designed scene ("plate") is WRONG: it cannot move, it fixes the look, and the owner has rejected it once.
-- Premium comes from three things we control: (1) asset prompt wording (material, light, angle, sharp edges), (2) our poster design
-  (8 laws above, palette of 5 swatches, type with a relationship to the hero), (3) finish (3D camera drift, grade, grain, loop).
-- Occlusion type ("text behind the hero") is trivial with cut-outs: put the cut-out layer above the text layer.
-- **Delivery per topic: script + TWO prompts** (a) one asset-sheet prompt, flat green, <= 9 items, one hero per cell; (b) one likeness
-  prompt that uses the owner's attached photo as the character (green background too). Template: `references/asset-sheet.md`.
-- Resolution law: display size x 1.3 <= source. Ask the generator's maximum output first; 1024 px output = at most 4 items, 2048 = 6-9.
-  Items must be sharp-edged, clean materials (metal, plastic, glass, paper) so a cut-out and a 1.2-1.5x EffectCraft upscale stay clean.
+**Division of labour (non-negotiable):** the image generator makes MOVABLE ASSETS on flat chroma-green #00B140; EffectCraft designs the final poster, typography, layout, environment, camera and motion. An asset may be a single isolated object OR a self-contained grouped composition: character-object interaction, miniature diorama, giant-vs-tiny scale, forced perspective, surreal hybrid or a small cluster of props that must move together. The whole group must form one clean, independently removable silhouette inside its cell. A full-frame designed scene, poster, text layout or background plate remains WRONG because it cannot be separated and animated flexibly.
+- Premium comes from (1) concept quality and asset prompt wording (meaning, interaction, scale, material, camera, light, finish), (2) final poster design (palette, type relationship, hierarchy and depth), and (3) animation/finish (camera, grade, grain and motion).
+- A miniature platform or supporting props are allowed when they belong to the concept and remain inside the grouped cutout. No room, landscape or full scene backdrop may fill the green outside the asset.
+- **Delivery per topic:** script + plan + asset-sheet prompt(s), plus a creator-reference prompt when the owner's likeness is useful. A creator-based concept must explicitly request the attached reference photo and preserve recognizable identity. The creator is not required in every beat. Template and checks: `references/asset-sheet.md`.
+- Resolution law: source >= display size x 1.3. Adapt item count to actual generator output: 1024px usually 1-2 complex or up to 4 simple assets; 2048px usually 2-4 complex or 4-6 simple assets; 4096px usually 4-6 complex or up to 8-9 simple assets. Split crowded sheets rather than accepting soft, tiny cutouts.
