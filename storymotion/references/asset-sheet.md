@@ -1,81 +1,159 @@
-# Asset sheet: the AI makes ONLY isolated assets on flat green; we design the poster ourselves
+# Premium asset sheets: concept-led cutouts on chroma green
 
-**Rule (owner 2026-12-13, after a rejected attempt):** the image generator never makes a designed scene, poster, plate, layout or text.
-It makes separate objects (and the owner's likeness) on a flat chroma-green background. The scene, type, grid, colour, light, camera and
-motion are designed by us in EffectCraft (look = the template picked by the rotation rule in `../templates/INDEX.md`; there is no default look). If a prompt describes a place, a desk with
-things on it, a finished frame or a storyboard, it is wrong: split it into single objects.
+The generator creates **movable visual assets**, not finished video frames. EffectCraft still owns the final poster, typography, scene layout, palette system, camera and animation. But an asset is not restricted to a single plain object: it may be a carefully composed, self-contained miniature scene when that makes the script more visual.
 
-## Every topic ends with TWO prompts (deliver them together with the script, then STOP)
-| prompt | what it is | when |
-|---|---|---|
-| **1. Asset sheet** | ONE image, a grid of <= 9 separate objects (heroes of the plan + 1-2 spares), flat green | always |
-| **2. Likeness** | the owner's attached photo as the character, one pose per line, flat green | always give it; the owner uses it only if a scene needs a person. Real historical people told as fact (Tomlinson, Edison, Otis): plan the scene without a face, the likeness is only for an invented role (founder, king, worker) or when the owner asks |
+## The core rule
 
-Also give: title, on-screen caption lines, hashtags. The owner generates both images
-(ChatGPT image / Gemini / Ideogram; the 4 GB GPU here cannot), drops them in `projects/<slug>/sheet/`, and says "ready".
-While he does that, run the voice in the background. If he says "skip", fall back to references/assets.md (owner pack → stock).
+**One cell = one independently removable visual idea.** That idea may be:
+- one hero object or character;
+- a character interacting with an object;
+- a surreal character/object hybrid (for example, a suited editor whose head is a CRT showing a timeline);
+- a miniature diorama or tiny world built around one oversized object;
+- forced perspective, giant-versus-tiny scale, impossible scale or a sculptural metaphor;
+- a small cluster of connected props that must move together as one visual.
 
-## Build prompt 1 from the plan
-1. The plan's "hero" column is the shopping list. As many items as the script really uses, never padding. **Ask / know the generator's
-   maximum output size first**: item size = sheet size / grid; the item must be >= display size / 1.3. 1024 px sheet → <= 4 items;
-   2048 px → 6-9 items; a 4096 px sheet → 9+. Too many items = soft cut-outs (a 1254 px sheet of 6 gave 360-570 px items). When in doubt make
-   sheet 2 instead of shrinking items. Wide gutters (>= 15 % of a cell): two touching items merge into one cut-out.
-2. A hero is a SYMBOL of the line (a sealed envelope = a secret), never a literal busy scene. Props that make the story (post-its, cable,
-   key) are their own items, not painted around the hero. An object used twice in the plan is listed once.
-3. Describe each item as **object + material + angle (+ the one light cue)**: "vintage brass alarm clock, 3/4 front view". One hero per cell,
-   sharp clean edges, complete, nothing cropped, no text/letters/logos on it (type is ours).
-4. Premium wording (Pinterest research, `design-research.md`): material names (brushed metal, matte ceramic cream plastic, glossy chrome,
-   frosted glass, kraft paper), one soft key light from the upper left, "crisp edges, high-end product render, sharp focus". Use the
-   look's palette so cut-outs sit on cream without a clash.
-5. Save as `projects/<slug>/sheet/prompt.md`, show it to the owner in a code block.
+A miniature scene is allowed **inside the asset silhouette**. A full-frame environment, finished poster, typography layout, background plate or storyboard is not. Keep the outside of every cell perfectly flat chroma green so the whole composition can be keyed and cut out as one grouped asset.
 
-## Prompt 1 template (fill the <...>; keep every "no ..." line, they make the cut clean)
+Do not split interacting parts into separate cells if separating them would destroy the concept. Conversely, do not bundle unrelated objects together just to fill a cell.
+
+## What the skill must do before writing prompts
+
+1. Read the complete script and visual plan. Identify the meaning, emotion, contrast and memorable noun/verb in every beat.
+2. For each beat, privately generate at least 3 genuinely different visual directions:
+   - **Direct symbol:** a clear object or character that communicates the idea.
+   - **Surreal metaphor:** an unexpected transformation, hybrid or impossible object.
+   - **Scale / interaction concept:** miniature people, giant objects, forced perspective, a tiny world, or a character physically interacting with the idea.
+3. Choose the strongest direction based on instant readability, novelty, emotional fit, premium appearance and cutout feasibility. Do not show the user a list of weak alternatives unless asked.
+4. Avoid repeating the same visual grammar across consecutive beats. Vary subject type, camera angle, scale, silhouette, material and composition.
+5. Write a short rationale in the plan so the visual is clearly connected to the spoken line. Never use surrealism just for decoration.
+
+## Subject diversity — script decides, not quotas
+
+Use any combination that genuinely serves the script:
+- people of different genders, ages and roles; founders, workers, royalty, explorers, scientists, anonymous silhouettes;
+- skeletons, statues, animals, robots, machines, creatures and hybrid characters;
+- everyday objects, technology, architecture fragments, symbols and abstract ideas made tangible;
+- miniature characters, tiny teams, giant props, oversized hands, impossible proportions and perspective tricks.
+
+There is **no gender quota, no human quota and no requirement to put a person in every cell**. Do not default to men in black suits. Choose the most expressive subject for the idea. A human is optional; a non-human object or abstract metaphor may be stronger.
+
+## Creator identity: use the attached reference photo intelligently
+
+The owner may appear in the video. When a creator-based visual genuinely improves a beat, use the owner's attached reference photo as the identity source. Preserve recognizable facial identity, skin tone, hair and beard; do not silently substitute a generic man.
+
+Creator appearances can be:
+- natural founder/editor poses with different outfits, expressions and camera angles;
+- a role inside a miniature world or beside a giant object;
+- interacting with a machine, screen, product or symbolic object;
+- surreal concepts such as a monitor/CRT head, oversized hands, miniature scale or a sculptural hybrid.
+
+The creator does **not** need to appear in every scene. Use him only where the story benefits. Keep other characters and non-human assets in the mix. Never use the owner's likeness to depict a real historical person or imply that he witnessed an event. For historical facts, use a neutral invented character or a non-human symbol unless the owner explicitly requests otherwise.
+
+If the generator needs the photo attached, say clearly: **Attach the owner's reference photo before generating this prompt.** In the asset-sheet prompt, mark which numbered cell uses the reference. Also provide a separate creator-reference prompt for extra poses/roles when useful.
+
+## Premium art direction checklist
+
+Every concept description should specify the relevant details, not dump adjectives:
+- **Concept:** what the viewer should understand at a glance.
+- **Subject and interaction:** who/what is present and what they are doing to one another.
+- **Composition and scale:** close-up, 3/4 view, low angle, top-down, forced perspective, miniature/giant relationship, silhouette.
+- **Material:** polished brass, brushed titanium, black chrome, smoked glass, ceramic, marble, paper, leather, etc.
+- **Lighting:** one coherent key direction plus motivated screen glow, rim light or practical glow where appropriate.
+- **Palette:** restrained colours that suit the chosen look; green must never appear on the asset.
+- **Finish:** tactile micro-detail, crisp edge, sharp focus, controlled reflections and deliberate negative space.
+- **Cutout boundary:** all connected parts stay inside one clean, closed silhouette with clear gaps from neighbouring cells.
+
+Use cinematic hyper-detailed 3D, premium editorial sculpture, luxury product advertising, photoreal miniature craft or tactile mixed-media collage only when the concept benefits. Do not force every asset into the same black-chrome look. The film may use light, warm, colourful, playful, documentary or dark art direction according to its selected template and story.
+
+## Build the sheet: resolution before quantity
+
+Ask or infer the image generator's available output size. Do not pretend a requested 4096px output is guaranteed; phrase it as the highest available resolution and adapt the grid accordingly.
+
+- 1024px square: usually 1–2 complex compositions, or up to 4 simple isolated assets.
+- 2048px square: usually 2–4 complex compositions, or 4–6 simple assets.
+- 4096px square: usually 4–6 complex compositions, or up to 8–9 simple assets.
+- If the generator returns a smaller image, reduce the item count or split into multiple sheets. Never sacrifice the hero's usable resolution to hit a fixed count.
+- Prefer one hero sheet plus a second sheet for complex concepts over a crowded 3x3.
+- Keep wide gutters (at least 12–15% of each cell). Every composition must be fully visible with breathing room.
+
+A complex miniature diorama may occupy a whole cell. Its character, giant object and tiny supporting props form one grouped cutout. Do not force it into a small cell alongside unrelated assets.
+
+## Prompt 1: asset sheet template
+
+Fill the number of cells, grid and item descriptions from the actual plan. Keep the prompt concrete and concept-specific.
+
 ```
-Create ONE square image (the largest size you can output, ideally 4096x4096): an asset sheet of <N> separate objects for a motion-graphics
-video, arranged in a neat <3x3> grid. Each object is centred in its own cell with at least 15% empty space around it.
+Create ONE square image at the highest available resolution (ideally 4096x4096): a premium visual asset sheet for a motion-graphics video, arranged in a clean <GRID> grid containing <N> independent visual assets.
 
-Background: one perfectly flat, uniform, solid chroma-key green #00B140 everywhere. No gradient, no texture, no floor, no cast shadows
-on the ground, no reflections on the ground, no cell borders, no vignette. No object may be green.
+IMPORTANT COMPOSITION RULE:
+Each cell contains ONE independent visual idea. It may be a single object OR a self-contained grouped composition with interacting characters, props, miniature diorama, giant-versus-tiny scale, forced perspective or surreal object-character hybrid. Keep every part of that concept connected visually as ONE cutout. Do not separate interacting parts into different cells. Do not combine unrelated concepts.
 
-Style: <style line>. Each object is complete, fully inside its cell, nothing cropped, nothing touching or overlapping another object.
-Crisp clean edges, sharp focus, one soft key light from the upper left, the same light on every object. No text, no letters, no numbers,
-no logos, no watermark on or around the objects.
+BACKGROUND:
+A perfectly flat, uniform, solid chroma-key green #00B140 across the entire image. Absolutely no gradient, texture, room, landscape, backdrop, floor plane, cast shadow on the green, reflection on the green, vignette, grid lines, borders or labels. No part of any asset may be green. The green must remain clean and uninterrupted around every silhouette.
 
-Objects, left to right, top to bottom:
-1. <object + material + angle>
-2. ...
+ART DIRECTION:
+<ONE COHERENT STYLE AND PALETTE FOR THIS SHEET, SELECTED FOR THE STORY AND LOOK>.
+Premium, intentional composition; tactile materials; controlled cinematic lighting; crisp, clean, complete silhouettes; sharp focus; high micro-detail. Use varied camera angles and visual scale where the concepts call for it. Avoid generic stock-photo posing and repetitive black-suit characters.
+
+CELL RULES:
+- One concept centred in each cell, with 12–15% clear green gutter around its full silhouette.
+- Nothing is cropped by the image edge or cell boundary.
+- No overlap or touching between different cells.
+- A miniature platform, tiny props or interaction elements may be included only when they belong to that cell's single concept and remain inside its cutout silhouette.
+- No text, typography, letters, numbers, logos, watermarks, interface labels or decorative frames.
+- No detached particles, smoke clouds or loose effects that make the cutout messy.
+- Keep fine details large enough to survive background removal and the final on-screen size.
+
+ASSETS, left to right, top to bottom:
+1. <CONCEPT + SUBJECT + INTERACTION + SCALE/COMPOSITION + MATERIAL + CAMERA ANGLE + LIGHT>
+2. <...>
+3. <...>
+
+If a cell uses the owner's identity, attach the owner's reference photo and preserve his recognizable face, skin tone, hair and beard. Use it only for the numbered concept explicitly marked as creator-based.
 ```
-Background colour: green #00B140 is the default. Use magenta #FF00FF only when an item is green. Never a colour that appears in the item.
-Style line per look (the per-template line is in `templates/<id>/asset-sheet.prompt.md`): cream / peach / yellow = `premium photoreal studio product render, soft warm light, rich micro-detail`;
-navy / mint = `clean photoreal studio render, cool soft light, crisp edges`; mono / noir = `high-contrast black-and-white photoreal, film grain`;
-statues = `classical white marble sculpture, museum light, sharp chisel detail`; chrome = `liquid chrome and glossy ceramic 3D render, sharp edges`.
 
-## Prompt 2 template: owner likeness (he attaches his own photo in the generator)
+Background colour is #00B140 by default. Use a different flat key colour only if a key-colour element is essential to the concept; state the reason and choose a colour absent from every asset. Do not change key colour casually between cells.
+
+## Prompt 2: creator identity reference
+
+Provide this prompt when the owner is expected to use his own likeness or wants a reusable creator asset sheet. The attached reference photo is required.
+
 ```
-Use the person in the attached photo as the character. Keep his face, skin tone, hair and beard exactly the same (same identity in every pose).
-Create ONE image with <2-4> separate full-height poses of him, side by side with wide gaps, each fully inside its cell:
-1. <role + clothes + props, e.g. a 1970s engineer in a white shirt and tie>, <pose>, 3/4 view
-2. ...
-Background: one perfectly flat solid chroma-key green #00B140, no floor, no shadow on the ground, no gradient. Studio light from the
-upper left, sharp focus, photoreal. Nothing green on the clothes. No text, no logos, no watermark, nothing cropped.
+Attach the owner's reference photo. Use the person in the attached photo as the exact identity reference. Preserve his recognizable face, skin tone, hair and beard consistently. Do not beautify into a different person or change identity.
+
+Create ONE high-resolution image containing <N> separate, full-body or waist-up creator character assets, arranged in a clean grid with wide green gaps. Each cell is one complete cutout and may show a different useful role, outfit, expression, pose or camera angle. Include only the roles selected for this video's visual plan, for example:
+1. <founder/editor role, clothing, pose, expression, camera>
+2. <miniature or giant-scale interaction, while keeping the face recognizable>
+3. <surreal hybrid or object interaction, if the script calls for it>
+
+Background: perfectly flat solid chroma-key green #00B140. No room, floor, gradient, ground shadow, text, logo, watermark or cell borders. No green clothing or props. Every pose fully visible, not cropped, with crisp edges and enough separation for clean cutout. Premium, realistic lighting and sharp detail.
 ```
-One pose per line. Mark AI scenes with a realistic person in the YouTube description (AI disclosure).
+
+Do not force 2–4 poses if the generator's resolution cannot support them. Use fewer poses or a separate image for a complex creator composition. The creator's face must remain recognizable; clothing, role, pose, scale and surrounding concept may change.
+
+## Prompt writing quality gate
+
+Before delivering a prompt, check:
+- Does every asset communicate a specific script beat?
+- Are at least some concepts visually unexpected rather than literal stock objects?
+- Are there meaningful variations in subject, gender, object/character balance, scale and camera?
+- Are complex grouped compositions kept intact as one cutout?
+- Is every item large enough at the selected sheet resolution?
+- Are the creator's identity and use clearly specified only where needed?
+- Is the background truly flat green, with no scene plate or text?
+- Can the owner remove each cell cleanly and animate it independently?
+
+If any answer is no, revise the sheet or split it into multiple prompts.
 
 ## Then cut it
-```
+
+```bash
 python .claude/skills/storymotion/scripts/split_sheet.py projects/<slug>/sheet/<image> <out dir> \
-  --names clock,eye,phone-hand,...      # in the prompt's item order; omit to get 01.png, 02.png ...
+  --names <asset-name-1>,<asset-name-2>,...
 ```
-It reads the background colour at the border, splits the items, cuts each (`--key` = colour key only, faster, for hard-edged objects),
-trims, caps at 1200 px, and writes `index.jpg` (numbered contact sheet). Look at index.jpg: every item whole, no green halo, order matches
-the names. A merged pair → `--gap` smaller; a split item → `--gap` larger; still wrong → ask the owner to regenerate just that item.
-For EffectCraft builds the cut-outs go in `projects/<slug>/ec/assets/`; a 1.2-1.5x upscale (`ec.distort.upscale`) is fine on smooth
-objects, never more.
+
+Keep the names in exact prompt order. Inspect `index.jpg`: every composition should be complete, distinct, correctly named and free of green fringe. If two concepts merge, regenerate with wider gutters or separate sheets. If one complex asset is soft or damaged, regenerate that cell alone rather than degrading the whole sheet.
 
 ## Legal + disclosure
-AI images from the owner's own generator account are his to use (check that generator's terms for commercial use).
-Log each as `"source": "AI asset sheet (<generator>)"` in credits.json. Realistic people or scenes → tick YouTube's AI disclosure in
-publish.md. Never prompt for real people, brands or logos.
 
-## Wording that worked (owner's sheet, 2026-12-11, T3 recreation)
-`cinematic hyper-detailed 3D character render, black chrome and dark charcoal materials with ONE copper-orange accent, dramatic soft rim light, sharp edges, photoreal micro-detail` + per item `<subject> in strict side profile / front three-quarter, waist-up, cut off cleanly at the chest`. Result: crowned king, TV-head editor, Spartan, gold music note, masked suit, blindfolded marble bust, all usable.
+Log AI-generated assets in credits.json with their generator source. Check the generator's commercial-use terms. Realistic AI-generated people/scenes may require platform AI disclosure; follow the publishing platform's current rules. Never imply that a generated scene is real documentary footage.
