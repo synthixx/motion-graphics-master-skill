@@ -1,0 +1,16 @@
+{
+  "id": "impossible-worlds",
+  "reference": "Original flagship concept: forced perspective, miniature worlds and scale illusions",
+  "family": "surreal-editorial",
+  "energy": "high-contrast, escalating",
+  "format": "1080x1920@30",
+  "engine": "EffectCraft 0.26 (software renderer)",
+  "kit": "../../kit/ec_core.jsx",
+  "look": "look.jsx",
+  "palette": {"paper":"#F5F0E7","ink":"#17212B","cobalt":"#315BE8","coral":"#F07858","mint":"#B9D9CB","brass":"#C69A55"},
+  "type": {"setup":"Marcellus Regular, 48-58 px","key":"Montserrat ExtraBold, 140-190 px","micro":"JetBrains Mono Regular, 22-26 px"},
+  "motion": {"settle_frames":"8-12","events_per_10s":"5-7, only when each event reveals meaning","longest_still_s":0.16,"cuts":"measured dissolves with distinct composition changes","camera_language":"scale reveal, forced-perspective push, diagonal travel, top-down reveal, layered parallax","scene_rule":"every card has a different spatial idea; no repeated centre-on-disc layout"},
+  "audio": {"voice":"preserve supplied voice and word timing","bed_db_vs_voice":-12,"master_lufs":-14,"tp_max":-1.0,"sfx":"sparse tactile impacts, paper/metal movement and low air transitions"},
+  "assets": {"max_items":6,"bg":"flat chroma green #00B140 sheet -> split_sheet.py","style":"premium miniature practical sets and surreal object-character interactions; warm ivory, cobalt, coral and brushed brass","grouped_cutouts":true,"full_frame_backgrounds":false},
+  "quality_gates": ["first 1.5 seconds contain a readable visual contradiction","at least four genuinely different compositions in a four-card sample","no three consecutive scenes share camera angle, hero scale or entry direction","visual metaphor is understandable without narration","paused frame is art-directed before motion","key text remains readable","grouped assets remain independently keyable"]
+}

@@ -10,10 +10,10 @@ Turns a script into a 9:16 reel in exactly the style of the 9 reference reels st
 `smooth_check.py`, `ref_study.py`); this skill adds the kit `assets/kit/sm.tsx`, the fonts and the card grammar.
 Load `ponytail` + `karpathy-guidelines` too. Owner speaks Roman Urdu; owner renders himself (never deliver a final render).
 
-## EffectCraft look library: 13 looks, NO default (owner 2026-12-13: "every video must look different")
-**Every film gets a different look.** `templates/INDEX.md` lists 13 looks (editorial-cream + 12 more, one per reference reel; `templates/ALL_LOOKS.jpg` shows them side by side, `templates/<id>/proof.png` has 4 cards each, built and checked in EffectCraft). Cream is ONE of them, never the house style.
+## EffectCraft look library: 14 looks, NO default (owner 2026-12-13: "every video must look different")
+**Every film gets a different look.** `templates/INDEX.md` lists 14 looks (13 reference-based looks plus the original impossible-worlds flagship). The 13 reference-based looks have proof stills; the new flagship must pass its own proof render before being described as verified. Cream is ONE of them, never the house style.
 **Rotation rule (details in INDEX.md):** read the channel's last 5 looks (`look:` in the video log) -> never repeat the previous look, drop any used in the last 3, prefer a different family (calm-light / hype-light / dark-noir / product / showcase) -> pick by topic + mood from the INDEX table -> write `Look: <id> - why` in `plan.md`, log it, tell the owner (his explicit choice wins). Inside a look vary accent colour, key face (allowed list), hero treatment, light direction and signature device. One look per film.
-Build path for the 12 new looks: `kit/ec_core.jsx` (generic primitives) + `templates/<id>/look.jsx` + `kit/build_look.sh <project> <id>` (cream still uses `kit/ec_kit.jsx`). Each template folder: SPEC.md (numbers measured from the reel), template.json, look.jsx (ground + 4 sample cards), script-contract.md, asset-sheet.prompt.md (green-bg objects, style line per look), proof.png.
+Build path for the reference-based looks and original flagship: `kit/ec_core.jsx` (generic primitives) + `templates/<id>/look.jsx` + `kit/build_look.sh <project> <id>` (cream still uses `kit/ec_kit.jsx`). Each template folder: SPEC.md (numbers measured from the reel), template.json, look.jsx (ground + 4 sample cards), script-contract.md, asset-sheet.prompt.md (green-bg objects, style line per look), proof.png.
 
 ## Pick a template first (Remotion route; owner 2026-12-11: 9 reels = 9 templates; T1-T4 built + proofed, T5-T9 specced from frame sheets)
 | template | reference | use for | cuts | key reveal | file |
@@ -24,6 +24,9 @@ Build path for the 12 new looks: `kit/ec_core.jsx` (generic primitives) + `templ
 | **T4 Grey gobo product** | DWbR | brand / product breakdowns | soft cross-fade | words fade in | `Film.T4-gobo.example.tsx`, `references/templates/T4-grey-gobo-product.md` |
 | **T5-T9** prop parade (DbYV), biography world-hop (DaFp), silhouette→noir list (Da6i), raw-vs-edit (DXpQ), navy statue in a phone frame (DcVR) | spec only, no proof | see file | | | `references/templates/T5-T9-other-reels.md` |
 `references/templates/T3-exact-recreation.md` has the measured px/timing of a 1:1 recreation (hero motion curve, type sizes, layout) and `scripts/ref_trace.py` (cuts, bbox trace, ref-vs-ours board) is how to learn any new reel with numbers. Read the template's spec before planning; its numbers beat the generic grammar below where they differ. `references/templates/PROOFS.md` has the honest comparison numbers of each proof.
+
+## Premium visual direction (owner request 2026-12-13)
+Before planning, read `references/retention-director.md`. For scripts where scale, systems or abstract ideas can become physical metaphors, consider `templates/impossible-worlds/` and read its SPEC, script contract and asset-sheet prompt. It uses a bright ivory/cobalt/coral art direction, miniature grouped cutouts, forced perspective and distinct spatial compositions; it is not a default look and must be chosen because it serves the story. The generator makes isolated assets on #00B140; EffectCraft builds the final environment, typography, depth and camera. A grouped asset is allowed only when the whole interaction remains one independently removable silhouette.
 
 ## The grammar (non-negotiable; numbers in references/style.md)
 1. **One spoken phrase = one card.** Each card has a small **setup line** (typed word by word on the voice), ONE huge
