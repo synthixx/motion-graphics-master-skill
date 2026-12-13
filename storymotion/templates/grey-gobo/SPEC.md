@@ -40,5 +40,8 @@ One soft sound per ARRIVING element (1-2 f before it), none on exits. Reference 
 ## Build
 `kit/build_look.sh <project> <this id>`: concatenates `words.js` + `kit/ec_core.jsx` + `look.jsx`, runs `step(0..N)`. Replace `SET` / `KEYW` (and `files`) with the film's lines and cut-outs, set `NSC`, `S`, `TOTAL` from `words.json`. Then run `rebuild_live.sh`-style per-card builds and look at the stills before opening the project.
 
+## Variety rule (owner 2026-12-13: "every scene is the same: the blue line always from one side, the object always from one side")
+Every card needs its OWN ribbon (kind `wave` / `diag` / `arch` / `vert`, drawn from the left OR right end, different height) and its OWN hero entry (from the left, right, above, below or a corner, different start rotation; a drop from above may squash on landing). Never the same entry twice in a row, never the same ribbon side twice in a row. Key words alternate their slide side. In a multi-object card each object comes from a different side. The loop cards (first and last) keep the same FINAL pose, not the same entry.
+
 ## Do not
-rings behind every object (unless this look's world has them), tiny stars / sparkles, voice effects, 16-f entries, a card with nothing moving, a CTA ending (like / share / follow), a look change mid-film.
+a ribbon that always draws from the same side, a hero that always tumbles in from the same corner, rings behind every object (unless this look's world has them), tiny stars / sparkles, voice effects, 16-f entries, a card with nothing moving, a CTA ending (like / share / follow), a look change mid-film.

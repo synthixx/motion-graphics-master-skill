@@ -1,4 +1,5 @@
 // ec_core.jsx: generic EffectCraft builder core for storymotion looks (EffectCraft 0.26, software renderer).
+// Optional: var PFX = "<prefix for scene comp names>" (default = MAIN without "LOOK ", first 10 chars).
 // Define BEFORE including: var MAIN = "<main comp name>", DIR = "<abs path to cut-outs with trailing slash>", W = [["word", start, end], ...] (lowercase,
 // no punctuation), TOTAL (frames), S = [scene start frames], NSC. A look file adds LOOK constants + ground() + step(n).
 // All coordinates are on the 1080x1920 frame; frames are GLOBAL (30 fps). Text y = top of the CAPITALS (cap height measured per face).
@@ -152,7 +153,7 @@ function brackets(x, y, w, h, len, color, fr, d, wd) { var P = [[[x, y + len], [
 function mainComp(bg) { var M = app.project.items.addComp(MAIN, 1080, 1920, 1, TOTAL / FPS, FPS); M.bgColor = bg; M.motionBlur = true; CMP = M; BASE = 0; return M; }
 function scene(n, name, mode, o) {
   o = o || {}; var bg = o.bg || BLACK; BASE = Math.max(0, S[n] - 12); var endF = n < NSC - 1 ? S[n + 1] + 12 : TOTAL, dur = (endF - BASE) / FPS;
-  var sz = o.size || [1080, 1920]; CMP = app.project.items.addComp(MAIN.replace("LOOK ", "").substr(0, 10) + " S0" + (n + 1) + " " + name, sz[0], sz[1], 1, dur, FPS); CMP.parentFolder = folder("Scenes"); CMP.bgColor = bg;
+  var sz = o.size || [1080, 1920]; CMP = app.project.items.addComp((typeof PFX === "string" ? PFX : MAIN.replace("LOOK ", "").substr(0, 10)) + " S0" + (n + 1) + " " + name, sz[0], sz[1], 1, dur, FPS); CMP.parentFolder = folder("Scenes"); CMP.bgColor = bg;
   var M = item(MAIN), L = M.layers.add(CMP); L.startTime = BASE / FPS; L.name = CMP.name; L.motionBlur = true;
   var home = o.pos || [540, 960]; tr(L, "Position").setValue(home); var op = tr(L, "Opacity"), P = tr(L, "Position"), sc = tr(L, "Scale"), dir = (o.dirs || [[-1, -1], [1, 1]])[n % 2], dist = o.dist || 70;
   if (mode === "dissolve" || mode === "fade") {
@@ -169,7 +170,13 @@ function scene(n, name, mode, o) {
   return CMP;
 }
 function show(fr) { var M = item(MAIN); M.openInViewer(); M.time = fr / FPS; }
-function sfx(file, fr, db, dir) { var M = item(MAIN), L = M.layers.add(foot(file, "SFX")); L.name = "sfx " + file; L.startTime = Math.max(0, fr) / FPS; L.property("Audio").property("Audio Levels").setValue([db || -12, db || -12]); L.moveToEnd(); return L; }
+// SFX guard: one sound per SFX_GAP frames at most. Stacked sounds add up and one gets loud (owner complaint 2026-12-13); a film needs ~8 SFX in 30 s, not 38.
+var SFX_GAP = 24;
+function sfx(file, fr, db) {
+  var M = item(MAIN), t = Math.max(0, fr) / FPS;
+  for (var i = 1; i <= M.numLayers; i++) { var q = M.layer(i); if (q.name.indexOf("sfx ") === 0 && Math.abs(q.startTime - t) < SFX_GAP / FPS) return null; }
+  var L = M.layers.add(foot(file, "SFX")); L.name = "sfx " + file; L.startTime = t; L.property("Audio").property("Audio Levels").setValue([db || -12, db || -12]); L.moveToEnd(); return L;
+}
 function wp(i) { WP = 0; for (var q = 0; q < W.length; q++) { if (Math.round(W[q][1] * FPS) >= S[i] - 2) { WP = q; break; } } } // start the sequential word pointer at card i
 function pill(name, x, y, w, h, color, str, tcolor, size, face, fr) { // rounded pill with a centred label (centre x, top y)
   var b = rect(name, x - w / 2, y, w, h, h / 2, color, { fr: fr, dy: 14, from: 0.85 }); var t = text(str, x, y + h / 2 - size * capOf(face) / 2, size, face, tcolor, fr + 2, { name: name + " text", dy: 8 }); return [b, t];
@@ -181,4 +188,29 @@ function star4(name, x, y, r, color, speed, op) { // BIG corner blade / 4-point 
 }
 function neon(str, x, yTop, size, face, color, fr, o) { // glow type: the word + a blurred additive copy behind it
   o = o || {}; var g = key(str, x, yTop, size, face, color, fr, { reveal: o.reveal || "blur" }); var h = key(str, x, yTop, size, face, color, fr, { reveal: o.reveal || "blur", op: o.gop || 90 }); soft(h, o.glow || 34); try { h.blendingMode = BlendingMode.ADD; } catch (e) { } h.moveToEnd(); return g;
+}
+
+// ---- alive objects: build the object (cut-out + anything that must move with it) in a FULL-FRAME precomp, then place it as ONE 3D layer:
+// swings in (Y-rotation + rise + scale + blur), then keeps turning (Y/X/Z sway + float) forever. Sway uses GLOBAL time with whole cycles per film
+// (so two groups with the same ph match at frame 0 and the last frame = clean loop seam). pivot = [x, y] world point the object turns about (its base centre).
+// build() runs with CMP = the precomp, same BASE/frames as the scene, so img()/rect()/text()/kf() work unchanged inside it.
+function group(name, build, o) {
+  o = o || {}; var outer = CMP, inner = app.project.items.addComp(name, outer.width, outer.height, 1, outer.duration, FPS);
+  inner.parentFolder = folder("Objects"); CMP = inner; build(); CMP = outer;
+  var G = outer.layers.add(inner), pv = o.pivot, fr = o.fr, d = o.dur || 18, dy = o.dy === undefined ? 60 : o.dy, k = (o.from || 0.8) * 100, tot = TOTAL / FPS, ph = o.ph || 0;
+  G.name = name; G.motionBlur = true; G.threeDLayer = true;
+  tr(G, "Anchor Point").setValue([pv[0], pv[1], 0]); tr(G, "Position").setValue([pv[0], pv[1], 0]);
+  var P = tr(G, "Position"), Sc = tr(G, "Scale"), Y = tr(G, "Y Rotation");
+  kf(P, [[fr, [pv[0] + (o.dx || 0), pv[1] + dy, 0]], [fr + d, [pv[0], pv[1], 0]]]);
+  kf(Sc, [[fr, [k, k, k]], [fr + d, [100, 100, 100]]]);
+  kf(Y, [[fr, o.spin === undefined ? -50 : o.spin], [fr + d + 4, 0]]);
+  kf(tr(G, "Opacity"), [[fr, 0], [fr + 8, 100]], "lin");
+  var b = G.property("Effects").addProperty("ADBE Gaussian Blur 2"); b.name = "Entry blur"; b.property("Repeat Edge Pixels").setValue(0); kf(b.property("Blurriness"), [[fr, 14], [fr + d, 0]]);
+  if (o.shadow !== false) shadow(G, o.sd || 18, o.ss || 50, o.so || 26, o.sc || [0.30, 0.20, 0.10, 1], o.sdir);
+  var g = "var t=time+" + (BASE / FPS).toFixed(4) + ";", w = function (n) { return (6.2832 * n / tot).toFixed(5); };
+  Y.expression = g + "value+" + (o.ay === undefined ? 12 : o.ay) + "*Math.sin(t*" + w(o.ny || 4) + "+" + ph + ")";
+  tr(G, "X Rotation").expression = g + "value+" + (o.ax === undefined ? 4 : o.ax) + "*Math.sin(t*" + w(o.nx || 5) + "+" + (ph + 1.3) + ")";
+  tr(G, "Rotation").expression = g + "value+" + (o.az === undefined ? 1.2 : o.az) + "*Math.sin(t*" + w(o.nz || 3) + "+" + (ph + 2.1) + ")";
+  P.expression = g + "v=value;[v[0],v[1]+" + (o.fl === undefined ? 7 : o.fl) + "*Math.sin(t*" + w(o.nf || 6) + "+" + (ph + 0.7) + "),v[2]]";
+  return G;
 }
