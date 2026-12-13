@@ -4,8 +4,8 @@ likeness prompt: `../../references/asset-sheet.md`. Fill the braces from the vis
 
 ## Prompt 1: asset sheet
 ```
-Create ONE square image (largest size you can output, ideally 4096x4096): an asset sheet of {N} separate objects for a motion-graphics video,
-arranged in a neat 3x3 grid, each centred in its own cell with at least 15% empty space around it.
+Create ONE square image at the highest available resolution: an asset sheet of {N} independent visual concepts for a motion-graphics video,
+arranged in a {GRID} grid chosen to keep each concept sharp. Each cell contains one independently removable concept, centred with 12–15% clear green gutter around its full silhouette. A concept may be a single object or a self-contained grouped composition with interacting characters/props, miniature diorama, forced perspective, giant-vs-tiny scale or surreal hybrid.
 Background: one perfectly flat, uniform, solid chroma-key green #00B140 everywhere. No gradient, texture, floor, cast shadow, ground
 reflection, cell border or vignette. No object may be green.
 Style: premium photoreal studio product render, soft warm light, rich micro-detail, matte ceramic cream plastic, brushed metal, kraft and cream paper,
