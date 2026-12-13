@@ -1,0 +1,10 @@
+{
+  "id": "editorial-cream", "reference": "DXtv0xbEcFD", "format": "1080x1920@30", "engine": "EffectCraft 0.26 (software renderer)",
+  "palette": {"paper": "#F6E7D7", "ink": "#1D1A17", "accent": "#E8501C", "danger": "#C8372D", "good": "#1E9E57", "gold": "#D98B1F", "grey": "#7A736A", "dark": "#14181A"},
+  "type": {"setup": {"font": "Poppins-Medium", "px": 50}, "key": {"font": "Poppins-ExtraBold", "px": [130, 190], "fit": "keyLine"}, "mono": "JetBrainsMono-Regular", "label": {"px": 15, "tracking": 80}},
+  "persistent": ["gridPaper", "gridPatch", "barcode", "labelText x2", "side text", "crops", "hairline x2", "progress hairline", "flowers x2"],
+  "motion": {"enter_frames": 11, "blur_tail_frames": 9, "overlap_frames": 12, "exit_drift_pct": 6, "push_in_pct_per_s": 2.8},
+  "hook": {"events_0_2s_min": 4, "events_0_3s_min": 5, "schedule_s": [0.0, 0.3, 0.5, 1.0, 1.4, 2.0]},
+  "audio": {"voice": "Kokoro am_liam 1.0, loudnorm -13.5, untouched", "bed_db": -21, "master_lufs": -14, "tp_max": -1.0},
+  "assets": {"max_items": 9, "likeness": 1, "bg": "flat green sheet -> split.py with hole keying", "flower": "owner supplied, luminance to alpha"}
+}

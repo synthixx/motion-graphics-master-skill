@@ -1,0 +1,1 @@
+{"smooth_check": "PASS (0 spikes, 0 freezes)", "hook": "stills 0.15/0.4/0.8/1.2/1.8/2.6 s show >= 4 events", "loudness_stereo": "-14 +-1.5 LUFS, TP <= -1", "stills": "every card mid-frame + 0.15/0.4/0.8/1.2/1.8/2.6 s", "layout": "no overlaps, nothing clipped at 1080 edges, bottom 380 px empty except hairline"}

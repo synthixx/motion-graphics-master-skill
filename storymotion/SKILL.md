@@ -1,6 +1,6 @@
 ---
 name: storymotion
-description: Use when the owner types /storymotion, or gives a script and wants it as a "motion graphic voice reel" in the Alight-Motion / After-Effects editor style - one card per phrase, small setup words typing in on the voice + one huge key word, a cut-out hero object (statue, compass, brain, money, clock) on a disc or ring, lit paper / gobo grounds, calm soft dissolves between cards, owner handle on every card. Also when the owner wants a reel on a topic with NO script (it writes topic + script itself) - and for every film it writes one AI asset-sheet image prompt (all heroes/characters on one sheet) and cuts the returned sheet into cut-outs. Builds a 9:16 Remotion project and opens Studio; never renders the final.
+description: Use when the owner types /storymotion, or gives a script and wants it as a "motion graphic voice reel" in the Alight-Motion / After-Effects editor style - one card per phrase, small setup words typing in on the voice + one huge key word, a cut-out hero object (statue, compass, brain, money, clock) on a disc or ring, lit paper / gobo grounds, calm soft dissolves between cards, owner handle on every card. Also when the owner wants a reel on a topic with NO script (it writes topic + script itself) - and for every film it writes TWO prompts (one asset-sheet image prompt: isolated objects on flat green; one likeness prompt from the owner's photo) and cuts the returned sheet into cut-outs. Builds a 9:16 Remotion project and opens Studio; never renders the final.
 ---
 
 # storymotion
@@ -51,7 +51,7 @@ Load `ponytail` + `karpathy-guidelines` too. Owner speaks Roman Urdu; owner rend
 7. **Ending:** a punch card (crowd, spotlight, walking figure) then the CTA / comment keyword the account uses.
 
 
-**Invention stories:** for the Inventions channel (or any "invention story" request) follow `references/inventions-story.md`: research + script + card table + asset-sheet prompt, then STOP; build the whole video when the owner returns the sheet.
+**Invention stories:** for the Inventions channel (or any "invention story" request) follow `references/inventions-story.md`: research + script + card table + the TWO prompts (asset sheet + likeness), then STOP; build the whole video when the owner returns the sheet.
 
 ## Measured rules v2 (owner 2026-12-12, from 14 reference reels; numbers beat the older notes above)
 Voice male Kokoro `am_liam` @1.0 (loudnorm -13.5). Nothing still > 0.5 s (world/hero zoom ≥ 2 %/s or camera travel).
@@ -96,6 +96,21 @@ Three ready looks + kit: `assets/template/looks/` (Ink One-Take, Paper Line, Stu
 7. **Studio:** add a `.claude/launch.json` entry on a free port (`npx remotion studio src/index.ts --port <p> --no-open`),
    `preview_start`, give the owner the link. Update the account's video log. No final render.
 
+## EffectCraft templates (owner 2026-12-13: one reference reel = one exact template, built in EffectCraft, owner watches live and renders)
+Plan + method: `D:\Desktop\videostudio\docs\TEMPLATE_MASTERY_PLAN.md`. When the owner works in EffectCraft (default since 2026-12-12) use THIS instead of Remotion:
+1. Pick `templates/<id>/` (built: `editorial-cream` = reel DXtv0xbEcFD). Read its `SPEC.md`, `script-contract.md`; write the script to the contract.
+2. Voice (Kokoro am_liam, untouched) -> `words.js`; asset sheet from `asset-sheet.prompt.md` -> `scripts/split_sheet.py` cut-outs (1-px erode + green despill).
+3. Build: concatenate `words.js` + `kit/ec_kit.jsx` + `kit/ec_finish.jsx` (3D camera, grain/vignette/sweep, font trick) + the template's `build.example.jsx` (copy it, change only text/heroes/timings) -> run `step(0..8)` through the CLI bridge
+   (`effectcraft-cli script --bridge 9877 file.jsx`, project renderer = software). Kit = persistent motifs (gridPaper, barcode, labels, crops, hairlines, boxFrame, brackets),
+   type (`line`, `keyLine`), heroes (`img`, `idle`, `moveTo`, `popCard`), camera (`scene` push-in + `punch`).
+4. Gates (all PASS before the owner sees it): stills of the first 3 s + every card (no overlap, nothing clipped, bottom 380 px empty), `motion-graphics-master/scripts/smooth_check.py`,
+   `scripts/loudness_stereo.py` (STEREO; mix_check reads mono = 3 dB low), measure vs the reference with `D:\VideoArchive\refs\storymotion\_scripts\deep.py` (`picture()` only works without librosa).
+5. Lessons that cost us rounds: never process the voice (no EQ/compress/gate) without the owner's OK; no rings behind every object; no tiny stars/sparkles; sfx only where something lands;
+   entries 8-12 f (16 f was wrong); a settled hero must keep moving (`idle`, drift) and a second object must move besides it; check the first 3 s hardest;
+   keyLine width model = ExtraBold caps 0.74 em (else long caps words clip the frame); a scythe/tool must not share pixels with the text line.
+Measured on the pilot vs the reference (14 s reel): still share 0.2 % vs 16 %, settle 10 f = 10 f, events 3.8 vs 4.8 per 10 s, zoom 1.4 vs 3.5 %/s, drift 17 vs 90 px/s
+(our sentences are 2x longer, so scenes are longer; shorter scenes and more punches close the gap).
+
 ## Files
 - `assets/kit/sm2.tsx`: TypedKey, Hit, Handles (selection box), Ribbon, Hi (highlight bar). `scripts/make_ticks.py`: typing sounds.
 - `assets/kit/sm.tsx`: LOOKS, say/at/end, Ground, Flower, Grid, Barcode, Shot, Line, Key, Cut, Disc, Tracks, Arc,
@@ -114,3 +129,11 @@ Three ready looks + kit: `assets/template/looks/` (Ink One-Take, Paper Line, Stu
 ## Legal
 Never reuse the reference reels' footage, music, logos or AI images. Owner pack images are the owner's (he supplied
 them); stock from Pixabay / Pexels / Wikimedia / Openverse with credits; logos only to identify. Never print `.env`.
+
+## Premium design (owner 2026-12-13, corrected the same day; read before writing ANY prompt or scene)
+**Division of labour:** the image generator makes ONLY isolated assets (objects, and the owner's likeness) on flat green #00B140. WE design the poster, type, grid, colour, light, camera and motion in EffectCraft, in the approved cream-editorial look. A generated "finished scene / plate / storyboard" is wrong (owner rejected it): it cannot move and it fixes the look.
+**Every topic ends with script + TWO prompts, then STOP:** (1) one asset-sheet prompt (<= 9 separate objects, one hero per cell, flat green, sized to the generator's max output), (2) one likeness prompt that uses the owner's attached photo (green background; optional, never for a real historical person told as fact unless he asks). Templates + sizing rules: `references/asset-sheet.md`; per-template prompt: `templates/<id>/asset-sheet.prompt.md`. Also give title, caption lines, hashtags.
+- Research + recipes: `references/design-research.md` (8 laws of premium, 5-swatch palette, glass / chrome / collage / cinematic-title recipes, prompt vocabulary, design-first scene card + checklist, asset rule sect. 6).
+- Premium finish kit: `kit/ec_finish.jsx` (font trick for variable fonts, real 3D camera `camera3d`, grain + vignette + soft sweep `finish`, loop notes), tested in EffectCraft 0.26 software renderer. Keep type 2D, cut-outs 3D.
+- Rules: hero = SYMBOL of the line, light from upper left, source >= display x 1.3, no CTA ending (never like/share/follow), hard loop (last card = first card's pose + camera, last line completed by the first), ONE in-video question at ~65 % that makes viewers comment their guess, English/USA, am_liam 1.0, 22-32 s, owner exports.
+- Worked example: `projects/2026-12-inventions-first-email/` (plan.md = card table, sheet/prompt.md + sheet/likeness_prompt.md = the two prompts).

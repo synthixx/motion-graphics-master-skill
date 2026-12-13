@@ -1,4 +1,5 @@
 # Invention story mode (Inventions channel): script first, STOP, asset-sheet prompt, then the whole video
+> **Update 2026-12-13 (owner, overrides the details below where they differ):** deliver TWO prompts per topic, the asset sheet (isolated objects, flat green #00B140, <= 9, sized to the generator) and the likeness prompt (his photo), never a designed scene; EffectCraft + template `editorial-cream` is the build path (`templates/editorial-cream/`, `kit/`); voice Kokoro am_liam 1.0 (loudnorm -13.5); no like/share/follow ending (hard loop + one in-video question instead); no sparkle-star rule. See `asset-sheet.md`, `design-research.md`.
 Owner 2026-12-11: "script likh kr ruk jao, mujhe image prompt do; jab main image du tab AI puri video bana de". Use for every row of
 `channels/inventions/SERIES_30_SHORTS.md`. Reference build: `rm/2026-12-inventions-elevator-brake` (Otis brake, 35 s, 9 cards).
 
