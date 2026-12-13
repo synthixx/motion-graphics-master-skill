@@ -80,7 +80,7 @@ Three ready looks + kit: `assets/template/looks/` (Ink One-Take, Paper Line, Stu
    (Jawad Zaheer channel: his cloned voice per `Jawad Zaheer/MASTER_WORKFLOW.md`). Gate: words.json has every word.
 3. **Assets.** Resolution gate: source width must be at least 1.3× the intended on-screen display width. Ask for the highest available output and size the grid to the actual resolution; complex grouped concepts need fewer cells or a separate sheet (references/asset-sheet.md). Never rely on aggressive upscaling to rescue a crowded, soft sheet.
    T3 characters: prompt cue "cinematic hyper-detailed 3D character, black chrome armour, copper and red accents, dramatic rim light, standing on soft clouds,
-   isolated on flat grey, no text" (references/templates/T3-editorial-king.md). The owner's sheet → `python scripts/split_sheet.py <sheet> rm/<slug>/public/img --names <plan order>`
+   isolated on flat chroma green #00B140, no text" (references/templates/T3-editorial-king.md). The owner's sheet → `python scripts/split_sheet.py <sheet> rm/<slug>/public/img --names <plan order>`
    → look at index.jpg (whole items, no halo, right names). Anything missing, or the owner says "skip": the owner's
    pack `D:\jawad zaheer\video assets` (vibe-cutter cut-outs), then `engine/asset_hunter.py search|icon|icon3d`
    (references/assets.md), every image through `scripts/prep_cut.py` (`--hard` for sticker/halftone heroes).
