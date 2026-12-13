@@ -54,7 +54,8 @@ function iwCard(n) {
   } else if (n === 1) {
     scene(n, "phone-city", "dissolve", { bg: hex("#EAF0F4"), dirs: [[1,-1],[-1,1]] });
     iwType(n, 235, 325, IW.blue, true);
-    var beam = rect("diagonal coral beam", 620, 520, 620, 20, 10, IW.coral, { fr: starts+3, op: 88 });\n    tr(beam, "Rotation").setValue(-22);
+    var beam = rect("diagonal coral beam", 620, 520, 620, 20, 10, IW.coral, { fr: starts+3, op: 88 });
+    tr(beam, "Rotation").setValue(-22);
     iwAsset("phone-city.png", 640, 670, 900, starts+6, { from: 0.74, dx: -190, dy: 90, sd: 34, ss: 66, so: 40 });
     iwOrbit(670, 1150, 1020, IW.coral, starts+12, -0.22);
     pill("scale label", 790, 1570, 340, 62, IW.ink, "TASK -> SYSTEM", IW.white, 24, IW_MICRO, starts+20);
