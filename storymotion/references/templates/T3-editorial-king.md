@@ -15,7 +15,7 @@ square, suited figure with a white eye mask (hands steepled), black marble bust 
 Common: no background, soft cloud/mist base, strong rim light, ONE colour accent (red/orange/gold), occupies the LOWER 55-65 % of the
 frame, cropped by the left or bottom edge, 0.9-1.2 x frame width.
 Prompt cue: "cinematic hyper-detailed 3D character, black chrome armour, copper and red accents, dramatic rim light, standing on
-soft clouds, isolated on flat grey, no text".
+soft clouds or a compact cloud-base cutout, isolated on flat chroma green #00B140, no text".
 
 ## Motion
 - Hero enters from lower-left, scale 0.8 → 1.0, blur 10 → 0, 18-24 f soft landing, then holds with a slow push (+4 %) and a 2-3 px drift.
