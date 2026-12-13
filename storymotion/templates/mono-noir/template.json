@@ -1,0 +1,43 @@
+{
+ "id": "mono-noir",
+ "reference": "DRhMbt3icun (life moves fast / discipline, 21 s)",
+ "family": "dark-noir",
+ "energy": "high",
+ "format": "1080x1920@30",
+ "engine": "EffectCraft 0.26 (software renderer)",
+ "kit": "../../kit/ec_core.jsx",
+ "look": "look.jsx",
+ "palette": {
+  "light_grey": "#EDEDED",
+  "mid_grey": "#9A9A9A",
+  "black": "#000000",
+  "red": "#E0262E",
+  "pink": "#F7B6C9",
+  "warm": "#FFB347"
+ },
+ "type": {
+  "script": "Pinyon Script red for the ONE emotional word",
+  "setup": "Playfair Display Medium Italic grey",
+  "key": "Oswald Bold black or red",
+  "blackletter": "UnifrakturMaguntia, ONE word per film"
+ },
+ "motion": {
+  "settle_frames": 6,
+  "events_per_10s": 5.3,
+  "longest_still_s": 0.1,
+  "cuts": "hard cut + hit; framed photo on two wires that swings, iOS-style notification bubbles stack one by one then get a red badge, pink highlighter bar",
+  "push": "5.4 %/s"
+ },
+ "audio": {
+  "voice": "Kokoro am_liam 1.0 untouched",
+  "bed_db_vs_voice": -6,
+  "master_lufs": -14,
+  "tp_max": -1.0,
+  "sfx": "pop x4 (+ a hit on cuts)"
+ },
+ "assets": {
+  "max_items": 9,
+  "bg": "flat chroma green #00B140 sheet -> split_sheet.py",
+  "style": "black-and-white-friendly photoreal objects with heavy contrast and strong shadows; one warm accent object allowed; no green"
+ }
+}

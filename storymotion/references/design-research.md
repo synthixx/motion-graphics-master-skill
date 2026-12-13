@@ -125,7 +125,7 @@ texture + finish | sfx cue | hook / loop / comment role`.
 
 **Division of labour (non-negotiable):** the image generator only makes ASSETS: isolated objects (and the owner's likeness) on a flat
 chroma-green #00B140 background, no scene, no text, no layout. The scene, poster, type, grid, colour, light, camera and motion are
-designed by us in EffectCraft (cream editorial look by default, see the template). A generated image that already contains a finished
+designed by us in EffectCraft (look = the template picked by the rotation rule in `templates/INDEX.md`; cream editorial is only one of 13). A generated image that already contains a finished
 designed scene ("plate") is WRONG: it cannot move, it fixes the look, and the owner has rejected it once.
 - Premium comes from three things we control: (1) asset prompt wording (material, light, angle, sharp edges), (2) our poster design
   (8 laws above, palette of 5 swatches, type with a relationship to the hero), (3) finish (3D camera drift, grade, grain, loop).

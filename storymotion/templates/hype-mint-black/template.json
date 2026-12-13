@@ -1,0 +1,43 @@
+{
+ "id": "hype-mint-black",
+ "reference": "DbYVAiyphBu (views -> clients, 15 s)",
+ "family": "hype-light",
+ "energy": "high",
+ "format": "1080x1920@30",
+ "engine": "EffectCraft 0.26 (software renderer)",
+ "kit": "../../kit/ec_core.jsx",
+ "look": "look.jsx",
+ "palette": {
+  "white": "#FFFFFF",
+  "mint": "#D9F0DC",
+  "red": "#E0262E",
+  "red_dark": "#CF1F2A",
+  "green": "#22D33A",
+  "pink": "#F7B6C9",
+  "black": "#000000"
+ },
+ "type": {
+  "key": "Bodoni Moda Bold Italic (red) or Oswald Bold condensed; neon glow on black",
+  "connector": "Pinyon Script tiny",
+  "setup": "Poppins Medium 54 px"
+ },
+ "motion": {
+  "settle_frames": 8,
+  "events_per_10s": 5.9,
+  "longest_still_s": 0.4,
+  "cuts": "hard cuts (or a fast 5 % push), whoosh on cuts",
+  "push": "9 %/s (the fastest)"
+ },
+ "audio": {
+  "voice": "Kokoro am_liam 1.0 untouched",
+  "bed_db_vs_voice": -11,
+  "master_lufs": -14,
+  "tp_max": -1.0,
+  "sfx": "pop x7 (+ whooshes allowed)"
+ },
+ "assets": {
+  "max_items": 9,
+  "bg": "flat chroma green #00B140 sheet -> split_sheet.py",
+  "style": "bold realistic props with strong long soft shadows implied by lighting, saturated colour, high contrast; red / black / white friendly"
+ }
+}

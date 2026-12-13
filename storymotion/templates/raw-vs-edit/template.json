@@ -1,0 +1,41 @@
+{
+ "id": "raw-vs-edit",
+ "reference": "DXpQrrFCP-6 (raw vs my edit, 11 s)",
+ "family": "showcase",
+ "energy": "high",
+ "format": "1080x1920@30",
+ "engine": "EffectCraft 0.26 (software renderer)",
+ "kit": "../../kit/ec_core.jsx",
+ "look": "look.jsx",
+ "palette": {
+  "page": "#E3E3E3",
+  "yellow": "#F3C623",
+  "brown": "#2B1B10",
+  "white": "#FFFFFF",
+  "black": "#000000"
+ },
+ "type": {
+  "key": "Poppins ExtraBold dark brown (heavy rounded grotesk)",
+  "connector": "Playfair Display Medium Italic tiny ('no', 'but with') on the key's shoulder",
+  "handle": "Pinyon Script at the bottom"
+ },
+ "motion": {
+  "settle_frames": 4,
+  "events_per_10s": 8.2,
+  "longest_still_s": 0.6,
+  "cuts": "hard cuts inside the card (4 f settle), full yellow flash for one-word beats",
+  "push": "none (frame is fixed; content moves)"
+ },
+ "audio": {
+  "voice": "Kokoro am_liam 1.0 untouched",
+  "bed_db_vs_voice": -10,
+  "master_lufs": -14,
+  "tp_max": -1.0,
+  "sfx": "pop x4"
+ },
+ "assets": {
+  "max_items": 9,
+  "bg": "flat chroma green #00B140 sheet -> split_sheet.py",
+  "style": "high-contrast objects that look good in black-and-white halftone (hand, megaphone, clock, person), no green; one object per cell"
+ }
+}

@@ -1,0 +1,40 @@
+{
+ "id": "studio-white",
+ "reference": "Da0DayIpsie (attention / clarity, 26 s)",
+ "family": "calm-light",
+ "energy": "medium",
+ "format": "1080x1920@30",
+ "engine": "EffectCraft 0.26 (software renderer)",
+ "kit": "../../kit/ec_core.jsx",
+ "look": "look.jsx",
+ "palette": {
+  "white": "#FDFDFD",
+  "green": "#22C55E",
+  "pale_green": "#BADBB7",
+  "black": "#111111"
+ },
+ "type": {
+  "setup": "Inter Medium black 3 % h",
+  "accent": "Instrument Serif Italic, SAME size, green, directly under the setup (typed)",
+  "open": "first word fills the screen blurred then pulls back"
+ },
+ "motion": {
+  "settle_frames": 10,
+  "events_per_10s": 4.2,
+  "longest_still_s": 1.2,
+  "cuts": "whole-frame camera whip with directional blur (no fades), 18 f",
+  "push": "whip travel + slow rings"
+ },
+ "audio": {
+  "voice": "Kokoro am_liam 1.0 untouched",
+  "bed_db_vs_voice": -33,
+  "master_lufs": -14,
+  "tp_max": -1.0,
+  "sfx": "tick x11, pop x9, whoosh x5 (the only look with real whooshes)"
+ },
+ "assets": {
+  "max_items": 9,
+  "bg": "flat chroma green #00B140 sheet -> split_sheet.py",
+  "style": "clean glossy 3D icon-style objects, white-friendly, soft studio light, one green-tinted accent allowed only if it is NOT chroma green (use deep emerald #0E7A4A); no object may be bright green #00B140"
+ }
+}

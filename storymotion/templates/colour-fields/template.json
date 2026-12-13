@@ -1,0 +1,43 @@
+{
+ "id": "colour-fields",
+ "reference": "DaFpCXMTmnc (Nvidia 'He said no', 34 s)",
+ "family": "hype-light",
+ "energy": "high",
+ "format": "1080x1920@30",
+ "engine": "EffectCraft 0.26 (software renderer)",
+ "kit": "../../kit/ec_core.jsx",
+ "look": "look.jsx",
+ "palette": {
+  "lime": "#B6F23A",
+  "sky": "#C9D1D8",
+  "field": "#5C9A2E",
+  "deep_red": "#8E0F18",
+  "red": "#E3263A",
+  "yellow": "#FFD21F",
+  "ink": "#16110F"
+ },
+ "type": {
+  "key": "Oswald Bold huge, BEHIND the hero (text under object = depth)",
+  "chips": "Poppins Medium 36 px on yellow dashed chips",
+  "numbers": "Oswald, rolling with blur"
+ },
+ "motion": {
+  "settle_frames": 12,
+  "events_per_10s": 4.9,
+  "longest_still_s": 0.07,
+  "cuts": "hard cuts; thin red / white wireframe hexagons spin around the hero",
+  "push": "6 %/s"
+ },
+ "audio": {
+  "voice": "Kokoro am_liam 1.0 untouched",
+  "bed_db_vs_voice": -10,
+  "master_lufs": -14,
+  "tp_max": -1.0,
+  "sfx": "pop x11, hits + booms on the cuts"
+ },
+ "assets": {
+  "max_items": 9,
+  "bg": "flat chroma green #00B140 sheet -> split_sheet.py",
+  "style": "realistic photographic cut-out objects and people, saturated natural colour, must stay readable on lime, sky-grey and deep red backgrounds (no green, no pure red objects)"
+ }
+}

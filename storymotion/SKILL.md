@@ -10,7 +10,12 @@ Turns a script into a 9:16 reel in exactly the style of the 9 reference reels st
 `smooth_check.py`, `ref_study.py`); this skill adds the kit `assets/kit/sm.tsx`, the fonts and the card grammar.
 Load `ponytail` + `karpathy-guidelines` too. Owner speaks Roman Urdu; owner renders himself (never deliver a final render).
 
-## Pick a template first (owner 2026-12-11: 9 reels = 9 templates; T1-T4 built + proofed, T5-T9 specced from frame sheets)
+## EffectCraft look library: 13 looks, NO default (owner 2026-12-13: "every video must look different")
+**Every film gets a different look.** `templates/INDEX.md` lists 13 looks (editorial-cream + 12 more, one per reference reel; `templates/ALL_LOOKS.jpg` shows them side by side, `templates/<id>/proof.png` has 4 cards each, built and checked in EffectCraft). Cream is ONE of them, never the house style.
+**Rotation rule (details in INDEX.md):** read the channel's last 5 looks (`look:` in the video log) -> never repeat the previous look, drop any used in the last 3, prefer a different family (calm-light / hype-light / dark-noir / product / showcase) -> pick by topic + mood from the INDEX table -> write `Look: <id> - why` in `plan.md`, log it, tell the owner (his explicit choice wins). Inside a look vary accent colour, key face (allowed list), hero treatment, light direction and signature device. One look per film.
+Build path for the 12 new looks: `kit/ec_core.jsx` (generic primitives) + `templates/<id>/look.jsx` + `kit/build_look.sh <project> <id>` (cream still uses `kit/ec_kit.jsx`). Each template folder: SPEC.md (numbers measured from the reel), template.json, look.jsx (ground + 4 sample cards), script-contract.md, asset-sheet.prompt.md (green-bg objects, style line per look), proof.png.
+
+## Pick a template first (Remotion route; owner 2026-12-11: 9 reels = 9 templates; T1-T4 built + proofed, T5-T9 specced from frame sheets)
 | template | reference | use for | cuts | key reveal | file |
 |---|---|---|---|---|---|
 | **T1 Calm peach / window light** | DdJi | ideas, mindset, creator lessons (default) | soft dissolve | blur-in | `Film.example.tsx` |
@@ -43,7 +48,7 @@ Load `ponytail` + `karpathy-guidelines` too. Owner speaks Roman Urdu; owner rend
    sliding bricks. Reference median frame change = 5 (DdJi).
 4. **Lit grounds.** Paper with a radial light, blurred window panes, faint plant shadow, or black flower gobo shadows,
    grid paper, barcode, crop marks. Dark cards: black + red bloom or a spotlight cone, neon glow keys.
-5. **One look per film** (`LOOKS` in sm.tsx: peach, navy, cream, mono, mint, noir, yellow; tweak the accent per story).
+5. **One look per film, a DIFFERENT look from the previous film** (EffectCraft: 13 templates + rotation rule in `templates/INDEX.md`; Remotion `LOOKS` in sm.tsx: peach, navy, cream, mono, mint, noir, yellow; tweak the accent per story).
    ≤ 2 faces per card: setup face + key face, plus at most one script/blackletter word per film.
 6. **Owner handle on every card:** `tag(y)` in the template (e.g. `@jawadzaheer` for the Jawad Zaheer channel; the account's
    handle from its STRATEGY.md otherwise). Poppins 500, 34 px, ~30 % opacity, bottom centre (y 1660) by default; move it
@@ -98,9 +103,9 @@ Three ready looks + kit: `assets/template/looks/` (Ink One-Take, Paper Line, Stu
 
 ## EffectCraft templates (owner 2026-12-13: one reference reel = one exact template, built in EffectCraft, owner watches live and renders)
 Plan + method: `D:\Desktop\videostudio\docs\TEMPLATE_MASTERY_PLAN.md`. When the owner works in EffectCraft (default since 2026-12-12) use THIS instead of Remotion:
-1. Pick `templates/<id>/` (built: `editorial-cream` = reel DXtv0xbEcFD). Read its `SPEC.md`, `script-contract.md`; write the script to the contract.
+1. Pick `templates/<id>/` by the ROTATION RULE above (13 built looks, `templates/INDEX.md`; never the same look as the last video). Read its `SPEC.md`, `script-contract.md`; write the script to the contract.
 2. Voice (Kokoro am_liam, untouched) -> `words.js`; asset sheet from `asset-sheet.prompt.md` -> `scripts/split_sheet.py` cut-outs (1-px erode + green despill).
-3. Build: concatenate `words.js` + `kit/ec_kit.jsx` + `kit/ec_finish.jsx` (3D camera, grain/vignette/sweep, font trick) + the template's `build.example.jsx` (copy it, change only text/heroes/timings) -> run `step(0..8)` through the CLI bridge
+3. Build (cream) / for the other 12 looks use `kit/build_look.sh <project> <id>` (ec_core.jsx + look.jsx): concatenate `words.js` + `kit/ec_kit.jsx` + `kit/ec_finish.jsx` (3D camera, grain/vignette/sweep, font trick) + the template's `build.example.jsx` (copy it, change only text/heroes/timings) -> run `step(0..8)` through the CLI bridge
    (`effectcraft-cli script --bridge 9877 file.jsx`, project renderer = software). Kit = persistent motifs (gridPaper, barcode, labels, crops, hairlines, boxFrame, brackets),
    type (`line`, `keyLine`), heroes (`img`, `idle`, `moveTo`, `popCard`), camera (`scene` push-in + `punch`).
 4. Gates (all PASS before the owner sees it): stills of the first 3 s + every card (no overlap, nothing clipped, bottom 380 px empty), `motion-graphics-master/scripts/smooth_check.py`,
@@ -131,7 +136,7 @@ Never reuse the reference reels' footage, music, logos or AI images. Owner pack 
 them); stock from Pixabay / Pexels / Wikimedia / Openverse with credits; logos only to identify. Never print `.env`.
 
 ## Premium design (owner 2026-12-13, corrected the same day; read before writing ANY prompt or scene)
-**Division of labour:** the image generator makes ONLY isolated assets (objects, and the owner's likeness) on flat green #00B140. WE design the poster, type, grid, colour, light, camera and motion in EffectCraft, in the approved cream-editorial look. A generated "finished scene / plate / storyboard" is wrong (owner rejected it): it cannot move and it fixes the look.
+**Division of labour:** the image generator makes ONLY isolated assets (objects, and the owner's likeness) on flat green #00B140. WE design the poster, type, grid, colour, light, camera and motion in EffectCraft, in the look picked by the rotation rule (`templates/INDEX.md`, 13 looks; cream is only one of them). A generated "finished scene / plate / storyboard" is wrong (owner rejected it): it cannot move and it fixes the look.
 **Every topic ends with script + TWO prompts, then STOP:** (1) one asset-sheet prompt (<= 9 separate objects, one hero per cell, flat green, sized to the generator's max output), (2) one likeness prompt that uses the owner's attached photo (green background; optional, never for a real historical person told as fact unless he asks). Templates + sizing rules: `references/asset-sheet.md`; per-template prompt: `templates/<id>/asset-sheet.prompt.md`. Also give title, caption lines, hashtags.
 - Research + recipes: `references/design-research.md` (8 laws of premium, 5-swatch palette, glass / chrome / collage / cinematic-title recipes, prompt vocabulary, design-first scene card + checklist, asset rule sect. 6).
 - Premium finish kit: `kit/ec_finish.jsx` (font trick for variable fonts, real 3D camera `camera3d`, grain + vignette + soft sweep `finish`, loop notes), tested in EffectCraft 0.26 software renderer. Keep type 2D, cut-outs 3D.

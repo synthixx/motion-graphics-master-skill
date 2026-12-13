@@ -1,0 +1,40 @@
+{
+ "id": "lilac-before-after",
+ "reference": "DfjAVFjKMhj (before / after, 15 s)",
+ "family": "calm-light",
+ "energy": "medium",
+ "format": "1080x1920@30",
+ "engine": "EffectCraft 0.26 (software renderer)",
+ "kit": "../../kit/ec_core.jsx",
+ "look": "look.jsx",
+ "palette": {
+  "lilac": "#EFEAF9",
+  "purple": "#7B3FF2",
+  "purple_light": "#B58CFF",
+  "purple_dark": "#2A0F5C",
+  "card": "#FFFFFF"
+ },
+ "type": {
+  "setup": "Poppins Medium tiny connector 2.8 % h",
+  "key": "ONE accent word bold purple sans OR italic serif"
+ },
+ "motion": {
+  "settle_frames": 8,
+  "events_per_10s": 6.1,
+  "longest_still_s": 0.13,
+  "cuts": "inside the card: dissolve + 3 % push; the frame itself never changes",
+  "push": "content moves inside the card"
+ },
+ "audio": {
+  "voice": "Kokoro am_liam 1.0 untouched",
+  "bed_db_vs_voice": -14,
+  "master_lufs": -14,
+  "tp_max": -1.0,
+  "sfx": "pop x2, tick x1 (very quiet)"
+ },
+ "assets": {
+  "max_items": 9,
+  "bg": "flat chroma green #00B140 sheet -> split_sheet.py",
+  "style": "glossy purple / violet 3D render objects (glass, chrome, soft plastic), no green, no text"
+ }
+}

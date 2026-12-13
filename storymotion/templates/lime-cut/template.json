@@ -1,0 +1,41 @@
+{
+ "id": "lime-cut",
+ "reference": "DX_iGShgfL0 (RAM / TurboQuant, 35 s)",
+ "family": "hype-light",
+ "energy": "high",
+ "format": "1080x1920@30",
+ "engine": "EffectCraft 0.26 (software renderer)",
+ "kit": "../../kit/ec_core.jsx",
+ "look": "look.jsx",
+ "palette": {
+  "grey": "#E0E0E0",
+  "lime": "#C6F24E",
+  "dark_green": "#3A4F12",
+  "charcoal": "#1B1B1B",
+  "mid_grey": "#8A8A8A"
+ },
+ "type": {
+  "setup": "Montserrat Medium 4 % h",
+  "key": "Montserrat ExtraBold (big only for numbers)",
+  "aside": "Instrument Serif Italic"
+ },
+ "motion": {
+  "settle_frames": 6,
+  "events_per_10s": 4.3,
+  "longest_still_s": 0.2,
+  "cuts": "HARD CUT on a sentence start (light <-> dark), pills that fill (grey placeholder first), 3D floating hero",
+  "push": "3.5 %/s"
+ },
+ "audio": {
+  "voice": "Kokoro am_liam 1.0 untouched",
+  "bed_db_vs_voice": -8,
+  "master_lufs": -14,
+  "tp_max": -1.0,
+  "sfx": "pop x12, whoosh x1"
+ },
+ "assets": {
+  "max_items": 9,
+  "bg": "flat chroma green #00B140 sheet -> split_sheet.py",
+  "style": "glossy 3D plastic / metal render objects, one subject per cell, grey-lime-charcoal palette, strong specular highlights"
+ }
+}

@@ -2,7 +2,7 @@
 
 **Rule (owner 2026-12-13, after a rejected attempt):** the image generator never makes a designed scene, poster, plate, layout or text.
 It makes separate objects (and the owner's likeness) on a flat chroma-green background. The scene, type, grid, colour, light, camera and
-motion are designed by us in EffectCraft (look = the template, cream editorial by default). If a prompt describes a place, a desk with
+motion are designed by us in EffectCraft (look = the template picked by the rotation rule in `../templates/INDEX.md`; there is no default look). If a prompt describes a place, a desk with
 things on it, a finished frame or a storyboard, it is wrong: split it into single objects.
 
 ## Every topic ends with TWO prompts (deliver them together with the script, then STOP)
@@ -46,7 +46,7 @@ Objects, left to right, top to bottom:
 2. ...
 ```
 Background colour: green #00B140 is the default. Use magenta #FF00FF only when an item is green. Never a colour that appears in the item.
-Style line per look: cream / peach / yellow = `premium photoreal studio product render, soft warm light, rich micro-detail`;
+Style line per look (the per-template line is in `templates/<id>/asset-sheet.prompt.md`): cream / peach / yellow = `premium photoreal studio product render, soft warm light, rich micro-detail`;
 navy / mint = `clean photoreal studio render, cool soft light, crisp edges`; mono / noir = `high-contrast black-and-white photoreal, film grain`;
 statues = `classical white marble sculpture, museum light, sharp chisel detail`; chrome = `liquid chrome and glossy ceramic 3D render, sharp edges`.
 
