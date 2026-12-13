@@ -1,6 +1,6 @@
-# EffectCraft look library: 13 templates, ONE per reference reel (owner 2026-12-13: "every video must look different")
+# EffectCraft look library: 14 templates, including one original premium flagship (owner 2026-12-13: "every video must look different")
 
-`editorial-cream` (DXtv, built earlier with `kit/ec_kit.jsx`) + the 12 looks below (built with `kit/ec_core.jsx`, proof stills in each folder).
+`editorial-cream` (DXtv, built earlier with `kit/ec_kit.jsx`) + the 12 reference-based looks and the original `impossible-worlds` flagship (built with `kit/ec_core.jsx`).
 Each folder: `SPEC.md` (numbers), `template.json`, `look.jsx` (ground + 4 sample cards), `script-contract.md`, `asset-sheet.prompt.md`, `proof.png`.
 
 | template | reference | family | energy | mood | best for |
@@ -18,8 +18,9 @@ Each folder: `SPEC.md` (numbers), `template.json`, `look.jsx` (ground + 4 sample
 | `grey-gobo` | DWbRdy8CUOf | product | medium | premium product / brand breakdown; light itself moves | product and brand breakdowns, ingredients / parts explainers, lifestyle and beverage-style stories |
 | `silhouette-noir` | Da6iof3oWAl | dark-noir | calm | still, psychological, premium; energy only from type and small pops | psychology / money / decisions / 'inside your head' topics, 3-point lessons, lists |
 | `raw-vs-edit` | DXpQrrFCP-6 | showcase | high | showcase / portfolio; the smallest and fastest events (4 f settle) | editing-service and design-service reels, portfolio showcases, before / after pitches |
+| `impossible-worlds` | original flagship | surreal-editorial | escalating | bright ivory architecture, tactile miniature worlds, forced perspective and scale reveals | invisible systems, AI concepts, productivity, business processes, transformation and big-picture explainers |
 
-## ROTATION RULE (read before choosing; there is NO default look)
+## Original flagship routing\nUse `impossible-worlds` when a script benefits from scale contradiction, miniature interaction, a cutaway world or an impossible physical metaphor. It is not a mandatory default and must not be selected just because it looks impressive. Read `references/retention-director.md` before planning.\n\n## ROTATION RULE (read before choosing; there is NO default look)
 1. **Never the same look twice in a row, never a "house look".** Cream is one template of thirteen, not the default. Before planning, read the channel's video log (`look:` column) and the last 5 looks used.
 2. Pick from the table by topic + mood, then drop any look used in the last 3 videos of that channel. If two candidates remain, take the one whose FAMILY (calm-light / hype-light / dark-noir / product / showcase) differs from the last video.
 3. A series (e.g. Inventions x30) cycles all 13 looks; one look may appear at most 3 times per 30 videos, never twice within 5.
