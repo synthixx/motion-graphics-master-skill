@@ -37,7 +37,8 @@ def selfcheck():
         assert route(script=str(s))["mode"]=="script"
         assert route(topic="Make a Reel")["format"]=="9:16"
         assert route(topic="A topic")["estimated_duration_seconds"]==40
-        v=Path(d)/"v.wav"; v.write_bytes(b"RIFF")\n        assert route(script=str(s),voice=str(v))["mode"]=="voice"
+        v=Path(d)/"v.wav"; v.write_bytes(b"RIFF")
+        assert route(script=str(s),voice=str(v))["mode"]=="voice"
     print("PASS route.py selfcheck")
 def main():
     p=argparse.ArgumentParser(description=__doc__); g=p.add_mutually_exclusive_group()
