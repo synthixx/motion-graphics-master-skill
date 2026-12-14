@@ -11,8 +11,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Compile v2 scripts
-        run: python -m py_compile scripts/route.py scripts/beat_map.py scripts/render.py scripts/qa_check.py
+      - name: Compile route.py
+        run: python -m py_compile scripts/route.py
+      - name: Compile beat_map.py
+        run: python -m py_compile scripts/beat_map.py
+      - name: Compile render.py
+        run: python -m py_compile scripts/render.py
+      - name: Compile qa_check.py
+        run: python -m py_compile scripts/qa_check.py
       - name: Run v2 selfchecks
         run: |
           python scripts/route.py --selfcheck
