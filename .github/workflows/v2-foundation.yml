@@ -11,19 +11,17 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Compile route.py
-        run: python -m py_compile scripts/route.py
-      - name: Compile beat_map.py
-        run: python -m py_compile scripts/beat_map.py
-      - name: Compile render.py
-        run: python -m py_compile scripts/render.py
-      - name: Compile qa_check.py
-        run: python -m py_compile scripts/qa_check.py
-      - name: Selfcheck route.py
-        run: python scripts/route.py --selfcheck
-      - name: Selfcheck beat_map.py
-        run: python scripts/beat_map.py --selfcheck
-      - name: Selfcheck render.py
-        run: python scripts/render.py --selfcheck
-      - name: Selfcheck qa_check.py
-        run: python scripts/qa_check.py --selfcheck
+      - name: Compile all v2 scripts
+        run: python -m py_compile scripts/route.py scripts/beat_map.py scripts/render.py scripts/qa_check.py scripts/voice.py scripts/align.py
+      - name: Selfcheck router and beat map
+        run: |
+          python scripts/route.py --selfcheck
+          python scripts/beat_map.py --selfcheck
+      - name: Selfcheck renderer and QA
+        run: |
+          python scripts/render.py --selfcheck
+          python scripts/qa_check.py --selfcheck
+      - name: Selfcheck voice and alignment
+        run: |
+          python scripts/voice.py placeholder.txt --selfcheck
+          python scripts/align.py placeholder.wav --selfcheck
