@@ -33,6 +33,21 @@ One phrase per card: setup words, one huge key word, a cut-out hero, calm dissol
 Click a poster to play the video. The last one is a study exercise (a reference reel's layout and timing re-measured and rebuilt with new assets), published without audio.
 Also in this repo: [`storymotion/`](storymotion/), a second skill for calm one-phrase-per-card voice reels.
 
+## Motion Graphics Master v2 — autonomous studio (in progress)
+
+The v2 direction upgrades the **root Motion Graphics Master skill**, not the separate `storymotion/` skill. The target workflow accepts a topic, script, voice file or raw footage; the Director makes routine creative decisions, maps spoken beats to visible events, and aims to deliver a finished MP4 with measured QA.
+
+Current implementation branch: `feat/motion-graphics-master-v2-studio`.
+
+- **Input router**: `scripts/route.py` detects topic/script/voice/footage mode, format and an estimated duration. A user voice remains the timing authority.
+- **Beat map**: `scripts/beat_map.py` extracts candidate names, numbers, objects, actions and contrast words, and can fail a plan with unclaimed candidate beats.
+- **Resumable render**: `scripts/render.py` renders frame chunks and reuses completed chunks when the render signature is unchanged.
+- **Draft QA**: `scripts/qa_check.py` reports stream/duration checks and optional pixel-change samples around beat frames. Pixel changes are only a proxy, not proof of semantic correctness.
+- **Autonomous direction**: `references/director.md` defines ten stages and the one-question rule; `references/agents/` contains narrow specialist briefs.
+- **Style packs**: `styles/` includes Royal Cream, Swiss Clean, Soft Pastel Tech and Editorial Paper, all light-first.
+
+This is a staged implementation, not a claim that the complete v2 vision is already shipped. Kokoro synthesis/alignment, the full tested device library, semantic beat verification, measured sound automation, full autonomous critic loop and three-input release gate remain open. See [the implementation status and phase gates](docs/V2_IMPLEMENTATION_STATUS.md).
+
 ## New: Look Lock (2-3 AI images carry a whole video) + storymotion templates
 - `references/ai-asset-sheets.md`: the skill writes 2-3 image prompts (A hero/character sheet, B grounds + graphic parts, C one style frame); you paste them into any image generator, `scripts/split_sheet.py` cuts the sheet into cut-outs. Motion, graphs and type stay code.
 - `references/motion-map.md`: every visual kind -> motion recipe -> how it is reviewed.
