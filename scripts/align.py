@@ -47,11 +47,21 @@ def main():
     script_words=[w for line in script_lines for w in re.findall(r"[\w’'-]+",line,flags=re.UNICODE)]
     model=WhisperModel(a.model,device="cpu",compute_type="int8")
     segments,_=model.transcribe(str(audio),language=a.language,word_timestamps=True,vad_filter=False)
-    words=[]
+    words=[]; segment_lines=[]
     for seg in segments:
+        segment_words=[]
         for w in (seg.words or []):
-            words.append({"text":w.word.strip(),"start":round(float(w.start),4),"end":round(float(w.end),4)})
+            item={"text":w.word.strip(),"start":round(float(w.start),4),"end":round(float(w.end),4)}
+            words.append(item); segment_words.append(item)
+        if segment_words:segment_lines.append({"text":seg.text.strip(),"start":segment_words[0]["start"],"end":segment_words[-1]["end"]})
     if not words:sys.exit("No word timestamps returned; source audio was not modified.")
+    try:
+        import soundfile as sf
+        samples,rate=sf.read(str(audio),dtype="float32")
+        if getattr(samples,"ndim",1)>1:samples=samples.mean(axis=1)
+        for w in words:w["start"]=round(snap_to_energy(w["start"],samples,rate),4)
+    except ImportError:
+        print("NOTE: soundfile unavailable; kept Whisper word starts without energy snapping.")
     words=align_words(words,script_words)
     lines=[]
     if script_lines:
@@ -61,7 +71,7 @@ def main():
             if group:lines.append({"text":line,"start":group[0]["start"],"end":group[-1]["end"]})
             cursor+=count
     else:
-        lines=[{"text":s.text.strip(),"start":float(s.start),"end":float(s.end)} for s in []]
+        lines=segment_lines
     Path(a.output).write_text(json.dumps({"words":words,"lines":lines},ensure_ascii=False,indent=2),encoding="utf-8")
     print(f"Aligned {len(words)} words -> {a.output}; original audio unchanged")
 if __name__=="__main__":main()
