@@ -19,7 +19,7 @@ def selfcheck():
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument("video"); p.add_argument("--beats"); p.add_argument("--fps",type=int,default=30)
+    p.add_argument("video",nargs="?"); p.add_argument("--beats"); p.add_argument("--fps",type=int,default=30)
     p.add_argument("--max-pace-gap",type=float,default=3.5); p.add_argument("--json",default="qa-report.json"); p.add_argument("--selfcheck",action="store_true")
     a=p.parse_args()
     if a.selfcheck: selfcheck(); return
