@@ -1,0 +1,16 @@
+{
+  "name": "Royal Cream",
+  "background": ["#F5F0E7", "#EAE2D5"],
+  "accent": "#A87935",
+  "ink": "#24211D",
+  "muted": "#766E63",
+  "displayFont": "DM Serif Display",
+  "textFont": "Manrope",
+  "materials": {"paper": "warm uncoated stock", "glass": "clear low-opacity ivory glass", "metal": "brushed champagne brass"},
+  "radius": 18,
+  "shadow": "soft broad warm shadow",
+  "grain": 0.012,
+  "vignette": 0.04,
+  "motion": {"enter": 14, "exit": 12, "hold": 24},
+  "lightTheme": true
+}
