@@ -47,5 +47,7 @@ def main():
     raw.unlink(missing_ok=True)
     aligner=Path(__file__).with_name("align.py")
     subprocess.run([sys.executable,str(aligner),str(out),"--script",str(script),"-o",a.words,"--model",a.model],check=True)
+    checker=Path(__file__).with_name("voice_check.py")
+    subprocess.run([sys.executable,str(checker),str(out)],check=True)
     print(f"Voice ready: {out}; alignment: {a.words}")
 if __name__=="__main__":main()
