@@ -29,7 +29,7 @@ def route(topic=None,script=None,voice=None,footage=None,format_hint="auto",outp
     return {"schema_version":1,"mode":mode,"topic":topic or None,"script_path":script or None,"voice_path":voice or None,
       "footage_path":footage or None,"timing_source":"user_voice" if voice else ("footage_transcript" if footage else "generated_voice"),
       "script_is_authoritative":bool(script and not voice),"voice_wins_timing":bool(voice),
-      "format":infer_format(format_hint,topic or text),"estimated_duration_seconds":round(count/150*60) if count else (40 if mode=="topic" else None),
+      "format":infer_format(format_hint,topic or text),"estimated_duration_seconds":40 if mode=="topic" else (round(count/150*60) if count else None),
       "word_count":count,"default_voice":"am_liam","language":"infer_from_input","output_dir":output or "motion-graphics-output"}
 def selfcheck():
     with tempfile.TemporaryDirectory() as d:
