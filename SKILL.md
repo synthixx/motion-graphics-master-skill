@@ -35,8 +35,8 @@ the user's past reactions beat every default in this skill.
 For every new request, first run `python S/scripts/route.py` with the one primary input. Read
 `references/director.md` and follow its ten stages. The user's input wins: supplied voice owns timing;
 a supplied script is preserved word-for-word; optional script alongside voice corrects display spelling only.
-Topic-only work may be drafted and researched automatically, but do not invent a voice file or timestamps.
-If local Kokoro/TTS or alignment is unavailable, report the exact missing capability and produce only a
+Topic-only work may be drafted and researched automatically; after the script exists, run `python S/scripts/voice.py script.txt --voice am_liam` to synthesize and align. This requires Kokoro, faster-whisper, soundfile, numpy and ffmpeg locally. Do not invent a voice file or timestamps.
+For supplied voice files, run `python S/scripts/align.py vo.wav --script script.txt -o words.json` (omit `--script` if none). If local Kokoro/TTS or alignment is unavailable, report the exact missing capability and produce only a
 clearly labelled animatic/plan, never a fake finished voice.
 
 After real `words.json` exists, run:
