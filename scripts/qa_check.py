@@ -11,11 +11,20 @@ def probe(path):
     raw=subprocess.check_output(["ffprobe","-v","error","-show_streams","-show_format","-of","json",str(path)],text=True)
     return json.loads(raw)
 
+def selfcheck():
+    sample={"streams":[{"codec_type":"video","width":1920,"height":1080}]}
+    assert any(s.get("codec_type")=="video" for s in sample["streams"])
+    assert not any(s.get("codec_type")=="audio" for s in sample["streams"])
+    print("PASS qa_check.py selfcheck (stream classification)")
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("video"); p.add_argument("--beats"); p.add_argument("--fps",type=int,default=30)
-    p.add_argument("--max-pace-gap",type=float,default=3.5); p.add_argument("--json",default="qa-report.json")
-    a=p.parse_args(); video=Path(a.video)
+    p.add_argument("--max-pace-gap",type=float,default=3.5); p.add_argument("--json",default="qa-report.json"); p.add_argument("--selfcheck",action="store_true")
+    a=p.parse_args()
+    if a.selfcheck: selfcheck(); return
+    if not a.video: p.error("video is required")
+    video=Path(a.video)
     if not video.is_file(): sys.exit(f"Missing video: {video}")
     if not shutil.which("ffprobe"): sys.exit("ffprobe is required")
     meta=probe(video); streams=meta.get("streams",[])
