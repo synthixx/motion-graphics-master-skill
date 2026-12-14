@@ -29,6 +29,39 @@ or the user; take their output (`vo.wav`, `words.json`, clips) as input.
 Before stage A, read the nearest `taste/verdicts.md` (project folder, then its parents, else this skill's template):
 the user's past reactions beat every default in this skill.
 
+
+## V2 autonomous studio overlay (takes precedence for new runs)
+
+For every new request, first run `python S/scripts/route.py` with the one primary input. Read
+`references/director.md` and follow its ten stages. The user's input wins: supplied voice owns timing;
+a supplied script is preserved word-for-word; optional script alongside voice corrects display spelling only.
+Topic-only work may be drafted and researched automatically, but do not invent a voice file or timestamps.
+If local Kokoro/TTS or alignment is unavailable, report the exact missing capability and produce only a
+clearly labelled animatic/plan, never a fake finished voice.
+
+After real `words.json` exists, run:
+```bash
+python S/scripts/beat_map.py words.json --fps 30 -o beats.json
+python S/scripts/beat_map.py words.json --fps 30 -o beats.json --check-plan plan.md
+```
+Review candidates: names, numbers, objects, change actions and contrast words. The checker is intentionally
+conservative and can flag false positives; add `Ignore: <word> — <reason>` to the plan only when it is not
+a meaningful spoken beat. Pixel change is not proof of semantic correctness: inspect the actual shot and
+verify the right object/action, not merely that something moved.
+
+Use `references/agents/*.md` for narrow specialist briefs. The Director alone owns `plan.md` and
+`src/Film.tsx`. Choose a style pack from `styles/*.json` by topic mood and audience; default to a light
+palette unless the story or user explicitly calls for a darker look. Brand kit values override the pack.
+
+For final delivery, use `python S/scripts/render.py --composition Main --out out/final.mp4` from the
+Remotion project when chunk-resume is useful. It requires the Remotion CLI and ffmpeg. Run
+`python S/scripts/qa_check.py out/final.mp4 --beats beats.json` for metadata and pixel-change evidence,
+then the existing visual, sync, smoothness and sound checkers. A pixel-change pass never replaces visual QA.
+Attach `captions.srt` and a thumbnail only when actually generated.
+
+Implementation status and phase gates: `docs/V2_IMPLEMENTATION_STATUS.md`. Do not describe the full v2
+vision as shipped until all four phase gates pass on topic, script and user-voice fixtures.
+
 ## Token discipline
 - Read a reference file only at the step that names it. Scripts do the mechanical work; don't hand-write it.
 - One `src/Film.tsx` world built from the kit (`assets/kit/mg.tsx`). Look at ONE contact sheet per QA pass.
