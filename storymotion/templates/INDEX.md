@@ -1,4 +1,4 @@
-# EffectCraft look library: 13 templates, ONE per reference reel (owner 2026-12-13: "every video must look different")
+# EffectCraft look library: 14 templates, 13 from reference reels + 1 original (`gallery-spotlight`, 2026-12-14) (owner 2026-12-13: "every video must look different")
 
 `editorial-cream` (DXtv, built earlier with `kit/ec_kit.jsx`) + the 12 looks below (built with `kit/ec_core.jsx`, proof stills in each folder).
 Each folder: `SPEC.md` (numbers), `template.json`, `look.jsx` (ground + 4 sample cards), `script-contract.md`, `asset-sheet.prompt.md`, `proof.png`.
@@ -18,11 +18,12 @@ Each folder: `SPEC.md` (numbers), `template.json`, `look.jsx` (ground + 4 sample
 | `grey-gobo` | DWbRdy8CUOf | product | medium | premium product / brand breakdown; light itself moves | product and brand breakdowns, ingredients / parts explainers, lifestyle and beverage-style stories |
 | `silhouette-noir` | Da6iof3oWAl | dark-noir | calm | still, psychological, premium; energy only from type and small pops | psychology / money / decisions / 'inside your head' topics, 3-point lessons, lists |
 | `raw-vs-edit` | DXpQrrFCP-6 | showcase | high | showcase / portfolio; the smallest and fastest events (4 f settle) | editing-service and design-service reels, portfolio showcases, before / after pitches |
+| `gallery-spotlight` | original (no reel) | showcase | calm | museum at night: one spotlight, objects on plinths, engraved caps, brass placards; lights dim between cards | invention / history / object stories where each card is ONE physical exhibit, brand origin films |
 
 ## ROTATION RULE (read before choosing; there is NO default look)
-1. **Never the same look twice in a row, never a "house look".** Cream is one template of thirteen, not the default. Before planning, read the channel's video log (`look:` column) and the last 5 looks used.
+1. **Never the same look twice in a row, never a "house look".** Cream is one template of fourteen, not the default. Before planning, read the channel's video log (`look:` column) and the last 5 looks used.
 2. Pick from the table by topic + mood, then drop any look used in the last 3 videos of that channel. If two candidates remain, take the one whose FAMILY (calm-light / hype-light / dark-noir / product / showcase) differs from the last video.
-3. A series (e.g. Inventions x30) cycles all 13 looks; one look may appear at most 3 times per 30 videos, never twice within 5.
+3. A series (e.g. Inventions x30) cycles all 14 looks; one look may appear at most 3 times per 30 videos, never twice within 5.
 4. Write `Look: <id> - why` at the top of `plan.md` and append the id to the channel's video log. Tell the owner which look and why; he can override.
 5. Inside a look, vary the film: accent colour (one per film), the key face from that look's allowed fonts, hero treatment (cut-out / duotone / silhouette only where the look allows it), light direction, and which signature device you use (pendulum, ribbon, bubbles, chips...). Two films in the same look must still be told with different heroes and different devices.
 6. One look per film (never mix). You may borrow ONE small device from another look only if it is named in `plan.md`.
@@ -31,7 +32,7 @@ Each folder: `SPEC.md` (numbers), `template.json`, `look.jsx` (ground + 4 sample
 ## Topic -> candidate looks (starting point, not a rule)
 | topic | candidates |
 |---|---|
-| invention / history story (objects) | editorial-cream, paper-line, ink-one-take, peach-window, grey-gobo |
+| invention / history story (objects) | editorial-cream, paper-line, ink-one-take, peach-window, grey-gobo, gallery-spotlight |
 | war, conflict, rivalry, "he said no" | colour-fields, mono-noir, silhouette-noir |
 | tech / AI / numbers | lime-cut, studio-white, paper-line |
 | mindset / discipline / money psychology | mono-noir, silhouette-noir, peach-window |

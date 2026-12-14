@@ -1,0 +1,41 @@
+{
+ "id": "gallery-spotlight",
+ "reference": "original design (owner request 2026-12-14: a premium, clean, professional template; not copied from a reel)",
+ "family": "showcase",
+ "energy": "calm",
+ "format": "1080x1920@30",
+ "engine": "EffectCraft 0.26 (software renderer)",
+ "kit": "../../kit/ec_core.jsx",
+ "look": "look.jsx",
+ "palette": {
+  "ink": "#0E0D0C",
+  "floor": "#26221F",
+  "ivory": "#F2EDE3",
+  "brass": "#C8A15A",
+  "warm_light": "#FFE3B8",
+  "plinth": "#2B2724"
+ },
+ "type": {
+  "setup": "Playfair Display Medium Italic 50 px, ivory 30 % -> 100 % as spoken",
+  "key": "Marcellus Regular caps, tracking 8, 96-190 px (one huge word per card)",
+  "label": "JetBrains Mono Regular 30-32 px, tracking 3-4 (museum placard: No. + name)"
+ },
+ "motion": {
+  "settle_frames": 18,
+  "cuts": "NO cuts: the gallery lights dim to 92 % black (S+5 peak, 21 f total) while the card swaps, then come up on the next exhibit",
+  "push": "1.0 %/s",
+  "light": "one soft spotlight cone (blur 170) that swings 6-7 degrees to aim at each new object"
+ },
+ "audio": {
+  "voice": "Kokoro am_liam 1.0 untouched",
+  "bed_db_vs_voice": -25,
+  "master_lufs": -14,
+  "tp_max": -1.0,
+  "sfx": "max 3 in the 14-s sample (about 8 per 30 s), never two within 24 f, levels -10..-13 dB: lock-light on the hook, one soft pop on a landing, one key click on the link pulse"
+ },
+ "assets": {
+  "max_items": 9,
+  "bg": "flat chroma green #00B140 sheet -> split_sheet.py",
+  "style": "realistic objects shot on a neutral warm studio light, sharp, matte, no reflections of green; every object must read as an exhibit (a single self-contained thing with a clear silhouette)"
+ }
+}
