@@ -2,7 +2,7 @@
 """Extract auditable visual beats from words.json and optionally verify plan claims."""
 import argparse,json,re,sys
 from pathlib import Path
-CONTRAST={"but","however","only","never","instead","unless","although","yet","except"}
+BRANDS={"synthixx","claude","openai","chatgpt","gemini","google","github","cursor","remotion","kokoro","elevenlabs"}\nCONTRAST={"but","however","only","never","instead","unless","although","yet","except"}
 ACTIONS={"build","built","create","created","grow","grows","grew","fall","falls","fell","change","changes","changed","turn","turns","turned","move","moves","moved","save","saves","saved","lose","loses","lost","compare","compares","compared","connect","connects","connected","automate","automates","automated","replace","replaces","replaced","increase","increases","decrease","decreases","launch","launched","earn","earns","earned","spend","spends","spent","send","sends","sent","open","opens","opened","close","closes","closed"}
 OBJECTS={"business","agent","agents","client","clients","money","revenue","profit","time","hours","phone","laptop","computer","screen","website","app","dashboard","workflow","robot","person","team","customer","customers","product","system","data","chart","map","company","brand","video","camera","message","email","payment","order","sale","sales","cost","price","users","user","file","document","server","cloud","database","api","model","tool","tools","skill","skills"}
 def classify(word,previous=""):
@@ -11,7 +11,7 @@ def classify(word,previous=""):
     if low in CONTRAST:return "contrast"
     if low in ACTIONS:return "action"
     if low in OBJECTS:return "object"
-    if word[:1].isupper() and previous and not previous.rstrip().endswith((".", "!", "?")):return "name"
+    if low in BRANDS or (word[:1].isupper() and previous and not previous.rstrip().endswith((".", "!", "?"))):return "name"
     return None
 def build(data,fps):
     beats=[]
