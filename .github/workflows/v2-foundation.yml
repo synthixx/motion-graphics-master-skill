@@ -19,9 +19,11 @@ jobs:
         run: python -m py_compile scripts/render.py
       - name: Compile qa_check.py
         run: python -m py_compile scripts/qa_check.py
-      - name: Run v2 selfchecks
-        run: |
-          python scripts/route.py --selfcheck
-          python scripts/beat_map.py --selfcheck
-          python scripts/render.py --selfcheck
-          python scripts/qa_check.py --selfcheck
+      - name: Selfcheck route.py
+        run: python scripts/route.py --selfcheck
+      - name: Selfcheck beat_map.py
+        run: python scripts/beat_map.py --selfcheck
+      - name: Selfcheck render.py
+        run: python scripts/render.py --selfcheck
+      - name: Selfcheck qa_check.py
+        run: python scripts/qa_check.py --selfcheck
