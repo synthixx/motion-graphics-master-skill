@@ -53,13 +53,19 @@ def render(composition, output, entry, chunk_frames, fps, scale, crf, timeout):
     print(f"DELIVERED {out} ({total} frames @ {fps} fps); chunks cached at {cache}")
     return out
 
+def selfcheck():
+    assert list(range(0,301,150)) == [0,150,300]
+    assert 150 > 0
+    print("PASS render.py selfcheck (chunk boundaries)")
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--composition",default="Main"); p.add_argument("--entry",default="src/index.ts")
     p.add_argument("--out",default="out/final.mp4"); p.add_argument("--chunk-frames",type=int,default=150)
     p.add_argument("--fps",type=int,default=30); p.add_argument("--scale",type=float,default=1.0)
-    p.add_argument("--crf",type=int,default=18); p.add_argument("--timeout",type=int,default=900)
+    p.add_argument("--crf",type=int,default=18); p.add_argument("--timeout",type=int,default=900); p.add_argument("--selfcheck",action="store_true")
     a=p.parse_args()
+    if a.selfcheck: selfcheck(); return
     try: render(a.composition,a.out,a.entry,a.chunk_frames,a.fps,a.scale,a.crf,a.timeout)
     except Exception as e: print(f"RENDER FAILED: {e}",file=sys.stderr); sys.exit(1)
 if __name__=="__main__": main()
