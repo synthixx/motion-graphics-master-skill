@@ -1,0 +1,16 @@
+{
+  "name": "Editorial Paper",
+  "background": ["#F3EFE5", "#E8E0D1"],
+  "accent": "#A64A36",
+  "ink": "#29251F",
+  "muted": "#777064",
+  "displayFont": "Fraunces",
+  "textFont": "Instrument Sans",
+  "materials": {"paper": "uncoated archival paper", "glass": "minimal clear glass", "metal": "aged copper"},
+  "radius": 4,
+  "shadow": "subtle print-layer shadow",
+  "grain": 0.018,
+  "vignette": 0.025,
+  "motion": {"enter": 16, "exit": 14, "hold": 28},
+  "lightTheme": true
+}
