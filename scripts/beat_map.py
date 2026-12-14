@@ -11,7 +11,7 @@ def classify(word,previous=""):
     if low in CONTRAST:return "contrast"
     if low in ACTIONS:return "action"
     if low in OBJECTS:return "object"
-    if word[:1].isupper() and previous not in {".","!","?"}:return "name"
+    if word[:1].isupper() and previous and not previous.rstrip().endswith((".", "!", "?")):return "name"
     return None
 def build(data,fps):
     beats=[]
