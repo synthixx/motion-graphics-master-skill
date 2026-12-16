@@ -44,6 +44,8 @@ jobs:
           node-version: 20
       - name: Install pinned Remotion dependencies
         run: npm install --no-audit --no-fund
+      - name: Link fixture dependencies for shared skill source
+        run: ln -s "$GITHUB_WORKSPACE/tests/remotion-worlds-smoke/node_modules" "$GITHUB_WORKSPACE/node_modules"
       - name: Typecheck world components and fixture
         run: npm run typecheck
       - name: Ensure Remotion browser
