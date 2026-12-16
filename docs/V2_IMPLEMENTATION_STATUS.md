@@ -11,20 +11,21 @@ This document tracks the supplied v2 brief against shipped code. A planned capab
 | 3 — Studio library | Reusable device components, depth world, style packs, brand kit, asset intake | Components typecheck and have gallery proof; style pack and asset contracts validate |
 | 4 — Autonomy + release | Director stages, specialist briefs, critic loop, deliverables and regression examples | Three reference inputs pass; blind critic average ≥8 with no criterion below 7; v2.0 release notes and license audit complete |
 
-## Current branch delivery
+## Implemented and merged to main
 
 Implemented in this branch:
 - `scripts/route.py`: deterministic four-mode input router and format/length inference.
 - `scripts/voice.py`: local Kokoro English synthesis (`am_liam` default), line pauses, loudness normalization and automatic handoff to alignment/voice checks. Requires local Kokoro weights/package; no model weights are bundled.
 - `scripts/align.py`: faster-whisper word timestamps, optional energy-onset snapping and script spelling correction.
 - `scripts/beat_map.py`: conservative candidate key-beat extraction and explicit plan-claim checker.
-- `scripts/render.py`: chunked Remotion render with signature-bound chunk cache and resume.
+- `scripts/render.py`: chunked Remotion render with source/assets/config-aware cache fingerprinting, verified cached chunks, resume and final MP4 duration/video-stream validation.
 - `scripts/qa_check.py`: ffprobe metadata checks and optional pixel-change sampling around beat frames.
 - `references/director.md` and five specialist briefs.
 - Four light-first style-pack JSON files.
 
 Not yet implemented/verified:
-- Runtime Kokoro synthesis and forced alignment on the three regression fixtures; current scripts compile/selfcheck but real model execution has not been run.
+- Runtime Kokoro synthesis and forced alignment on the three regression fixtures; scripts compile/selfcheck but real model execution with local model weights has not been run.
+- The voice output path helper now creates nested WAV/alignment directories and removes temporary raw audio on failure; `voice_check.py` selfchecks are part of CI.
 - Exact script-to-transcript spelling matching and Roman Urdu/Urdu language validation.
 - Semantic proof that the correct visual event appears at every key word (pixel change is only a proxy).
 - The full tested ~35-device component library, true 3D hero integration, split/cutout pipeline, measured mix/ducking and critic orchestration.
