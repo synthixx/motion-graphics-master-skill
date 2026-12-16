@@ -1,0 +1,16 @@
+{
+  "name": "Swiss Clean",
+  "background": ["#F7F8F6", "#EDEFEA"],
+  "accent": "#D94C35",
+  "ink": "#171A18",
+  "muted": "#69716C",
+  "displayFont": "Sora",
+  "textFont": "Inter",
+  "materials": {"paper": "matte white editorial stock", "glass": "frosted neutral glass", "metal": "satin aluminium"},
+  "radius": 12,
+  "shadow": "precise soft neutral shadow",
+  "grain": 0.006,
+  "vignette": 0,
+  "motion": {"enter": 12, "exit": 10, "hold": 22},
+  "lightTheme": true
+}

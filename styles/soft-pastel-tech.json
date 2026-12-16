@@ -1,0 +1,16 @@
+{
+  "name": "Soft Pastel Tech",
+  "background": ["#F4F6F8", "#E8EEF2"],
+  "accent": "#3D8C83",
+  "ink": "#172426",
+  "muted": "#607477",
+  "displayFont": "Manrope",
+  "textFont": "Inter",
+  "materials": {"paper": "soft-touch pastel card", "glass": "frosted pale aqua glass", "metal": "satin silver"},
+  "radius": 20,
+  "shadow": "diffused daylight shadow",
+  "grain": 0.008,
+  "vignette": 0,
+  "motion": {"enter": 14, "exit": 12, "hold": 24},
+  "lightTheme": true
+}

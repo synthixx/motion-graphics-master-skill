@@ -1,0 +1,27 @@
+name: v2 foundation checks
+on:
+  pull_request:
+  push:
+    branches: [main, feat/motion-graphics-master-v2-studio]
+jobs:
+  python-selfchecks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile all v2 scripts
+        run: python -m py_compile scripts/route.py scripts/beat_map.py scripts/render.py scripts/qa_check.py scripts/voice.py scripts/align.py
+      - name: Selfcheck router and beat map
+        run: |
+          python scripts/route.py --selfcheck
+          python scripts/beat_map.py --selfcheck
+      - name: Selfcheck renderer and QA
+        run: |
+          python scripts/render.py --selfcheck
+          python scripts/qa_check.py --selfcheck
+      - name: Selfcheck voice and alignment
+        run: |
+          python scripts/voice.py placeholder.txt --selfcheck
+          python scripts/align.py placeholder.wav --selfcheck
