@@ -113,6 +113,46 @@ def parse_compositions(stdout, stderr):
     )
 
 
+def load_composition_metadata(entry, composition, timeout):
+    """Use Remotion's supported bundler/renderer APIs to resolve real metadata."""
+    if not shutil.which("node"):
+        raise RuntimeError("Node.js is required to query Remotion composition metadata")
+    source = """import {bundle} from '@remotion/bundler';
+import {selectComposition} from '@remotion/renderer';
+const entryPoint = process.argv[2];
+const id = process.argv[3];
+const serveUrl = await bundle({entryPoint});
+const selected = await selectComposition({serveUrl, id, inputProps: {}, logLevel: 'error'});
+process.stdout.write(JSON.stringify([{
+  id: selected.id,
+  durationInFrames: selected.durationInFrames,
+  fps: selected.fps
+}]));
+"""
+    temp_path = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w", suffix=".mjs", prefix=".motion-metadata-",
+            dir=Path.cwd(), encoding="utf-8", delete=False,
+        ) as temp:
+            temp.write(source)
+            temp_path = Path(temp.name)
+        result = subprocess.run(
+            ["node", str(temp_path), str(Path(entry).resolve()), composition],
+            capture_output=True, text=True, timeout=timeout,
+        )
+        if result.returncode:
+            raise RuntimeError(
+                "Could not resolve Remotion composition metadata. "
+                "Install matching @remotion/bundler and @remotion/renderer packages. "
+                f"stdout={result.stdout[:800]!r}; stderr={result.stderr[:1200]!r}"
+            )
+        return parse_compositions(result.stdout, result.stderr)
+    finally:
+        if temp_path:
+            temp_path.unlink(missing_ok=True)
+
+
 def write_manifest(path, data):
     temp = path.with_suffix(".tmp")
     temp.write_text(json.dumps(data, indent=2), encoding="utf-8")
@@ -137,15 +177,9 @@ def render(composition, output, entry, chunk_frames, fps, scale, crf, timeout):
     cache.mkdir(exist_ok=True)
     manifest = cache / "manifest.json"
 
-    # Determine duration and FPS from Remotion metadata, never guessed values.
-    probe = subprocess.run(
-        ["npx", "remotion", "compositions", entry, "--json"],
-        capture_output=True, text=True, timeout=timeout,
-    )
-    if probe.returncode:
-        raise RuntimeError(probe.stderr or probe.stdout)
+    # Determine duration and FPS through Remotion's supported renderer API.
     try:
-        rows = parse_compositions(probe.stdout, probe.stderr)
+        rows = load_composition_metadata(entry, composition, timeout)
     except ValueError as error:
         raise RuntimeError(str(error)) from error
     comp = next((x for x in rows if x.get("id") == composition), None)
