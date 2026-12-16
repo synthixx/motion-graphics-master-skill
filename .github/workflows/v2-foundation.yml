@@ -2,7 +2,7 @@ name: v2 foundation checks
 on:
   pull_request:
   push:
-    branches: [main, feat/motion-graphics-master-v2-studio]
+    branches: [main, feat/motion-graphics-master-v2-studio, feat/autonomous-creative-studio-v3]
 jobs:
   python-selfchecks:
     runs-on: ubuntu-latest
