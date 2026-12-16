@@ -37,7 +37,7 @@ Also in this repo: [`storymotion/`](storymotion/), a second skill for calm one-p
 
 The v2 direction upgrades the **root Motion Graphics Master skill**, not the separate `storymotion/` skill. The target workflow accepts a topic, script, voice file or raw footage; the Director makes routine creative decisions, maps spoken beats to visible events, and aims to deliver a finished MP4 with measured QA.
 
-Current implementation branch: `feat/motion-graphics-master-v2-studio`.
+V2 foundation and the V3 creative-studio architecture are merged into `main`. The end-to-end autonomous production workflow remains in staged development.
 
 - **Input router**: `scripts/route.py` detects topic/script/voice/footage mode, format and an estimated duration. A user voice remains the timing authority.
 - **Voice + alignment**: `scripts/voice.py` synthesizes English narration with local Kokoro (`am_liam` default), then `scripts/align.py` aligns word timings with faster-whisper and optional energy-onset snapping. Model weights are not bundled.
@@ -60,7 +60,7 @@ The root skill now has a machine-readable studio project contract and a first se
 - `schemas/studio-project.schema.json`, `scripts/studio_check.py`, `scripts/storyboard_check.py` and `scripts/critic_check.py`.
 - `assets/kit/worlds.tsx`: WorldGround, DepthLayer, HeroStage, HeroReveal, MiniatureWorld, DataTheatre, ProcessWorld and KineticEditorial.
 
-This is a substantial production architecture and validation layer, not yet full autonomous topic-to-MP4 orchestration. The new world components have not yet been typechecked in a real Remotion project or visually benchmarked. True 3D integration, semantic vision verification, end-to-end orchestration, automated audio ducking, and the three-input release benchmark remain future gates. See [V3 build status](docs/AUTONOMOUS_STUDIO_V3.md).
+This is a substantial production architecture and validation layer, not yet full autonomous topic-to-MP4 orchestration. The world components now pass TypeScript checking and a 90-frame Remotion 4.0.550 H.264 smoke render in CI, with the resulting MP4 inspected by ffprobe. This verifies they compile and render, not that the visuals are premium or semantically correct. True 3D integration, semantic vision verification, end-to-end orchestration, automated audio ducking, and the three-input release benchmark remain future gates. See [V3 build status](docs/AUTONOMOUS_STUDIO_V3.md).
 
 ## New: Look Lock (2-3 AI images carry a whole video) + storymotion templates
 - `references/ai-asset-sheets.md`: the skill writes 2-3 image prompts (A hero/character sheet, B grounds + graphic parts, C one style frame); you paste them into any image generator, `scripts/split_sheet.py` cuts the sheet into cut-outs. Motion, graphs and type stay code.
