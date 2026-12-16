@@ -17,6 +17,7 @@
   "include": [
     "src/**/*.ts",
     "src/**/*.tsx",
-    "../../assets/kit/worlds.tsx"
+    "../../assets/kit/worlds.tsx",
+    "../../assets/kit/motion-spec.ts"
   ]
 }
