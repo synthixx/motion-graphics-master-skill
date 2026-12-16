@@ -470,11 +470,11 @@ def selfcheck() -> None:
             "concept": {"premise": "A paper task folds into a route", "reason": "Shows the manual-to-automatic transformation", "alternatives_rejected": ["Floating app card", "Generic robot icon"]},
             "visual_system": "Object Theatre", "composition": {"focal_object": "task", "support_objects": ["route"], "subject_coverage_pct": 64},
             "objects": [
-                {"id": "task", "role": "hero", "design": {"silhouette": "folded rectangular sheet", "construction": "layered paper planes", "materials": ["warm paper"], "surface_details": ["fine fibre", "creased edge"], "lighting_response": "soft top-left key", "depth_layer": "midground"},
+                {"id": "task", "role": "hero", "design": {"silhouette": "folded rectangular sheet", "construction": "layered paper planes", "materials": ["warm paper"], "surface_details": ["fine fibre", "creased edge"], "lighting_response": "soft top-left key", "depth_layer": "midground", "render": {"kind": "paper-sheet", "width": 520, "height": 360, "base": "#F1E4D1"}},
                  "initial": {"x": 0, "y": 0, "z": 0, "rotation_x": 0, "rotation_y": 0, "rotation_z": 0, "scale_x": 1, "scale_y": 1, "scale_z": 1, "opacity": 1},
                  "choreography": [{"phase": "anticipation", "start_frame": 0, "end_frame": 8, "intent": "paper compresses before folding"}, {"phase": "primary_action", "start_frame": 8, "end_frame": 38, "intent": "paper folds into a route"}, {"phase": "follow_through", "start_frame": 38, "end_frame": 48, "intent": "paper edge settles"}, {"phase": "settle", "start_frame": 48, "end_frame": 70, "intent": "new route holds"}],
                  "tracks": [{"property": "rotation_y", "keyframes": [{"frame": 0, "value": 0, "ease": "linear"}, {"frame": 8, "value": -5, "ease": "ease_in_out"}, {"frame": 38, "value": 90, "ease": "ease_out"}, {"frame": 55, "value": 84, "ease": "ease_in_out"}]}, {"property": "scale_x", "keyframes": [{"frame": 0, "value": 1, "ease": "linear"}, {"frame": 8, "value": 0.96, "ease": "ease_in"}, {"frame": 38, "value": 1, "ease": "ease_out"}]}]},
-                {"id": "route", "role": "support", "design": {"silhouette": "single curved path", "construction": "drawn vector line", "materials": ["ink"], "surface_details": ["variable stroke cap"], "lighting_response": "flat editorial ink", "depth_layer": "foreground"},
+                {"id": "route", "role": "support", "design": {"silhouette": "single curved path", "construction": "drawn vector line", "materials": ["ink"], "surface_details": ["variable stroke cap"], "lighting_response": "flat editorial ink", "depth_layer": "foreground", "render": {"kind": "route-line", "width": 480, "height": 260, "path": "M 30 220 C 130 20 340 30 450 120"}},
                  "initial": {"x": 0, "y": 0, "z": 0, "rotation_x": 0, "rotation_y": 0, "rotation_z": 0, "scale_x": 1, "scale_y": 1, "scale_z": 1, "opacity": 0},
                  "choreography": [{"phase": "primary_action", "start_frame": 20, "end_frame": 55, "intent": "path draws after the fold"}],
                  "tracks": [{"property": "opacity", "keyframes": [{"frame": 20, "value": 0, "ease": "linear"}, {"frame": 32, "value": 1, "ease": "ease_out"}]}]}
@@ -497,6 +497,11 @@ def selfcheck() -> None:
     compiled = compile_plan(plan)
     assert compiled["summary"]["objects"] == 2
     assert compiled["scenes"][0]["objects"][0]["tracks"]["rotation_y"]
+    assert compiled["scenes"][0]["objects"][0]["design"]["render"]["kind"] == "paper-sheet"
+    invalid_render = json.loads(json.dumps(plan))
+    invalid_render["scenes"][0]["objects"][0]["design"]["render"]["kind"] = "floating-card"
+    invalid_errors, _, _ = validate(invalid_render)
+    assert any("design.render.kind" in error for error in invalid_errors), invalid_errors
     keyframes = plan["scenes"][0]["objects"][0]["tracks"][0]["keyframes"]
     samples = [sample_track(v, keyframes) for v in [0, 8, 23, 38, 55, 90]]
     assert samples[0] == 0 and samples[-1] == 84 and len(set(samples)) >= 4
