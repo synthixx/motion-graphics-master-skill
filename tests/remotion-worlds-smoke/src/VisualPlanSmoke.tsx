@@ -43,7 +43,7 @@ const object = (
   },
 });
 
-const scenes = [
+const scenes: CompiledVisualTimeline['scenes'] = [
   {
     id: 'paper-and-glass', start_frame: 0, end_frame: 60, beat_ids: ['B1'],
     concept: { premise: 'A tactile paper object shares the stage with a translucent system panel.', reason: 'Verifies two materially distinct constructed assets.' },
