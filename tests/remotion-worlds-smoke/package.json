@@ -5,7 +5,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "compositions": "remotion compositions src/index.ts --json",
-    "render": "remotion render src/index.ts WorldsSmoke out/worlds-smoke.mp4 --codec=h264 --scale=0.25 && remotion render src/index.ts ThreeHero out/three-hero.mp4 --codec=h264 --scale=0.25",
+    "render": "remotion render src/index.ts WorldsSmoke out/worlds-smoke.mp4 --codec=h264 --scale=0.25 && remotion render src/index.ts ThreeHero out/three-hero.mp4 --codec=h264",
     "render-3d": "remotion render src/index.ts ThreeHero out/three-hero.mp4 --codec=h264 --scale=0.25"
   },
   "dependencies": {
