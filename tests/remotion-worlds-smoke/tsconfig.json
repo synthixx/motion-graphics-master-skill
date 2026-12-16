@@ -18,6 +18,7 @@
     "src/**/*.ts",
     "src/**/*.tsx",
     "../../assets/kit/worlds.tsx",
-    "../../assets/kit/motion-spec.ts"
+    "../../assets/kit/motion-spec.ts",
+    "../../assets/kit/visual-plan-player.ts"
   ]
 }
