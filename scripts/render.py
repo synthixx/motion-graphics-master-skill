@@ -249,8 +249,8 @@ def selfcheck():
         source.write_text("export const frame = 2;", encoding="utf-8")
         assert project_fingerprint(root) != first, "source changes must invalidate cache"
     assert list(range(0, 301, 150)) == [0, 150, 300]
-    assert parse_compositions("Bundling 100%\\n[{\\"id\\":\\"Main\\"}]", "")[0]["id"] == "Main"
-    assert parse_compositions("", "Remotion output: [{\\"id\\":\\"Alt\\"}]")[0]["id"] == "Alt"
+    assert parse_compositions('Bundling 100%\n[{"id":"Main"}]', "")[0]["id"] == "Main"
+    assert parse_compositions("", 'Remotion output: [{"id":"Alt"}]')[0]["id"] == "Alt"
     print("PASS render.py selfcheck (chunk boundaries, cache fingerprint and composition metadata parsing)")
 
 
