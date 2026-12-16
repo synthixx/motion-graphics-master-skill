@@ -1,0 +1,19 @@
+{
+  "render_path": "draft.mp4",
+  "repair_round": 0,
+  "evidence": [
+    "00:00:01.400 — gear teeth align on the spoken phrase"
+  ],
+  "scores": {
+    "opening_clarity": 8,
+    "mute_test": 8,
+    "visual_originality": 8,
+    "focal_hierarchy": 9,
+    "story_continuity": 8,
+    "depth_and_composition": 8,
+    "motion_quality": 8,
+    "typography": 8,
+    "sound": 8,
+    "memorable_payoff": 9
+  }
+}
