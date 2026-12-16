@@ -1,0 +1,157 @@
+{
+  "schema_version": 1,
+  "project": {
+    "title": "Example — workflow transformation",
+    "format": "9:16",
+    "fps": 30,
+    "duration_seconds": 32
+  },
+  "input": {
+    "mode": "script",
+    "language": "en",
+    "timing_authority": "generated_voice"
+  },
+  "creative_routes": [
+    {
+      "id": "object-theatre",
+      "premise": "A tangled workflow becomes a precise physical mechanism.",
+      "hero_world": "Oversized brass mechanism on a warm studio plinth",
+      "visual_grammar": "Macro object transformations and match cuts",
+      "feasibility": "2.5D build with code-built parts",
+      "scores": {
+        "relevance": 9,
+        "clarity": 9,
+        "distinctiveness": 8,
+        "continuity": 9,
+        "emotional_resonance": 7,
+        "feasibility": 9
+      }
+    },
+    {
+      "id": "miniature-world",
+      "premise": "Tiny operators coordinate an oversized business system.",
+      "hero_world": "Miniature operations floor",
+      "visual_grammar": "Tilted diorama with layered parallax",
+      "feasibility": "2.5D layered scene",
+      "scores": {
+        "relevance": 8,
+        "clarity": 8,
+        "distinctiveness": 9,
+        "continuity": 8,
+        "emotional_resonance": 8,
+        "feasibility": 8
+      }
+    },
+    {
+      "id": "kinetic-editorial",
+      "premise": "The workflow is explained through typography and a clean diagram.",
+      "hero_world": "Editorial paper and ink",
+      "visual_grammar": "Kinetic type and morphing process lines",
+      "feasibility": "Advanced 2D",
+      "scores": {
+        "relevance": 8,
+        "clarity": 9,
+        "distinctiveness": 6,
+        "continuity": 8,
+        "emotional_resonance": 6,
+        "feasibility": 10
+      }
+    }
+  ],
+  "selected_route_id": "object-theatre",
+  "rejected_routes": [
+    {
+      "id": "miniature-world",
+      "reason": "Strong metaphor but adds unnecessary character animation for this short explainer."
+    },
+    {
+      "id": "kinetic-editorial",
+      "reason": "Clear but less memorable than the physical mechanism."
+    }
+  ],
+  "visual_bible": {
+    "palette": {
+      "bg": "#F4F0E8",
+      "surface": "#FFFDF8",
+      "ink": "#20252B",
+      "accent": "#B96A36",
+      "accent2": "#78918B",
+      "accent_meaning": "accent marks the live step"
+    },
+    "typography": {
+      "display": "Space Grotesk 700",
+      "text": "Inter 500",
+      "minimum_px": 26
+    },
+    "materials": [
+      "brushed brass",
+      "warm paper",
+      "matte ceramic"
+    ],
+    "lighting": {
+      "key": "top-left softbox",
+      "fill": "broad warm fill",
+      "rim": "subtle brass edge"
+    },
+    "camera": {
+      "grammar": "macro push and motivated side travel",
+      "hold": "object idle drift only"
+    },
+    "depth": "2.5d",
+    "motion_personality": "precise, tactile, confident",
+    "ground": "light studio cyclorama with soft grain",
+    "captions": {
+      "style": "center-color",
+      "placement": "lower-centre safe zone",
+      "hide_when_hero_is_text": true
+    },
+    "transitions": [
+      "mechanical match transform",
+      "camera travel through opening"
+    ]
+  },
+  "storyboard": [
+    {
+      "id": "S1",
+      "line_start": 1,
+      "line_end": 1,
+      "visual_event": "three loose gears collide then align into one working mechanism",
+      "visual_system": "Object Theatre",
+      "focal": "central brass gear",
+      "start_frame": 0,
+      "end_frame": 75,
+      "beat_ids": [
+        "K0001"
+      ],
+      "asset_ids": []
+    }
+  ],
+  "assets": [],
+  "sound": {
+    "voice": {
+      "source": "generated local TTS",
+      "bus": "voice"
+    },
+    "music": {
+      "mood": "measured and optimistic",
+      "ducking": "speech-aware"
+    },
+    "sfx": [
+      {
+        "event": "gear alignment",
+        "frame": 42,
+        "source": "recorded licensed mechanical click"
+      }
+    ],
+    "measurements": {
+      "status": "NOT_RUN"
+    }
+  },
+  "qa": {
+    "technical": "NOT_RUN",
+    "sync": "NOT_RUN",
+    "semantic": "NOT_RUN",
+    "taste": "NOT_RUN",
+    "critic_report": ""
+  }
+}
