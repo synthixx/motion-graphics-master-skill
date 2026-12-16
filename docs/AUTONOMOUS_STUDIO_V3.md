@@ -1,6 +1,6 @@
 # Motion Graphics Master — Autonomous Creative Studio (V3 build)
 
-**Status:** architecture, project contract and validation tooling are being added in this branch. This is not yet a claim of full topic-to-MP4 autonomy.
+**Status:** architecture, project contract, deterministic 2D/2.5D staging foundations and validation tooling are implemented on this feature branch. This is not yet a claim of full topic-to-MP4 autonomy. See [the implementation status](V3_IMPLEMENTATION_STATUS.md).
 
 ## What changes
 V2 added input routing, local English voice generation, word alignment, beat candidates, chunk-render foundation and draft QA. V3 adds a creative decision layer and machine-readable project contract so a film is designed as a coherent visual world rather than a list of effects.
