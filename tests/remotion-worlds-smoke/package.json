@@ -1,0 +1,22 @@
+{
+  "name": "motion-graphics-master-worlds-smoke",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "compositions": "remotion compositions src/index.ts --json",
+    "render": "remotion render src/index.ts WorldsSmoke out/worlds-smoke.mp4 --codec=h264 --scale=0.25"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.550",
+    "@remotion/renderer": "4.0.550",
+    "remotion": "4.0.550",
+    "react": "18.2.0",
+    "react-dom": "18.2.0"
+  },
+  "devDependencies": {
+    "@types/react": "18.2.79",
+    "@types/react-dom": "18.2.25",
+    "typescript": "5.6.3"
+  }
+}
