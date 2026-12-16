@@ -148,7 +148,7 @@
                           "required": ["frame", "value"],
                           "properties": {
                             "frame": {"type": "integer", "minimum": 0},
-                            "value": {"type": "number"},
+                            "value": {"anyOf": [{"type": "number"}, {"type": "array", "minItems": 2, "maxItems": 3, "items": {"type": "number"}}, {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}$"}]},
                             "ease": {"enum": ["linear", "ease_in", "ease_out", "ease_in_out", "back_out"]}
                           },
                           "additionalProperties": true
