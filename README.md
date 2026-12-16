@@ -40,7 +40,8 @@ The v2 direction upgrades the **root Motion Graphics Master skill**, not the sep
 Current implementation branch: `feat/motion-graphics-master-v2-studio`.
 
 - **Input router**: `scripts/route.py` detects topic/script/voice/footage mode, format and an estimated duration. A user voice remains the timing authority.
-- **Voice + alignment**: `scripts/voice.py` synthesizes English narration with local Kokoro (`am_liam` default), then `scripts/align.py` aligns word timings with faster-whisper and optional energy-onset snapping. Model weights are not bundled.\n- **Beat map**: `scripts/beat_map.py` extracts candidate names, numbers, objects, actions and contrast words, and can fail a plan with unclaimed candidate beats.
+- **Voice + alignment**: `scripts/voice.py` synthesizes English narration with local Kokoro (`am_liam` default), then `scripts/align.py` aligns word timings with faster-whisper and optional energy-onset snapping. Model weights are not bundled.
+- **Beat map**: `scripts/beat_map.py` extracts candidate names, numbers, objects, actions and contrast words, and can fail a plan with unclaimed candidate beats.
 - **Resumable render**: `scripts/render.py` renders frame chunks and reuses completed chunks when the render signature is unchanged.
 - **Draft QA**: `scripts/qa_check.py` reports stream/duration checks and optional pixel-change samples around beat frames. Pixel changes are only a proxy, not proof of semantic correctness.
 - **Autonomous direction**: `references/director.md` defines ten stages and the one-question rule; `references/agents/` contains narrow specialist briefs.
