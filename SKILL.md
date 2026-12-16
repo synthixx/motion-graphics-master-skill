@@ -84,6 +84,30 @@ The critic report must identify the actual render and timestamp/frame evidence. 
 
 V3 tooling validates project contracts and QA declarations. It does not itself generate a finished film, understand semantics from keywords, or run a critic without an actual render and evidence. Do not mark a QA gate PASS unless that check was performed.
 
+## V4 design-to-motion compiler overlay (takes precedence for new productions)
+
+V4 turns the visual plan into a structured design and object-level animation contract. The Director still owns meaning, concept selection, final scene code and QA decisions; validators do not understand natural language or judge beauty.
+
+Before scene code:
+1. Read `references/visual-compilation.md`, `references/motion-choreography.md` and `references/reference-lab.md`.
+2. For supplied reference videos, run `python S/scripts/reference_lab.py ref.mp4 -o study/<name> --sample-fps 10 --flow-every 3`. For short hero passages, sample source FPS with `--max-frames`; use `--no-flow` for dense samples on slower machines. Keep source footage and extracted frames private. Flow and scene-change outputs are review signals, never verified camera/object identities.
+3. Break the script into semantic beats by meaning, actions, entities, contrast and emotional intent. Do not equate one sentence with one shot. Preserve supplied wording and use actual voice timing when available.
+4. Explore several genuinely different visual concepts for important beats. Select a concept for meaning, clarity, originality, continuity and feasibility; record why rejected alternatives are weaker. Never default to a template, card, icon or literal text label when a designed object or visual mechanism explains the idea better.
+5. Create `visual-plan.json` using `schemas/visual-plan.schema.json` and `examples/visual-plan.example.json`. Design each scene before animating it: focal hierarchy, silhouette, construction/geometry, materials, surface details, lighting response, depth, negative space and camera intent. Describe the object itself, not merely what it represents.
+6. Give every meaningful object an initial state and separate property tracks. Specify position, rotation, scale, opacity, focus/material/shadow channels as needed. Choreograph meaningful actions with anticipation, primary action, follow-through, secondary motion, settle, hold and/or exit; do not force every phase into every move.
+7. Specify camera tracks independently from object tracks. Screen-space text/UI and world-space objects must remain in their intended coordinate systems. Plan transition continuity across both sides of a seam.
+8. Map sound events to visual actions. A sound effect needs a physical, UI or emotional reason; do not add a generic whoosh to every entrance.
+9. Validate and compile before implementation:
+
+```bash
+python S/scripts/visual_compile.py visual-plan.json --validate
+python S/scripts/visual_compile.py visual-plan.json --compile -o motion-timeline.json
+```
+
+Use `assets/kit/motion-spec.ts` to evaluate compiled scalar tracks from Remotion frame time. The compiler currently validates semantic coverage and structured design/motion data; it does not generate arbitrary meshes, understand the script, or prove the rendered image is correct. Inspect the actual design frames, full-speed motion and sound after rendering. If a track type is unsupported, extend the typed contract and add a fixture before claiming it works.
+
+Keep the rendering ladder: Remotion 2D for typography/UI/data, 2.5D for spatial worlds, and true 3D only behind a pinned package matrix and actual render fixture. Do not add or upgrade `@remotion/three` or other renderer dependencies blindly. V4 build status and remaining gates: `docs/V4_AUTONOMOUS_MOTION_DESIGN.md`.
+
 ## Token discipline
 - Read a reference file only at the step that names it. Scripts do the mechanical work; don't hand-write it.
 - One `src/Film.tsx` world built from the kit (`assets/kit/mg.tsx`). Look at ONE contact sheet per QA pass.

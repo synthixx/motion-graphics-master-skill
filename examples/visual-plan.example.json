@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "project": {"title": "A task becomes an automated route", "fps": 30, "width": 1080, "height": 1920, "duration_frames": 90, "format": "9:16"},
+  "visual_bible": {
+    "concept": "A manual paper task folds into a clear automated route.",
+    "palette": {"background": "warm ivory", "ink": "charcoal", "accent": "terracotta — completed action"},
+    "typography": {"display": "Sora", "text": "Manrope", "hierarchy": "one large verb, restrained supporting copy"},
+    "materials": ["paper", "ink", "soft glass"],
+    "lighting": {"key": "large softbox from upper-left", "fill": "low neutral fill", "shadow": "soft contact shadow"},
+    "camera": {"lens": "50mm equivalent", "movement": "slow push toward the fold"},
+    "depth": "2.5d",
+    "motion_personality": "precise, tactile, calm; anticipation before the fold and a restrained settle",
+    "background": "textured studio paper with a subtle warm light falloff",
+    "transitions": ["the route line expands into the next environment"],
+    "accessibility": {"contrast": "AA target", "safe_zones": "platform-safe margins"}
+  },
+  "beats": [
+    {"id": "B1", "text": "The task moves itself.", "meaning": "A manual handoff becomes an automated process.", "purpose": "proof", "emotional_intent": "relief and clarity", "start_frame": 0, "end_frame": 60, "entities": ["task"], "actions": ["fold", "transform"], "contrast": ["manual", "automated"]}
+  ],
+  "scenes": [
+    {
+      "id": "S1", "start_frame": 0, "end_frame": 90, "beat_ids": ["B1"],
+      "concept": {"premise": "A paper task folds into a route.", "reason": "It makes the manual-to-automated change visible rather than labeling it.", "alternatives_rejected": ["Floating app card", "Generic robot icon"]},
+      "visual_system": "Object Theatre",
+      "composition": {"focal_object": "task", "support_objects": ["route"], "subject_coverage_pct": 64, "negative_space": "upper third reserved for one keyword"},
+      "objects": [
+        {
+          "id": "task", "role": "hero",
+          "design": {"silhouette": "single folded rectangular sheet", "construction": "two paper planes with a visible crease and folded edge", "materials": ["warm uncoated paper"], "surface_details": ["fine fibre grain", "slight crease shadow"], "lighting_response": "soft upper-left highlight and contact shadow", "depth_layer": "midground", "geometry_notes": "layered planes, not a flat rectangle"},
+          "initial": {"x": 0, "y": 0, "z": 0, "rotation_x": 0, "rotation_y": 0, "rotation_z": 0, "scale_x": 1, "scale_y": 1, "scale_z": 1, "opacity": 1},
+          "choreography": [
+            {"phase": "anticipation", "start_frame": 0, "end_frame": 8, "intent": "the sheet compresses slightly before folding"},
+            {"phase": "primary_action", "start_frame": 8, "end_frame": 38, "intent": "the sheet folds into the route direction"},
+            {"phase": "follow_through", "start_frame": 38, "end_frame": 48, "intent": "the far paper edge settles after the main fold"},
+            {"phase": "settle", "start_frame": 48, "end_frame": 70, "intent": "the transformed paper holds with only a subtle material response"}
+          ],
+          "tracks": [
+            {"property": "rotation_y", "keyframes": [{"frame": 0, "value": 0, "ease": "linear"}, {"frame": 8, "value": -5, "ease": "ease_in_out"}, {"frame": 38, "value": 90, "ease": "ease_out"}, {"frame": 55, "value": 84, "ease": "ease_in_out"}]},
+            {"property": "scale_x", "keyframes": [{"frame": 0, "value": 1, "ease": "linear"}, {"frame": 8, "value": 0.96, "ease": "ease_in"}, {"frame": 38, "value": 1, "ease": "ease_out"}]}
+          ]
+        },
+        {
+          "id": "route", "role": "support",
+          "design": {"silhouette": "one curved route stroke", "construction": "vector path that draws from the folded edge", "materials": ["charcoal ink"], "surface_details": ["rounded stroke cap"], "lighting_response": "editorial ink with no fake glow", "depth_layer": "foreground"},
+          "initial": {"x": 0, "y": 0, "z": 0, "rotation_x": 0, "rotation_y": 0, "rotation_z": 0, "scale_x": 1, "scale_y": 1, "scale_z": 1, "opacity": 0},
+          "choreography": [{"phase": "primary_action", "start_frame": 20, "end_frame": 55, "intent": "the route draws from the point where the sheet folds"}],
+          "tracks": [{"property": "opacity", "keyframes": [{"frame": 20, "value": 0, "ease": "linear"}, {"frame": 32, "value": 1, "ease": "ease_out"}]}]
+        }
+      ],
+      "camera": {"intent": "slow push toward the fold, then a quiet hold", "tracks": [{"property": "z", "keyframes": [{"frame": 0, "value": 0, "ease": "linear"}, {"frame": 45, "value": 80, "ease": "ease_in_out"}]}]},
+      "transition_out": {"mechanism": "effect_becomes_ground", "continuity": "the route line expands and becomes the next scene's ground"},
+      "sound_events": [{"frame": 38, "kind": "paper_fold", "intent": "reinforce the physical fold, not decorate the screen"}]
+    }
+  ]
+}
