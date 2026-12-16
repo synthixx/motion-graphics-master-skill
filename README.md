@@ -42,7 +42,7 @@ V2 foundation and the V3 creative-studio architecture are merged into `main`. Th
 - **Input router**: `scripts/route.py` detects topic/script/voice/footage mode, format and an estimated duration. A user voice remains the timing authority.
 - **Voice + alignment**: `scripts/voice.py` synthesizes English narration with local Kokoro (`am_liam` default), then `scripts/align.py` aligns word timings with faster-whisper and optional energy-onset snapping. Model weights are not bundled.
 - **Beat map**: `scripts/beat_map.py` extracts candidate names, numbers, objects, actions and contrast words, and can fail a plan with unclaimed candidate beats.
-- **Resumable render**: `scripts/render.py` renders frame chunks and reuses completed chunks when the render signature is unchanged.
+- **Resumable render**: `scripts/render.py` renders frame chunks, fingerprints project source/assets/configuration to invalidate stale caches, verifies cached chunks and validates the final MP4.
 - **Draft QA**: `scripts/qa_check.py` reports stream/duration checks and optional pixel-change samples around beat frames. Pixel changes are only a proxy, not proof of semantic correctness.
 - **Autonomous direction**: `references/director.md` defines ten stages and the one-question rule; `references/agents/` contains narrow specialist briefs.
 - **Style packs**: `styles/` includes Royal Cream, Swiss Clean, Soft Pastel Tech and Editorial Paper, all light-first.
