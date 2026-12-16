@@ -148,6 +148,10 @@ def render(composition, output, entry, chunk_frames, fps, scale, crf, timeout):
     except (OSError, json.JSONDecodeError):
         old = {}
     if old.get("signature") != sig:
+        if old.get("signature"):
+            print("Cache signature changed; invalidating cached chunks.")
+        else:
+            print("No compatible render cache; starting fresh.")
         for chunk in cache.glob("chunk-*.mp4"):
             chunk.unlink()
         old = {"signature": sig, "finished": []}
