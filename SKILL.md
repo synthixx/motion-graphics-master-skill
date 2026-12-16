@@ -84,6 +84,24 @@ The critic report must identify the actual render and timestamp/frame evidence. 
 
 V3 tooling validates project contracts and QA declarations. It does not itself generate a finished film, understand semantics from keywords, or run a critic without an actual render and evidence. Do not mark a QA gate PASS unless that check was performed.
 
+## Visual intelligence and micro-motion build contract (feature branch)
+
+For supplied reference videos, run the frame profiler before deriving style rules:
+```bash
+python S/scripts/motion_profile.py reference.mp4 --sample-fps 10 --width 320 -o study/reference-name
+```
+Inspect `motion_contact_sheet.jpg`, `frame_motion.csv` and `motion_profile.json`. For a 25/30/60 FPS reference, use `--sample-fps 25`, `30` or `60` when full-rate sampling is useful and machine capacity allows. This profiler measures frame changes and optionally estimates dominant/global versus residual/local optical flow. It does NOT identify semantic objects or guarantee camera tracking. Never label its estimates as verified camera/object tracks.
+
+Before scene code, apply `references/micro-motion-design.md`. For each important sentence/beat, specify its meaning, intended inference, emotional temperature, visual metaphor, composition and silent-read test. Explore materially different concepts; reject literal text/icon/card defaults when they do not show the mechanism. For each hero/supporting object, design its silhouette, anatomy, proportions, material, initial/final state, pivot constraints and depth relationships before animation.
+
+Create a scene design manifest using `schemas/scene-design.schema.json`, then validate:
+```bash
+python S/scripts/visual_compiler.py scene-design.json
+```
+The validator requires explicit object anatomy/material, frame-bounded property tracks, camera purpose, lighting and sound intent. It rejects a small set of generic visual-metaphor labels. Passing validation proves completeness only; it does not prove originality, semantic accuracy or premium quality.
+
+Motion tracks must be deterministic from Remotion frame time. Define anticipation, primary action, follow-through, secondary response and settle where appropriate. Document intentional holds. Define camera movement by purpose, and keep camera-space captions separate from world-space objects. Inspect kerning, optical alignment, shadow/contact, reflection continuity, edge aliasing, mask seams, subpixel jitter, frame-boundary pops and event-synced sound. Never add micro-details merely to make a scene busy.
+
 ## Token discipline
 - Read a reference file only at the step that names it. Scripts do the mechanical work; don't hand-write it.
 - One `src/Film.tsx` world built from the kit (`assets/kit/mg.tsx`). Look at ONE contact sheet per QA pass.
