@@ -11,6 +11,7 @@ Requires Remotion CLI, ffmpeg and ffprobe on PATH.
 import argparse
 import hashlib
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -87,6 +88,71 @@ def probe_video(path, expected_frames, fps, timeout):
     return True, f"{duration:.3f}s video verified"
 
 
+def parse_compositions(stdout, stderr):
+    """Extract Remotion's JSON composition list even when CLI logs share either stream."""
+    ansi = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
+    decoder = json.JSONDecoder()
+    for raw in (stdout or "", stderr or ""):
+        clean = ansi.sub("", raw)
+        for index, char in enumerate(clean):
+            if char not in "[{":
+                continue
+            try:
+                value, _ = decoder.raw_decode(clean[index:])
+            except json.JSONDecodeError:
+                continue
+            if isinstance(value, list):
+                return value
+            if isinstance(value, dict):
+                for key in ("compositions", "data"):
+                    if isinstance(value.get(key), list):
+                        return value[key]
+    raise ValueError(
+        "Remotion composition command did not emit a JSON list. "
+        f"stdout={str(stdout)[:800]!r}; stderr={str(stderr)[:800]!r}"
+    )
+
+
+def load_composition_metadata(entry, composition, timeout):
+    """Use Remotion's supported bundler/renderer APIs to resolve real metadata."""
+    if not shutil.which("node"):
+        raise RuntimeError("Node.js is required to query Remotion composition metadata")
+    source = """import {bundle} from '@remotion/bundler';
+import {selectComposition} from '@remotion/renderer';
+const entryPoint = process.argv[2];
+const id = process.argv[3];
+const serveUrl = await bundle({entryPoint});
+const selected = await selectComposition({serveUrl, id, inputProps: {}, logLevel: 'error'});
+process.stdout.write(JSON.stringify([{
+  id: selected.id,
+  durationInFrames: selected.durationInFrames,
+  fps: selected.fps
+}]));
+"""
+    temp_path = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w", suffix=".mjs", prefix=".motion-metadata-",
+            dir=Path.cwd(), encoding="utf-8", delete=False,
+        ) as temp:
+            temp.write(source)
+            temp_path = Path(temp.name)
+        result = subprocess.run(
+            ["node", str(temp_path), str(Path(entry).resolve()), composition],
+            capture_output=True, text=True, timeout=timeout,
+        )
+        if result.returncode:
+            raise RuntimeError(
+                "Could not resolve Remotion composition metadata. "
+                "Install matching @remotion/bundler and @remotion/renderer packages. "
+                f"stdout={result.stdout[:800]!r}; stderr={result.stderr[:1200]!r}"
+            )
+        return parse_compositions(result.stdout, result.stderr)
+    finally:
+        if temp_path:
+            temp_path.unlink(missing_ok=True)
+
+
 def write_manifest(path, data):
     temp = path.with_suffix(".tmp")
     temp.write_text(json.dumps(data, indent=2), encoding="utf-8")
@@ -111,14 +177,11 @@ def render(composition, output, entry, chunk_frames, fps, scale, crf, timeout):
     cache.mkdir(exist_ok=True)
     manifest = cache / "manifest.json"
 
-    # Determine duration and FPS from Remotion metadata, never guessed values.
-    probe = subprocess.run(
-        ["npx", "remotion", "compositions", entry, "--json"],
-        capture_output=True, text=True, timeout=timeout,
-    )
-    if probe.returncode:
-        raise RuntimeError(probe.stderr or probe.stdout)
-    rows = json.loads(probe.stdout)
+    # Determine duration and FPS through Remotion's supported renderer API.
+    try:
+        rows = load_composition_metadata(entry, composition, timeout)
+    except ValueError as error:
+        raise RuntimeError(str(error)) from error
     comp = next((x for x in rows if x.get("id") == composition), None)
     if not comp:
         raise RuntimeError(f"Composition not found: {composition}")
@@ -148,6 +211,10 @@ def render(composition, output, entry, chunk_frames, fps, scale, crf, timeout):
     except (OSError, json.JSONDecodeError):
         old = {}
     if old.get("signature") != sig:
+        if old.get("signature"):
+            print("Cache signature changed; invalidating cached chunks.")
+        else:
+            print("No compatible render cache; starting fresh.")
         for chunk in cache.glob("chunk-*.mp4"):
             chunk.unlink()
         old = {"signature": sig, "finished": []}
@@ -216,7 +283,9 @@ def selfcheck():
         source.write_text("export const frame = 2;", encoding="utf-8")
         assert project_fingerprint(root) != first, "source changes must invalidate cache"
     assert list(range(0, 301, 150)) == [0, 150, 300]
-    print("PASS render.py selfcheck (chunk boundaries and source-aware cache fingerprint)")
+    assert parse_compositions('Bundling 100%\n[{"id":"Main"}]', "")[0]["id"] == "Main"
+    assert parse_compositions("", 'Remotion output: [{"id":"Alt"}]')[0]["id"] == "Alt"
+    print("PASS render.py selfcheck (chunk boundaries, cache fingerprint and composition metadata parsing)")
 
 
 def main():

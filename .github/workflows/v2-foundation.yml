@@ -53,13 +53,23 @@ jobs:
         run: npm run typecheck
       - name: Ensure Remotion browser
         run: npx remotion browser ensure
-      - name: Render 3-second smoke composition
-        run: npm run render
-      - name: Install ffprobe
+      - name: Install ffmpeg and ffprobe
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg
+      - name: Render 3-second smoke composition
+        run: npm run render
       - name: Verify rendered MP4
         run: |
           test -s out/worlds-smoke.mp4
           ffprobe -v error -show_entries stream=codec_type,width,height -show_entries format=duration -of json out/worlds-smoke.mp4
+      - name: Test resumable chunk rendering and source invalidation
+        run: |
+          echo "source revision A" > cache-probe.txt
+          python ../../scripts/render.py --composition WorldsSmoke --entry src/index.ts --out out/chunked.mp4 --chunk-frames 30 --scale 0.25 --crf 28
+          python ../../scripts/render.py --composition WorldsSmoke --entry src/index.ts --out out/chunked.mp4 --chunk-frames 30 --scale 0.25 --crf 28 > out/resume.log 2>&1
+          grep -q "Reusing cached chunk" out/resume.log
+          echo "source revision B" > cache-probe.txt
+          python ../../scripts/render.py --composition WorldsSmoke --entry src/index.ts --out out/chunked.mp4 --chunk-frames 30 --scale 0.25 --crf 28 > out/invalidate.log 2>&1
+          grep -q "Cache signature changed; invalidating cached chunks." out/invalidate.log
+          ffprobe -v error -show_entries stream=codec_type,width,height -show_entries format=duration -of json out/chunked.mp4
