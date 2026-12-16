@@ -34,6 +34,7 @@ VECTOR_PROPERTIES = {"position", "rotation", "scale"}
 COLOR_PROPERTIES = {"color", "emissive_color", "shadow_color"}
 PHASES = {"anticipation", "primary_action", "follow_through", "secondary_motion", "settle", "hold", "exit"}
 DEPTHS = {"background", "far", "midground", "foreground", "overlay"}
+RENDER_KINDS = {"paper-sheet", "glass-panel", "metallic-orb", "route-line", "editorial-type", "device-frame", "data-bars", "process-node"}
 
 
 def _is_number(value: Any) -> bool:
@@ -221,6 +222,45 @@ def validate(plan: dict[str, Any]) -> tuple[list[str], list[str], dict[str, int]
                 mats = design.get("materials", [])
                 if isinstance(mats, list) and len(mats) > 3:
                     warnings.append(f"scene {sid} object {oid}: more than three materials; simplify or justify")
+
+                render = design.get("render")
+                if render is None:
+                    warnings.append(f"scene {sid} object {oid}: design.render is missing; compiled motion can be evaluated but the reusable Remotion renderer cannot draw this object")
+                elif not isinstance(render, dict):
+                    errors.append(f"scene {sid} object {oid}: design.render must be an object")
+                else:
+                    kind = render.get("kind")
+                    if kind not in RENDER_KINDS:
+                        errors.append(f"scene {sid} object {oid}: design.render.kind must be one of {sorted(RENDER_KINDS)}")
+                    for dimension in ("width", "height"):
+                        value = render.get(dimension)
+                        if value is not None and (not _is_number(value) or not 80 <= value <= 1800):
+                            errors.append(f"scene {sid} object {oid}: design.render.{dimension} must be between 80 and 1800")
+                    for colour in ("base", "accent", "ink"):
+                        value = render.get(colour)
+                        if value is not None and (not isinstance(value, str) or re.fullmatch(r"#[0-9A-Fa-f]{6}", value) is None):
+                            errors.append(f"scene {sid} object {oid}: design.render.{colour} must be a #RRGGBB colour")
+                    if kind == "editorial-type" and not _nonempty(render.get("text")):
+                        errors.append(f"scene {sid} object {oid}: editorial-type requires design.render.text")
+                    if kind == "route-line" and not _nonempty(render.get("path")):
+                        errors.append(f"scene {sid} object {oid}: route-line requires design.render.path")
+                    if kind == "data-bars":
+                        values = render.get("values")
+                        if not isinstance(values, list) or not values or not all(_is_number(value) for value in values):
+                            errors.append(f"scene {sid} object {oid}: data-bars requires a non-empty finite numeric values array")
+                        labels = render.get("labels")
+                        if labels is not None and (not isinstance(labels, list) or not all(isinstance(label, str) for label in labels) or (isinstance(values, list) and len(labels) > len(values))):
+                            errors.append(f"scene {sid} object {oid}: data-bars labels must be strings and cannot outnumber values")
+                    for field in ("eyebrow", "text", "subtitle", "path"):
+                        value = render.get(field)
+                        if value is not None and (not isinstance(value, str) or len(value) > 1000):
+                            errors.append(f"scene {sid} object {oid}: design.render.{field} must be a string of at most 1000 characters")
+                    for field in ("reveal_start_frame", "reveal_duration_frames"):
+                        value = render.get(field)
+                        if value is not None and (not isinstance(value, int) or value < (0 if field == "reveal_start_frame" else 1)):
+                            errors.append(f"scene {sid} object {oid}: design.render.{field} has an invalid frame value")
+                    if render.get("variant") not in (None, "phone", "laptop"):
+                        errors.append(f"scene {sid} object {oid}: design.render.variant must be phone or laptop")
 
             initial = obj.get("initial")
             if not isinstance(initial, dict):
