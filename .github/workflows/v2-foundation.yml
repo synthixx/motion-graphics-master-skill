@@ -36,7 +36,7 @@ jobs:
 
   remotion-worlds-smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: tests/remotion-worlds-smoke
@@ -63,6 +63,21 @@ jobs:
         run: |
           test -s out/worlds-smoke.mp4
           ffprobe -v error -show_entries stream=codec_type,width,height -show_entries format=duration -of json out/worlds-smoke.mp4
+      - name: Render 35-second golden visual benchmark
+        run: |
+          npx remotion render src/index.ts GoldenFilm out/golden-film.mp4 --codec=h264 --scale=0.5
+          test -s out/golden-film.mp4
+          ffprobe -v error -show_entries stream=codec_type,width,height -show_entries format=duration -of json out/golden-film.mp4
+          ffmpeg -y -i out/golden-film.mp4 -vf "fps=1/5,scale=180:-1,tile=3x2" -frames:v 1 out/golden-film-contact-sheet.jpg
+      - name: Upload golden film and contact sheet
+        uses: actions/upload-artifact@v4
+        with:
+          name: golden-film-visual-benchmark
+          path: |
+            tests/remotion-worlds-smoke/out/golden-film.mp4
+            tests/remotion-worlds-smoke/out/golden-film-contact-sheet.jpg
+          if-no-files-found: error
+          retention-days: 14
       - name: Test resumable chunk rendering and source invalidation
         run: |
           echo "source revision A" > cache-probe.txt
