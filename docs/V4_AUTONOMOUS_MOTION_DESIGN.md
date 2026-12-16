@@ -19,7 +19,8 @@ Evolve the root motion-graphics-master skill from free-form shot prompting into 
 - scripts/reference_lab.py: timestamped frame sampling at a user-selected rate, regional pixel-change metrics, optional sparse optical-flow evidence, candidate cuts, CSV and review notes.
 - scripts/visual_compile.py: validates semantic beat coverage, scene concepts, focal composition, object design anatomy, choreography phases, separate camera tracks, per-property keyframes and sound events; compiles a deterministic motion timeline manifest.
 - schemas/visual-plan.schema.json: structured plan contract.
-- assets/kit/motion-spec.ts: deterministic scalar keyframe evaluator with clamped interpolation and explicit easing choices.
+- assets/kit/motion-spec.ts: deterministic scalar, vector and hex-colour keyframe evaluator plus cubic Bezier path sampling.
+- assets/kit/visual-plan-player.ts: frame adapter that evaluates compiled scene timelines, object state, independent camera tracks and frame-aligned sound events.
 - A Remotion fixture and CI checks exercise the new motion evaluator without adding new rendering dependencies.
 
 ## Deliberately not claimed as complete
@@ -35,7 +36,7 @@ Evolve the root motion-graphics-master skill from free-form shot prompting into 
 
 1. Expand reference lab with shot-level visual annotations and optional tracked-region identities, then calibrate against manually labelled samples.
 2. Add richer typed properties: vectors, paths, bezier/cubic curves, colour/material ramps, masks and shape morphs.
-3. Add a Remotion scene adapter that consumes compiled visual plans directly rather than requiring the Director to re-keyframe the data by hand.
+3. Expand the Remotion scene adapter into reusable scene renderers that map visual-system types and designed assets to actual components, rather than only exposing evaluated state.
 4. Build one pinned true-3D hero fixture after verifying the current Remotion dependency matrix.
 5. Add design-frame fixtures for Product Theatre, Object Theatre, Miniature Worlds and Kinetic Editorial; inspect actual rendered images.
 6. Add a critic evidence contract that references full-speed clips/motion strips and frame/time evidence.

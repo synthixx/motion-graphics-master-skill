@@ -1,9 +1,11 @@
 import React from 'react';
 import { AbsoluteFill, Composition, useCurrentFrame } from 'remotion';
 import { evaluateMotionObject, motionSpecSelfcheck, type MotionTrack } from '../../../assets/kit/motion-spec';
+import { visualPlanPlayerSelfcheck } from '../../../assets/kit/visual-plan-player';
 
 // Run deterministic math checks as part of the Remotion bundle and render fixture.
 motionSpecSelfcheck();
+visualPlanPlayerSelfcheck();
 
 const tracks: MotionTrack[] = [
   { property: 'x', keyframes: [
