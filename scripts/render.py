@@ -11,6 +11,7 @@ Requires Remotion CLI, ffmpeg and ffprobe on PATH.
 import argparse
 import hashlib
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -87,6 +88,31 @@ def probe_video(path, expected_frames, fps, timeout):
     return True, f"{duration:.3f}s video verified"
 
 
+def parse_compositions(stdout, stderr):
+    """Extract Remotion's JSON composition list even when CLI logs share either stream."""
+    ansi = re.compile(r"\\x1b\\[[0-?]*[ -/]*[@-~]")
+    decoder = json.JSONDecoder()
+    for raw in (stdout or "", stderr or ""):
+        clean = ansi.sub("", raw)
+        for index, char in enumerate(clean):
+            if char not in "[{":
+                continue
+            try:
+                value, _ = decoder.raw_decode(clean[index:])
+            except json.JSONDecodeError:
+                continue
+            if isinstance(value, list):
+                return value
+            if isinstance(value, dict):
+                for key in ("compositions", "data"):
+                    if isinstance(value.get(key), list):
+                        return value[key]
+    raise ValueError(
+        "Remotion composition command did not emit a JSON list. "
+        f"stdout={str(stdout)[:800]!r}; stderr={str(stderr)[:800]!r}"
+    )
+
+
 def write_manifest(path, data):
     temp = path.with_suffix(".tmp")
     temp.write_text(json.dumps(data, indent=2), encoding="utf-8")
@@ -118,7 +144,10 @@ def render(composition, output, entry, chunk_frames, fps, scale, crf, timeout):
     )
     if probe.returncode:
         raise RuntimeError(probe.stderr or probe.stdout)
-    rows = json.loads(probe.stdout)
+    try:
+        rows = parse_compositions(probe.stdout, probe.stderr)
+    except ValueError as error:
+        raise RuntimeError(str(error)) from error
     comp = next((x for x in rows if x.get("id") == composition), None)
     if not comp:
         raise RuntimeError(f"Composition not found: {composition}")
@@ -220,7 +249,9 @@ def selfcheck():
         source.write_text("export const frame = 2;", encoding="utf-8")
         assert project_fingerprint(root) != first, "source changes must invalidate cache"
     assert list(range(0, 301, 150)) == [0, 150, 300]
-    print("PASS render.py selfcheck (chunk boundaries and source-aware cache fingerprint)")
+    assert parse_compositions("Bundling 100%\\n[{\\"id\\":\\"Main\\"}]", "")[0]["id"] == "Main"
+    assert parse_compositions("", "Remotion output: [{\\"id\\":\\"Alt\\"}]")[0]["id"] == "Alt"
+    print("PASS render.py selfcheck (chunk boundaries, cache fingerprint and composition metadata parsing)")
 
 
 def main():
