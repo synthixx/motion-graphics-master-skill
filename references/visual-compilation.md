@@ -27,7 +27,7 @@ python S/scripts/visual_compile.py visual-plan.json --compile -o motion-timeline
 - The focal object must be a declared designed object.
 - A scene declares at most two supporting objects by default; intentionally dense system scenes need a reason.
 - An object must specify a readable silhouette, its construction, materials, surface details, lighting response and depth layer.
-- Every scalar property track has at least two strictly increasing keyframes inside the scene.
+- Every scalar, vector or hex-colour property track has at least two strictly increasing keyframes inside the scene. Vector tracks use two or three finite numeric components; colour tracks use #RRGGBB values. Camera tracks remain independently authored scalar channels.
 - Camera motion is a separate track, never implicitly merged into object animation.
 - Sound events include a timestamp, type and visual intent.
 - Animation is deterministic from integer frame time. No wall-clock timers, CSS transitions, random values or asynchronous state inside a rendered scene.

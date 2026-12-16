@@ -13,7 +13,7 @@ Use separate channels when their motion should not share one curve:
 - Shadow response: shadow_opacity, shadow_blur, shadow_y.
 - Camera: x/y/z, rotation_x/y/z, fov, focus_distance, aperture.
 
-The compiled schema currently supports scalar tracks. Colour ramps, mesh deformation, shape paths, articulated rigs and particle systems need typed extensions and renderer fixtures before being treated as supported compiler channels.
+The compiler and Remotion evaluator now support scalar, 2D/3D vector and #RRGGBB colour tracks, plus a deterministic cubic Bezier path evaluator in the render kit. These typed channels still need to be used by scene adapters and validated in representative full-scene fixtures. Mesh deformation, masks, articulated rigs and particle systems remain unsupported compiler channels until typed contracts and render fixtures exist.
 
 ## Choreography phases
 

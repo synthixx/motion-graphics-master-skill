@@ -27,7 +27,7 @@ Evolve the root motion-graphics-master skill from free-form shot prompting into 
 - Natural-language semantic understanding is still performed by the agent/Director, not by the Python validator.
 - Optical-flow labels are approximate signals; they do not identify persistent objects or prove camera motion.
 - The compiler does not yet construct arbitrary geometry, generate images, rig characters or author complex meshes.
-- The scalar motion evaluator does not yet compile shape morphs, colour ramps, spatial path splines, particles or articulated skeletons.
+- Typed scalar/vector/hex-colour interpolation and a deterministic cubic Bezier path evaluator have been added in the follow-up motion-kernel phase. The compiler still does not compile shape morphs, masks, particles or articulated skeletons.
 - True 3D is not shipped by this PR; no @remotion/three version is added without a pinned render fixture.
 - No full topic/script/user-voice autonomous MP4 workflow is claimed until the release gates below pass.
 
