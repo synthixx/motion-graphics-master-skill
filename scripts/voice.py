@@ -9,6 +9,11 @@ from pathlib import Path
 
 def pauses(lines):
     return [.5 if re.match(r"(?i)^but\b",line.strip()) else .25 for line in lines[1:]]
+def output_paths(output):
+    out=Path(output)
+    out.parent.mkdir(parents=True,exist_ok=True)
+    return out,out.with_suffix(".raw.wav")
+
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument("script");p.add_argument("--voice",default="am_liam")
     p.add_argument("--speed",type=float,default=1.03);p.add_argument("--output",default="vo.wav")
@@ -16,6 +21,9 @@ def main():
     if a.selfcheck:
         assert pauses(["Hello.","But this changed."])==[.5]
         assert pauses(["Hello.","Next line."])==[.25]
+        with tempfile.TemporaryDirectory() as folder:
+            out,raw=output_paths(Path(folder)/"nested"/"voice.wav")
+            assert out.parent.is_dir() and raw.name=="voice.raw.wav"
         print("PASS voice.py selfcheck");return
     if not 0.8<=a.speed<=1.2:sys.exit("--speed must be between 0.8 and 1.2")
     try:
@@ -40,13 +48,15 @@ def main():
             gap=.5 if re.match(r"(?i)^but\b",lines[i+1]) else .25
             chunks.append(np.zeros(int(rate*gap),dtype=np.float32))
     merged=np.concatenate(chunks)
-    raw=Path(a.output).with_suffix(".raw.wav")
-    sf.write(str(raw),merged,rate)
-    out=Path(a.output);out.parent.mkdir(parents=True,exist_ok=True)
-    subprocess.run(["ffmpeg","-y","-i",str(raw),"-af","loudnorm=I=-16:TP=-1.5:LRA=11","-ar",str(rate),str(out)],check=True,capture_output=True)
-    raw.unlink(missing_ok=True)
+    out,raw=output_paths(a.output)
+    words=Path(a.words);words.parent.mkdir(parents=True,exist_ok=True)
+    try:
+        sf.write(str(raw),merged,rate)
+        subprocess.run(["ffmpeg","-y","-i",str(raw),"-af","loudnorm=I=-16:TP=-1.5:LRA=11","-ar",str(rate),str(out)],check=True,capture_output=True)
+    finally:
+        raw.unlink(missing_ok=True)
     aligner=Path(__file__).with_name("align.py")
-    subprocess.run([sys.executable,str(aligner),str(out),"--script",str(script),"-o",a.words,"--model",a.model],check=True)
+    subprocess.run([sys.executable,str(aligner),str(out),"--script",str(script),"-o",str(words),"--model",a.model],check=True)
     checker=Path(__file__).with_name("voice_check.py")
     subprocess.run([sys.executable,str(checker),str(out)],check=True)
     print(f"Voice ready: {out}; alignment: {a.words}")
