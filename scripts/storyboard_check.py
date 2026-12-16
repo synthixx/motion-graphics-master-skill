@@ -33,8 +33,9 @@ def selfcheck():
     print("PASS storyboard_check selfcheck")
 
 def main():
-    ap=argparse.ArgumentParser(description=__doc__);ap.add_argument("beats");ap.add_argument("project");ap.add_argument("--tolerance",type=int,default=3);ap.add_argument("--selfcheck",action="store_true");a=ap.parse_args()
+    ap=argparse.ArgumentParser(description=__doc__);ap.add_argument("beats",nargs="?");ap.add_argument("project",nargs="?");ap.add_argument("--tolerance",type=int,default=3);ap.add_argument("--selfcheck",action="store_true");a=ap.parse_args()
     if a.selfcheck:selfcheck();return
+    if not a.beats or not a.project: ap.error("beats JSON and project JSON are required")
     b=json.loads(Path(a.beats).read_text(encoding="utf-8"));p=json.loads(Path(a.project).read_text(encoding="utf-8"))
     errors,_=check(b,p,a.tolerance)
     for x in errors:print("ERROR:",x)
