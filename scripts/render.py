@@ -90,7 +90,7 @@ def probe_video(path, expected_frames, fps, timeout):
 
 def parse_compositions(stdout, stderr):
     """Extract Remotion's JSON composition list even when CLI logs share either stream."""
-    ansi = re.compile(r"\\x1b\\[[0-?]*[ -/]*[@-~]")
+    ansi = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
     decoder = json.JSONDecoder()
     for raw in (stdout or "", stderr or ""):
         clean = ansi.sub("", raw)
