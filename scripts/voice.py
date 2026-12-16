@@ -9,6 +9,11 @@ from pathlib import Path
 
 def pauses(lines):
     return [.5 if re.match(r"(?i)^but\b",line.strip()) else .25 for line in lines[1:]]
+def output_paths(output):
+    out=Path(output)
+    out.parent.mkdir(parents=True,exist_ok=True)
+    return out,out.with_suffix(".raw.wav")
+
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument("script");p.add_argument("--voice",default="am_liam")
     p.add_argument("--speed",type=float,default=1.03);p.add_argument("--output",default="vo.wav")
