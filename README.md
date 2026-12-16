@@ -49,6 +49,19 @@ Current implementation branch: `feat/motion-graphics-master-v2-studio`.
 
 This is a staged implementation, not a claim that the complete v2 vision is already shipped. Kokoro synthesis/alignment, the full tested device library, semantic beat verification, measured sound automation, full autonomous critic loop and three-input release gate remain open. See [the implementation status and phase gates](docs/V2_IMPLEMENTATION_STATUS.md).
 
+## Autonomous Creative Studio V3 (in progress)
+
+The root skill now has a machine-readable studio project contract and a first set of deterministic 2D/2.5D world-staging primitives. V3 adds:
+- Five-route creative concept discovery and route scoring guidance.
+- Per-film Visual Bible before scene construction.
+- Eight visual-world systems and a 2D → 2.5D → selected 3D rendering ladder.
+- Asset provenance/licence contract and separate sound buses.
+- Semantic QA policy that explicitly distinguishes pixel change from meaning.
+- `schemas/studio-project.schema.json`, `scripts/studio_check.py`, `scripts/storyboard_check.py` and `scripts/critic_check.py`.
+- `assets/kit/worlds.tsx`: WorldGround, DepthLayer, HeroStage, HeroReveal, MiniatureWorld, DataTheatre, ProcessWorld and KineticEditorial.
+
+This is a substantial production architecture and validation layer, not yet full autonomous topic-to-MP4 orchestration. The new world components have not yet been typechecked in a real Remotion project or visually benchmarked. True 3D integration, semantic vision verification, end-to-end orchestration, automated audio ducking, and the three-input release benchmark remain future gates. See [V3 build status](docs/AUTONOMOUS_STUDIO_V3.md).
+
 ## New: Look Lock (2-3 AI images carry a whole video) + storymotion templates
 - `references/ai-asset-sheets.md`: the skill writes 2-3 image prompts (A hero/character sheet, B grounds + graphic parts, C one style frame); you paste them into any image generator, `scripts/split_sheet.py` cuts the sheet into cut-outs. Motion, graphs and type stay code.
 - `references/motion-map.md`: every visual kind -> motion recipe -> how it is reviewed.
