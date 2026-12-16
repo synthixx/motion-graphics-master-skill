@@ -52,6 +52,10 @@ jobs:
         run: npx remotion browser ensure
       - name: Render 3-second smoke composition
         run: npm run render
+      - name: Install ffprobe
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
       - name: Verify rendered MP4
         run: |
           test -s out/worlds-smoke.mp4
