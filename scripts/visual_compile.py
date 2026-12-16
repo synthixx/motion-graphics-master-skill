@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -27,8 +28,10 @@ TRACK_PROPERTIES = {
     "x", "y", "z", "rotation_x", "rotation_y", "rotation_z",
     "scale_x", "scale_y", "scale_z", "opacity", "blur",
     "roughness", "metalness", "emissive_intensity", "light_intensity",
-    "shadow_opacity", "shadow_blur", "shadow_y",
+    "shadow_opacity", "shadow_blur", "shadow_y", "position", "rotation", "scale", "color", "emissive_color", "shadow_color",
 }
+VECTOR_PROPERTIES = {"position", "rotation", "scale"}
+COLOR_PROPERTIES = {"color", "emissive_color", "shadow_color"}
 PHASES = {"anticipation", "primary_action", "follow_through", "secondary_motion", "settle", "hold", "exit"}
 DEPTHS = {"background", "far", "midground", "foreground", "overlay"}
 
@@ -39,6 +42,25 @@ def _is_number(value: Any) -> bool:
 
 def _nonempty(value: Any) -> bool:
     return isinstance(value, str) and bool(value.strip())
+
+
+def _valid_track_value(prop: str, value: Any) -> bool:
+    if prop in VECTOR_PROPERTIES:
+        return isinstance(value, list) and len(value) in (2, 3) and all(_is_number(v) for v in value)
+    if prop in COLOR_PROPERTIES:
+        return isinstance(value, str) and re.fullmatch(r"#[0-9A-Fa-f]{6}", value) is not None
+    return _is_number(value)
+
+
+def _interpolate_value(left: Any, right: Any, t: float) -> Any:
+    if isinstance(left, list) and isinstance(right, list) and len(left) == len(right):
+        return [float(a) + (float(b) - float(a)) * t for a, b in zip(left, right)]
+    if isinstance(left, str) and isinstance(right, str):
+        a = [int(left[i:i + 2], 16) for i in (1, 3, 5)]
+        b = [int(right[i:i + 2], 16) for i in (1, 3, 5)]
+        channels = [round(x + (y - x) * t) for x, y in zip(a, b)]
+        return "#" + "".join(f"{channel:02X}" for channel in channels)
+    return float(left) + (float(right) - float(left)) * t
 
 
 def _unique_ids(items: list[dict[str, Any]], label: str, errors: list[str]) -> set[str]:
@@ -261,8 +283,8 @@ def validate(plan: dict[str, Any]) -> tuple[list[str], list[str], dict[str, int]
                     elif frame <= last:
                         errors.append(f"scene {sid} object {oid} property {prop}: keyframes must be strictly increasing")
                     last = frame if isinstance(frame, int) else last
-                    if not _is_number(value):
-                        errors.append(f"scene {sid} object {oid} property {prop}: keyframe value must be finite numeric")
+                    if not _valid_track_value(prop, value):
+                        errors.append(f"scene {sid} object {oid} property {prop}: keyframe value has the wrong type or contains non-finite values")
                     if kf.get("ease", "ease_in_out") not in EASES:
                         errors.append(f"scene {sid} object {oid} property {prop}: unsupported ease {kf.get('ease')}")
                     counts["keyframes"] += 1
@@ -349,19 +371,19 @@ def _ease(name: str, t: float) -> float:
     return 4 * t * t * t if t < 0.5 else 1 - ((-2 * t + 2) ** 3) / 2
 
 
-def sample_track(frame: float, keyframes: list[dict[str, Any]]) -> float:
-    """Evaluate a validated scalar track at a fractional frame."""
+def sample_track(frame: float, keyframes: list[dict[str, Any]]) -> Any:
+    """Evaluate a validated scalar, vector or hex-colour track at a fractional frame."""
     if frame <= keyframes[0]["frame"]:
-        return float(keyframes[0]["value"])
+        return keyframes[0]["value"]
     if frame >= keyframes[-1]["frame"]:
-        return float(keyframes[-1]["value"])
+        return keyframes[-1]["value"]
     for left, right in zip(keyframes, keyframes[1:]):
         if left["frame"] <= frame <= right["frame"]:
             span = right["frame"] - left["frame"]
             t = (frame - left["frame"]) / span
             t = _ease(right.get("ease", "ease_in_out"), t)
-            return float(left["value"]) + (float(right["value"]) - float(left["value"])) * t
-    return float(keyframes[-1]["value"])
+            return _interpolate_value(left["value"], right["value"], t)
+    return keyframes[-1]["value"]
 
 
 def compile_plan(plan: dict[str, Any]) -> dict[str, Any]:
@@ -430,6 +452,10 @@ def selfcheck() -> None:
     keyframes = plan["scenes"][0]["objects"][0]["tracks"][0]["keyframes"]
     samples = [sample_track(v, keyframes) for v in [0, 8, 23, 38, 55, 90]]
     assert samples[0] == 0 and samples[-1] == 84 and len(set(samples)) >= 4
+    vector = [{"frame": 0, "value": [0, 10, 20], "ease": "linear"}, {"frame": 10, "value": [100, 30, 0], "ease": "linear"}]
+    assert sample_track(5, vector) == [50.0, 20.0, 10.0]
+    colour = [{"frame": 0, "value": "#000000", "ease": "linear"}, {"frame": 10, "value": "#FFFFFF", "ease": "linear"}]
+    assert sample_track(5, colour) == "#808080"
     bad = json.loads(json.dumps(plan))
     bad["scenes"][0]["objects"][0]["tracks"][0]["keyframes"][1]["frame"] = 0
     assert any("strictly increasing" in e for e in validate(bad)[0])
@@ -468,7 +494,3 @@ def main() -> None:
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(json.dumps(compile_plan(plan), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         print(f"WROTE: {output}")
-
-
-if __name__ == "__main__":
-    main()
