@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://synthixx.com/schemas/motion-graphics-visual-plan-v1.json",
+  "title": "Motion Graphics Master Visual Plan",
+  "description": "Structured semantic, design, and object-level animation specification compiled deterministically for Remotion.",
+  "type": "object",
+  "required": ["schema_version", "project", "visual_bible", "beats", "scenes"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "project": {
+      "type": "object",
+      "required": ["title", "fps", "width", "height", "duration_frames"],
+      "properties": {
+        "title": {"type": "string", "minLength": 1},
+        "fps": {"type": "number", "exclusiveMinimum": 0, "maximum": 120},
+        "width": {"type": "integer", "minimum": 1},
+        "height": {"type": "integer", "minimum": 1},
+        "duration_frames": {"type": "integer", "minimum": 1},
+        "format": {"enum": ["9:16", "16:9", "1:1", "custom"]}
+      },
+      "additionalProperties": true
+    },
+    "visual_bible": {
+      "type": "object",
+      "required": ["concept", "palette", "typography", "materials", "lighting", "camera", "depth", "motion_personality", "background", "transitions"],
+      "properties": {
+        "concept": {"type": "string", "minLength": 1},
+        "palette": {"type": "object"},
+        "typography": {"type": "object"},
+        "materials": {"type": "array", "items": {"type": "string"}, "maxItems": 5},
+        "lighting": {"type": "object"},
+        "camera": {"type": "object"},
+        "depth": {"enum": ["2d", "2.5d", "3d-hybrid"]},
+        "motion_personality": {"type": "string", "minLength": 1},
+        "background": {"type": "string", "minLength": 1},
+        "transitions": {"type": "array", "items": {"type": "string"}},
+        "accessibility": {"type": "object"}
+      },
+      "additionalProperties": true
+    },
+    "beats": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "text", "meaning", "purpose", "emotional_intent", "start_frame", "end_frame"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "text": {"type": "string", "minLength": 1},
+          "meaning": {"type": "string", "minLength": 1},
+          "purpose": {"type": "string", "minLength": 1},
+          "emotional_intent": {"type": "string", "minLength": 1},
+          "start_frame": {"type": "integer", "minimum": 0},
+          "end_frame": {"type": "integer", "minimum": 1},
+          "entities": {"type": "array", "items": {"type": "string"}},
+          "actions": {"type": "array", "items": {"type": "string"}},
+          "contrast": {"type": "array", "items": {"type": "string"}}
+        },
+        "additionalProperties": true
+      }
+    },
+    "scenes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "start_frame", "end_frame", "beat_ids", "concept", "visual_system", "composition", "objects", "camera"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "start_frame": {"type": "integer", "minimum": 0},
+          "end_frame": {"type": "integer", "minimum": 1},
+          "beat_ids": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+          "concept": {
+            "type": "object",
+            "required": ["premise", "reason"],
+            "properties": {
+              "premise": {"type": "string", "minLength": 1},
+              "reason": {"type": "string", "minLength": 1},
+              "alternatives_rejected": {"type": "array", "items": {"type": "string"}}
+            },
+            "additionalProperties": true
+          },
+          "visual_system": {"type": "string", "minLength": 1},
+          "composition": {
+            "type": "object",
+            "required": ["focal_object", "support_objects", "subject_coverage_pct"],
+            "properties": {
+              "focal_object": {"type": "string", "minLength": 1},
+              "support_objects": {"type": "array", "maxItems": 4, "items": {"type": "string"}},
+              "subject_coverage_pct": {"type": "number", "minimum": 1, "maximum": 100},
+              "negative_space": {"type": "string"},
+              "screen_position": {"type": "string"}
+            },
+            "additionalProperties": true
+          },
+          "objects": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["id", "role", "design", "initial", "choreography", "tracks"],
+              "properties": {
+                "id": {"type": "string", "minLength": 1},
+                "role": {"enum": ["hero", "support", "environment", "typography", "ui", "character", "light", "camera_rig"]},
+                "design": {
+                  "type": "object",
+                  "required": ["silhouette", "construction", "materials", "surface_details", "lighting_response", "depth_layer"],
+                  "properties": {
+                    "silhouette": {"type": "string", "minLength": 1},
+                    "construction": {"type": "string", "minLength": 1},
+                    "materials": {"type": "array", "minItems": 1, "maxItems": 5, "items": {"type": "string"}},
+                    "surface_details": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+                    "lighting_response": {"type": "string", "minLength": 1},
+                    "depth_layer": {"enum": ["background", "far", "midground", "foreground", "overlay"]},
+                    "geometry_notes": {"type": "string"},
+                    "asset_source": {"type": "string"}
+                  },
+                  "additionalProperties": true
+                },
+                "initial": {"type": "object"},
+                "choreography": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object",
+                    "required": ["phase", "start_frame", "end_frame", "intent"],
+                    "properties": {
+                      "phase": {"enum": ["anticipation", "primary_action", "follow_through", "secondary_motion", "settle", "hold", "exit"]},
+                      "start_frame": {"type": "integer", "minimum": 0},
+                      "end_frame": {"type": "integer", "minimum": 1},
+                      "intent": {"type": "string", "minLength": 1}
+                    },
+                    "additionalProperties": true
+                  }
+                },
+                "tracks": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": ["property", "keyframes"],
+                    "properties": {
+                      "property": {"type": "string"},
+                      "keyframes": {
+                        "type": "array",
+                        "minItems": 2,
+                        "items": {
+                          "type": "object",
+                          "required": ["frame", "value"],
+                          "properties": {
+                            "frame": {"type": "integer", "minimum": 0},
+                            "value": {"type": "number"},
+                            "ease": {"enum": ["linear", "ease_in", "ease_out", "ease_in_out", "back_out"]}
+                          },
+                          "additionalProperties": true
+                        }
+                      }
+                    },
+                    "additionalProperties": true
+                  }
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "camera": {"type": "object", "required": ["intent", "tracks"], "properties": {"intent": {"type": "string"}, "tracks": {"type": "array"}}, "additionalProperties": true},
+          "transition_out": {"type": "object", "required": ["mechanism", "continuity"], "properties": {"mechanism": {"type": "string"}, "continuity": {"type": "string"}}, "additionalProperties": true},
+          "sound_events": {"type": "array", "items": {"type": "object", "required": ["frame", "kind", "intent"], "properties": {"frame": {"type": "integer", "minimum": 0}, "kind": {"type": "string"}, "intent": {"type": "string"}}, "additionalProperties": true}}
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true
+}
