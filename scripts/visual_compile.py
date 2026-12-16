@@ -444,6 +444,14 @@ def selfcheck() -> None:
             "sound_events": [{"frame": 38, "kind": "paper_fold", "intent": "reinforce the paper's transformation"}]
         }]
     }
+    typed_plan = json.loads(json.dumps(plan))
+    typed_plan["scenes"][0]["objects"][0]["tracks"].extend([
+        {"property": "position", "keyframes": [{"frame": 0, "value": [0, 0, 0]}, {"frame": 20, "value": [10, 30, 50]}]},
+        {"property": "color", "keyframes": [{"frame": 0, "value": "#000000"}, {"frame": 20, "value": "#FFFFFF"}]},
+    ])
+    typed_errors, _, _ = validate(typed_plan)
+    assert not typed_errors, typed_errors
+    assert compile_plan(typed_plan)["scenes"][0]["objects"][0]["tracks"]["position"]
     errors, _, counts = validate(plan)
     assert not errors, errors
     compiled = compile_plan(plan)
@@ -468,29 +476,3 @@ def selfcheck() -> None:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("plan", nargs="?")
-    mode = ap.add_mutually_exclusive_group()
-    mode.add_argument("--validate", action="store_true")
-    mode.add_argument("--compile", action="store_true")
-    ap.add_argument("-o", "--out", default="motion-timeline.json")
-    ap.add_argument("--selfcheck", action="store_true")
-    args = ap.parse_args()
-    if args.selfcheck:
-        selfcheck()
-        return
-    if not args.plan:
-        ap.error("plan JSON is required")
-    source = Path(args.plan)
-    plan = json.loads(source.read_text(encoding="utf-8"), parse_constant=lambda x: (_ for _ in ()).throw(ValueError(f"invalid JSON constant {x}")))
-    errors, warnings, counts = validate(plan)
-    for error in errors:
-        print("ERROR:", error)
-    for warning in warnings:
-        print("WARN:", warning)
-    if errors:
-        sys.exit(1)
-    print("PASS: visual plan valid — " + ", ".join(f"{k}={v}" for k, v in counts.items()))
-    if args.compile:
-        output = Path(args.out)
-        output.parent.mkdir(parents=True, exist_ok=True)
-        output.write_text(json.dumps(compile_plan(plan), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-        print(f"WROTE: {output}")
