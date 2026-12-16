@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "fps": 30,
+  "beat_count": 1,
+  "beats": [
+    {
+      "id": "K0001",
+      "word": "align",
+      "kind": "action",
+      "start": 1.4,
+      "end": 1.7,
+      "frame": 42,
+      "source_word_index": 0
+    }
+  ]
+}
