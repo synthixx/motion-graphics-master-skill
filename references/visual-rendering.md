@@ -1,0 +1,69 @@
+# Compiled Visual-Plan Renderer
+
+The renderer is the first reusable bridge from the compiled V4 motion timeline to visible Remotion objects. The visual plan still owns semantic meaning, concept choice, art direction, geometry notes, materials, lighting and animation intent. The renderer owns deterministic construction of the supported visual primitives.
+
+## Required object contract
+
+For every object intended to appear in a VisualPlanRenderer composition, add a \`render\` descriptor inside \`design\`:
+
+\`\`\`json
+{
+  "design": {
+    "silhouette": "a thick folded sheet with a lifted corner",
+    "construction": "two paper planes, layered edge and a visible crease",
+    "materials": ["warm uncoated paper"],
+    "surface_details": ["fine fibre grain", "soft crease shadow"],
+    "lighting_response": "large softbox from upper-left",
+    "depth_layer": "midground",
+    "render": {
+      "kind": "paper-sheet",
+      "width": 520,
+      "height": 360,
+      "base": "#F1E4D1",
+      "accent": "#B96A42",
+      "ink": "#27313A",
+      "eyebrow": "MANUAL TASK",
+      "text": "PAPER TO PROCESS",
+      "subtitle": "A tactile folded surface."
+    }
+  }
+}
+\`\`\`
+
+The prose design remains important: the descriptor is a concrete renderer recipe, not a replacement for visual thinking. \`width\` and \`height\` are local object dimensions. Position, rotation, scale, opacity, blur and material channels are evaluated from the object's initial state and frame tracks. Camera tracks are evaluated separately. All coordinates and animation values are derived from integer Remotion frame time.
+
+## Supported construction recipes
+
+| \`kind\` | Use it for | Distinctive construction |
+|---|---|---|
+| \`paper-sheet\` | documents, physical plans, manual tasks | layered sheet edges, paper grain, crease and lifted corner |
+| \`glass-panel\` | abstract interfaces and system surfaces | translucent layered glass, rim light, inset reflections and depth |
+| \`metallic-orb\` | a singular hero object or energy metaphor | reflective sphere, highlight lobes, orbit ring and contact shadow |
+| \`route-line\` | a route, connection or transformation path | SVG path reveal, ink under-stroke, endpoints and restrained glow |
+| \`editorial-type\` | a phrase that is itself the visual idea | deliberate type hierarchy, accent rule and controlled reveal |
+| \`device-frame\` | generic product/device context | phone or laptop shell, inset screen and authored UI-like regions |
+| \`data-bars\` | verified numerical comparisons | baseline, staged bar growth, value labels and category labels |
+| \`process-node\` | one focal workflow/system node | dimensional node, outer rings and a clear centre label |
+
+\`editorial-type\` needs \`text\`; \`route-line\` needs an SVG \`path\`; \`data-bars\` needs numeric \`values\`. Data labels cannot outnumber values. Colours use \`#RRGGBB\`. \`variant\` is \`phone\` or \`laptop\` for \`device-frame\`. \`reveal_start_frame\` and \`reveal_duration_frames\` are local to the scene and only control the primitive's own visual reveal; authored object tracks remain responsible for the object's spatial choreography.
+
+## Runtime
+
+\`\`\`tsx
+import {
+  VisualPlanRenderer,
+  assertRenderableVisualPlan,
+} from '../../assets/kit/visual-plan-renderer';
+
+// Validate once before starting the render.
+assertRenderableVisualPlan(compiledTimeline);
+
+// Mount in a Remotion composition with project width, height, fps and duration.
+<VisualPlanRenderer timeline={compiledTimeline} />
+\`\`\`
+
+The renderer fails early when an object has no \`design.render\` descriptor, uses an unknown \`kind\`, or omits a required field. The Python compiler preserves compatibility for state-only plans but emits a warning when a render descriptor is absent. Such a plan is not ready for this visual renderer until every visible object has a supported construction recipe.
+
+## Deliberate limits
+
+These are deterministic CSS/SVG/2.5D constructions; the metallic orb and object transforms use spatial CSS, not a physically based mesh renderer. The device is a generic illustrative frame, not a replica of a real app or hardware model. The system does not generate photographic assets, arbitrary meshes, articulated characters, cloth/soft-body simulation, shape morphs or semantic visual decisions. Those remain explicit future capabilities and must not be claimed from this renderer.
