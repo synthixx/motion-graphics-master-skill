@@ -58,7 +58,7 @@ def selfcheck():
     p={"schema_version":1,"project":{"title":"test","format":"16:9","fps":30},"input":{"mode":"script","language":"en","timing_authority":"generated_voice"},
        "creative_routes":[{"id":str(i),"premise":"p","hero_world":"h","visual_grammar":"v","feasibility":"f","scores":dict.fromkeys(ROUTE_SCORE,8)} for i in range(3)],
        "selected_route_id":"0","rejected_routes":[{"id":"1","reason":"x"},{"id":"2","reason":"y"}],
-       "visual_bible":dict.fromkeys(BIBLE,"defined"),"storyboard":[{"id":"S1","line_start":1,"line_end":1,"visual_event":"object opens","visual_system":"Object Theatre","focal":"door","start_frame":0,"end_frame":30}],
+       "visual_bible":dict.fromkeys(BIBLE,"defined") | {"depth":"2.5d"},"storyboard":[{"id":"S1","line_start":1,"line_end":1,"visual_event":"object opens","visual_system":"Object Theatre","focal":"door","start_frame":0,"end_frame":30}],
        "assets":[],"sound":{"voice":{},"music":{},"sfx":[]},"qa":{"technical":"PASS","sync":"PASS","semantic":"NOT_RUN","taste":"NOT_RUN"}}
     e,w=validate(p); assert not e and w
     print("PASS studio_check selfcheck")
