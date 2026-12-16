@@ -6,7 +6,7 @@ Run from a generated Remotion project:
 
 The cache is invalidated when project source/assets/configuration change. Cached
 chunks are probed before reuse, and the final MP4 is checked after concatenation.
-Requires Remotion CLI, ffmpeg and ffprobe on PATH.
+Requires matching Remotion CLI, @remotion/bundler and @remotion/renderer packages, plus ffmpeg and ffprobe on PATH.
 """
 import argparse
 import hashlib
