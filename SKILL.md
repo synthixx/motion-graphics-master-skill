@@ -104,7 +104,7 @@ python S/scripts/visual_compile.py visual-plan.json --validate
 python S/scripts/visual_compile.py visual-plan.json --compile -o motion-timeline.json
 ```
 
-Use `assets/kit/motion-spec.ts` to evaluate compiled scalar tracks from Remotion frame time. The compiler currently validates semantic coverage and structured design/motion data; it does not generate arbitrary meshes, understand the script, or prove the rendered image is correct. Inspect the actual design frames, full-speed motion and sound after rendering. If a track type is unsupported, extend the typed contract and add a fixture before claiming it works.
+Use `assets/kit/visual-plan-player.ts` to evaluate the compiled timeline at each Remotion frame. It resolves active scenes, object property state, independent camera tracks and frame-aligned sound events. Use `assets/kit/motion-spec.ts` for typed scalar/vector/colour tracks and cubic Bezier path primitives. The compiler currently validates semantic coverage and structured design/motion data; it does not generate arbitrary meshes, understand the script, or prove the rendered image is correct. Inspect the actual design frames, full-speed motion and sound after rendering. If a track type is unsupported, extend the typed contract and add a fixture before claiming it works.
 
 Keep the rendering ladder: Remotion 2D for typography/UI/data, 2.5D for spatial worlds, and true 3D only behind a pinned package matrix and actual render fixture. Do not add or upgrade `@remotion/three` or other renderer dependencies blindly. V4 build status and remaining gates: `docs/V4_AUTONOMOUS_MOTION_DESIGN.md`.
 
