@@ -28,3 +28,5 @@ jobs:
           python scripts/studio_check.py --selfcheck
           python scripts/storyboard_check.py --selfcheck
           python scripts/critic_check.py --selfcheck
+          python scripts/studio_check.py examples/studio-project.example.json
+          python scripts/storyboard_check.py examples/beats.example.json examples/studio-project.example.json
