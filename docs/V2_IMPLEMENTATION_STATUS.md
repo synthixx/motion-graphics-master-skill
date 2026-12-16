@@ -18,7 +18,8 @@ Implemented:
 - `scripts/voice.py`: local Kokoro English synthesis (`am_liam` default), line pauses, loudness normalization and automatic handoff to alignment/voice checks. It creates nested WAV/alignment output directories and removes temporary raw audio on failure. Requires local Kokoro weights/package; no model weights are bundled.
 - `scripts/align.py`: faster-whisper word timestamps, optional energy-onset snapping and script spelling correction.
 - `scripts/beat_map.py`: conservative candidate key-beat extraction and explicit plan-claim checker.
-- `scripts/render.py`: chunked Remotion render with source/assets/config-aware cache fingerprinting, verified cached chunks, resume and final MP4 duration/video-stream validation.
+- `scripts/render.py`: chunked Remotion render; composition metadata is resolved through Remotion's `bundle()` / `selectComposition()` APIs; source/assets/config-aware fingerprints invalidate stale chunks; cached chunks and final MP4 are ffprobe-validated.
+- Remotion integration CI renders a real 90-frame composition in three chunks, reruns to verify cache reuse, changes a project input to verify invalidation, and validates the concatenated MP4.
 - `scripts/qa_check.py`: ffprobe metadata checks and optional pixel-change sampling around beat frames.
 - `references/director.md` and five specialist briefs.
 - Four light-first style-pack JSON files.
@@ -29,6 +30,7 @@ Not yet implemented/verified:
 - Exact script-to-transcript spelling matching and Roman Urdu/Urdu language validation.
 - Semantic proof that the correct visual event appears at every key word (pixel change is only a proxy).
 - The full tested ~35-device component library, true 3D hero integration, split/cutout pipeline, measured mix/ducking and critic orchestration.
+- Audio continuity across a real narration-heavy multi-chunk render.
 - Full-size renders and blind critic benchmark across topic/script/voice examples.
 
 ## Model and license policy
