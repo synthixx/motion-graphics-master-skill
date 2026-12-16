@@ -14,6 +14,7 @@
 - All eight exported world components are exercised by a real 90-frame (3-second) H.264 Remotion render at quarter scale; CI confirms the MP4 exists and ffprobe can inspect its metadata.
 
 ## Not yet proven / not included
+- The new profiler and scene-design validator are present on the feature branch; their selfchecks still need to be wired into CI and run before merge.
 - The TSX world kit is typechecked and rendered in an isolated pinned Remotion fixture. It has not yet been integrated into a full production film or visually benchmarked for creative quality.
 - No full multi-agent orchestration runner has been implemented; the Director contract is the orchestration specification.
 - True 3D hero scene integration remains deferred pending a pinned Remotion package matrix and render fixture.
