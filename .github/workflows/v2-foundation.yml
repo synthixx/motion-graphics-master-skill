@@ -12,7 +12,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: Compile studio scripts
-        run: python -m py_compile scripts/route.py scripts/beat_map.py scripts/render.py scripts/qa_check.py scripts/voice.py scripts/align.py scripts/studio_check.py scripts/storyboard_check.py scripts/critic_check.py
+        run: python -m py_compile scripts/route.py scripts/beat_map.py scripts/render.py scripts/qa_check.py scripts/voice.py scripts/voice_check.py scripts/align.py scripts/studio_check.py scripts/storyboard_check.py scripts/critic_check.py
       - name: Selfcheck router and beat map
         run: |
           python scripts/route.py --selfcheck
@@ -24,6 +24,7 @@ jobs:
       - name: Selfcheck voice and alignment
         run: |
           python scripts/voice.py placeholder.txt --selfcheck
+          python scripts/voice_check.py --selfcheck
           python scripts/align.py placeholder.wav --selfcheck
           python scripts/studio_check.py --selfcheck
           python scripts/storyboard_check.py --selfcheck
