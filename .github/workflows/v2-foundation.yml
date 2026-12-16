@@ -30,3 +30,33 @@ jobs:
           python scripts/critic_check.py --selfcheck
           python scripts/studio_check.py examples/studio-project.example.json
           python scripts/storyboard_check.py examples/beats.example.json examples/studio-project.example.json
+
+  remotion-worlds-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: tests/remotion-worlds-smoke
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install pinned Remotion dependencies
+        run: npm install --no-audit --no-fund
+      - name: Link fixture dependencies for shared skill source
+        run: ln -s "$GITHUB_WORKSPACE/tests/remotion-worlds-smoke/node_modules" "$GITHUB_WORKSPACE/node_modules"
+      - name: Typecheck world components and fixture
+        run: npm run typecheck
+      - name: Ensure Remotion browser
+        run: npx remotion browser ensure
+      - name: Render 3-second smoke composition
+        run: npm run render
+      - name: Install ffprobe
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Verify rendered MP4
+        run: |
+          test -s out/worlds-smoke.mp4
+          ffprobe -v error -show_entries stream=codec_type,width,height -show_entries format=duration -of json out/worlds-smoke.mp4
