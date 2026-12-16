@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://synthixx.com/schemas/scene-design-v1.json",
+  "title": "Sentence-to-Visual Scene Design Contract",
+  "type": "object",
+  "required": ["schema_version", "project_id", "fps", "scenes"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "project_id": {"type": "string", "minLength": 1},
+    "fps": {"type": "number", "exclusiveMinimum": 0},
+    "scenes": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "sentence", "meaning", "visual_metaphor", "composition", "visual_mode", "start_frame", "end_frame", "objects", "camera", "lighting", "sound_intent"],
+        "properties": {
+          "id": {"type": "string"},
+          "sentence": {"type": "string", "minLength": 1},
+          "meaning": {"type": "string", "minLength": 1},
+          "visual_metaphor": {"type": "string", "minLength": 12},
+          "composition": {"type": "string", "minLength": 1},
+          "visual_mode": {"enum": ["2d", "2.5d", "3d"]},
+          "start_frame": {"type": "integer", "minimum": 0},
+          "end_frame": {"type": "integer", "minimum": 1},
+          "objects": {
+            "type": "array", "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["id", "role", "anatomy", "material", "dimensions_or_proportions", "initial_state", "final_state", "motion_tracks"],
+              "properties": {
+                "id": {"type": "string"},
+                "role": {"enum": ["hero", "supporting", "background", "typography", "environment"]},
+                "anatomy": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+                "material": {"type": "string"},
+                "dimensions_or_proportions": {"type": "string"},
+                "initial_state": {"type": "string"},
+                "final_state": {"type": "string"},
+                "motion_tracks": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": ["property", "from_frame", "to_frame", "from_value", "to_value", "easing", "purpose"],
+                    "properties": {
+                      "property": {"type": "string"},
+                      "from_frame": {"type": "integer"},
+                      "to_frame": {"type": "integer"},
+                      "from_value": {},
+                      "to_value": {},
+                      "easing": {"type": "string"},
+                      "purpose": {"type": "string"}
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "camera": {"type": "object", "required": ["start_pose", "end_pose", "movement_purpose"]},
+          "lighting": {"type": "object"},
+          "sound_intent": {"type": "string"}
+        }
+      }
+    }
+  }
+}
