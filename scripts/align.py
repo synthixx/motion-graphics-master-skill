@@ -13,12 +13,11 @@ import re
 import sys
 from pathlib import Path
 
-
-TOKEN_RE = re.compile(r"[\\w’'-]+", flags=re.UNICODE)
+TOKEN_RE = re.compile(r"[\w’'-]+", flags=re.UNICODE)
 
 
 def norm(s):
-    return re.sub(r"[^\\w]+", "", str(s).lower(), flags=re.UNICODE)
+    return re.sub(r"[^\w]+", "", str(s).lower(), flags=re.UNICODE)
 
 
 def script_tokens(lines):
@@ -84,11 +83,12 @@ def align_script(transcribed, lines):
                 "matched_words": 0,
             })
 
+    matched_audio = set(matched.values())
     missing = [tokens[i]["text"] for i in range(len(tokens)) if i not in matched]
     extra = [
         str(transcribed[i].get("text", ""))
         for i in range(len(transcribed))
-        if i not in set(matched.values())
+        if i not in matched_audio
     ]
     report = {
         "script_word_count": len(tokens),
@@ -129,9 +129,9 @@ def main():
              {"text": "arrived", "start": 1.1, "end": 1.4}],
             ["Hello.", "Anna arrived."]
         )
-        assert mismatch[1]["text"] == "Ana"  # never silently rewrite a pronunciation
+        assert mismatch[1]["text"] == "Ana"
         assert mismatch_report["missing_script_words"] == ["Anna"]
-        assert mismatch_lines[1]["start"] == 1.1  # no assumed cursor/word-count timing
+        assert mismatch_lines[1]["start"] == 1.1
         repeated, repeated_lines, _ = align_script(
             [{"text": "go", "start": 0.0, "end": 0.1},
              {"text": "go", "start": 0.4, "end": 0.5}],
