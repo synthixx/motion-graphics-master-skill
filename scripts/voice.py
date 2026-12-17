@@ -16,7 +16,7 @@ from pathlib import Path
 def pauses(lines):
     """Pause after each line; give a contrast line beginning with 'But' more space."""
     return [
-        0.5 if re.match(r"(?i)^but\\b", lines[i + 1].strip()) else 0.25
+        0.5 if re.match(r"(?i)^but\b", lines[i + 1].strip()) else 0.25
         for i in range(max(0, len(lines) - 1))
     ]
 
@@ -106,12 +106,10 @@ def main():
          "--script", str(script), "-o", str(words), "--model", a.model],
         check=True
     )
-    # Verify the recognized narration against the requested script before scene timing.
     subprocess.run(
         [sys.executable, str(scripts_dir / "sync_check.py"), "vo", str(script), str(words)],
         check=True
     )
-    # Pass word timings so legitimate sibilants are not misreported as TTS bursts.
     subprocess.run(
         [sys.executable, str(scripts_dir / "voice_check.py"), str(out), "--words", str(words)],
         check=True
