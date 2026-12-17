@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://synthixx.com/schemas/benchmark-manifest.schema.json",
+  "title": "Synthixx Motion Graphics Production Benchmark",
+  "type": "object",
+  "required": ["schema_version", "target", "modes"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "target": {
+      "type": "object",
+      "required": ["format", "width", "height", "fps", "min_duration_seconds", "max_duration_seconds"],
+      "properties": {
+        "format": { "const": "9:16" },
+        "width": { "const": 1080 },
+        "height": { "const": 1920 },
+        "fps": { "type": "number", "const": 30 },
+        "min_duration_seconds": { "type": "number", "minimum": 1 },
+        "max_duration_seconds": { "type": "number", "minimum": 1 },
+        "target_lufs": { "type": "number", "default": -14 },
+        "max_wall_seconds": { "type": "number", "minimum": 1, "default": 600 },
+        "max_peak_memory_mb": { "type": "number", "minimum": 1, "default": 8192 }
+      },
+      "additionalProperties": true
+    },
+    "modes": {
+      "type": "object",
+      "required": ["topic", "script", "voice"],
+      "properties": {
+        "topic": { "$ref": "#/$defs/topicMode" },
+        "script": { "$ref": "#/$defs/scriptMode" },
+        "voice": { "$ref": "#/$defs/voiceMode" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "$defs": {
+    "release": {
+      "type": "object",
+      "required": ["video", "project", "beats", "script", "words", "sound_plan", "critic"],
+      "properties": {
+        "video": { "type": "string", "minLength": 1 },
+        "project": { "type": "string", "minLength": 1 },
+        "beats": { "type": "string", "minLength": 1 },
+        "script": { "type": "string", "minLength": 1 },
+        "words": { "type": "string", "minLength": 1 },
+        "sound_plan": { "type": "string", "minLength": 1 },
+        "critic": { "type": "string", "minLength": 1 },
+        "qa_report": { "type": "string" },
+        "report": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "performance": { "type": "string", "minLength": 1 },
+    "topicMode": {
+      "type": "object",
+      "required": ["input", "release", "render_metrics"],
+      "properties": {
+        "input": { "type": "object", "required": ["topic"], "properties": { "topic": { "type": "string", "minLength": 1 } } },
+        "project_root": { "type": "string" },
+        "release": { "$ref": "#/$defs/release" },
+        "render_metrics": { "$ref": "#/$defs/performance" }
+      }
+    },
+    "scriptMode": {
+      "type": "object",
+      "required": ["input", "release", "render_metrics"],
+      "properties": {
+        "input": { "type": "object", "required": ["script"], "properties": { "script": { "type": "string", "minLength": 1 } } },
+        "project_root": { "type": "string" },
+        "release": { "$ref": "#/$defs/release" },
+        "render_metrics": { "$ref": "#/$defs/performance" }
+      }
+    },
+    "voiceMode": {
+      "type": "object",
+      "required": ["input", "release", "render_metrics"],
+      "properties": {
+        "input": {
+          "type": "object",
+          "required": ["voice"],
+          "properties": {
+            "voice": { "type": "string", "minLength": 1 },
+            "script": { "type": "string" }
+          }
+        },
+        "project_root": { "type": "string" },
+        "release": { "$ref": "#/$defs/release" },
+        "render_metrics": { "$ref": "#/$defs/performance" }
+      }
+    }
+  },
+  "additionalProperties": true
+}
