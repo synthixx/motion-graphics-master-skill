@@ -1,77 +1,205 @@
 #!/usr/bin/env python3
-"""Word-align an existing voice file with faster-whisper; never alters the source audio."""
-import argparse, difflib, json, re, sys
+"""Word-align narration with faster-whisper without changing the source audio.
+
+When a script is supplied, line timestamps are built from matched word timestamps,
+not from assumed word counts. Unmatched spoken/script words remain visible in the
+alignment report; missing script words fail by default rather than receiving fake
+timestamps.
+"""
+import argparse
+import difflib
+import json
+import re
+import sys
 from pathlib import Path
 
-def norm(s): return re.sub(r"[^\w]+","",s.lower(),flags=re.UNICODE)
-def snap_to_energy(start, samples, rate, radius=.12):
-    """Snap a timestamp to the nearest local RMS-energy onset; returns original if unavailable."""
-    if samples is None or rate<=0:return start
-    import numpy as np
-    lo=max(1,int((start-radius)*rate)); hi=min(len(samples)-1,int((start+radius)*rate))
-    if hi<=lo:return start
-    win=max(1,int(.012*rate)); best=start; best_score=-1
-    for i in range(lo,hi,win):
-        a=max(0,i-win); b=min(len(samples),i+win)
-        score=float(np.sqrt(np.mean(np.square(samples[a:b])))) if b>a else 0
-        if score>best_score:best_score=score;best=i/rate
-    return best
+TOKEN_RE = re.compile(r"[\w’'-]+", flags=re.UNICODE)
+
+
+def norm(s):
+    return re.sub(r"[^\w]+", "", str(s).lower(), flags=re.UNICODE)
+
+
+def script_tokens(lines):
+    tokens = []
+    for line_index, line in enumerate(lines):
+        for token in TOKEN_RE.findall(line):
+            tokens.append({"text": token, "line_index": line_index})
+    return tokens
+
 
 def align_words(transcribed, script_words=None):
-    """Keep transcript timings; use supplied script spelling for matched words only."""
-    out=[dict(w) for w in transcribed]
-    if not script_words:return out
-    left=[norm(w.get("text","")) for w in out]; right=[norm(x) for x in script_words]
-    matcher=difflib.SequenceMatcher(a=left,b=right,autojunk=False)
-    for tag,i1,i2,j1,j2 in matcher.get_opcodes():
-        if tag=="equal":
-            for i,j in zip(range(i1,i2),range(j1,j2)):out[i]["text"]=script_words[j]
-        elif tag=="replace" and (i2-i1)==(j2-j1):
-            for i,j in zip(range(i1,i2),range(j1,j2)):out[i]["text"]=script_words[j]
+    """Restore script spelling only for normalized exact matches; never hide mispronunciation."""
+    out = [dict(w) for w in transcribed]
+    if not script_words:
+        return out
+    left = [norm(w.get("text", "")) for w in out]
+    right = [norm(x) for x in script_words]
+    matcher = difflib.SequenceMatcher(a=left, b=right, autojunk=False)
+    for tag, i1, i2, j1, j2 in matcher.get_opcodes():
+        if tag == "equal":
+            for i, j in zip(range(i1, i2), range(j1, j2)):
+                out[i]["text"] = script_words[j]
     return out
 
+
+def align_script(transcribed, lines):
+    """Return exact token matches, honest line ranges, and unmatched token diagnostics."""
+    tokens = script_tokens(lines)
+    left = [norm(w.get("text", "")) for w in transcribed]
+    right = [norm(t["text"]) for t in tokens]
+    matcher = difflib.SequenceMatcher(a=left, b=right, autojunk=False)
+    matched = {}
+    for tag, i1, i2, j1, j2 in matcher.get_opcodes():
+        if tag == "equal":
+            for audio_i, script_i in zip(range(i1, i2), range(j1, j2)):
+                matched[script_i] = audio_i
+
+    aligned_audio = [dict(w) for w in transcribed]
+    for script_i, audio_i in matched.items():
+        aligned_audio[audio_i]["text"] = tokens[script_i]["text"]
+        aligned_audio[audio_i]["script_line"] = tokens[script_i]["line_index"] + 1
+
+    line_rows = []
+    for line_index, line in enumerate(lines):
+        audio_indices = [
+            matched[i] for i, token in enumerate(tokens)
+            if token["line_index"] == line_index and i in matched
+        ]
+        if audio_indices:
+            starts = [float(transcribed[i]["start"]) for i in audio_indices]
+            ends = [float(transcribed[i]["end"]) for i in audio_indices]
+            line_rows.append({
+                "text": line,
+                "start": round(min(starts), 4),
+                "end": round(max(ends), 4),
+                "matched_words": len(audio_indices),
+            })
+        else:
+            line_rows.append({
+                "text": line,
+                "start": None,
+                "end": None,
+                "matched_words": 0,
+            })
+
+    matched_audio = set(matched.values())
+    missing = [tokens[i]["text"] for i in range(len(tokens)) if i not in matched]
+    extra = [
+        str(transcribed[i].get("text", ""))
+        for i in range(len(transcribed))
+        if i not in matched_audio
+    ]
+    report = {
+        "script_word_count": len(tokens),
+        "matched_script_words": len(matched),
+        "missing_script_words": missing,
+        "unmatched_transcribed_words": extra,
+        "coverage": round(len(matched) / max(1, len(tokens)), 4),
+    }
+    return aligned_audio, line_rows, report
+
+
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument("audio");p.add_argument("--script");p.add_argument("-o","--output",default="words.json")
-    p.add_argument("--model",default="base");p.add_argument("--language",default="en");p.add_argument("--selfcheck",action="store_true");a=p.parse_args()
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("audio")
+    p.add_argument("--script")
+    p.add_argument("-o", "--output", default="words.json")
+    p.add_argument("--model", default="base")
+    p.add_argument("--language", default="en")
+    p.add_argument("--allow-missing-script-words", action="store_true",
+                   help="write partial alignment with null line times instead of failing")
+    p.add_argument("--selfcheck", action="store_true")
+    a = p.parse_args()
+
     if a.selfcheck:
-        assert norm("Synthixx,")=="synthixx"
-        x=align_words([{"text":"synthixx,","start":0.1,"end":0.4}],["Synthixx"])
-        assert x[0]["text"]=="Synthixx"
-        print("PASS align.py selfcheck");return
+        assert norm("Synthixx,") == "synthixx"
+        exact, exact_lines, exact_report = align_script(
+            [{"text": "hello", "start": 0.1, "end": 0.3},
+             {"text": "there", "start": 0.4, "end": 0.6},
+             {"text": "Anna", "start": 0.8, "end": 1.0},
+             {"text": "arrived", "start": 1.1, "end": 1.4}],
+            ["Hello there.", "Anna arrived."]
+        )
+        assert exact[0]["text"] == "Hello" and exact_lines[1]["start"] == 0.8
+        assert exact_report["coverage"] == 1.0 and not exact_report["missing_script_words"]
+        mismatch, mismatch_lines, mismatch_report = align_script(
+            [{"text": "Hello", "start": 0.1, "end": 0.3},
+             {"text": "Ana", "start": 0.8, "end": 1.0},
+             {"text": "arrived", "start": 1.1, "end": 1.4}],
+            ["Hello.", "Anna arrived."]
+        )
+        assert mismatch[1]["text"] == "Ana"
+        assert mismatch_report["missing_script_words"] == ["Anna"]
+        assert mismatch_lines[1]["start"] == 1.1
+        repeated, repeated_lines, _ = align_script(
+            [{"text": "go", "start": 0.0, "end": 0.1},
+             {"text": "go", "start": 0.4, "end": 0.5}],
+            ["Go.", "Go."]
+        )
+        assert repeated_lines[0]["start"] == 0.0 and repeated_lines[1]["start"] == 0.4
+        print("PASS align.py selfcheck")
+        return
+
     try:
         from faster_whisper import WhisperModel
-    except ImportError:sys.exit("Install faster-whisper to align audio: pip install faster-whisper")
-    audio=Path(a.audio)
-    if not audio.is_file():sys.exit(f"Audio not found: {audio}")
-    script_lines=Path(a.script).read_text(encoding="utf-8").splitlines() if a.script else []
-    script_words=[w for line in script_lines for w in re.findall(r"[\w’'-]+",line,flags=re.UNICODE)]
-    model=WhisperModel(a.model,device="cpu",compute_type="int8")
-    segments,_=model.transcribe(str(audio),language=a.language,word_timestamps=True,vad_filter=False)
-    words=[]; segment_lines=[]
-    for seg in segments:
-        segment_words=[]
-        for w in (seg.words or []):
-            item={"text":w.word.strip(),"start":round(float(w.start),4),"end":round(float(w.end),4)}
-            words.append(item); segment_words.append(item)
-        if segment_words:segment_lines.append({"text":seg.text.strip(),"start":segment_words[0]["start"],"end":segment_words[-1]["end"]})
-    if not words:sys.exit("No word timestamps returned; source audio was not modified.")
-    try:
-        import soundfile as sf
-        samples,rate=sf.read(str(audio),dtype="float32")
-        if getattr(samples,"ndim",1)>1:samples=samples.mean(axis=1)
-        for w in words:w["start"]=round(snap_to_energy(w["start"],samples,rate),4)
     except ImportError:
-        print("NOTE: soundfile unavailable; kept Whisper word starts without energy snapping.")
-    words=align_words(words,script_words)
-    lines=[]
+        sys.exit("Install faster-whisper to align audio: pip install faster-whisper")
+
+    audio = Path(a.audio)
+    if not audio.is_file():
+        sys.exit(f"Audio not found: {audio}")
+    script_lines = (
+        [line.strip() for line in Path(a.script).read_text(encoding="utf-8").splitlines() if line.strip()]
+        if a.script else []
+    )
+    model = WhisperModel(a.model, device="cpu", compute_type="int8")
+    segments, _ = model.transcribe(
+        str(audio), language=a.language, word_timestamps=True, vad_filter=False
+    )
+    words = []
+    segment_lines = []
+    for seg in segments:
+        segment_words = []
+        for word in (seg.words or []):
+            item = {
+                "text": word.word.strip(),
+                "start": round(float(word.start), 4),
+                "end": round(float(word.end), 4),
+            }
+            words.append(item)
+            segment_words.append(item)
+        if segment_words:
+            segment_lines.append({
+                "text": seg.text.strip(),
+                "start": segment_words[0]["start"],
+                "end": segment_words[-1]["end"],
+            })
+    if not words:
+        sys.exit("No word timestamps returned; source audio was not modified.")
+
+    result = {"words": words, "lines": segment_lines}
     if script_lines:
-        cursor=0
-        for line in script_lines:
-            count=len(re.findall(r"[\w’'-]+",line,flags=re.UNICODE)); group=words[cursor:cursor+count]
-            if group:lines.append({"text":line,"start":group[0]["start"],"end":group[-1]["end"]})
-            cursor+=count
-    else:
-        lines=segment_lines
-    Path(a.output).write_text(json.dumps({"words":words,"lines":lines},ensure_ascii=False,indent=2),encoding="utf-8")
-    print(f"Aligned {len(words)} words -> {a.output}; original audio unchanged")
-if __name__=="__main__":main()
+        aligned, lines, report = align_script(words, script_lines)
+        result = {"words": aligned, "lines": lines, "alignment": report}
+        print(
+            f"Alignment coverage: {report['matched_script_words']}/"
+            f"{report['script_word_count']} script words "
+            f"({report['coverage']:.0%})"
+        )
+        if report["missing_script_words"]:
+            print("MISSING script words: " + ", ".join(report["missing_script_words"]))
+            if not a.allow_missing_script_words:
+                sys.exit("Alignment incomplete; audio may not match the supplied script. "
+                         "Fix the narration or pass --allow-missing-script-words for a partial file.")
+        if report["unmatched_transcribed_words"]:
+            print("Unmatched audio words: " + ", ".join(report["unmatched_transcribed_words"]))
+
+    output = Path(a.output)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"Aligned {len(words)} audio words -> {output}; original audio unchanged")
+
+
+if __name__ == "__main__":
+    main()
