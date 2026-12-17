@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Validate human/vision reference-shot annotations and summarize reusable visual grammar."""
 from __future__ import annotations
-import argparse, json, statistics, sys
+import argparse, json, math, statistics, sys
 from collections import Counter
 from pathlib import Path
 from typing import Any
@@ -73,6 +73,42 @@ def summarize(profile: dict) -> dict:
             "shot_count":len(shots),"confidence_distribution":{key:confidence_counts.get(key,0) for key in sorted(CONFIDENCE)},
             "shot_duration_s":{"min":min(durations),"median":round(statistics.median(durations),3),"max":max(durations),"samples":durations},
             "observed_grammar":distributions,"interpretation_limit":"Counts summarize annotations only; they do not prove causation, object identity or visual quality."}
+def render_markdown(profile: dict, summary: dict) -> str:
+    lines = [
+        f"# Visual grammar — {profile['profile_name']}",
+        "",
+        "> Evidence summary, not an automatic quality score. Every observation retains its source timestamp and confidence.",
+        "",
+        f"- References: {summary['reference_count']}",
+        f"- Annotated shots: {summary['shot_count']}",
+        "- Confidence: " + ", ".join(f"{key}={value}" for key, value in summary["confidence_distribution"].items()),
+        f"- Shot duration (median): {summary['shot_duration_s']['median']} s",
+        "",
+        "## Reference observations",
+        "",
+    ]
+    for ref in profile["references"]:
+        lines.extend([f"### {ref['id']} — {ref['source']}", "", f"- Provenance: {ref['provenance']}", f"- Duration / FPS: {ref['duration_s']} s / {ref['fps']}", ""])
+        for shot in ref["shots"]:
+            lines.extend([f"#### {shot['id']} · {shot['start_s']:.3f}–{shot['end_s']:.3f} s · {shot['confidence']}", ""])
+            observed = shot["observed"]
+            for field in FIELDS:
+                value = observed[field]
+                if isinstance(value, list):
+                    value = ", ".join(value)
+                lines.append(f"- **{field.replace('_', ' ').title()}:** {value}")
+            if shot.get("notes"):
+                lines.append(f"- **Notes:** {shot['notes']}")
+            lines.append("")
+    lines.extend(["## Repeated observations", ""])
+    for field, counts in summary["observed_grammar"].items():
+        meaningful = [(value, count) for value, count in counts.items() if value != "unknown"]
+        if meaningful:
+            lines.append(f"- **{field.replace('_', ' ').title()}:** " + "; ".join(f"{value} ({count})" for value, count in meaningful[:5]))
+    lines.extend(["", f"> {summary['interpretation_limit']}", ""])
+    return "\n".join(lines)
+
+
 def selfcheck():
     shot={"id":"S1","start_s":0.0,"end_s":2.5,"confidence":"observed","observed":{field:"unknown" for field in FIELDS}}
     shot["observed"].update({"shot_scale":"medium","camera":"slow push","materials":["paper","metal"]})
@@ -82,6 +118,8 @@ def selfcheck():
     result=summarize(profile)
     if result["shot_count"]!=1 or result["shot_duration_s"]["median"]!=2.5: raise AssertionError(result)
     if result["confidence_distribution"] != {"inferred":0,"observed":1,"unknown":0}: raise AssertionError(result)
+    markdown = render_markdown(profile, result)
+    if "0.000–2.500 s" not in markdown or "Camera:" not in markdown: raise AssertionError(markdown)
     bad=json.loads(json.dumps(profile)); bad["references"][0]["shots"][0]["observed"].pop("lighting")
     if not any("observed.lighting" in e for e in validate(bad)): raise AssertionError("missing annotation was not rejected")
     bad=json.loads(json.dumps(profile)); bad["references"][0]["shots"][0]["observed"]["materials"]=["metal",""]
@@ -96,7 +134,7 @@ def selfcheck():
     if not any("overlaps the previous shot" in e for e in validate(bad)): raise AssertionError("overlapping shots were not rejected")
     print("PASS reference_grammar selfcheck")
 def main():
-    parser=argparse.ArgumentParser(description=__doc__); parser.add_argument("profile",nargs="?"); parser.add_argument("--summary-out"); parser.add_argument("--selfcheck",action="store_true")
+    parser=argparse.ArgumentParser(description=__doc__); parser.add_argument("profile",nargs="?"); parser.add_argument("--summary-out"); parser.add_argument("--markdown-out"); parser.add_argument("--selfcheck",action="store_true")
     args=parser.parse_args()
     if args.selfcheck: selfcheck(); return
     if not args.profile: parser.error("reference annotation profile JSON is required")
@@ -104,5 +142,6 @@ def main():
     if errors: print(json.dumps({"decision":"INVALID","errors":errors},indent=2)); sys.exit(1)
     result=summarize(profile)
     if args.summary_out: Path(args.summary_out).write_text(json.dumps(result,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
+    if args.markdown_out: Path(args.markdown_out).write_text(render_markdown(profile, result),encoding="utf-8")
     print(json.dumps({"decision":"VALID","summary":result},indent=2,ensure_ascii=False))
 if __name__=="__main__": main()
