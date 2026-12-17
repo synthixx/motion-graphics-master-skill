@@ -1,0 +1,127 @@
+"""memory.py: failure + brand memory, guards, proposals (V11 M5)."""
+import json, shutil, subprocess, sys, tempfile, unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+import memory  # noqa: E402
+
+FIX = ROOT / "tests/fixtures/memory-repeat"
+GRADIENT_TEXT = r"(?i)WebkitBackgroundClip\s*:\s*['\"]text"
+
+
+class Memory(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.t = Path(self.tmp.name)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def project(self, name="p", plan="", film=""):
+        p = self.t / name
+        (p / "src").mkdir(parents=True)
+        (p / "plan.md").write_text(plan, encoding="utf-8")
+        (p / "src/Film.tsx").write_text(film, encoding="utf-8")
+        return p
+
+    def test_no_memory_passes(self):
+        p = self.project()
+        self.assertIsNone(memory.find(p))
+        self.assertEqual(memory.check(p, memory.load(None)), [])
+        r = subprocess.run([sys.executable, str(ROOT / "scripts/memory.py"), "check", "-p", str(p)], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_find_walks_up(self):
+        p = self.project()
+        (self.t / "taste").mkdir()
+        (self.t / "taste/memory.json").write_text("{}", encoding="utf-8")
+        self.assertEqual(memory.find(p), self.t / "taste/memory.json")
+
+    def test_log_dedupes_and_verifies(self):
+        m = memory.load(None)
+        memory.log_failure(m, "film A", "gradient text", "code", GRADIENT_TEXT, "solid ink type", "2026-12-01")
+        memory.log_failure(m, "film B", "gradient text again", "code", GRADIENT_TEXT, "solid ink type", "2026-12-09")
+        self.assertEqual(len(m["failures"]), 1)
+        f = m["failures"][0]
+        self.assertEqual((f["seen"], f["kind"], f["date"]), (2, "verified", "2026-12-01"))
+        self.assertEqual(f["films"], ["film A", "film B"])
+
+    def test_bad_regex_rejected(self):
+        m = memory.load(None)
+        with self.assertRaises(ValueError):
+            memory.log_failure(m, "f", "x", "code", "(unclosed", "y", "2026-12-01")
+        with self.assertRaises(ValueError):
+            memory.log_failure(m, "f", "x", "script", "a", "y", "2026-12-01")
+        self.assertEqual(m["failures"], [])
+
+    def test_plan_guard_hits_line(self):
+        p = self.project(plan="# Plan\n\n### S1 · \"x\"\n- Device: stat wall of 6 numbers\n")
+        m = memory.load(None)
+        memory.log_failure(m, "f", "stat wall", "plan", r"(?i)stat wall", "one number, sourced", "2026-12-01")
+        hits = memory.check(p, m)
+        self.assertEqual(len(hits), 1)
+        self.assertIn("plan.md:4", hits[0])
+        self.assertIn("one number, sourced", hits[0])
+
+    def test_code_guard_skips_kit_files(self):
+        p = self.project(film="export const F = 1;\n")
+        (p / "src/mg.tsx").write_text("WebkitBackgroundClip: 'text'\n", encoding="utf-8")  # a kit copy, same name as assets/kit/mg.tsx
+        (p / "src/moves").mkdir()
+        (p / "src/moves/index.ts").write_text("WebkitBackgroundClip: 'text'\n", encoding="utf-8")
+        m = memory.load(None)
+        memory.log_failure(m, "f", "gradient text", "code", GRADIENT_TEXT, "solid ink", "2026-12-01")
+        self.assertEqual(memory.check(p, m), [])
+        (p / "src/Hero.tsx").write_text("const s = { WebkitBackgroundClip: 'text' };\n", encoding="utf-8")
+        self.assertIn("src/Hero.tsx:1", memory.check(p, m)[0])
+
+    def test_brand_never_guard(self):
+        p = self.project(film="<Logo style={{ transform: `rotate(${f}deg)` }} />\n")
+        m = memory.load(None)
+        memory.set_brand(m, "acme", colors=["#e4002b"], fonts=["Inter"], logo="public/brand/acme.svg",
+                         never=[("code", r"<Logo[^>]*rotate", "the mark never spins")])
+        self.assertEqual(memory.check(p, m), [])  # brand guards only with --brand
+        hits = memory.check(p, m, brand="acme")
+        self.assertTrue(hits and "the mark never spins" in hits[0], hits)
+        with self.assertRaises(KeyError):
+            memory.check(p, m, brand="nope")
+
+    def test_repeat_fixture_prevented(self):
+        """film1 shipped with gradient text, the owner rejected it, the failure was logged; film2 (repeat brief) is stopped."""
+        film1, film2 = self.t / "film1", self.t / "film2"
+        shutil.copytree(FIX / "film1", film1); shutil.copytree(FIX / "film2", film2)
+        mem_path = self.t / "taste/memory.json"
+        self.assertEqual(memory.check(film1, memory.load(memory.find(film1))), [])  # nothing remembered yet
+        cli = [sys.executable, str(ROOT / "scripts/memory.py")]
+        subprocess.run(cli + ["log", "-p", str(film1), "--film", "note app launch v1", "--what", "gradient-filled headline",
+                              "--where", "code", "--pattern", GRADIENT_TEXT, "--fix", "solid warm-white ink, accent on one word"],
+                       check=True, capture_output=True)
+        self.assertFalse(mem_path.exists())  # written next to film1 (its own taste/), not in a parent
+        self.assertTrue((film1 / "taste/memory.json").exists())
+        shutil.copytree(film1 / "taste", self.t / "taste")  # the studio keeps one memory above its films
+        r = subprocess.run(cli + ["check", "-p", str(film2)], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertIn("gradient-filled headline", r.stdout)
+        self.assertIn("src/Film.tsx:6", r.stdout)
+        fixed = (film2 / "src/Film.tsx").read_text(encoding="utf-8").replace(
+            "backgroundImage: 'linear-gradient(90deg, #7b5cff, #ff5ca8)', WebkitBackgroundClip: \"text\", color: 'transparent'", "color: '#ece8e1'")
+        (film2 / "src/Film.tsx").write_text(fixed, encoding="utf-8")
+        r = subprocess.run(cli + ["check", "-p", str(film2)], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_recall_lists_failures(self):
+        p = self.project()
+        m = memory.load(None)
+        memory.log_failure(m, "f", "stat wall", "plan", "stat wall", "one sourced number", "2026-12-01")
+        memory.save(p / "taste/memory.json", m)
+        r = subprocess.run([sys.executable, str(ROOT / "scripts/memory.py"), "recall", "-p", str(p)], capture_output=True, text=True)
+        self.assertIn("stat wall", r.stdout)
+        self.assertIn("one sourced number", r.stdout)
+
+    def test_selfcheck(self):
+        r = subprocess.run([sys.executable, str(ROOT / "scripts/memory.py"), "--selfcheck"], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()
