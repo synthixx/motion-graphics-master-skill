@@ -54,6 +54,7 @@ Plan the story before the shots: read the whole script, mark the hook, the turns
 - Idea: <the chosen idea in one line> — rejected: <another idea>; <a third, of a different KIND>
 - Hero moment: B7 — <the one screenshot-worthy frame that gets the hardest work: 3D, a shader, a dense build>
 - System: smooth · shutter · accent = <one meaning: "the light", "done", "on">
+- Treatment: object + data             (V11: what the film is made of)
 ```
 
 **V4 header lines** (plan_check enforces them on V2 plans):
@@ -63,6 +64,18 @@ Plan the story before the shots: read the whole script, mark the hook, the turns
   another story's; if the film still works, it is the category's film, not this one.
 - `Hero moment`: the one frame worth a screenshot. Build it first (step 6) and look at it before the rest.
 - `System`: clock (`smooth` or `twos`), ONE blur grammar (`shutter` / `smear` / `crisp`), the accent's one meaning (premium.md).
+
+**V11 lines** (plan_check enforces them on V2 plans):
+- `- Treatment: ui + typography` (header) is what the film is MADE of. Choose it before the devices: typography ·
+  object · ui · data · environment · character · abstract · footage (a lead plus at most one second). A product promo is
+  `ui`, a money story is `data + object`, a manifesto is `typography`. If the treatment is wrong, no device saves the film.
+- `- Attention: the typed question → the bold word → the send press` (every Weight-3 shot) says where the eye goes in
+  the first look, the second look and the payoff. Size, contrast and motion follow that order. Two things that both
+  shout means there is no first look.
+- `- Handoff: icon → composer` (any shot; required after the first shot in `Mode: ui-promo`) names the object in the
+  previous shot that this shot's hero is born from (`references/continuity.md`). The left side must be named in the
+  previous shot. On PASS, plan_check prints the chain (`Continuity: icon → composer → card → bubble`), which is the
+  film's spine at a glance. In ui-promo a cut is only `In: cut — masked: <the fast move it hides in>`.
 
 **Weight per shot** (`- Weight: 1|2|3`, required on V2 shots): 1 = connective (fast, small, a cut or a word swap),
 2 = supporting, 3 = the point (slower, larger, held to reading time + 0.5–1 s, its own sound). At least one 3 and at

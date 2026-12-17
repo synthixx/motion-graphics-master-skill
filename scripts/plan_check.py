@@ -14,6 +14,8 @@ script SAYS must appear in Assets (shown as its real mark, references/art-direct
 V11: `- Handoff: <object> → <object>` = the shot's hero is born from an object of the previous shot (continuity.md);
 its left side must be named in the previous shot. `- Mode: ui-promo` requires a Handoff on every shot after the first,
 and a cut only as `In: cut — masked: …` (hidden at the peak of a move). On PASS the continuity chain is printed.
+V11 (V2 plans): `- Treatment: <lead>[ + <second>]` (typography, object, ui, data, environment, character, abstract,
+footage) in the header, and every Weight-3 shot plans where the eye goes: `- Attention: <first> → <second> → <payoff>`.
 """
 import json, re, sys
 from pathlib import Path
@@ -41,6 +43,7 @@ def device_ids():
 
 
 ARROW = re.compile(r"\s*(?:→|->)\s*")
+TREATMENTS = {"typography", "object", "ui", "data", "environment", "character", "abstract", "footage"}
 FILLER = {"the", "and", "its", "from", "with", "into", "that", "this"}
 
 
@@ -94,6 +97,12 @@ def check(plan: str, script_lines: list[str], ids: set[str]) -> list[str]:
         for word, slug in BRANDS.items():
             if word in spoken and am and word not in am.group(1).lower() and slug not in am.group(1).lower():
                 errs.append(f"Assets: the script says '{word}' but Assets has no real mark for it (python scripts/logo.py <project> {slug})")
+        tr = re.search(r"^- Treatment:[ \t]*(.*)$", plan, re.M)
+        kinds = [x.split()[0] for x in re.split(r"\s*\+\s*", re.split(r"\s+[—–-]\s+", tr.group(1).strip().lower())[0]) if x.split()] if tr else []
+        if not kinds:
+            errs.append("World header (V11): '- Treatment: <lead>[ + <second>]' missing (" + ", ".join(sorted(TREATMENTS)) + ")")
+        elif any(k not in TREATMENTS for k in kinds):
+            errs.append(f"Treatment '{tr.group(1).strip()}': use one or two of " + ", ".join(sorted(TREATMENTS)))
         sm = re.search(r"^- System:(.*)$", plan, re.M)
         if sm and not re.search(r"\b(shutter|smear|crisp)\b", sm.group(1)):
             errs.append("World header: System needs ONE blur grammar: shutter, smear or crisp (premium.md)")
@@ -182,6 +191,8 @@ def check(plan: str, script_lines: list[str], ids: set[str]) -> list[str]:
             if wt not in ("1", "2", "3"):
                 errs.append(f"{tag}: 'Weight:' must be 1 (connective), 2 (supporting) or 3 (the point)")
             weights.append(wt)
+            if wt == "3" and len([x for x in ARROW.split(f.get("Attention", "")) if x.strip()]) != 3:
+                errs.append(f"{tag}: Weight-3 shot needs '- Attention: <first look> → <second look> → <payoff>' (where the eye goes)")
     if v2 and (miss := sorted(set(range(1, len(script_lines) + 1)) - covered)):
         errs.append(f"script lines with no shot: {', '.join(f'L{m}' for m in miss)}")
     if hero and blocks and hero_hits < (len(blocks) + 1) // 2:
@@ -218,9 +229,9 @@ def selfcheck():
         assert s in e, (s, e)
     h2 = head.replace("- Look: l", "- Look: l\n- Mode: explainer\n- Arc: curious → sure\n- Idea: a duck — rejected: a chart; a quiz\n"
                       "- Hero moment: B3 — the duck splits\n- System: smooth · shutter · accent = the duck\n"
-                      "- Theme: signal\n- Background: studio\n- Captions: center-pill at 0.74\n- Assets: duck photo (Pexels)")
+                      "- Theme: signal\n- Background: studio\n- Captions: center-pill at 0.74\n- Assets: duck photo (Pexels)\n- Treatment: object")
     b2 = lambda id_, ln, s_, d, mv, w="2": blk(s_, d, mv).replace("### S · ", f"### {id_} · {ln} · ") + f"- Weight: {w}\n"
-    v2 = h2 + b2("B1", "L1", "One", "object-twist", "start") + b2("B2", "L1", "two.", "split-whole", "zoom") + b2("B3", "L2-3", "Three four! Five.", "receipt", "travel", "3")
+    v2 = h2 + b2("B1", "L1", "One", "object-twist", "start") + b2("B2", "L1", "two.", "split-whole", "zoom") + b2("B3", "L2-3", "Three four! Five.", "receipt", "travel", "3") + "- Attention: the duck → the split → the receipt\n"
     assert check(v2, lines, ids) == [], check(v2, lines, ids)
     e = " | ".join(check(v2.replace("rejected: a chart; a quiz", "rejected: a chart").replace("· shutter ·", "·").replace("- Weight: 2", "- Weight: 3"), lines, ids))
     for s in ("rejected: <A>; <B>", "ONE blur grammar", "3 shots are Weight 3 (max 1"):

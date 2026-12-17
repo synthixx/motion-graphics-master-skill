@@ -76,6 +76,21 @@ class PlanCheckTest(unittest.TestCase):
         self.assertIn("masked", errs(plan(mode="ui-promo", b2_in="cut — to the composer")))
         self.assertEqual(errs(plan(mode="ui-promo", b2_in="cut — masked: crash out of the orbit")), "")
 
+    def test_treatment_required_and_known(self):
+        self.assertIn("Treatment", errs(plan().replace("- Treatment: ui + typography\n", "")))
+        self.assertIn("Treatment", errs(plan().replace("ui + typography", "ui + vibes")))
+        self.assertEqual(errs(plan().replace("ui + typography", "data")), "")
+
+    def test_weight_three_needs_attention_path(self):
+        self.assertIn("Attention", errs(plan(b3_attention="")))
+        self.assertIn("Attention", errs(plan(b3_attention="- Attention: the question → the send\n")))
+
+    def test_v1_plan_needs_no_v11_lines(self):
+        v1 = ('## World\n- World: w\n- Hero: icon — travels\n- Look: l\n\n'
+              + "".join(shot(f"S{i}", "", t, d, "the icon", m).replace(" ·  · ", " · ").replace("- Weight: 2\n", "")
+                        for i, (t, d, m) in enumerate(zip(LINES, sorted(IDS), ["start", "morph", "zoom"]), 1)))
+        self.assertEqual(errs(v1), "")
+
 
 if __name__ == "__main__":
     unittest.main()
