@@ -23,12 +23,17 @@ PROFILES = {
 STILL = 0.3
 
 
+def parse_rate(raw: str) -> float:
+    """ffprobe r_frame_rate ("60/1", sometimes "60/1," or with a newline) -> fps"""
+    num, den = (raw.strip().strip(",").split(",")[0].split("/") + ["1"])[:2]
+    return float(num) / float(den)
+
+
 def energy(path: str, crop: str | None = None, size: tuple[int, int] = (96, 170)) -> tuple[list[float], float]:
     import numpy as np
     rate = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=r_frame_rate",
-                           "-of", "csv=p=0", path], capture_output=True, text=True, check=True).stdout.strip()
-    num, den = (rate.split("/") + ["1"])[:2]
-    fps = float(num) / float(den)
+                           "-of", "csv=p=0", path], capture_output=True, text=True, check=True).stdout
+    fps = parse_rate(rate)
     w, h = size
     vf = (f"crop={crop}," if crop else "") + f"scale={w}:{h},format=gray"
     raw = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-vf", vf, "-f", "rawvideo", "-"],

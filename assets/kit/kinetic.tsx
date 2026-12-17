@@ -82,18 +82,18 @@ export const typedCount = (f: number, at: number, text: string, cps: number, fps
 export const caretVisible = (f: number, doneAt: number, fps: number): boolean =>
   f < doneAt || Math.floor((f - doneAt) / (fps * 0.5)) % 2 === 0;
 
-/** a headline that types itself in. Font size is fitted to the FULL text once, so it never re-sizes mid-word.
+/** a headline that types itself in. Font size is fitted to the FULL text once (over `lines` lines), so it never re-sizes mid-word.
  *  `emphasis` (a word of `text`) turns bold and blurs in as it types. Wrap in SharedElement to shrink it into UI. */
 export const TypeOn: React.FC<{
-  text: string; at: number; family: string; weight?: number; maxWidth: number; max?: number; cps?: number;
+  text: string; at: number; family: string; weight?: number; maxWidth: number; max?: number; cps?: number; lines?: number;
   emphasis?: string; dir?: 'ltr' | 'rtl'; caretColor?: string; caretOff?: number; style?: React.CSSProperties;
-}> = ({ text, at, family, weight = 600, maxWidth, max = 220, cps = 12, emphasis, dir = 'ltr', caretColor = 'currentColor', caretOff, style }) => {
+}> = ({ text, at, family, weight = 600, maxWidth, max = 220, cps = 12, lines = 2, emphasis, dir = 'ltr', caretColor = 'currentColor', caretOff, style }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   const g = graphemes(text);
   const n = typedCount(f, at, text, cps, fps);
   const doneAt = at + Math.ceil((g.length * fps) / cps);
-  const size = fitFont(text, family, weight, maxWidth, max);
+  const size = fitFont(text, family, weight, maxWidth * lines * 0.82, max); // ~18 % of each line lost to word wrap
   const eIdx = emphasis ? graphemes(text.slice(0, Math.max(0, text.indexOf(emphasis)))).length : -1;
   const hasE = emphasis !== undefined && text.includes(emphasis);
   const head = g.slice(0, hasE ? Math.min(n, eIdx) : n).join('');

@@ -25,6 +25,10 @@ export const stateOpacities = (f: number, starts: number[], dur: number): number
   return starts.map((_, i) => Math.max(0, 1 - Math.abs(p - i)));
 };
 
+/** uniform scale that fits content laid out at `own` size into the current `box` (never reflows mid-morph) */
+export const contentScale = (box: { w: number; h: number }, own: { w: number; h: number }): number =>
+  Math.min(box.w / own.w, box.h / own.h);
+
 /** one object that becomes the next: icon → composer → card → bubble. Morph lands exactly on each state's frame. */
 export const SharedElement: React.FC<{ states: SharedState[]; dur?: number; ease?: Ease; style?: React.CSSProperties }> = ({
   states, dur = 16, ease = EASE.move, style,
@@ -32,7 +36,7 @@ export const SharedElement: React.FC<{ states: SharedState[]; dur?: number; ease
   assertSortedStates(states);
   const f = useCurrentFrame();
   const b = morphBox(f, states.map((s) => [s.at, s.box] as [number, Box]), dur, ease);
-  const op = stateOpacities(f, states.map((s) => s.at), dur);
+  const op = stateOpacities(f, states.map((s) => s.at), Math.max(4, Math.round(dur * 0.5))); // content swaps in the morph's second half
   const sh = mix(states[b.i].shadow ?? 0.5, (states[b.i + 1] ?? states[b.i]).shadow ?? 0.5, b.t); // 0 flat … 1 lifted
   return (
     <div style={{
@@ -42,7 +46,8 @@ export const SharedElement: React.FC<{ states: SharedState[]; dur?: number; ease
       ...style,
     }}>
       {states.map((s, i) => (s.content && op[i] > 0.001
-        ? <div key={i} style={{ position: 'absolute', inset: 0, opacity: op[i] }}>{s.content}</div> : null))}
+        ? <div key={i} style={{ position: 'absolute', left: (b.w - s.box.w) / 2, top: (b.h - s.box.h) / 2, width: s.box.w, height: s.box.h,
+            opacity: op[i], transform: `scale(${contentScale(b, s.box).toFixed(4)})` }}>{s.content}</div> : null))}
     </div>
   );
 };
@@ -126,6 +131,8 @@ export const continuitySelfcheck = (): void => {
   assert(o54[0] > 0 && o54[1] > 0 && Math.abs(o54[0] + o54[1] - 1) < 1e-6, 'cross-fade sums to 1');
   assertThrows(() => assertSortedStates([{ at: 30, box: A }, { at: 10, box: B }] as SharedState[]), 'unsorted states throw');
   assertThrows(() => assertSortedStates([{ at: 10, box: A }, { at: 10, box: B }] as SharedState[]), 'duplicate frames throw');
+  assert(contentScale({ w: 500, h: 100 }, { w: 1000, h: 400 }) === 0.25, 'content scales uniformly by the tighter axis');
+  assert(contentScale({ w: 900, h: 120 }, { w: 900, h: 120 }) === 1, 'content at its own size is unscaled');
 
   const k = focusKey(30, { x: 540, y: 400, w: 270 }, 1080, 0.5);
   assert(k[0] === 30 && k[1] === 540 && k[2] === 400 && Math.abs(k[3] - 2) < 1e-9, 'focusKey centres and fills');

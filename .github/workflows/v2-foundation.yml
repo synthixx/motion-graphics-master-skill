@@ -114,6 +114,27 @@ jobs:
           ffprobe -v error -show_entries stream=codec_type,width,height -show_entries format=duration -of json out/visual-plan-smoke.mp4
           ffprobe -v error -select_streams a:0 -show_entries stream=codec_type,sample_rate -of json out/visual-plan-smoke.mp4
           ffmpeg -y -i out/visual-plan-smoke.mp4 -vf "fps=1/2,scale=270:-1,tile=2x2" -frames:v 1 out/visual-plan-smoke-contact-sheet.jpg
+      - name: Kit selfchecks (Node, no browser)
+        run: node selfcheck.mjs
+      - name: Render 60 fps one-take continuity fixture and gate its rhythm
+        run: |
+          python3 -m pip install --quiet numpy
+          mkdir -p public/fonts && cp ../../assets/fonts/Geist-VF.ttf public/fonts/
+          npx remotion render src/index.ts ContinuitySmoke out/continuity-smoke.mp4 --codec=h264 --scale=0.5
+          npx remotion render src/index.ts ContinuitySmokeH out/continuity-smoke-h.mp4 --codec=h264 --scale=0.25
+          python3 ../../scripts/rhythm_check.py out/continuity-smoke.mp4 --profile ui-promo
+          python3 ../../scripts/smooth_check.py out/continuity-smoke.mp4
+          ffmpeg -y -i out/continuity-smoke.mp4 -vf "fps=4,scale=150:-1,tile=8x3" -frames:v 1 out/continuity-smoke-sheet.jpg
+          ffmpeg -y -i out/continuity-smoke-h.mp4 -vf "fps=4,scale=240:-1,tile=6x4" -frames:v 1 out/continuity-smoke-h-sheet.jpg
+      - name: Upload continuity fixture proof
+        uses: actions/upload-artifact@v4
+        with:
+          name: continuity-smoke
+          path: |
+            tests/remotion-worlds-smoke/out/continuity-smoke*.mp4
+            tests/remotion-worlds-smoke/out/continuity-smoke*-sheet.jpg
+          if-no-files-found: error
+          retention-days: 14
       - name: Upload visual-plan renderer proof
         uses: actions/upload-artifact@v4
         with:

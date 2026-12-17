@@ -38,6 +38,11 @@ class RhythmCheckTest(unittest.TestCase):
         self.assertEqual(m["cuts"], 1)
         self.assertEqual(m["cold_cuts"], 0)
 
+    def test_parse_rate_tolerates_ffprobe_trailing_comma(self):
+        rc = load()
+        self.assertEqual(rc.parse_rate("60/1,"), 60.0)
+        self.assertEqual(rc.parse_rate("30000/1001\n"), 30000 / 1001)
+
     def test_verdict_ui_promo(self):
         rc = load()
         good = {"still_pct": 10, "longest_hold_s": 0.3, "cuts": 3, "cold_cuts": 0, "duration_s": 15, "fps": 60}
