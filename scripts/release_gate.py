@@ -110,8 +110,16 @@ def main_check(args):
         try:
             critic_report = json.loads(critic_path.read_text(encoding="utf-8"))
             qa_report = json.loads(report_path.read_text(encoding="utf-8"))
-            critic_render = Path(str(critic_report.get("render_path", ""))).resolve()
-            same_render = critic_render == video and critic_report.get("render_sha256") == qa_report.get("render_sha256")
+            critic_render = Path(str(critic_report.get("render_path", "")))
+            if not critic_render.is_absolute():
+                critic_render = (root / critic_render).resolve()
+            qa_render = Path(str(qa_report.get("video", "")))
+            if not qa_render.is_absolute():
+                qa_render = (root / qa_render).resolve()
+            same_render = (
+                critic_render == video and qa_render == video
+                and critic_report.get("render_sha256") == qa_report.get("render_sha256")
+            )
             if not same_render:
                 gates["independent_critic"] = {
                     "status": "FAIL",
