@@ -55,6 +55,28 @@ def validate(document: dict, minimum: int = 50) -> tuple[int, int]:
     return len(patterns), len(families)
 
 
+def validate_plan(plan: dict, pattern_ids: set[str], require_all: bool = False) -> int:
+    scenes = plan.get("scenes") if isinstance(plan, dict) else None
+    if not isinstance(scenes, list):
+        raise ValueError("Plan must contain a scenes array")
+    checked = 0
+    for index, scene in enumerate(scenes):
+        if not isinstance(scene, dict):
+            raise ValueError("Scene " + str(index) + " must be an object")
+        pattern_id = scene.get("creative_pattern_id")
+        reason = scene.get("creative_pattern_reason")
+        if pattern_id is None:
+            if require_all:
+                raise ValueError("Scene " + str(index) + " needs creative_pattern_id and creative_pattern_reason")
+            continue
+        if pattern_id != "custom" and pattern_id not in pattern_ids:
+            raise ValueError("Unknown creative_pattern_id " + repr(pattern_id) + " in scene " + str(index))
+        if not isinstance(reason, str) or not reason.strip():
+            raise ValueError("Scene " + str(index) + " needs a reason for its selected creative pattern")
+        checked += 1
+    return checked
+
+
 def load_and_validate() -> tuple[int, int, list[dict]]:
     document = json.loads(CATALOG.read_text(encoding="utf-8"))
     count, families = validate(document)
@@ -65,9 +87,17 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Validate catalog structure and component references")
     parser.add_argument("--selfcheck", action="store_true", help="Validate the catalog and test duplicate rejection")
+    parser.add_argument("--plan", type=Path, help="Also validate creative pattern annotations in a visual-plan JSON file")
+    parser.add_argument("--require-patterns", action="store_true", help="Require every scene in --plan to declare a pattern and reason")
     args = parser.parse_args(argv)
+    if args.require_patterns and not args.plan:
+        parser.error("--require-patterns requires --plan")
     try:
         count, families, patterns = load_and_validate()
+        plan_count = 0
+        if args.plan:
+            plan = json.loads(args.plan.read_text(encoding="utf-8"))
+            plan_count = validate_plan(plan, {p["id"] for p in patterns}, args.require_patterns)
         if args.selfcheck:
             try:
                 validate({"patterns": patterns + [patterns[0]]}, minimum=1)
@@ -77,7 +107,8 @@ def main(argv=None) -> int:
                     raise
             print("PASS creative pattern catalog (" + str(count) + " blueprints, " + str(families) + " families, duplicate guard)")
         else:
-            print("PASS creative pattern catalog (" + str(count) + " blueprints, " + str(families) + " families)")
+            suffix = "; " + str(plan_count) + " scene annotations checked" if args.plan else ""
+            print("PASS creative pattern catalog (" + str(count) + " blueprints, " + str(families) + " families" + suffix + ")")
         return 0
     except (OSError, ValueError, json.JSONDecodeError, AssertionError) as exc:
         print("FAIL creative pattern catalog: " + str(exc), file=sys.stderr)

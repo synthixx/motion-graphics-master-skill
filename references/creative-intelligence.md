@@ -17,7 +17,7 @@ prebuilt Remotion components and not a menu to apply mechanically. For each impo
 1. Shortlist at least three ideas from two or more different families.
 2. Choose the mechanism that best explains the meaning without narration.
 3. Adapt the object, materials, camera, pacing, sound and transition to this film's Visual Bible.
-4. Record `Pattern: <id>` and one sentence explaining why it fits in the shot notes. Use `custom` when a new idea is better.
+4. Record `creative_pattern_id` and `creative_pattern_reason` in the scene object. Use `custom` when a new idea is better.
 5. Reject a pattern if it creates a misleading metaphor, unsupported factual implication or repetitive composition.
 
 The `component_hint` is only a starting point. A matching component may be adapted, or the scene may be custom-built.

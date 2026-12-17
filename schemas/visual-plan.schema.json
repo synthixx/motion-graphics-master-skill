@@ -438,7 +438,10 @@
                           "description": "Safe relative path inside the Remotion public directory; required by image-cutout."
                         },
                         "fit": {
-                          "enum": ["contain", "cover"]
+                          "enum": [
+                            "contain",
+                            "cover"
+                          ]
                         },
                         "object_position": {
                           "type": "string",
@@ -643,7 +646,9 @@
                   "description": "Safe relative audio asset path inside the Remotion public directory."
                 },
                 "bus": {
-                  "enum": ["sfx"]
+                  "enum": [
+                    "sfx"
+                  ]
                 },
                 "volume": {
                   "type": "number",
@@ -669,6 +674,16 @@
               },
               "additionalProperties": true
             }
+          },
+          "creative_pattern_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Semantic creative blueprint ID from references/creative-patterns.json, or 'custom'."
+          },
+          "creative_pattern_reason": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Why this visual mechanism explains this beat better than alternatives."
           }
         },
         "additionalProperties": true
