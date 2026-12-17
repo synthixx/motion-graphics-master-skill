@@ -62,8 +62,7 @@ const label = "STEP 02 / 05";
 const duration = "00:32";
 const specs = "1080x1920 at 30 FPS";
 const credit = "Powered by AI";
-// film-lint: allow SCENE_COUNTER -- this is a deliberate chapter marker
-const chapter = "SCENE 2";
+const chapter = "SCENE 2"; // film-lint: allow SCENE_COUNTER -- deliberate chapter marker
 const story = "A paper crane folds into a map.";
 '''
     found = scan_text(source)
