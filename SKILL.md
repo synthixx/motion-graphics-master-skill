@@ -26,7 +26,7 @@ or the user; take their output (`vo.wav`, `words.json`, clips) as input.
 | 4 **talking head** | transcript = script (`raw_review.py`) | graphics ON the speaker: `references/creator-raw-motion-edit.md` (continuous by default) | same |
 | 5 **raw footage / B-roll** | transcript or the user's notes | footage devices + graphics (`visual-devices.md` → footage) | same |
 
-Before creating or resuming a project, read `references/production-orchestration.md`. Keep the ordered `production_stages` ledger in `studio-project.json`: run `python scripts/pipeline_state.py init studio-project.json` for older projects, then use `next`, `set`, `check`, and `invalidate` after each stage or upstream change. Record real evidence, explicitly explain `not_run` stages, resume from the first unfinished stage, and never mark final delivery passed before user approval.
+Before creating or resuming a project, read `references/production-orchestration.md`. Keep the ordered `production_stages` ledger in `studio-project.json`: run `python S/scripts/pipeline_state.py init studio-project.json` for older projects, then use `next`, `set`, `check`, and `invalidate` after each stage or upstream change. Record real evidence, explicitly explain `not_run` stages, resume from the first unfinished stage, and never mark final delivery passed before user approval.
 
 Before stage A, read the nearest `taste/verdicts.md` (project folder, then its parents, else this skill's template):
 the user's past reactions beat every default in this skill.
@@ -185,7 +185,7 @@ media or write captions in parallel, but ONE hand writes the plan and `Film.tsx`
 | Chrome for Remotion | `npx remotion browser ensure`; if that fails, report the exact error, don't fake QA |
 
 ## Files
-- `references/`: `creative-patterns.json` (50 semantic design blueprints; validated by `scripts/pattern_catalog.py`), `art-direction.md` (V6: theme, type, ground, captions, logos, diagrams, reference bar, smoothness), `moves.md` (generated move catalog), `taste.md` (anti-AI look), `modes.md` (mode + mood routing, music-led), `script.md`, `plan-format.md` (V2 shots + V1), `visual-devices.md`
+- `references/`: `production-orchestration.md` (role hand-offs, stage ledger and approval gates), `creative-patterns.json` (50 semantic design blueprints; validated by `scripts/pattern_catalog.py`), `art-direction.md` (V6: theme, type, ground, captions, logos, diagrams, reference bar, smoothness), `moves.md` (generated move catalog), `taste.md` (anti-AI look), `modes.md` (mode + mood routing, music-led), `script.md`, `plan-format.md` (V2 shots + V1), `visual-devices.md`
   (meaning → device; footage devices), `premium.md`, `sound.md`, `media.md` (B-roll, SFX, music, rights),
   `ai-asset-sheets.md` (Look Lock: 2-3 AI images = heroes, grounds, style frame; prompts, resolution gate), `motion-map.md` (visual kind → motion recipe → review), `style-profile.md` (learn a look from references), `critic.md`, `creator-raw-motion-edit.md` (raw footage, before/after).
 - `assets/kit/mg.tsx` (EASE, measured eases `M` + `MF` frames, `twos`, `snapZoom`, `dive`, `pushFor`, `Smear`, ramp, keys, camAt, Camera, Parallax, material, Shadow, LightSweep, BlurWords, InlineSlot,
@@ -193,7 +193,7 @@ media or write captions in parallel, but ONE hand writes the plan and `Film.tsx`
   `fx.tsx` (ShaderField, Swarm particles, DrawPath, morphPath, InkReveal, FastBlur, fitFont), `stage3d.tsx` (3D camera = pose⁻¹),
   `kinetic.tsx` (Kinetic, WordSwap), V6: `themes.json` + `theme.ts` (14 looks), `bg.tsx` (Backdrop ×6, Reveal, Dither), `captions.tsx` (7 styles), `brand.tsx` (LogoBadge, ImgBadge, Slab), `diagram.tsx` (Flow, Loop, Stack), `stage3d.tsx` `track()`, `moves/` (30 moves), `before-after.tsx`, `fonts.ts` (`useFonts()`), `assets/fonts/`, `assets/template/`.
 - `gallery/lab`: every move as `<id>-v` / `<id>-h`; `node gallery/lab/stills.mjs <ids> auto:4` → contact sheets. `gallery/index.html`: browse the moves.
-- `scripts/`: `new_project.py`, `est_timing.py`, `plan_check.py`, `sheet.py`, `voice_check.py`, `splice_line.py`,
+- `scripts/`: `pipeline_state.py` (11-stage resumable ledger), `pattern_catalog.py` (creative blueprint validator), `new_project.py`, `est_timing.py`, `plan_check.py`, `sheet.py`, `voice_check.py`, `splice_line.py`,
   `media.py`, `mix_check.py`, `motion_check.py`, `film_lint.py`, `script_check.py`, `sync_check.py`, `beats.py`, `moves_catalog.py`, `ref_study.py`, `raw_review.py`, `cut_list.py`, V6: `theme_check.py`, `logo.py`, `smooth_check.py`, `bar_check.py` (numpy + Pillow), `shot_find.py`, `split_sheet.py` + `prep_cut.py` (asset sheet → cut-outs), `style_match.py` (film vs style frame). Python 3.10+ and ffmpeg; extras:
   `sheet.py` Pillow; `voice_check`/`splice_line` numpy + soundfile; `ref_study` numpy + Pillow; `raw_review`
   faster-whisper + numpy (`uv run --with … python …` works without installing). Most have `--selfcheck`.
