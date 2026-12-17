@@ -383,7 +383,8 @@
                             "editorial-type",
                             "device-frame",
                             "data-bars",
-                            "process-node"
+                            "process-node",
+                            "image-cutout"
                           ]
                         },
                         "width": {
@@ -429,6 +430,22 @@
                         "path": {
                           "type": "string",
                           "maxLength": 1000
+                        },
+                        "src": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 240,
+                          "description": "Safe relative path inside the Remotion public directory; required by image-cutout."
+                        },
+                        "fit": {
+                          "enum": ["contain", "cover"]
+                        },
+                        "object_position": {
+                          "type": "string",
+                          "maxLength": 80
+                        },
+                        "shadow": {
+                          "type": "boolean"
                         },
                         "values": {
                           "type": "array",
