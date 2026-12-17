@@ -394,7 +394,7 @@ def validate(plan: dict[str, Any]) -> tuple[list[str], list[str], dict[str, int]
         hero_scene = next((s for s in scenes if s.get("id") == hero_moment.get("scene_id")), None)
         if hero_scene is None:
             errors.append("hero_moment.scene_id must reference a scene")
-        elif not isinstance(hero_moment.get("frame"), int) or not hero_scene.get("start_frame", 0) <= hero_moment.get("frame", -1) < hero_scene.get("end_frame", 0):
+        elif not isinstance(hero_moment.get("frame"), int) or isinstance(hero_moment.get("frame"), bool) or not hero_scene.get("start_frame", 0) <= hero_moment.get("frame", -1) < hero_scene.get("end_frame", 0):
             errors.append("hero_moment.frame must be inside its referenced scene")
         if not _nonempty(hero_moment.get("reason")):
             errors.append("hero_moment.reason is required")
@@ -524,6 +524,26 @@ def selfcheck() -> None:
     assert compiled["scenes"][0]["weight"] == 2 and compiled["hero_moment"]["frame"] == 55
     assert compiled["scenes"][0]["objects"][0]["tracks"]["rotation_y"]
     assert compiled["scenes"][0]["objects"][0]["design"]["render"]["kind"] == "paper-sheet"
+    invalid_weight = json.loads(json.dumps(plan))
+    invalid_weight["scenes"][0]["weight"] = 4
+    assert any("weight must be integer" in error for error in validate(invalid_weight)[0])
+    bool_hero_frame = json.loads(json.dumps(plan))
+    bool_hero_frame["hero_moment"]["frame"] = True
+    assert any("hero_moment.frame" in error for error in validate(bool_hero_frame)[0])
+    outside_hero = json.loads(json.dumps(plan))
+    outside_hero["hero_moment"]["frame"] = 90
+    assert any("hero_moment.frame" in error for error in validate(outside_hero)[0])
+    missing_hero = json.loads(json.dumps(plan))
+    missing_hero.pop("hero_moment")
+    assert any("hero_moment is missing" in warning for warning in validate(missing_hero)[1])
+    overemphasis = json.loads(json.dumps(plan))
+    extra = json.loads(json.dumps(overemphasis["scenes"][0]))
+    extra["id"] = "S2"; extra["start_frame"] = 90; extra["end_frame"] = 180; extra["weight"] = 3
+    overemphasis["project"]["duration_frames"] = 180
+    overemphasis["beats"][0]["end_frame"] = 180
+    overemphasis["scenes"][0]["weight"] = 3
+    overemphasis["scenes"].append(extra)
+    assert any("weight-3 emphasis exceeds 25%" in warning for warning in validate(overemphasis)[1])
     invalid_render = json.loads(json.dumps(plan))
     invalid_render["scenes"][0]["objects"][0]["design"]["render"]["kind"] = "floating-card"
     invalid_errors, _, _ = validate(invalid_render)
