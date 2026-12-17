@@ -44,6 +44,7 @@ const object = (
   },
 });
 
+// Eight-frame overlaps exercise the renderer's frame-locked scene crossfades.
 const scenes: CompiledVisualTimeline['scenes'] = [
   {
     id: 'paper-and-glass', start_frame: 0, end_frame: 60, beat_ids: ['B1'],
@@ -62,7 +63,7 @@ const scenes: CompiledVisualTimeline['scenes'] = [
     }],
   },
   {
-    id: 'orb-and-route', start_frame: 60, end_frame: 120, beat_ids: ['B1'],
+    id: 'orb-and-route', start_frame: 52, end_frame: 120, beat_ids: ['B1'],
     concept: { premise: 'A reflective metal object is paired with a drawn route.', reason: 'Verifies volumetric material and vector path rendering.' },
     visual_system: 'Object Theatre', composition: { focal_object: 'orb', support_objects: ['route'], subject_coverage_pct: 60 },
     objects: [
@@ -73,7 +74,7 @@ const scenes: CompiledVisualTimeline['scenes'] = [
     sound_events: [],
   },
   {
-    id: 'type-and-device', start_frame: 120, end_frame: 180, beat_ids: ['B1'],
+    id: 'type-and-device', start_frame: 112, end_frame: 180, beat_ids: ['B1'],
     concept: { premise: 'A typographic statement sits beside a product device.', reason: 'Verifies editorial typography and a dimensional device frame.' },
     visual_system: 'Product Theatre', composition: { focal_object: 'headline', support_objects: ['device'], subject_coverage_pct: 62 },
     objects: [
@@ -84,7 +85,7 @@ const scenes: CompiledVisualTimeline['scenes'] = [
     sound_events: [],
   },
   {
-    id: 'data-and-process', start_frame: 180, end_frame: 240, beat_ids: ['B1'],
+    id: 'data-and-process', start_frame: 172, end_frame: 240, beat_ids: ['B1'],
     concept: { premise: 'A measured data display is paired with a process node.', reason: 'Verifies sourced-value chart primitives and process-world objects.' },
     visual_system: 'Data Theatre', composition: { focal_object: 'bars', support_objects: ['node'], subject_coverage_pct: 62 },
     objects: [
