@@ -258,35 +258,47 @@ The hero image above shows frames from the real video built end to end with it.
 
 ## Install
 
+### Fastest: Skills CLI
+
+Run from the project where you want the skill available:
+
 ```bash
-# Claude Code
-git clone https://github.com/synthixx/motion-graphics-master-skill ~/.claude/skills/motion-graphics-master
-# Codex, Gemini CLI, Cursor (shared Agent Skills folder)
-git clone https://github.com/synthixx/motion-graphics-master-skill ~/.agents/skills/motion-graphics-master
+npx skills add synthixx/motion-graphics-master-skill
 ```
 
-Then ask: *"make a motion graphic video about how LEGO started"*, paste your script, or give a raw clip.
-The skill follows the open [Agent Skills](https://agentskills.io/specification) format. Tested end to end in Claude
-Code; a smaller model (Haiku) followed the storyboard steps to a passing plan. Codex, Gemini CLI and Cursor read the
-same format but were **not** tested here (see `docs/TEST_STRATEGY.md`).
+Choose `motion-graphics-master` and the agents you use. Add `-g` for a user-wide install. Refresh CLI-managed installs with `npx skills update`.
 
-**Requirements:**
-- Node 18+ and Remotion 4 (`new_project.py` installs it, or links a shared `node_modules`).
+### Native Gemini CLI install
+
+```bash
+gemini skills install https://github.com/synthixx/motion-graphics-master-skill --scope user
+```
+
+Use `--scope workspace` for a project-local install. Verify with `/skills list` and refresh with `/skills reload`.
+
+### Curated installer for Claude Code, Codex, Gemini CLI and Cursor
+
+This installer deliberately excludes the separate `storymotion/` skill:
+
+```bash
+git clone --depth 1 https://github.com/synthixx/motion-graphics-master-skill.git
+cd motion-graphics-master-skill
+python scripts/install_skill.py --agent all --scope user
+```
+
+On Windows use `py -3 scripts/install_skill.py --agent all --scope user`. Add `--update` to replace an existing install after keeping a recoverable backup.
+
+See [platform paths, manual setup and verification](docs/PLATFORM_COMPATIBILITY.md).
+
+### Requirements
+
+- Node.js 18+ for Remotion projects and rendering.
 - Python 3.10+.
-- ffmpeg on PATH (`mix_check.py`, `ref_study.py`, voice and raw tools).
-- `sheet.py` / `media.py look` need Pillow; `voice_check.py` / `splice_line.py` need numpy + soundfile; `ref_study.py`
-  numpy + Pillow. Without installing anything: `uv run --with pillow --with numpy --with soundfile python …`
-- Optional: `PEXELS_API_KEY` (free) for Pexels B-roll. Everything else works without keys.
+- FFmpeg and ffprobe on PATH for render, media and audio QA.
+- Optional task-specific packages include Pillow, NumPy, soundfile and faster-whisper.
+- Optional `PEXELS_API_KEY` for Pexels B-roll. No paid API key is required for core planning.
 
-**Self-checks:**
-
-```bash
-python scripts/plan_check.py --selfcheck
-python scripts/new_project.py --selfcheck
-python scripts/est_timing.py --selfcheck
-python scripts/media.py --selfcheck
-python scripts/mix_check.py --selfcheck
-```
+**Important:** this is an Agent Skill, not an MCP server; it does not expose an `mcpServers` endpoint. Skill discovery does not mean rendering dependencies or model weights are installed. See [the compatibility matrix](docs/PLATFORM_COMPATIBILITY.md).
 
 ## Repository layout
 ```

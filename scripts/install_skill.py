@@ -1,0 +1,149 @@
+#!/usr/bin/env python3
+"""Install the root Motion Graphics Master skill into supported Agent Skills folders."""
+from __future__ import annotations
+import argparse
+import shutil
+import sys
+import tempfile
+from pathlib import Path
+
+SKILL_NAME = "motion-graphics-master"
+AGENTS = ("claude-code", "codex", "gemini-cli", "cursor")
+SHARED_AGENTS = {"codex", "gemini-cli", "cursor"}
+PAYLOAD_FILES = ("SKILL.md", "LICENSE", "THIRD_PARTY.md")
+PAYLOAD_DIRS = ("agents", "assets", "examples", "references", "schemas", "scripts", "styles", "taste")
+IGNORE = shutil.ignore_patterns(".git", "node_modules", "__pycache__", "*.pyc", ".DS_Store")
+
+
+def destination_for(base: Path, agent: str, scope: str) -> Path:
+    if agent not in AGENTS:
+        raise ValueError("Unsupported agent: " + agent)
+    if scope not in ("user", "workspace"):
+        raise ValueError("Scope must be 'user' or 'workspace'")
+    parent = ".claude/skills" if agent == "claude-code" else ".agents/skills"
+    return base / parent / SKILL_NAME
+
+
+def copy_payload(source_root: Path, staged: Path) -> None:
+    source_root = source_root.resolve()
+    if not (source_root / "SKILL.md").is_file():
+        raise FileNotFoundError("Source folder does not contain root SKILL.md: " + str(source_root))
+    staged.mkdir(parents=True, exist_ok=False)
+    for filename in PAYLOAD_FILES:
+        src = source_root / filename
+        if src.is_file():
+            shutil.copy2(src, staged / filename)
+    for dirname in PAYLOAD_DIRS:
+        src = source_root / dirname
+        if src.is_dir():
+            shutil.copytree(src, staged / dirname, ignore=IGNORE)
+    docs = source_root / "docs"
+    if docs.is_dir():
+        for src in docs.rglob("*.md"):
+            rel = src.relative_to(docs)
+            target = staged / "docs" / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src, target)
+
+
+def install_to(source_root: Path, destination: Path, update: bool = False, dry_run: bool = False):
+    destination = destination.expanduser()
+    if destination.name != SKILL_NAME:
+        raise ValueError("Destination must end with exact folder name: " + SKILL_NAME)
+    if destination.is_symlink():
+        raise ValueError("Refusing to replace a symbolic-link destination: " + str(destination))
+    if destination.exists() and not update:
+        raise FileExistsError("Skill already exists; use --update: " + str(destination))
+    if dry_run:
+        return destination, None
+    parent = destination.parent
+    parent.mkdir(parents=True, exist_ok=True)
+    stage_parent = Path(tempfile.mkdtemp(prefix=".motion-graphics-master-", dir=str(parent)))
+    staged = stage_parent / SKILL_NAME
+    backup = None
+    try:
+        copy_payload(source_root, staged)
+        if destination.exists():
+            backup = parent / (SKILL_NAME + ".backup")
+            suffix = 1
+            while backup.exists():
+                backup = parent / (SKILL_NAME + ".backup." + str(suffix))
+                suffix += 1
+            destination.replace(backup)
+        try:
+            staged.replace(destination)
+        except Exception:
+            if backup is not None and backup.exists() and not destination.exists():
+                backup.replace(destination)
+                backup = None
+            raise
+    finally:
+        shutil.rmtree(stage_parent, ignore_errors=True)
+    return destination, backup
+
+
+def targets(agent: str, base: Path, scope: str):
+    selected = AGENTS if agent == "all" else (agent,)
+    result, seen = [], set()
+    for name in selected:
+        dest = destination_for(base, name, scope)
+        if str(dest) not in seen:
+            seen.add(str(dest))
+            result.append((name, dest))
+    return result
+
+
+def selfcheck() -> int:
+    source = Path(__file__).resolve().parents[1]
+    with tempfile.TemporaryDirectory(prefix="mgm-installer-test-") as tmp:
+        base = Path(tmp)
+        claude = destination_for(base, "claude-code", "user")
+        shared = destination_for(base, "codex", "user")
+        assert destination_for(base, "gemini-cli", "user") == shared
+        assert destination_for(base, "cursor", "user") == shared
+        installed, _ = install_to(source, shared)
+        assert (installed / "SKILL.md").is_file()
+        assert (installed / "assets/kit/moves/index.ts").is_file()
+        assert not (installed / "storymotion").exists()
+        assert not (installed / ".git").exists()
+        try:
+            install_to(source, shared)
+            raise AssertionError("existing install must not be overwritten")
+        except FileExistsError:
+            pass
+        installed, backup = install_to(source, shared, update=True)
+        assert backup is not None and backup.is_dir()
+        install_to(source, claude)
+        assert (claude / "SKILL.md").is_file()
+    print("PASS install_skill.py selfcheck (paths, curated payload, storymotion exclusion, safe update)")
+    return 0
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--agent", choices=(*AGENTS, "all"), default="all")
+    parser.add_argument("--scope", choices=("user", "workspace"), default="user")
+    parser.add_argument("--update", action="store_true", help="Back up an existing install before replacing it")
+    parser.add_argument("--dry-run", action="store_true", help="Print destinations without writing files")
+    parser.add_argument("--selfcheck", action="store_true", help="Run installer safety checks in a temporary directory")
+    args = parser.parse_args(argv)
+    if args.selfcheck:
+        return selfcheck()
+    base = Path.home() if args.scope == "user" else Path.cwd()
+    try:
+        for name, destination in targets(args.agent, base, args.scope):
+            if args.dry_run:
+                print("Would install " + name + " -> " + str(destination))
+                continue
+            installed, backup = install_to(Path(__file__).resolve().parents[1], destination, update=args.update)
+            print("Installed " + name + " -> " + str(installed))
+            if backup:
+                print("Previous copy backed up at " + str(backup))
+    except (OSError, ValueError) as exc:
+        print("Install failed: " + str(exc), file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
