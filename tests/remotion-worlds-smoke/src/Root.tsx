@@ -10,6 +10,7 @@ import { MotionSpecSmokeComposition } from './MotionSpecSmoke';
 import { VisualPlanSmokeComposition } from './VisualPlanSmoke';
 import { ThreeHeroComposition } from './ThreeHero';
 import { ContinuitySmokeCompositions } from './ContinuitySmoke';
+import { UiKitSmokeCompositions } from './UiKitSmoke';
 
 const palette = {
   bg: '#F4F0E8', surface: '#FFFDF8', ink: '#20252B',
@@ -48,5 +49,6 @@ export const WorldsSmokeRoot: React.FC = () => (
     <VisualPlanSmokeComposition />
     <ThreeHeroComposition />
     <ContinuitySmokeCompositions />
+    <UiKitSmokeCompositions />
   </>
 );

@@ -126,6 +126,15 @@ jobs:
           python3 ../../scripts/smooth_check.py out/continuity-smoke.mp4
           ffmpeg -y -i out/continuity-smoke.mp4 -vf "fps=4,scale=150:-1,tile=8x3" -frames:v 1 out/continuity-smoke-sheet.jpg
           ffmpeg -y -i out/continuity-smoke-h.mp4 -vf "fps=4,scale=240:-1,tile=6x4" -frames:v 1 out/continuity-smoke-h-sheet.jpg
+      - name: Render real-fidelity UI kit fixture and gate its rhythm
+        run: |
+          npx remotion render src/index.ts UiKitSmoke out/uikit-smoke.mp4 --codec=h264 --scale=0.5
+          npx remotion render src/index.ts UiKitSmokeH out/uikit-smoke-h.mp4 --codec=h264 --scale=0.25
+          python3 ../../scripts/rhythm_check.py out/uikit-smoke.mp4 --profile ui-promo
+          python3 ../../scripts/rhythm_check.py out/uikit-smoke-h.mp4 --profile ui-promo
+          python3 ../../scripts/smooth_check.py out/uikit-smoke.mp4
+          ffmpeg -y -i out/uikit-smoke.mp4 -vf "fps=4,scale=150:-1,tile=8x2" -frames:v 1 out/uikit-smoke-sheet.jpg
+          ffmpeg -y -i out/uikit-smoke-h.mp4 -vf "fps=4,scale=240:-1,tile=4x4" -frames:v 1 out/uikit-smoke-h-sheet.jpg
       - name: Upload continuity fixture proof
         uses: actions/upload-artifact@v4
         with:
@@ -133,6 +142,8 @@ jobs:
           path: |
             tests/remotion-worlds-smoke/out/continuity-smoke*.mp4
             tests/remotion-worlds-smoke/out/continuity-smoke*-sheet.jpg
+            tests/remotion-worlds-smoke/out/uikit-smoke*.mp4
+            tests/remotion-worlds-smoke/out/uikit-smoke*-sheet.jpg
           if-no-files-found: error
           retention-days: 14
       - name: Upload visual-plan renderer proof
