@@ -2,7 +2,7 @@ name: autonomous studio foundation checks
 on:
   pull_request:
   push:
-    branches: [main, feat/motion-graphics-master-v2-studio, feat/autonomous-creative-studio-v3, feat/autonomous-motion-design-engine]
+    branches: [main, feat/motion-graphics-master-v2-studio, feat/autonomous-creative-studio-v3, feat/autonomous-motion-design-engine, release/**]
 jobs:
   python-selfchecks:
     runs-on: ubuntu-latest
