@@ -10,7 +10,7 @@ from pathlib import Path
 SKILL_NAME = "motion-graphics-master"
 AGENTS = ("claude-code", "codex", "gemini-cli", "cursor")
 PAYLOAD_FILES = ("SKILL.md", "LICENSE", "THIRD_PARTY.md")
-PAYLOAD_DIRS = ("agents", "assets", "examples", "references", "schemas", "scripts", "styles", "taste")
+PAYLOAD_DIRS = ("agents", "assets", "examples", "gallery", "references", "schemas", "scripts", "styles", "taste")
 IGNORE = shutil.ignore_patterns(".git", "node_modules", "__pycache__", "*.pyc", ".DS_Store")
 
 
@@ -118,6 +118,8 @@ def selfcheck() -> int:
         installed, _ = install_to(source, shared)
         assert (installed / "SKILL.md").is_file()
         assert (installed / "assets/kit/moves/index.ts").is_file()
+        assert (installed / "gallery/index.html").is_file()
+        assert (installed / "agents/openai.yaml").is_file()
         assert not (installed / "storymotion").exists()
         assert not (installed / ".git").exists()
         try:

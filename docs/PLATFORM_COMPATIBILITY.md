@@ -49,8 +49,8 @@ Project-local install: `python scripts/install_skill.py --agent all --scope work
 Windows PowerShell: `py -3 scripts/install_skill.py --agent all --scope user`.
 Safe update: add `--update`. The old folder is kept as a sibling backup.
 
-The curated installer copies the root skill runtime and Markdown docs only. It excludes `storymotion/`, Git history,
-tests, gallery previews and benchmark media. It does not install Node, Python packages, FFmpeg, browser binaries or
+The curated installer copies the root skill runtime, gallery source and Markdown docs. It excludes `storymotion/`, Git history,
+tests, generated gallery previews and benchmark media. It does not install Node, Python packages, FFmpeg, browser binaries or
 AI model weights.
 
 ## Manual installation
