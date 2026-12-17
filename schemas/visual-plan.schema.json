@@ -472,6 +472,34 @@
                         "reveal_duration_frames": {
                           "type": "integer",
                           "minimum": 1
+                        },
+                        "enter": {
+                          "type": "string",
+                          "enum": [
+                            "scale",
+                            "from",
+                            "rise",
+                            "none"
+                          ],
+                          "description": "V11 entrance: scale (default, grows in place), from (travels from render.from: the previous object's place), rise (legacy fade-up, opt-in only), none."
+                        },
+                        "from": {
+                          "type": "object",
+                          "properties": {
+                            "dx": {
+                              "type": "number"
+                            },
+                            "dy": {
+                              "type": "number"
+                            },
+                            "scale": {
+                              "type": "number",
+                              "minimum": 0.05,
+                              "maximum": 4
+                            }
+                          },
+                          "additionalProperties": false,
+                          "description": "Offset (px) and start scale for enter=from."
                         }
                       },
                       "additionalProperties": true
