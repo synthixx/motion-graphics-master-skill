@@ -118,6 +118,47 @@ class Memory(unittest.TestCase):
         self.assertIn("stat wall", r.stdout)
         self.assertIn("one sourced number", r.stdout)
 
+    def skill_copy(self):
+        s = self.t / "skill"
+        (s / "references").mkdir(parents=True)
+        (s / "references/taste.md").write_bytes((ROOT / "references/taste.md").read_bytes())
+        return s
+
+    def verified(self):
+        m = memory.load(None)
+        for film in ("a", "b"):
+            memory.log_failure(m, film, "gradient-filled headline", "code", GRADIENT_TEXT, "solid ink type", "2026-12-01")
+        memory.log_failure(m, "c", "stat wall", "plan", "stat wall", "one sourced number", "2026-12-03")  # observed once
+        return m
+
+    def test_propose_only_verified(self):
+        m = memory.load(None)
+        memory.log_failure(m, "c", "stat wall", "plan", "stat wall", "one sourced number", "2026-12-03")
+        self.assertEqual(memory.proposal(m, self.skill_copy()), "")
+
+    def test_propose_applies(self):
+        s = self.skill_copy()
+        before = (s / "references/taste.md").read_bytes()
+        d = memory.proposal(self.verified(), s)
+        self.assertIn("+## Learned (owner-approved)", d)
+        self.assertIn("gradient-filled headline → solid ink type", d)
+        self.assertNotIn("stat wall", d)
+        self.assertEqual((s / "references/taste.md").read_bytes(), before)  # never self-applied
+        (s / "p.diff").write_bytes(d.encode("utf-8"))
+        r = subprocess.run(["git", "apply", "--check", "p.diff"], cwd=s, capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        subprocess.run(["git", "apply", "p.diff"], cwd=s, check=True)
+        self.assertEqual(memory.proposal(self.verified(), s), "")  # already learned: nothing new to propose
+
+    def test_propose_cli_writes_diff(self):
+        p = self.project()
+        memory.save(p / "taste/memory.json", self.verified())
+        r = subprocess.run([sys.executable, str(ROOT / "scripts/memory.py"), "propose", "-p", str(p)], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        diffs = list((p / "taste/proposals").glob("*.diff"))
+        self.assertEqual(len(diffs), 1)
+        self.assertIn("git apply", r.stdout)
+
     def test_selfcheck(self):
         r = subprocess.run([sys.executable, str(ROOT / "scripts/memory.py"), "--selfcheck"], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)

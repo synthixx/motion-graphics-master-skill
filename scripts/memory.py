@@ -15,7 +15,7 @@ usage (-p = project dir, default .):
 Lookup: the nearest taste/memory.json in the project or its parents (a studio keeps one above all its films).
 New memory goes to <project>/taste/memory.json. Guards match line by line. Never writes into the skill itself.
 """
-import argparse, json, re, sys, tempfile
+import argparse, difflib, json, re, sys, tempfile
 from datetime import date
 from pathlib import Path
 
@@ -113,6 +113,29 @@ def recall(mem, brand=None) -> list:
     return out
 
 
+LEARNED = "## Learned (owner-approved)"
+
+
+def proposal(mem, skill_root: Path = SKILL) -> str:
+    """verified failures (seen in two films) not yet in references/taste.md → a unified diff for the owner to apply.
+    The skill never edits itself: the owner reads the diff and runs `git apply`."""
+    f = Path(skill_root) / "references" / "taste.md"
+    old = f.read_bytes().decode("utf-8")  # keep the file's own line endings so the diff applies to the working copy
+    nl = "\r\n" if "\r\n" in old else "\n"
+    items = [f"- {x['what']} → {x['fix']}" for x in mem["failures"] if x["kind"] == "verified"]
+    items = [i for i in items if i not in old]
+    if not items:
+        return ""
+    lines = old.splitlines(keepends=True)
+    if lines and not lines[-1].endswith(("\n", "\r")):
+        lines[-1] += nl
+    add = [] if LEARNED in old else [nl, LEARNED + nl,
+                                     "Failures the owner rejected in two films (`memory.py propose`); added only by the owner." + nl]
+    add += [i + nl for i in items]
+    return "".join(difflib.unified_diff(old.splitlines(keepends=True), lines + add,
+                                        "a/references/taste.md", "b/references/taste.md", lineterm="\n"))
+
+
 def selfcheck():
     with tempfile.TemporaryDirectory() as t:
         p = Path(t) / "film"
@@ -124,6 +147,7 @@ def selfcheck():
         log_failure(m, "a", "gradient text", "code", r"WebkitBackgroundClip\s*:\s*'text", "solid ink", "2026-12-01")
         log_failure(m, "b", "gradient text", "code", r"WebkitBackgroundClip\s*:\s*'text", "solid ink", "2026-12-02")
         assert m["failures"][0]["kind"] == "verified" and len(m["failures"]) == 1
+        assert "+- gradient text → solid ink" in proposal(m) and proposal(load(None)) == ""
         h = check(p, m)
         assert len(h) == 1 and "src/Film.tsx:1" in h[0], h
         try:
@@ -180,6 +204,13 @@ if __name__ == "__main__":
             print("PASS" if not hits else f"FAIL ({len(hits)}): a remembered failure is back", f"[{path or 'no memory'}]")
             sys.exit(1 if hits else 0)
         else:
-            sys.exit("propose: not built yet")
+            d = proposal(mem)
+            if not d:
+                print("nothing to propose: no verified failure (seen in two films) that the skill lacks")
+            else:
+                out = proj / "taste" / "proposals" / f"{date.today()}.diff"
+                out.parent.mkdir(parents=True, exist_ok=True)
+                out.write_bytes(d.encode("utf-8"))
+                print(f"{out}\n  the owner reviews it, then from the skill folder: git apply {out.resolve()}")
     except (ValueError, KeyError, PermissionError) as e:
         sys.exit(f"memory.py: {e}")
