@@ -9,6 +9,9 @@ import { CaptionStyle, Theme } from './theme';
 export type CapWord = { text: string; start: number; end: number };
 type Chunk = { words: CapWord[]; start: number; end: number };
 const clean = (w: string) => w.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+const ARABIC = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/;
+/** Urdu / Arabic-script words read right to left (word order, punctuation side); everything else left to right */
+export const captionDir = (words: { text: string }[]): 'ltr' | 'rtl' => (words.some((w) => ARABIC.test(w.text)) ? 'rtl' : 'ltr');
 
 /** split the voice into caption chunks: ≤ max words, break after . , ? ! : or a pause > gap s */
 export const chunkWords = (raw: CapWord[], max = 3, gap = 0.35): Chunk[] => {
@@ -23,7 +26,7 @@ export const chunkWords = (raw: CapWord[], max = 3, gap = 0.35): Chunk[] => {
   words.forEach((w, i) => {
     cur.push(w);
     const next = words[i + 1];
-    if (!next || cur.length >= max || /[.,?!:;]$/.test(w.text) || next.start - w.end > gap) {
+    if (!next || cur.length >= max || /[.,?!:;۔،؟]$/.test(w.text) || next.start - w.end > gap) {
       out.push({ words: cur, start: cur[0].start, end: next ? next.start : cur[cur.length - 1].end + 0.6 });
       cur = [];
     }
@@ -39,7 +42,10 @@ export const chunkWords = (raw: CapWord[], max = 3, gap = 0.35): Chunk[] => {
 export const Captions: React.FC<{
   theme: Theme; words: CapWord[]; style?: CaptionStyle; keys?: string[]; y?: number; size?: number; max?: number;
   hide?: [number, number][]; upper?: boolean;
-}> = ({ theme: t, words, style = t.captions, keys = [], y, size, max, hide = [], upper }) => {
+  /** default: rtl for Urdu/Arabic-script words; font: a family with their glyphs (e.g. 'Noto Nastaliq Urdu') */
+  dir?: 'ltr' | 'rtl'; font?: string;
+}> = ({ theme: t, words, style = t.captions, keys = [], y, size, max, hide = [], upper, dir, font }) => {
+  const d = dir ?? captionDir(words);
   const f = useCurrentFrame();
   const { fps, width, height } = useVideoConfig();
   if (style === 'none' || hide.some(([a, b]) => f >= a && f < b)) return null;
@@ -60,8 +66,10 @@ export const Captions: React.FC<{
       <div style={{ position: 'absolute', left: tall ? 60 : 160, right: tall ? 60 : 160, top: cy, transform: 'translateY(-50%)', display: 'flex', justifyContent: 'center' }}>
         <div style={{
           display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', columnGap: px * 0.24, rowGap: px * 0.1,
-          fontFamily: lower ? t.fText : t.fDisplay, fontWeight: lower ? 600 : t.displayWeight, fontSize: px, lineHeight: 1.08,
-          letterSpacing: `${lower ? 0 : t.tracking}em`, color: t.ink, textTransform: upper ? 'uppercase' : undefined,
+          fontFamily: font ?? (lower ? t.fText : t.fDisplay), fontWeight: lower ? 600 : t.displayWeight, fontSize: px, lineHeight: 1.08,
+          // rtl: word order flows right to left; no tracking or caps (spacing breaks Arabic-script letter joining)
+          direction: d, letterSpacing: `${lower || d === 'rtl' ? 0 : t.tracking}em`, color: t.ink,
+          textTransform: upper && d === 'ltr' ? 'uppercase' : undefined,
           ...(style === 'box' || lower ? {
             background: lower ? (t.dark ? 'rgba(0,0,0,0.42)' : 'rgba(255,255,255,0.72)') : t.surface, padding: `${px * 0.22}px ${px * 0.42}px`,
             borderRadius: radius, boxShadow: lower ? undefined : '0 18px 50px rgba(0,0,0,0.18)', color: lower ? t.ink : (t.dark ? t.bg : t.ink),
@@ -102,4 +110,12 @@ export const Captions: React.FC<{
       </div>
     </AbsoluteFill>
   );
+};
+
+/** pure checks (selfcheck.mjs): direction detection and Urdu sentence breaks */
+export const captionsSelfcheck = (): void => {
+  const w = (text: string, start: number) => ({ text, start, end: start + 0.3 });
+  if (captionDir([w('Ship', 0)]) !== 'ltr' || captionDir([w('Ship', 0), w('سلام', 1)]) !== 'rtl') throw new Error('captionDir');
+  const c = chunkWords([w('یہ', 0), w('ہے۔', 0.3), w('اب', 0.6)], 5);
+  if (c.length !== 2 || c[0].words.length !== 2) throw new Error(`Urdu full stop must end a chunk: ${JSON.stringify(c)}`);
 };
