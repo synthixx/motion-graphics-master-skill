@@ -383,6 +383,30 @@ const RenderObject: React.FC<{ object: EvaluatedVisualObject; palette: Palette; 
   );
 };
 
+/** Crossfade overlapping scenes using their authored frame ranges; hard cuts remain hard cuts. */
+export const visualSceneOpacityAt = (
+  frame: number,
+  scenes: CompiledVisualTimeline['scenes'],
+  index: number,
+): number => {
+  const scene = scenes[index];
+  if (!scene) return 0;
+  let opacity = 1;
+  const previous = scenes[index - 1];
+  if (previous && previous.end_frame > scene.start_frame) {
+    const overlapEnd = Math.min(previous.end_frame, scene.end_frame);
+    const overlap = Math.max(1, overlapEnd - scene.start_frame);
+    opacity *= clamp01((frame - scene.start_frame) / overlap);
+  }
+  const next = scenes[index + 1];
+  if (next && next.start_frame < scene.end_frame) {
+    const overlapEnd = Math.min(scene.end_frame, next.end_frame);
+    const overlap = Math.max(1, overlapEnd - next.start_frame);
+    opacity *= clamp01((overlapEnd - frame) / overlap);
+  }
+  return opacity;
+};
+
 const VisualScene: React.FC<{ scene: EvaluatedVisualScene; timeline: CompiledVisualTimeline }> = ({ scene, timeline }) => {
   const palette = paletteFrom(timeline), camera = poseFrom(scene.camera.state, true);
   const frame = scene.localFrame;
@@ -404,12 +428,24 @@ const VisualScene: React.FC<{ scene: EvaluatedVisualScene; timeline: CompiledVis
   );
 };
 
-/** Mount this as a Remotion composition; the whole project is evaluated in absolute frames. */
+/** Mount this as a Remotion composition; overlapping scene ranges become deterministic crossfades. */
 export const VisualPlanRenderer: React.FC<{ timeline: CompiledVisualTimeline }> = ({ timeline }) => {
   const frame = useCurrentFrame();
   const evaluated = evaluateVisualPlanFrame(frame, timeline);
-  if (!evaluated.scene) return <AbsoluteFill style={{ background: paletteFrom(timeline).bg }}/>;
-  return <VisualScene scene={evaluated.scene} timeline={timeline}/>;
+  if (!evaluated.scenes.length) return <AbsoluteFill style={{ background: paletteFrom(timeline).bg }}/>;
+  return (
+    <AbsoluteFill>
+      {evaluated.scenes.map((scene) => {
+        const index = timeline.scenes.findIndex((candidate) => candidate.id === scene.id);
+        const opacity = visualSceneOpacityAt(frame, timeline.scenes, index);
+        return (
+          <AbsoluteFill key={scene.id} style={{ opacity }}>
+            <VisualScene scene={scene} timeline={timeline}/>
+          </AbsoluteFill>
+        );
+      })}
+    </AbsoluteFill>
+  );
 };
 
 /** Small contract checks for the render registry and fail-fast behavior. */
@@ -424,6 +460,16 @@ export const visualPlanRendererSelfcheck = (): void => {
   let unsafeRejected = false;
   try { getSpec(unsafeImage); } catch { unsafeRejected = true; }
   if (!unsafeRejected) throw new Error('unsafe image asset paths must fail loudly');
+  const overlapScenes = [
+    { id: 'A', start_frame: 0, end_frame: 40 },
+    { id: 'B', start_frame: 30, end_frame: 70 },
+  ] as CompiledVisualTimeline['scenes'];
+  if (visualSceneOpacityAt(30, overlapScenes, 0) !== 1) throw new Error('outgoing scene must start overlap fully visible');
+  if (visualSceneOpacityAt(30, overlapScenes, 1) !== 0) throw new Error('incoming scene must start overlap transparent');
+  if (Math.abs(visualSceneOpacityAt(35, overlapScenes, 0) - 0.5) > 1e-9) throw new Error('outgoing crossfade midpoint failed');
+  if (Math.abs(visualSceneOpacityAt(35, overlapScenes, 1) - 0.5) > 1e-9) throw new Error('incoming crossfade midpoint failed');
+  if (visualSceneOpacityAt(40, overlapScenes, 0) !== 0) throw new Error('outgoing crossfade end failed');
+  if (visualSceneOpacityAt(40, overlapScenes, 1) !== 1) throw new Error('incoming scene must remain visible after overlap');
   const invalid = { ...valid, id: 'unknown', design: { render: { kind: 'floating-card' } } } as unknown as EvaluatedVisualObject;
   let rejected = false;
   try { getSpec(invalid); } catch { rejected = true; }
