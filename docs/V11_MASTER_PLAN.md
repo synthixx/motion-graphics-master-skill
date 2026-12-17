@@ -42,12 +42,15 @@ All 15 s, 1080×1920, 11/12 at 60 fps, made by an AI agent from sketches — pro
 
 | Metric (11 UI reels) | Range | Typical |
 |---|---|---|
-| Hard cuts / 15 s | 0–1 | 0 |
+| Cold cuts / 15 s (calm frame → new picture) | 0 in all 12 | 0 |
+| Motion-masked cuts (cut at the peak of an accelerating move) | 0–3 | 0 |
 | Still frames | 6–32 % | ~10 % |
 | Longest hold | 0.18–1.22 s | ~0.3 s |
 | Median move | 0.34–1.65 s | ~0.6 s |
 
-Grammar: **G1** one-take · **G2** shared-element morph chain (icon → composer → card → bubble) · **G3** caret type-on at
+Measured with `scripts/rhythm_check.py --crop 570:1008:432:450`: 10/12 pass `ui-promo`; the two fails are one 1.2 s hold and one 30 fps reel.
+
+Grammar: **G1** one-take; a cut, when used, is hidden at the peak speed of an accelerating move (`M.crashOut` into the cut), never from a calm frame · **G2** shared-element morph chain (icon → composer → card → bubble) · **G3** caret type-on at
 display scale, last word emphasised · **G4** real-fidelity UI with believable content · **G5** rich branded ground,
 colour shifts per act · **G6** glass + large soft shadows + context layer · **G7** orbiting satellites pulled into the
 hero with motion blur · **G8** push-in to the active element, pull-back to context · **G9** blur only on fast moves,
