@@ -39,7 +39,7 @@ Also in this repo: [`storymotion/`](storymotion/), a second skill for calm one-p
 
 The v2 direction upgrades the **root Motion Graphics Master skill**, not the separate `storymotion/` skill. The target workflow accepts a topic, script, voice file or raw footage; the Director makes routine creative decisions, maps spoken beats to visible events, and aims to deliver a finished MP4 with measured QA.
 
-V2 foundation and the V3 creative-studio architecture are merged into `main`. The end-to-end autonomous production workflow remains in staged development.
+V2 foundation and the V3 creative-studio architecture are merged into `main`. The V4 reference-to-motion method and conservative film-source linter are now included; full autonomous topic/script/voice production and premium human review remain staged. See [the V4 master build and acceptance gates](docs/V4_MASTER_BUILD.md).
 
 - **Input router**: `scripts/route.py` detects topic/script/voice/footage mode, format and an estimated duration. A user voice remains the timing authority.
 - **Voice + alignment**: `scripts/voice.py` synthesizes English narration with local Kokoro (`am_liam` default), then `scripts/align.py` aligns word timings with faster-whisper and optional energy-onset snapping. Model weights are not bundled.

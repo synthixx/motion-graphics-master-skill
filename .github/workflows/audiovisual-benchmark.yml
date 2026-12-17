@@ -46,8 +46,10 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Generate and align real English narration
         working-directory: tests/remotion-worlds-smoke
+        env:
+          KOKORO_VOICE: \${{ inputs.voice || 'am_liam' }}
         run: |
-          python ../../scripts/voice.py audio_script.txt --voice "${{ inputs.voice }}" --speed 1.03 --output public/audio/voice.wav --words public/audio/words.json --model tiny
+          python ../../scripts/voice.py audio_script.txt --voice "$KOKORO_VOICE" --speed 1.03 --output public/audio/voice.wav --words public/audio/words.json --model tiny
           python ../../scripts/voice_check.py public/audio/voice.wav --words public/audio/words.json
           python ../../scripts/sync_check.py vo audio_script.txt public/audio/words.json
       - name: Generate test-only music bed and SFX

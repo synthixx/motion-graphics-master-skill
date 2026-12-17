@@ -1,0 +1,91 @@
+# V4 master build — directed, reference-informed motion design
+
+## Release objective
+
+Turn the existing skill from a capable toolkit into a repeatable creative production workflow: understand the whole
+story, design original visuals per beat, animate each object with a reason, render deterministically, inspect the
+actual video/audio and repair concrete defects. Preserve the existing Remotion runtime, 30 motion components,
+visual-plan compiler/player/renderer, 50 creative blueprints, production ledger and the separate \`storymotion/\`
+skill.
+
+## Current baseline (verified from repository inventory)
+
+- Root skill already has the 11-stage resumable production ledger, creative-pattern catalogue, reference lab,
+  semantic visual-plan compiler, typed motion evaluator, nine explicit renderer kinds and technical QA scripts.
+- CI already typechecks Remotion and renders visual fixtures. The default golden visual benchmark is not a
+  semantic or human quality approval.
+- The reference lab produces measurements/candidate cuts; it does not understand shot meaning or track object
+  identity. The Director must author and verify those annotations.
+- No claim is made that natural-language topic-to-final-MP4 orchestration, photoreal asset generation, general
+  true-3D authoring, automatic semantic vision verification, Urdu/Hindi ASR or cross-host live tests are complete.
+- \`storymotion/\` is a separate preserved skill and is not a target for root V4 changes.
+
+## Master architecture
+
+1. **Input and evidence router** — topic, supplied script, user voice or footage; preserve source wording/voice;
+   research factual topics and record claims/sources.
+2. **Narrative and beat director** — whole-story arc, semantic beats, proof, contrast, emotional turns and timing;
+   merge/split beats by meaning, never a fixed sentence/card rule.
+3. **Reference intelligence** — timestamped samples, candidate cuts, shot annotations and confidence; translate
+   references into reusable visual grammar, not direct copies.
+4. **Creative exploration** — multiple different metaphors for key beats, weighted selection and rejected options.
+5. **Visual Bible / art direction** — coherent world, composition, silhouette, material, lighting, depth, type,
+   camera and transition vocabulary.
+6. **Asset factory** — original/generated cutouts and designed props, identity consistency, safe paths, provenance,
+   rights and fallback assets.
+7. **Motion director** — object-level choreography, camera tracks, easing, frame durations, transition continuity,
+   voice sync and frame-anchored sound events.
+8. **Deterministic renderer** — Remotion 2D/2.5D baseline, cache/resume, stable frame-time evaluation and explicit
+   supported render kinds; true 3D only after a pinned dependency/render fixture.
+9. **Independent QA** — technical, motion, audio, rights, readability, semantic correspondence and human taste are
+   separate gates.
+10. **Critic / repair / delivery** — critic observes without editing, evidence-linked report, at most two repair
+    rounds, final hash, MP4/captions/thumbnail/NOTE.md and honest NOT_RUN disclosures.
+
+## Reference-to-motion operating method
+
+See [REFERENCE_TO_MOTION.md](../references/REFERENCE_TO_MOTION.md). Each reference shot must yield timestamped
+observations for composition, depth, materials, lighting, camera, choreography, typography, transition and sound.
+Every important script beat gets a visual job and at least three distinct concept routes before the Director selects
+one. Scenes can span multiple sentences or split a sentence when the meaning changes.
+
+## Build sequence and acceptance gates
+
+| Phase | Build target | Acceptance |
+|---|---|---|
+| A — Reference grammar | evidence-backed annotations and reusable style profiles | every observation has timestamp + confidence; no guessed camera/object tracking |
+| B — Semantic direction | beat-level intent, visual job, alternatives, hero moment and weight | every meaningful beat claimed; no generic noun illustration; weight-3 ≤ 25% |
+| C — Visual construction | object anatomy, scene composition, material/light/depth and asset provenance | every visible object has a supported render descriptor or an explicitly authored custom component |
+| D — Motion grammar | separate object/camera tracks, anticipation/action/follow-through/settle, transition pair design | frame deterministic; no random/timer animation; motion purpose and continuity recorded |
+| E — Sound | frame-anchored SFX, music bed, voice priority and mix measurements | actual final mix inspected and measured; missing checks NOT_RUN |
+| F — Critic | full-speed render + contact sheet + cut frames + audio evidence | every category has frame/time observations and exact render SHA; no self-certification |
+| G — Repair | repair weakest moments, re-render and re-check | max two rounds; hash changes after each render; unresolved issues disclosed |
+| H — Benchmark | topic, script and user-voice test set; blind human review | compare baseline/candidate on same briefs; no promotion based on component count |
+| I — Host portability | Claude Code, Codex, Gemini CLI and Cursor live runs | actual install/use/render path verified separately per host |
+
+## Implemented in this build increment
+
+- Conservative \`film_lint.py\` detects visible placeholder copy, scene/step counters, timecode-like labels,
+  technical resolution/FPS overlays and generic AI/tool attribution. It supports a line-level reasoned allow rule.
+  It is a mechanical warning gate, not a taste or semantic judge.
+- \`REFERENCE_TO_MOTION.md\` turns reference study into an executable director method: timestamped evidence,
+  grammar extraction, beat direction, scene construction, choreography, sound and blind benchmark.
+- Audiovisual CI now uses \`am_liam\` when triggered by a push (where workflow_dispatch inputs do not exist), while
+  preserving the manually selectable voice input.
+- Foundation CI compiles and selfchecks the linter and includes its unittest.
+
+## Explicitly still for the user's real-world test
+
+1. Run a topic-only project and inspect research, script, beat map, styleframes and final MP4.
+2. Run a supplied-script project and verify every spoken beat has a visual job without changing the words.
+3. Run a user-voice project and verify original voice timing is authoritative.
+4. Supply the original reference videos (or ensure they are accessible to the agent) and produce shot annotations;
+   existing notes and sample reels are not a substitute for re-studying unavailable source footage.
+5. Inspect actual generated assets and rendered films at full speed. The linter and CI fixtures cannot judge premium taste.
+6. Test Claude Code, Codex, Gemini CLI and Cursor in their real host environments.
+
+## Release law
+
+A green CI proves code and fixtures pass, not that the video is premium. A valid plan is not a finished film.
+A rendered MP4 is not semantic proof. A critic report is not user approval. If any evidence is unavailable, record
+\`NOT_RUN\`, state why and leave the gate open.
