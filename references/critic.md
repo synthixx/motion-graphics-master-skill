@@ -25,8 +25,7 @@ Then the generic-output check across the whole sheet:
 - emphasis spread instead of spent: Weight-3 shots not bigger/longer than the rest, or every shot equally loud
 - anything from the "Never ship" list in taste.md (page chrome, deck layout, small card on a void, web-footer ending)
 - the plan's Hero moment: is that frame actually worth a screenshot?
-Return ONLY the 3 weakest moments: frame numbers · what is wrong (concrete) · one specific fix (or "cut this shot").
-Then one line: score 1-10. Under 250 words.
+Return a machine-readable `critic-report.json` with the exact `render_path`, `render_sha256` from `qa-report.json`, `repair_round`, all 10 scores, and frame/timestamp evidence for every category. Also list the 3 weakest moments: frame numbers · concrete defect · one specific fix (or "cut this shot"). Do not reuse a prior render hash after a repair render.
 ```
 
 The notes demanding directors give most: same energy everywhere, no burst, no stop · the opening is not one strong idea · visually thin (one ground and one line colour for the whole film) · fallback or ugly fonts, text over the picture it describes · nothing that could only be this subject.
