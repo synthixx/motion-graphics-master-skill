@@ -28,7 +28,7 @@ The tell is not the motion. It's the colour, the light and the type.
 5. **Invented proof**: stat walls, a stat slide (big centred number over a small label) with an unsourced number, on-screen disclaimers.
 6. **Slogan copy**: one-word-sentence triplets, "Not just X. It's Y.", "Unlock", "Meet X", "the future of".
 7. **The house style as a default**: a giant cropped word, texture inside the letters, a colour flood or circle wipe between every beat, a dot that becomes the logo, an X-becomes-Y-becomes-logo chain, a headline typed with a caret.
-8. **A flat swatch per scene, or a small card on a void** (a 0.3 W object on empty ground for a 1 s read).
+8. **A flat swatch per scene, or a small card on a void** (a 0.3 W object on empty ground for a 1 s read); `fill_check.py` measures it).
 9. **A pinned object**: the same pill or dock at the same coordinates through 3+ shots.
 10. **A web-footer ending**: logo + tagline + button + URL, or any end card held past 1.4 s.
 11. **Self-certification**: "looks great" with no `NOTE.md`, no quoted check numbers; a film nobody looked at.

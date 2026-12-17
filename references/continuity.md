@@ -61,6 +61,9 @@ Only `chip` may overshoot. Heavy things never bounce.
 `python S/scripts/rhythm_check.py out/preview.mp4 --profile ui-promo` — still ≤ 35 %, longest hold ≤ 0.7 s,
 cold cuts ≤ 1 per 15 s, ≥ 50 fps. It measures rhythm only; it never approves design. Map where the frame goes still:
 holds usually hide in typing (letters change a few pixels) and in eased camera keys.
+`python S/scripts/fill_check.py out/preview.mp4 --profile ui-promo`: the focal content's median fill must be ≥ 0.6 of the
+frame, with ≤ 20 % of frames below 0.5. It prints the times of the small frames; push the camera in (`focusKey`) or let
+the object grow. In 16:9, size UI parts from the frame width, not from the short side.
 
 ## Never
 - Fade-up entrances for an object that could be born from the previous one.
