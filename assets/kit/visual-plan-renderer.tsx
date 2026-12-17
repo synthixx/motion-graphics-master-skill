@@ -7,7 +7,7 @@
  * Unknown/missing render kinds fail loudly instead of silently becoming cards.
  */
 import React from 'react';
-import { AbsoluteFill, useCurrentFrame } from 'remotion';
+import { AbsoluteFill, Img, staticFile, useCurrentFrame } from 'remotion';
 import { Stage3D, type Pose } from './stage3d';
 import {
   evaluateVisualPlanFrame,
@@ -25,7 +25,8 @@ export type VisualRenderKind =
   | 'editorial-type'
   | 'device-frame'
   | 'data-bars'
-  | 'process-node';
+  | 'process-node'
+  | 'image-cutout';
 
 export type VisualRenderSpec = {
   kind: VisualRenderKind;
@@ -41,6 +42,10 @@ export type VisualRenderSpec = {
   path?: string;
   values?: number[];
   labels?: string[];
+  src?: string;
+  fit?: 'contain' | 'cover';
+  object_position?: string;
+  shadow?: boolean;
   reveal_start_frame?: number;
   reveal_duration_frames?: number;
 };
@@ -50,7 +55,7 @@ type VisualProps = { spec: VisualRenderSpec; palette: Palette; localFrame: numbe
 
 const KINDS: VisualRenderKind[] = [
   'paper-sheet', 'glass-panel', 'metallic-orb', 'route-line',
-  'editorial-type', 'device-frame', 'data-bars', 'process-node',
+  'editorial-type', 'device-frame', 'data-bars', 'process-node', 'image-cutout',
 ];
 const HEX = /^#[0-9a-fA-F]{6}$/;
 const clamp01 = (n: number) => Math.max(0, Math.min(1, n));
@@ -78,6 +83,21 @@ const getSpec = (object: EvaluatedVisualObject): VisualRenderSpec => {
   }
   if (spec.kind === 'data-bars' && (!Array.isArray(spec.values) || spec.values.length === 0)) {
     throw new Error('Visual plan object "' + object.id + '" uses data-bars but has no render.values.');
+  }
+  if (spec.kind === 'image-cutout') {
+    const src = spec.src;
+    if (typeof src !== 'string' || src.length > 240 ||
+        src.startsWith('/') || src.includes('..') ||
+        !/^[a-zA-Z0-9_./-]+\\.(png|jpe?g|webp|svg)$/i.test(src)) {
+      throw new Error('Visual plan object "' + object.id + '" image-cutout needs a safe local public asset path in render.src.');
+    }
+    if (spec.fit !== undefined && spec.fit !== 'contain' && spec.fit !== 'cover') {
+      throw new Error('Visual plan object "' + object.id + '" render.fit must be contain or cover.');
+    }
+    if (spec.object_position !== undefined &&
+        (typeof spec.object_position !== 'string' || spec.object_position.length > 80)) {
+      throw new Error('Visual plan object "' + object.id + '" render.object_position must be a short CSS position.');
+    }
   }
   if (spec.width !== undefined && (!Number.isFinite(spec.width) || spec.width < 80 || spec.width > 1800)) {
     throw new Error('Visual plan object "' + object.id + '" render.width must be 80..1800.');
@@ -282,6 +302,27 @@ const ProcessNode: React.FC<VisualProps> = ({ spec, palette, localFrame }) => {
   );
 };
 
+const ImageCutout: React.FC<VisualProps> = ({ spec, localFrame }) => {
+  const p = progressFor(spec, localFrame), w = spec.width ?? 420, h = spec.height ?? 520;
+  return (
+    <div style={{
+      position: 'relative', width: w, height: h, opacity: p,
+      transform: 'translateY(' + ((1 - p) * 22) + 'px) scale(' + (.97 + .03 * p) + ')',
+      transformOrigin: 'center center',
+    }}>
+      <Img
+        src={staticFile(spec.src as string)}
+        style={{
+          display: 'block', width: '100%', height: '100%',
+          objectFit: spec.fit ?? 'contain',
+          objectPosition: spec.object_position ?? 'center',
+          filter: spec.shadow === false ? undefined : 'drop-shadow(0 28px 30px #17212B48)',
+        }}
+      />
+    </div>
+  );
+};
+
 const Asset: React.FC<VisualProps> = (props) => {
   switch (props.spec.kind) {
     case 'paper-sheet': return <PaperSheet {...props}/>;
@@ -292,6 +333,7 @@ const Asset: React.FC<VisualProps> = (props) => {
     case 'device-frame': return <DeviceFrame {...props}/>;
     case 'data-bars': return <DataBars {...props}/>;
     case 'process-node': return <ProcessNode {...props}/>;
+    case 'image-cutout': return <ImageCutout {...props}/>;
     default: {
       const exhaustive: never = props.spec.kind;
       throw new Error('No renderer for kind: ' + exhaustive);
@@ -375,7 +417,13 @@ export const visualPlanRendererSelfcheck = (): void => {
   const valid = { id: 'hero', role: 'hero', design: { render: { kind: 'paper-sheet' } }, initial: {} } as unknown as EvaluatedVisualObject;
   if (getSpec(valid).kind !== 'paper-sheet') throw new Error('render registry contract failed');
   const all = KINDS.slice();
-  if (all.length !== 8 || new Set(all).size !== all.length) throw new Error('render kinds must be unique');
+  if (all.length !== 9 || new Set(all).size !== all.length) throw new Error('render kinds must be unique');
+  const image = { ...valid, design: { render: { kind: 'image-cutout', src: 'assets/hero.webp' } } } as unknown as EvaluatedVisualObject;
+  if (getSpec(image).kind !== 'image-cutout') throw new Error('image-cutout registry contract failed');
+  const unsafeImage = { ...image, design: { render: { kind: 'image-cutout', src: '../secret.png' } } } as unknown as EvaluatedVisualObject;
+  let unsafeRejected = false;
+  try { getSpec(unsafeImage); } catch { unsafeRejected = true; }
+  if (!unsafeRejected) throw new Error('unsafe image asset paths must fail loudly');
   const invalid = { ...valid, id: 'unknown', design: { render: { kind: 'floating-card' } } } as unknown as EvaluatedVisualObject;
   let rejected = false;
   try { getSpec(invalid); } catch { rejected = true; }
