@@ -101,6 +101,10 @@ one. Scenes can span multiple sentences or split a sentence when the meaning cha
 5. Inspect actual generated assets and rendered films at full speed. The linter and CI fixtures cannot judge premium taste.
 6. Test Claude Code, Codex, Gemini CLI and Cursor in their real host environments.
 
+## Real-world acceptance run
+
+Use [V4_USER_TEST_PROTOCOL.md](V4_USER_TEST_PROTOCOL.md) for the eight repeatable user tests, evidence-based 10-dimension rubric, blind comparison and per-run result record. CI remains an engineering gate; it cannot replace this human review.
+
 ## Release law
 
 A green CI proves code and fixtures pass, not that the video is premium. A valid plan is not a finished film.
