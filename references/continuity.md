@@ -4,7 +4,8 @@ Read at step 3 (storyboard) for any one-take film: UI/product promos, app storie
 professional 15 s UI reels (docs/V11_MASTER_PLAN.md §3): 0 cold cuts, ~10 % still frames, longest hold ~0.3 s, 60 fps.
 
 ## The handoff rule
-Every shot's hero is **born from an object of the previous shot**. Write it in the plan as `Handoff: <object> → <object>`.
+Every shot's hero is **born from an object of the previous shot**. Write it in the plan as `- Handoff: <object> → <object>`; in `Mode: ui-promo` plan_check requires it on every shot after
+the first and prints the chain.
 A cut is allowed only at the peak speed of an accelerating move (`M.crashOut` into it); never from a calm frame.
 
 ## When the story says X → use Y
