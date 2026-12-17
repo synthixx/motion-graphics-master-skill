@@ -23,7 +23,7 @@ def run_json(command, cwd):
     return json.loads(result.stdout)
 
 
-def route_mode(mode, input_data, root, output_format="9:16"):
+def route_mode(mode, input_data, root, output_format="9:16", verify_audio=True):
     command = [sys.executable, str(SCRIPTS / "route.py"), "--format", output_format]
     if mode == "topic":
         topic = str(input_data.get("topic", "")).strip()
@@ -39,6 +39,16 @@ def route_mode(mode, input_data, root, output_format="9:16"):
         voice = (root / str(input_data.get("voice", ""))).resolve()
         if not voice.is_file():
             raise FileNotFoundError(f"voice input missing: {voice}")
+        if verify_audio:
+            probe = subprocess.run(
+                ["ffprobe", "-v", "error", "-show_entries", "stream=codec_type", "-of", "json", str(voice)],
+                capture_output=True, text=True, encoding="utf-8", errors="replace",
+            )
+            if probe.returncode:
+                raise ValueError(f"voice input is not a readable media file: {voice}")
+            streams = json.loads(probe.stdout).get("streams", [])
+            if not any(stream.get("codec_type") == "audio" for stream in streams):
+                raise ValueError(f"voice input has no audio stream: {voice}")
         command += ["--voice", str(voice)]
         if input_data.get("script"):
             script = (root / str(input_data["script"])).resolve()
@@ -97,6 +107,9 @@ def check_performance(metrics_path, target, root):
 
 def check_mode(mode, config, root, target):
     result = {"mode": mode, "status": "NOT_RUN", "gates": {}}
+    if not config:
+        result["reason"] = "mode benchmark configuration was not supplied"
+        return result
     try:
         routed = route_mode(mode, config.get("input", {}), root, target["format"])
         result["route"] = {"status": "PASS", "result": routed}
@@ -174,7 +187,7 @@ def selfcheck():
         voice.write_bytes(b"RIFF" + b"\0" * 128)
         topic = route_mode("topic", {"topic": "A practical AI automation story"}, root)
         scripted = route_mode("script", {"script": "script.txt"}, root)
-        voiced = route_mode("voice", {"voice": "voice.wav", "script": "script.txt"}, root)
+        voiced = route_mode("voice", {"voice": "voice.wav", "script": "script.txt"}, root, verify_audio=False)
         assert topic["timing_source"] == "generated_voice"
         assert scripted["script_is_authoritative"] is True
         assert voiced["voice_wins_timing"] is True
