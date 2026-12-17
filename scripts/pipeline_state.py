@@ -223,7 +223,7 @@ def main(argv=None) -> int:
     if args.selfcheck:
         return selfcheck()
     if not args.command:
-        parser.error("Choose init, set, check or next")
+        parser.error("Choose init, set, invalidate, check or next")
     try:
         if args.command == "init":
             existed = "production_stages" in load_project(args.project)
