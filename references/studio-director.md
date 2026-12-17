@@ -25,5 +25,5 @@ Accept topic, supplied script, voice, or raw footage. Infer routine choices. Ask
 ## Parallel work
 Research can run while story structure is drafted only when claims are not yet asserted as facts. Art direction can develop while voice is generated. Asset generation can start after the visual bible and shot needs are stable. Critique starts only after a real draft render exists.
 
-## Release law
+## Production benchmark\n\nBefore claiming the studio is production-ready, run `scripts/benchmark_check.py` against three separate completed projects: topic-only, supplied-script-only and voice-plus-script. The benchmark checks 9:16 1080×1920 at 30 fps, duration, audio stream, release gates, critic evidence and measured wall-time/memory/chunk-resume metrics. A missing mode or metric is NOT_RUN, not PASS. See `docs/FINAL_PRODUCTION_BENCHMARK.md`.\n\n## Release law
 A technically valid MP4 is not automatically a good film. Metadata, word sync, semantic correspondence, visual taste, motion quality and audio are separate gates. If a gate cannot be run, mark it NOT RUN rather than PASS.
