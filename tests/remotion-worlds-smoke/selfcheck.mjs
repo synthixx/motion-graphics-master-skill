@@ -16,7 +16,9 @@ try {
         import { renderToStaticMarkup } from 'react-dom/server';
         import { continuitySelfcheck } from '../../assets/kit/continuity';
         import { uiSelfcheck } from '../../assets/kit/ui';
+        import { visualPlanRendererSelfcheck } from '../../assets/kit/visual-plan-renderer';
         continuitySelfcheck();
+        visualPlanRendererSelfcheck();
         uiSelfcheck(renderToStaticMarkup);
         console.log('kit selfcheck ok');`,
       resolveDir: process.cwd(), loader: 'tsx',
