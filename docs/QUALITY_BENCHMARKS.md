@@ -10,10 +10,11 @@ A successful script exit is not proof that a film is good. Mechanical validation
 - Eight deterministic visual-world systems in `assets/kit/worlds.tsx`.
 - Structured visual-plan schema/compiler, frame evaluator and renderer.
 - An ordered 11-stage production ledger with evidence requirements, dependency guards, approval blocks, invalidation history and safe resume.
-- An ordered 11-stage production ledger with evidence requirements, dependency guards, approval blocks and safe resume.
 - Reference-study, storyboard, project, critic, voice, sound, motion and render validators.
 - Pinned Remotion CI fixture, 90-frame smoke render, object-level visual-plan render, 35-second light-first vertical
   visual benchmark, ffprobe inspection and resumable chunk/cache integration tests.
+- Optional manual audiovisual benchmark: Kokoro English narration, faster-whisper word alignment, generated test-only
+  music/SFX beds, timed captions, final loudness/true-peak checks and an uploaded MP4 artifact.
 
 These are checked-in inventory counts, not proof that every combination has been blind-reviewed or is production-ready.
 
@@ -44,7 +45,8 @@ These are checked-in inventory counts, not proof that every combination has been
 
 ## Known limits
 
-- The golden vertical benchmark is illustrative and silent; it does not prove voice/music/SFX production.
+- The default CI golden vertical benchmark is visual-only. A separate manual workflow exercises English Kokoro narration,
+  word alignment, audio routing, test-only soundtrack/SFX and measured mix; it is not a blind human quality review.
 - Validators check declared structure and measurable signals; they do not independently understand story meaning or judge taste.
 - Full topic/script/user-voice regression films and a blind three-arm creative comparison are not release-proven.
 - Urdu/Hindi speech recognition, general true-3D authoring, automatic semantic vision verification and fully autonomous

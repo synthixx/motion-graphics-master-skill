@@ -5,6 +5,7 @@ import {
   DataTheatre, ProcessWorld, KineticEditorial,
 } from '../../../assets/kit/worlds';
 import { GoldenFilmComposition } from './GoldenFilm';
+import { AudioGoldenFilmComposition } from './AudioGoldenFilm';
 import { MotionSpecSmokeComposition } from './MotionSpecSmoke';
 import { VisualPlanSmokeComposition } from './VisualPlanSmoke';
 import { ThreeHeroComposition } from './ThreeHero';
@@ -41,6 +42,7 @@ export const WorldsSmokeRoot: React.FC = () => (
   <>
     <Composition id="WorldsSmoke" component={WorldsSmoke} durationInFrames={90} fps={30} width={1080} height={1920} />
     <GoldenFilmComposition />
+    <AudioGoldenFilmComposition />
     <MotionSpecSmokeComposition />
     <VisualPlanSmokeComposition />
     <ThreeHeroComposition />
