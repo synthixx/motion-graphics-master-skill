@@ -5,6 +5,7 @@ A successful script exit is not proof that a film is good. Mechanical validation
 ## Verified foundation in the current repository
 
 - 30 registered Remotion motion components in `assets/kit/moves/`.
+- 50 semantic creative blueprints across 14 families in `references/creative-patterns.json`; these are idea mechanisms, not additional prebuilt components.
 - 14 contrast-checked themes in `assets/kit/themes.json`.
 - Eight deterministic visual-world systems in `assets/kit/worlds.tsx`.
 - Structured visual-plan schema/compiler, frame evaluator and renderer.

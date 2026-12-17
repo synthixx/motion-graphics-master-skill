@@ -55,6 +55,7 @@ This is a staged implementation, not a claim that the complete v2 vision is alre
 
 The root skill now has a machine-readable studio project contract and a first set of deterministic 2D/2.5D world-staging primitives. V3 adds:
 - Five-route creative concept discovery and route scoring guidance.
+- 50 structured creative blueprints across 14 families (design prompts, not prebuilt components), validated against the registered motion library.
 - Per-film Visual Bible before scene construction.
 - Eight visual-world systems and a 2D → 2.5D → selected 3D rendering ladder.
 - Asset provenance/licence contract and separate sound buses.

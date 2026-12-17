@@ -6,6 +6,7 @@ Use this before tagging a public release. A checkbox is complete only when evide
 - [ ] Root `SKILL.md` metadata is valid and the folder name matches the skill name.
 - [ ] MIT `LICENSE` and `THIRD_PARTY.md` are present.
 - [ ] Skills CLI can discover the repository root skill.
+- [ ] The 50-entry creative blueprint catalog validates and every component hint resolves.
 - [ ] Curated installer passes in temporary user and workspace destinations.
 - [ ] Existing installs are protected by default; `--update` creates a backup.
 - [ ] `storymotion/` is unchanged and excluded from the root installer payload.

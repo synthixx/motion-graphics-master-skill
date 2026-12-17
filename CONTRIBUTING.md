@@ -15,6 +15,7 @@ reliable or easier to install—not merely add movement for its own sake.
 
 ```bash
 python scripts/install_skill.py --selfcheck
+python scripts/pattern_catalog.py --check
 python -m unittest discover -s tests -p 'test_*.py' -v
 python scripts/route.py --selfcheck
 python scripts/beat_map.py --selfcheck
