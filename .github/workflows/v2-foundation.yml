@@ -14,7 +14,7 @@ jobs:
       - name: Install voice-check dependencies
         run: python -m pip install numpy soundfile
       - name: Compile studio scripts
-        run: python -m py_compile scripts/route.py scripts/beat_map.py scripts/render.py scripts/qa_check.py scripts/voice.py scripts/voice_check.py scripts/align.py scripts/studio_check.py scripts/storyboard_check.py scripts/critic_check.py scripts/visual_compile.py scripts/reference_lab.py
+        run: python -m py_compile scripts/route.py scripts/beat_map.py scripts/render.py scripts/qa_check.py scripts/voice.py scripts/voice_check.py scripts/align.py scripts/studio_check.py scripts/storyboard_check.py scripts/critic_check.py scripts/visual_compile.py scripts/reference_lab.py scripts/sound_check.py
       - name: Selfcheck router and beat map
         run: |
           python scripts/route.py --selfcheck
@@ -33,6 +33,7 @@ jobs:
           python scripts/critic_check.py --selfcheck
           python scripts/visual_compile.py --selfcheck
           python scripts/reference_lab.py --selfcheck
+          python scripts/sound_check.py --selfcheck
           python scripts/visual_compile.py examples/visual-plan.example.json --validate
           python scripts/visual_compile.py examples/visual-plan.example.json --compile -o /tmp/motion-timeline.json
           python scripts/studio_check.py examples/studio-project.example.json
