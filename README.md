@@ -188,12 +188,11 @@ Ask an AI agent for a "motion graphics video" and you usually get the same thing
 a wipe between every scene, the voice-over pasted on screen as captions, the same slow zoom everywhere,
 and confetti to make it feel "premium". It looks AI-made.
 
-**motion-graphics-master fixes the part that actually decides quality: the visual plan.** Before a single line of
-code, the agent writes one visual idea per sentence, keeps them all inside ONE world around ONE hero object, and
-verifies every idea twice:
+**motion-graphics-master fixes the part that actually decides quality: the visual plan.** Before code, the
+agent understands the whole story, directs semantic beats, merges or splits shots where meaning changes, explores
+distinct visual mechanisms for key beats, and keeps the film inside a coherent visual world. It verifies each shot:
 
-1. **plan gates**: legacy `plan_check.py` keeps older V1/V2 text plans compatible; structured V4 plans use `visual_compile.py` to check beat coverage, authored objects, render descriptors, timing, shot weight and the frame-specific hero moment. No device
-   or transition 3× in a row, the hero object in at least half the scenes, 3 depth layers, known visual devices;
+1. **plan gates**: structured V4 plans use `visual_compile.py` to check semantic beat coverage, authored objects, render descriptors, timing, shot weight and the frame-specific hero moment. Legacy V1/V2 text plans remain compatible through `plan_check.py`.
 2. **five visual tests** per shot:
    - **Mute test:** a stranger can tell the point with the sound off.
    - **Show HOW, not THAT:** the picture shows the mechanism, change or comparison, not just a label or a logo.
