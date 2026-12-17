@@ -49,6 +49,10 @@ Do not average away a critical failure. A wrong fact, unlicensed asset, unreadab
 - Record time-to-first-draft, render time, retries, repair rounds and local resource use.
 - Promote a change only when the candidate improves the same dimensions without regressing correctness, rights or stability.
 
+## Blind comparison
+
+For a release-level comparison against the previous version and no skill, follow [`benchmark/README.md`](../benchmark/README.md). Use the same model, effort, script, voice, aspect ratio and a fresh session for each arm; hide the labels until the human has watched all outputs. Do not promote a release from CI pass counts or component counts alone.
+
 ## Result record
 
 Copy this block for every test:
