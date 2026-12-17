@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://synthixx.com/schemas/critic-report.schema.json",
+  "title": "Independent Motion Graphics Critic Report",
+  "type": "object",
+  "required": ["render_path", "render_sha256", "repair_round", "scores", "evidence"],
+  "properties": {
+    "render_path": { "type": "string", "minLength": 1 },
+    "render_sha256": { "type": "string", "pattern": "^[a-fA-F0-9]{64}$" },
+    "repair_round": { "type": "integer", "minimum": 0, "maximum": 2 },
+    "scores": {
+      "type": "object",
+      "required": [
+        "opening_clarity", "mute_test", "visual_originality", "focal_hierarchy",
+        "story_continuity", "depth_and_composition", "motion_quality",
+        "typography", "sound", "memorable_payoff"
+      ],
+      "properties": {
+        "opening_clarity": { "$ref": "#/$defs/score" },
+        "mute_test": { "$ref": "#/$defs/score" },
+        "visual_originality": { "$ref": "#/$defs/score" },
+        "focal_hierarchy": { "$ref": "#/$defs/score" },
+        "story_continuity": { "$ref": "#/$defs/score" },
+        "depth_and_composition": { "$ref": "#/$defs/score" },
+        "motion_quality": { "$ref": "#/$defs/score" },
+        "typography": { "$ref": "#/$defs/score" },
+        "sound": { "$ref": "#/$defs/score" },
+        "memorable_payoff": { "$ref": "#/$defs/score" }
+      },
+      "additionalProperties": false
+    },
+    "evidence": {
+      "type": "object",
+      "required": [
+        "opening_clarity", "mute_test", "visual_originality", "focal_hierarchy",
+        "story_continuity", "depth_and_composition", "motion_quality",
+        "typography", "sound", "memorable_payoff"
+      ],
+      "properties": {
+        "opening_clarity": { "$ref": "#/$defs/evidenceItems" },
+        "mute_test": { "$ref": "#/$defs/evidenceItems" },
+        "visual_originality": { "$ref": "#/$defs/evidenceItems" },
+        "focal_hierarchy": { "$ref": "#/$defs/evidenceItems" },
+        "story_continuity": { "$ref": "#/$defs/evidenceItems" },
+        "depth_and_composition": { "$ref": "#/$defs/evidenceItems" },
+        "motion_quality": { "$ref": "#/$defs/evidenceItems" },
+        "typography": { "$ref": "#/$defs/evidenceItems" },
+        "sound": { "$ref": "#/$defs/evidenceItems" },
+        "memorable_payoff": { "$ref": "#/$defs/evidenceItems" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "$defs": {
+    "score": { "type": "number", "minimum": 1, "maximum": 10 },
+    "evidenceItems": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["observation"],
+        "properties": {
+          "frame": { "type": "integer", "minimum": 0 },
+          "timestamp": { "type": "string", "minLength": 1 },
+          "observation": { "type": "string", "minLength": 1 }
+        },
+        "anyOf": [
+          { "required": ["frame"] },
+          { "required": ["timestamp"] }
+        ],
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true
+}
