@@ -4,7 +4,7 @@
  */
 import React from 'react';
 import { Audio, Sequence, staticFile, useVideoConfig } from 'remotion';
-import { musicBed } from './mg';
+import { energyGain, musicBed } from './mg';
 import type { CompiledVisualTimeline } from './visual-plan-player';
 
 type WordTiming = { start: number; end: number };
@@ -98,6 +98,10 @@ export const VoiceAwareMusic: React.FC<{
   pauseVolume?: number;
   fadeFrames?: number;
   speechGapSeconds?: number;
+  /** beats.json `energy` (RMS per second): levels the bed under the voice on loud passages */
+  energy?: number[];
+  /** where in the track the film starts (beats.json `start`), in seconds */
+  startSeconds?: number;
 }> = ({
   src,
   words,
@@ -105,6 +109,8 @@ export const VoiceAwareMusic: React.FC<{
   pauseVolume = 0.13,
   fadeFrames = 20,
   speechGapSeconds = 0.6,
+  energy,
+  startSeconds = 0,
 }) => {
   const { fps, durationInFrames } = useVideoConfig();
   if (!isSafeAudioAssetPath(src)) throw new Error('Music needs a safe local public audio path.');
@@ -115,11 +121,15 @@ export const VoiceAwareMusic: React.FC<{
     <Audio
       src={staticFile(src)}
       loop
+      trimBefore={Math.round(startSeconds * fps)}
+      // shortcut: after the track loops the energy curve holds its last second; fine for beds longer than the film
       volume={(frame) => musicBed(frame, words, fps, durationInFrames, {
         under: underVolume,
         pause: pauseVolume,
         fade: fadeFrames,
         gap: speechGapSeconds,
+        energy,
+        offset: startSeconds,
       })}
     />
   );
@@ -161,4 +171,18 @@ export const soundTrackSelfcheck = (): void => {
   rejected = false;
   try { assertPlayableSoundEvents(collision); } catch { rejected = true; }
   if (!rejected) throw new Error('same-frame SFX must fail');
+  // energy map (beats.json `energy`): the bed under the voice is levelled down on loud passages, never boosted
+  const energy = [0.1, 0.1, 0.1, 0.4, 0.1, 0.1, 0.12, 0.1];
+  const gains = [energyGain(0, energy), energyGain(3, energy), energyGain(3.5, energy), energyGain(6, energy),
+    energyGain(1, undefined), energyGain(1, []), energyGain(1, [0, 0]), energyGain(99, energy)];
+  const want = [1, 0.5, 0.5, 0.1 / 0.12, 1, 1, 1, 1];
+  if (gains.some((g, i) => Math.abs(g - want[i]) > 1e-9 || !Number.isFinite(g))) {
+    throw new Error(`energyGain ${gains.join(',')} != ${want.join(',')}`);
+  }
+  const words = [{ start: 2.5, end: 4.5 }];
+  const speaking = (e?: number[]) => musicBed(105, words, 30, 600, { energy: e });  // t = 3.5 s, mid-word
+  const pause = (e?: number[]) => musicBed(240, [{ start: 0, end: 0.5 }], 30, 600, { energy: e, offset: -5 });
+  if (!(speaking(energy) < speaking()) || Math.abs(pause([1, 0.1]) - pause()) > 1e-9) {
+    throw new Error('energy must level the bed under speech only');
+  }
 };

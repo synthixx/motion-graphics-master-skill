@@ -15,9 +15,11 @@ try {
       contents: `
         import { renderToStaticMarkup } from 'react-dom/server';
         import { continuitySelfcheck } from '../../assets/kit/continuity';
+        import { soundTrackSelfcheck } from '../../assets/kit/sound';
         import { uiSelfcheck } from '../../assets/kit/ui';
         import { visualPlanRendererSelfcheck } from '../../assets/kit/visual-plan-renderer';
         continuitySelfcheck();
+        soundTrackSelfcheck();
         visualPlanRendererSelfcheck();
         uiSelfcheck(renderToStaticMarkup);
         console.log('kit selfcheck ok');`,

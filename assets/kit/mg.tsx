@@ -235,11 +235,23 @@ export const Vignette: React.FC<{ strength?: number }> = ({ strength = 0.35 }) =
 
 /* ---------- music bed: quiet under speech, breathes up in pauses, fades at both ends ----------
    <Audio src={staticFile('music/bed.mp3')} volume={(f) => musicBed(f, words, FPS, TOTAL)} />   (words from timeline.ts) */
+/** energy = beats.json `energy` (RMS per second of the track): gain that pulls loud passages down to the track's median
+ *  level, so the bed under the voice stays even. Never boosts; 1 when there is no usable curve. */
+export const energyGain = (t: number, energy?: number[]) => {
+  const pos = (energy ?? []).filter((e) => e > 0).sort((a, b) => a - b);
+  if (!energy || !pos.length) return 1;
+  const ref = pos.length % 2 ? pos[(pos.length - 1) / 2] : (pos[pos.length / 2 - 1] + pos[pos.length / 2]) / 2;
+  const x = Math.max(0, Math.min(energy.length - 1, t));
+  const i = Math.floor(x);
+  const e = mix(energy[i], energy[Math.min(i + 1, energy.length - 1)], x - i);
+  return e > 0 ? Math.max(0.5, Math.min(1, ref / e)) : 1;
+};
 export const musicBed = (f: number, words: { start: number; end: number }[], fps: number, total: number,
-  { under = 0.07, pause = 0.13, fade = 20, gap = 0.6 } = {}) => {
+  { under = 0.07, pause = 0.13, fade = 20, gap = 0.6, energy = undefined as number[] | undefined, offset = 0 } = {}) => {
   const t = f / fps;
   // in a pause = no word within `gap`/2 s; ramps over ~0.3 s so the bed never pumps
   const near = words.reduce((m, w) => Math.min(m, t < w.start ? w.start - t : t > w.end ? t - w.end : 0), 9);
-  const v = mix(under, pause, interpolate(near, [gap / 2, gap / 2 + 0.3], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }));
+  // only the under-voice level follows the track's energy (offset = where in the track the film starts); pauses keep the music's own shape
+  const v = mix(under * energyGain(t + offset, energy), pause, interpolate(near, [gap / 2, gap / 2 + 0.3], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }));
   return v * interpolate(f, [0, fade, total - fade, total], [0, 1, 1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
 };
