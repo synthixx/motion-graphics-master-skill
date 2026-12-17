@@ -25,8 +25,8 @@ def validate(profile: Any) -> list[str]:
         for field in ("source","provenance"):
             if not isinstance(ref.get(field),str) or not ref[field].strip(): errors.append(f"{label}.{field} is required")
         duration,fps=ref.get("duration_s"),ref.get("fps")
-        if not isinstance(duration,(int,float)) or isinstance(duration,bool) or duration<=0: errors.append(f"{label}.duration_s must be positive")
-        if not isinstance(fps,(int,float)) or isinstance(fps,bool) or fps<=0: errors.append(f"{label}.fps must be positive")
+        if not isinstance(duration,(int,float)) or isinstance(duration,bool) or not math.isfinite(float(duration)) or duration<=0: errors.append(f"{label}.duration_s must be positive")
+        if not isinstance(fps,(int,float)) or isinstance(fps,bool) or not math.isfinite(float(fps)) or fps<=0: errors.append(f"{label}.fps must be positive")
         shots=ref.get("shots")
         if not isinstance(shots,list) or not shots: errors.append(f"{label}.shots must be a non-empty array"); continue
         seen=set(); previous_end=-1.0
@@ -38,7 +38,7 @@ def validate(profile: Any) -> list[str]:
             elif sid in seen: errors.append(f"{label}: duplicate shot id {sid}")
             else: seen.add(sid)
             start,end=shot.get("start_s"),shot.get("end_s")
-            valid=(isinstance(start,(int,float)) and not isinstance(start,bool) and isinstance(end,(int,float)) and not isinstance(end,bool) and start>=0 and end>start)
+            valid=(isinstance(start,(int,float)) and not isinstance(start,bool) and math.isfinite(float(start)) and isinstance(end,(int,float)) and not isinstance(end,bool) and math.isfinite(float(end)) and start>=0 and end>start)
             if not valid: errors.append(f"{sl} needs a valid increasing start_s/end_s")
             else:
                 if isinstance(duration,(int,float)) and end>duration+0.05: errors.append(f"{sl} ends beyond reference duration")
@@ -88,6 +88,8 @@ def selfcheck():
     if not any("list entries must be non-empty strings" in e for e in validate(bad)): raise AssertionError("empty material entry was not rejected")
     bad=json.loads(json.dumps(profile)); bad["references"][0]["shots"][0]["confidence"]="guess"
     if not any("confidence must be" in e for e in validate(bad)): raise AssertionError("invalid confidence was not rejected")
+    bad=json.loads(json.dumps(profile)); bad["references"][0]["shots"][0]["start_s"]=float("nan")
+    if not any("valid increasing start_s/end_s" in e for e in validate(bad)): raise AssertionError("non-finite timestamp was not rejected")
     bad=json.loads(json.dumps(profile)); bad["references"][0]["shots"][0]["end_s"]=4.0
     if not any("beyond reference duration" in e for e in validate(bad)): raise AssertionError("out-of-range shot was not rejected")
     bad=json.loads(json.dumps(profile)); bad["references"][0]["shots"].append(dict(shot,id="S2",start_s=2.0,end_s=2.8))
