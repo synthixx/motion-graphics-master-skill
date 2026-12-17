@@ -65,6 +65,10 @@ assertRenderableVisualPlan(compiledTimeline);
 
 The renderer fails early when an object has no \`design.render\` descriptor, uses an unknown \`kind\`, or omits a required field. The Python compiler preserves compatibility for state-only plans but emits a warning when a render descriptor is absent. Such a plan is not ready for this visual renderer until every visible object has a supported construction recipe.
 
+## Scene overlap and transition timing
+
+If two authored scene ranges overlap, `VisualPlanRenderer` now composites both scenes with a deterministic opacity crossfade across the overlap. The transition window is the actual shared frame range; no overlap means a hard cut. The blend is frame-derived and repeatable. `transition_out.mechanism` and `continuity` remain creative direction metadata: they do not yet invoke bespoke wipes, object hand-offs, match cuts or geometry morphs automatically. For those transitions, author the connecting object/camera tracks in the scene plan and implement a dedicated renderer/fixture before claiming the mechanism is executable.
+
 ## Deliberate limits
 
 The procedural recipes are deterministic CSS/SVG/2.5D constructions; the metallic orb and object transforms use spatial CSS, not a physically based mesh renderer. `image-cutout` composites a supplied local asset; it does not generate the asset, remove its background or prove its licence/identity. The device is a generic illustrative frame, not a replica of a real app or hardware model. The system does not generate arbitrary meshes, articulated characters, cloth/soft-body simulation, shape morphs or semantic visual decisions. Those remain explicit future capabilities and must not be claimed from this renderer.
