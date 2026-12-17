@@ -1,8 +1,9 @@
 """film_lint.py: catch the mechanical "never ship" items in a Remotion film's source before you render (taste.md).
 usage: python film_lint.py <project dir or .tsx files…>      exit 0 = PASS, 1 = FAIL
        python film_lint.py --selfcheck
-Scans src/*.tsx (not src/moves/, which are library code) with comments removed. FAIL = must fix, WARN = say why it's right.
+Scans src/*.tsx (not src/moves/ or the kit files new_project.py copies into src/: library code) with comments removed. FAIL = must fix, WARN = say why it's right.
   FAIL  nondeterminism (Math.random, Date.now, CSS transition/animation): Studio and render differ
+  FAIL  fake UI: 3+ empty grey bars (height 3-14 px, background, borderRadius) standing in for words; use assets/kit/ui.tsx
   FAIL  emoji in on-screen strings (build the object or use a real icon)
   FAIL  HUD counters ("01 / 04", "STEP 2", "SCENE 3") and production metadata (timecodes, fps, BPM, 1080p, 4K)
   WARN  tracked caps (uppercase + letterSpacing >= 0.1em / 4px): a label, not a film; fine for one real sign or stamp
@@ -35,6 +36,21 @@ WARNS = [
     (r"\.(?:slice|substring)\(\s*0\s*,", "typed text"),
 ]
 
+KIT_DIR = Path(__file__).resolve().parent.parent / "assets" / "kit"
+KIT_FILES = {p.name for p in KIT_DIR.glob("*.tsx")} if KIT_DIR.is_dir() else set()
+EMPTY_TAG = re.compile(r"<(?:div|span|i)\s+style=\{\{((?:(?!\}\}).)*)\}\}\s*/>", re.S)
+BAR_HEIGHT = re.compile(r"\bheight\s*:\s*['\"]?(\d+(?:\.\d+)?)(?:px)?['\"]?\s*(?:,|$)")
+
+
+def fake_ui_bars(s: str) -> list[int]:
+    """offsets of empty, fixed-height (3-14 px) rounded filled tags: the grey 'text line' of a fake screen"""
+    out = []
+    for m in EMPTY_TAG.finditer(s):
+        st, h = m.group(1), BAR_HEIGHT.search(m.group(1))
+        if h and 3 <= float(h.group(1)) <= 14 and "background" in st and "borderRadius" in st:
+            out.append(m.start())
+    return out
+
 
 def strip_comments(src: str) -> str:
     src = re.sub(r"/\*.*?\*/", lambda m: "\n" * m.group(0).count("\n"), src, flags=re.S)
@@ -47,6 +63,9 @@ def lint(src: str, name: str = "src"):
     fails, warns = [], []
     for rx, msg in FAILS:
         fails += [f"{name}:{line(m.start())}: {msg}" for m in re.finditer(rx, s)]
+    bars = fake_ui_bars(s)
+    if len(bars) >= 3:
+        fails.append(f"{name}:{line(bars[0])}: fake UI: {len(bars)} placeholder bars stand in for words; use real copy (assets/kit/ui.tsx)")
     for rx, msg in WARNS:
         warns += [f"{name}:{line(m.start())}: {msg}" for m in re.finditer(rx, s)]
     for lit in re.finditer(STRING, s):
@@ -67,7 +86,7 @@ def files(args):
     for a in args:
         p = Path(a)
         if p.is_dir():
-            out += sorted(x for x in (p / "src").glob("*.tsx") if x.is_file())
+            out += sorted(x for x in (p / "src").glob("*.tsx") if x.is_file() and x.name not in KIT_FILES)
         elif p.suffix == ".tsx":
             out.append(p)
     return out
