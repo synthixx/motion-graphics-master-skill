@@ -26,7 +26,7 @@ or the user; take their output (`vo.wav`, `words.json`, clips) as input.
 | 4 **talking head** | transcript = script (`raw_review.py`) | graphics ON the speaker: `references/creator-raw-motion-edit.md` (continuous by default) | same |
 | 5 **raw footage / B-roll** | transcript or the user's notes | footage devices + graphics (`visual-devices.md` → footage) | same |
 
-Before creating or resuming a project, read `references/production-orchestration.md`. Keep the ordered `production_stages` ledger in `studio-project.json`: run `python scripts/pipeline_state.py init studio-project.json` for older projects, then use `next`, `set`, and `check` after every stage. Record real evidence, explicitly explain `not_run` stages, resume from the first unfinished stage, and never mark final delivery passed before user approval.
+Before creating or resuming a project, read `references/production-orchestration.md`. Keep the ordered `production_stages` ledger in `studio-project.json`: run `python scripts/pipeline_state.py init studio-project.json` for older projects, then use `next`, `set`, `check`, and `invalidate` after each stage or upstream change. Record real evidence, explicitly explain `not_run` stages, resume from the first unfinished stage, and never mark final delivery passed before user approval.
 
 Before stage A, read the nearest `taste/verdicts.md` (project folder, then its parents, else this skill's template):
 the user's past reactions beat every default in this skill.

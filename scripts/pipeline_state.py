@@ -2,6 +2,7 @@
 """Track, validate and resume the 11-stage Motion Graphics Master production workflow."""
 from __future__ import annotations
 import argparse, json, os, sys, tempfile
+from datetime import datetime, timezone
 from pathlib import Path
 
 STAGES = ("intake", "research", "direction", "storyboard", "assets", "animation",
@@ -35,7 +36,7 @@ def write_project(path: Path, data: dict) -> None:
 
 def initial_stages() -> list[dict]:
     return [{"id": stage, "status": "pending", "approval": "not_required",
-             "artifacts": [], "evidence": [], "notes": ""} for stage in STAGES]
+             "artifacts": [], "evidence": [], "notes": "", "history": []} for stage in STAGES]
 
 
 def validate_project(data: dict) -> list[dict]:
@@ -58,6 +59,8 @@ def validate_project(data: dict) -> list[dict]:
                 raise ValueError(stage["id"] + "." + field + " must be an array of non-empty strings")
         if not isinstance(stage.get("notes", ""), str):
             raise ValueError(stage["id"] + ".notes must be a string")
+        if "history" in stage and not isinstance(stage["history"], list):
+            raise ValueError(stage["id"] + ".history must be an array")
         if status == "passed" and not stage["evidence"]:
             raise ValueError("Cannot pass " + stage["id"] + " without evidence")
         if status in ("blocked", "not_run") and not stage.get("notes", "").strip():
@@ -106,6 +109,8 @@ def update_stage(path: Path, stage_id: str, status: str | None = None,
     if status is None and approval is None and not artifacts and not evidence and note is None:
         raise ValueError("Provide at least one stage update")
     if status is not None:
+        if status in ("in_progress", "passed") and target["status"] in ("pending", "blocked", "not_run") and note is None:
+            target["notes"] = ""
         target["status"] = status
     if approval is not None:
         target["approval"] = approval
@@ -117,6 +122,37 @@ def update_stage(path: Path, stage_id: str, status: str | None = None,
             target["evidence"].append(value)
     if note is not None:
         target["notes"] = note
+    validate_project(data)
+    write_project(path, data)
+    return data
+
+
+def invalidate_from(path: Path, stage_id: str, reason: str) -> dict:
+    if not reason.strip():
+        raise ValueError("Invalidation requires a clear reason")
+    data = load_project(path)
+    stages = validate_project(data)
+    if stage_id not in STAGES:
+        raise ValueError("Unknown stage: " + stage_id)
+    timestamp = datetime.now(timezone.utc).isoformat()
+    for stage in stages[STAGES.index(stage_id):]:
+        history = stage.setdefault("history", [])
+        if (stage["status"] != "pending" or stage["approval"] != "not_required"
+                or stage["artifacts"] or stage["evidence"] or stage.get("notes")):
+            history.append({
+                "timestamp": timestamp,
+                "reason": reason,
+                "previous_status": stage["status"],
+                "previous_approval": stage["approval"],
+                "artifacts": list(stage["artifacts"]),
+                "evidence": list(stage["evidence"]),
+                "notes": stage.get("notes", "")
+            })
+        stage["status"] = "pending"
+        stage["approval"] = "not_required"
+        stage["artifacts"] = []
+        stage["evidence"] = []
+        stage["notes"] = "Invalidated by upstream change: " + reason
     validate_project(data)
     write_project(path, data)
     return data
@@ -150,7 +186,13 @@ def selfcheck() -> int:
         except ValueError as exc:
             if "previous stages" not in str(exc) and "prior stage" not in str(exc):
                 raise
-        assert load_project(path)["production_stages"][3]["status"] == "pending"
+        update_stage(path, "direction", status="passed", evidence=["visual-bible.json"])
+        update_stage(path, "storyboard", status="in_progress")
+        invalidate_from(path, "direction", "The user changed the visual direction.")
+        final = load_project(path)["production_stages"]
+        assert final[2]["status"] == "pending" and final[3]["status"] == "pending"
+        assert final[2]["history"][-1]["previous_status"] == "passed"
+        assert next_stage(load_project(path)) == ("pending", "direction")
     print("PASS pipeline state selfcheck (ordered stages, evidence, resume, dependency guard)")
     return 0
 
@@ -169,6 +211,10 @@ def main(argv=None) -> int:
     set_parser.add_argument("--artifact", action="append", default=[])
     set_parser.add_argument("--evidence", action="append", default=[])
     set_parser.add_argument("--note")
+    invalidate_parser = sub.add_parser("invalidate", help="Reset a stage and all downstream stages after an upstream change")
+    invalidate_parser.add_argument("project", type=Path)
+    invalidate_parser.add_argument("--from-stage", required=True, choices=STAGES)
+    invalidate_parser.add_argument("--reason", required=True)
     for name, help_text in (("check", "Validate the ledger and all dependency gates"),
                             ("next", "Print the next stage to resume")):
         command = sub.add_parser(name, help=help_text)
@@ -188,6 +234,9 @@ def main(argv=None) -> int:
             update_stage(args.project, args.stage, args.status, args.approval,
                          args.artifact, args.evidence, args.note)
             print("Updated " + args.stage + " in " + str(args.project))
+        elif args.command == "invalidate":
+            invalidate_from(args.project, args.from_stage, args.reason)
+            print("Invalidated " + args.from_stage + " and all downstream stages; prior evidence archived.")
         elif args.command == "check":
             validate_project(load_project(args.project))
             print("PASS production ledger: " + str(args.project))

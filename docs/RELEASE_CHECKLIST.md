@@ -7,7 +7,7 @@ Use this before tagging a public release. A checkbox is complete only when evide
 - [ ] MIT `LICENSE` and `THIRD_PARTY.md` are present.
 - [ ] Skills CLI can discover the repository root skill.
 - [ ] The 50-entry creative blueprint catalog validates, every component hint resolves, and example scenes carry valid pattern IDs plus rationale.
-- [ ] The 11-stage production ledger enforces order, evidence, approval blocks and safe resume.
+- [ ] The 11-stage production ledger enforces order, evidence, approval blocks, safe resume and downstream invalidation with history.
 - [ ] Curated installer passes in temporary user and workspace destinations.
 - [ ] Existing installs are protected by default; `--update` creates a backup.
 - [ ] `storymotion/` is unchanged and excluded from the root installer payload.

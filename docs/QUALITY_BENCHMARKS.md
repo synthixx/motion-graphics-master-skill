@@ -9,6 +9,7 @@ A successful script exit is not proof that a film is good. Mechanical validation
 - 14 contrast-checked themes in `assets/kit/themes.json`.
 - Eight deterministic visual-world systems in `assets/kit/worlds.tsx`.
 - Structured visual-plan schema/compiler, frame evaluator and renderer.
+- An ordered 11-stage production ledger with evidence requirements, dependency guards, approval blocks, invalidation history and safe resume.
 - An ordered 11-stage production ledger with evidence requirements, dependency guards, approval blocks and safe resume.
 - Reference-study, storyboard, project, critic, voice, sound, motion and render validators.
 - Pinned Remotion CI fixture, 90-frame smoke render, object-level visual-plan render, 35-second light-first vertical

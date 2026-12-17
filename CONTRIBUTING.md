@@ -18,6 +18,8 @@ python scripts/install_skill.py --selfcheck
 python scripts/pattern_catalog.py --check --plan examples/visual-plan.example.json --require-patterns
 python scripts/pipeline_state.py --selfcheck
 python scripts/pipeline_state.py check examples/studio-project.example.json
+python scripts/pipeline_state.py --selfcheck
+python scripts/pipeline_state.py check examples/studio-project.example.json
 python -m unittest discover -s tests -p 'test_*.py' -v
 python scripts/route.py --selfcheck
 python scripts/beat_map.py --selfcheck

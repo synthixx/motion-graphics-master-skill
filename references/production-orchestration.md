@@ -9,7 +9,7 @@ in the same agent with separate review passes.
 | Role | Responsibility | Required hand-off |
 |---|---|---|
 | Intake | Classify topic/script/voice/footage, capture format, audience, constraints and user-owned assets | Project input contract and source inventory |
-| Researcher | Verify factual claims, dates, names and source provenance; skip only when no external claims are needed | Source notes or explicit \x60not_run\x60 reason |
+| Researcher | Verify factual claims, dates, names and source provenance; skip only when no external claims are needed | Source notes or explicit `not_run` reason |
 | Director | Generate five distinct routes, score them, choose one, document rejected routes and lock the Visual Bible | Creative routes, chosen route, Visual Bible |
 | Storyboarder | Convert meaning into beats and shots, use creative blueprints, align to real voice timing and annotate scene pattern IDs | Beat map, storyboard and schema-valid visual plan |
 | Asset builder | Design hero assets, collect only needed media, record source/licence and verify asset files | Assets plus provenance manifest |
@@ -21,39 +21,44 @@ in the same agent with separate review passes.
 
 ## Stage ledger
 
-New project templates already contain an all-pending ledger. For an older project, add it once; rerunning \x60init\x60 is safe
+New project templates already contain an all-pending ledger. For an older project, add it once; rerunning `init` is safe
 and validates an existing ledger without resetting progress:
 
-\x60\x60\x60bash
+```bash
 python scripts/pipeline_state.py init studio-project.json
 python scripts/pipeline_state.py next studio-project.json
-\x60\x60\x60
+```
 
 After a stage finishes, store its real evidence and artifacts:
 
-\x60\x60\x60bash
-python scripts/pipeline_state.py set studio-project.json --stage direction --status passed \\
-  --artifact creative-routes.json --artifact visual-bible.json \\
+```bash
+python scripts/pipeline_state.py set studio-project.json --stage direction --status passed \
+  --artifact creative-routes.json --artifact visual-bible.json \
   --evidence director-notes.md
 python scripts/pipeline_state.py check studio-project.json
 python scripts/pipeline_state.py next studio-project.json
-\x60\x60\x60
+
+# If an upstream brief or direction changes, invalidate that stage and everything after it.
+python scripts/pipeline_state.py invalidate studio-project.json --from-stage direction \
+  --reason "The approved visual direction changed."
+```
 
 When the next step needs user approval, mark it blocked and approval pending. Do not continue past it:
 
-\x60\x60\x60bash
-python scripts/pipeline_state.py set studio-project.json --stage assets --status blocked \\
+```bash
+python scripts/pipeline_state.py set studio-project.json --stage assets --status blocked \
   --approval pending --note "Waiting for approval before using a paid external asset."
-\x60\x60\x60
+```
 
-The state file is the source of truth for resuming. Never rerun passed stages blindly. If an upstream input changes, mark
-the affected downstream stages pending and rebuild their evidence; do not preserve stale PASS results.
+The state file is the source of truth for resuming. Never rerun passed stages blindly. If an upstream input changes, use
+`invalidate` to reset that stage and every downstream stage together. Previous evidence is archived in each stage's
+`history`; the old PASS is not treated as current evidence.
 
 ## Gate rules
 
 - Stages must remain in the documented order; only one stage may be active or blocked at a time.
 - A stage cannot pass without at least one evidence reference.
-- A stage marked \x60not_run\x60 or \x60blocked\x60 must explain why.
+- A stage marked `not_run` or `blocked` must explain why.
 - Approval pending/rejected blocks the stage. Final delivery cannot pass without explicit user approval.
 - The next stage is not started until every earlier stage is passed or explicitly marked not_run.
 - A failed gate gets at most two targeted repair rounds. If it still fails, stop and show the exact failure/evidence to the user.

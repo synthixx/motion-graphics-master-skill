@@ -161,7 +161,8 @@
       "approval": "not_required",
       "artifacts": [],
       "evidence": [],
-      "notes": ""
+      "notes": "",
+      "history": []
     },
     {
       "id": "research",
@@ -169,7 +170,8 @@
       "approval": "not_required",
       "artifacts": [],
       "evidence": [],
-      "notes": ""
+      "notes": "",
+      "history": []
     },
     {
       "id": "direction",
@@ -177,7 +179,8 @@
       "approval": "not_required",
       "artifacts": [],
       "evidence": [],
-      "notes": ""
+      "notes": "",
+      "history": []
     },
     {
       "id": "storyboard",
@@ -185,7 +188,8 @@
       "approval": "not_required",
       "artifacts": [],
       "evidence": [],
-      "notes": ""
+      "notes": "",
+      "history": []
     },
     {
       "id": "assets",
@@ -193,7 +197,8 @@
       "approval": "not_required",
       "artifacts": [],
       "evidence": [],
-      "notes": ""
+      "notes": "",
+      "history": []
     },
     {
       "id": "animation",
@@ -201,7 +206,8 @@
       "approval": "not_required",
       "artifacts": [],
       "evidence": [],
-      "notes": ""
+      "notes": "",
+      "history": []
     },
     {
       "id": "sound",
@@ -209,7 +215,8 @@
       "approval": "not_required",
       "artifacts": [],
       "evidence": [],
-      "notes": ""
+      "notes": "",
+      "history": []
     },
     {
       "id": "render",
@@ -217,7 +224,8 @@
       "approval": "not_required",
       "artifacts": [],
       "evidence": [],
-      "notes": ""
+      "notes": "",
+      "history": []
     },
     {
       "id": "quality",
@@ -225,7 +233,8 @@
       "approval": "not_required",
       "artifacts": [],
       "evidence": [],
-      "notes": ""
+      "notes": "",
+      "history": []
     },
     {
       "id": "critique",
@@ -233,7 +242,8 @@
       "approval": "not_required",
       "artifacts": [],
       "evidence": [],
-      "notes": ""
+      "notes": "",
+      "history": []
     },
     {
       "id": "delivery",
@@ -241,7 +251,8 @@
       "approval": "not_required",
       "artifacts": [],
       "evidence": [],
-      "notes": ""
+      "notes": "",
+      "history": []
     }
   ]
 }

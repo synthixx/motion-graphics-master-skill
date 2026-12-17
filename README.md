@@ -61,6 +61,7 @@ The root skill now has a machine-readable studio project contract and a first se
 - Asset provenance/licence contract and separate sound buses.
 - Semantic QA policy that explicitly distinguishes pixel change from meaning.
 - `schemas/studio-project.schema.json`, `scripts/studio_check.py`, `scripts/storyboard_check.py` and `scripts/critic_check.py`.
+- An 11-stage evidence-backed production ledger (`scripts/pipeline_state.py`) that resumes work, blocks unmet approvals and invalidates downstream results when upstream inputs change.
 - An 11-stage evidence-backed production ledger (`scripts/pipeline_state.py`) that resumes work, blocks unmet approvals and prevents downstream PASS claims before upstream gates.
 - `assets/kit/worlds.tsx`: WorldGround, DepthLayer, HeroStage, HeroReveal, MiniatureWorld, DataTheatre, ProcessWorld and KineticEditorial.
 
