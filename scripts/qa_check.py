@@ -4,8 +4,14 @@
 Requires ffmpeg/ffprobe. Optional numpy enables pixel-difference beat checks.
 The tool reports measured facts; it does not claim to judge taste or critic scores.
 """
-import argparse, json, shutil, subprocess, sys
+import argparse, hashlib, json, shutil, subprocess, sys, tempfile
 from pathlib import Path
+
+def sha256_file(path):
+    h=hashlib.sha256()
+    with open(path,"rb") as f:
+        for chunk in iter(lambda:f.read(1024*1024),b""): h.update(chunk)
+    return h.hexdigest()
 
 def probe(path):
     raw=subprocess.check_output(["ffprobe","-v","error","-show_streams","-show_format","-of","json",str(path)],text=True)
@@ -15,7 +21,10 @@ def selfcheck():
     sample={"streams":[{"codec_type":"video","width":1920,"height":1080}]}
     assert any(s.get("codec_type")=="video" for s in sample["streams"])
     assert not any(s.get("codec_type")=="audio" for s in sample["streams"])
-    print("PASS qa_check.py selfcheck (stream classification)")
+    with tempfile.TemporaryDirectory() as folder:
+        sample_file=Path(folder)/"render.mp4"; sample_file.write_bytes(b"render receipt")
+        assert len(sha256_file(sample_file)) == 64
+    print("PASS qa_check.py selfcheck (stream classification + render hash)")
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
@@ -34,7 +43,7 @@ def main():
     try:
         num,den=v.get("r_frame_rate","30/1").split("/"); fps=float(num)/float(den)
     except Exception: pass
-    report={"video":str(video),"duration_seconds":duration,"fps":fps,"width":v.get("width"),"height":v.get("height"),
+    report={"video":str(video),"render_sha256":sha256_file(video),"duration_seconds":duration,"fps":fps,"width":v.get("width"),"height":v.get("height"),
             "has_audio":any(s.get("codec_type")=="audio" for s in streams),"checks":[]}
     def add(name,ok,detail): report["checks"].append({"check":name,"status":"PASS" if ok else "REVIEW","detail":detail})
     add("render_exists",video.stat().st_size>1024,f"{video.stat().st_size} bytes")

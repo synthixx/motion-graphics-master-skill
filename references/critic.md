@@ -3,12 +3,12 @@
 Technical correctness (tsc, plan_check, media check, mix_check) does not mean the video is good. After those PASS,
 run the creative critic. With subagents: dispatch ONE fresh, cheap subagent that only reads. Without subagents:
 run the same prompt yourself, but only after closing every source file, looking at the sheet first and the plan second.
-Without image input: say the visual review was not possible, and ask the user to watch the Studio preview.
+Without video/image/audio inspection capability: do not invent scores; mark the critic gate NOT_RUN and ask for a watchable Studio preview.
 
 ```
 You are an independent, strict motion-graphics critic. Do NOT edit files; only read and report.
 Read: <skill>/references/premium.md (rules), <skill>/references/taste.md ("Never ship"), <project>/plan.md (what each shot must show, Mode, Arc),
-and the contact sheet <project>/out/sheet.jpg (labelled stills: entry/mid/end with frame numbers).
+watch the exact rendered MP4 at <project>/out/final.mp4 (including transitions and holds), listen to its audio, and use the contact sheet <project>/out/sheet.jpg (labelled stills: entry/mid/end with frame numbers) only as navigation.
 Motion blur in a few stills is intentional (camera travel).
 FIRST describe every sheet frame in one plain sentence (what is on screen, what is the hero, would it pass as a
 slide or a website hero?) before you judge anything; judging before seeing is how agents certify broken films.
@@ -25,8 +25,7 @@ Then the generic-output check across the whole sheet:
 - emphasis spread instead of spent: Weight-3 shots not bigger/longer than the rest, or every shot equally loud
 - anything from the "Never ship" list in taste.md (page chrome, deck layout, small card on a void, web-footer ending)
 - the plan's Hero moment: is that frame actually worth a screenshot?
-Return ONLY the 3 weakest moments: frame numbers · what is wrong (concrete) · one specific fix (or "cut this shot").
-Then one line: score 1-10. Under 250 words.
+Return a machine-readable `critic-report.json` with the exact `render_path`, `render_sha256` from `qa-report.json`, `repair_round`, all 10 scores, and frame/timestamp evidence for every category. Also list the 3 weakest moments: frame numbers · concrete defect · one specific fix (or "cut this shot"). Do not reuse a prior render hash after a repair render.
 ```
 
 The notes demanding directors give most: same energy everywhere, no burst, no stop · the opening is not one strong idea · visually thin (one ground and one line colour for the whole film) · fallback or ugly fonts, text over the picture it describes · nothing that could only be this subject.

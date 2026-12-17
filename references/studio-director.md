@@ -18,9 +18,9 @@ Accept topic, supplied script, voice, or raw footage. Infer routine choices. Ask
 10. **Build** — compose one coherent world using Remotion. 2D is default; 2.5D is the workhorse; true 3D is reserved for moments that benefit from it.
 11. **Sound** — separate voice, music and effects; duck music from actual speech intervals; measure the rendered master.
 12. **Draft render** — low-resolution preview, contact sheet, motion strips and audio preview.
-13. **Independent critique** — critic receives the actual render and rubric, not the Director's self-rating. Record evidence per category.
+13. **Independent critique** — critic receives the actual render and rubric, not the Director's self-rating. Record frame/timestamp evidence for every category and bind the report to the exact MP4 SHA-256 emitted by `qa_check.py`.
 14. **Repair** — fix the highest-impact defects; maximum two rounds. Never lower a score to manufacture a pass.
-15. **Final delivery** — render final format; validate MP4, captions and thumbnail only if actually generated; report remaining limitations.
+15. **Final delivery** — run `release_gate.py` with the render, project, beats, script/words, sound plan and blind critic report. Deliver only when every required gate is PASS; otherwise disclose each FAIL/NOT_RUN. Validate captions and thumbnail only if actually generated.
 
 ## Parallel work
 Research can run while story structure is drafted only when claims are not yet asserted as facts. Art direction can develop while voice is generated. Asset generation can start after the visual bible and shot needs are stable. Critique starts only after a real draft render exists.

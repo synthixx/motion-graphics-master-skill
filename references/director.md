@@ -20,8 +20,8 @@ All modes converge on:
 6. **Direct** — choose one style pack, world, hero, depth system, camera grammar, transitions, music and effects. Record the decisions in the World header and `plan.md`. Keep light backgrounds as the default; darker looks require a clear story reason or user style override.
 7. **Build** — devices are components, not templates. One Director composes the unique film; specialist agents return narrow briefs only and never write scene code.
 8. **Sound** — measure voice, music and effects from the rendered file. For voice-led work target voice −16 LUFS pre-mix, music about 18 dB below speech, effects 6–10 dB below voice; final master −14 LUFS integrated and −1 dBTP ceiling. If the actual mix cannot meet targets, report measurements rather than invent a pass.
-9. **Critique + repair** — inspect a contact sheet and motion strips, run automated QA, then blind critic. Two repair rounds maximum. Deliver with remaining failures disclosed; never claim an 8/10 score unless the critic actually scored it.
-10. **Render + deliver** — final MP4 by default, plus captions SRT and strongest-frame thumbnail where available. Long renders should checkpoint completed chunks; interrupted work resumes only from verified finished chunks.
+9. **Critique + repair** — inspect a contact sheet and motion strips, run automated QA, then blind critic. The critic report must include evidence for all ten categories and the SHA-256 of the exact render from `qa_check.py`. Two repair rounds maximum.
+10. **Render + deliver** — run `release_gate.py` with every available production input. A missing gate is NOT_RUN, never PASS; deliver only if all required gates pass or explicitly disclose why the release is blocked. Final MP4 by default, plus captions SRT and strongest-frame thumbnail where available. Long renders should checkpoint completed chunks; interrupted work resumes only from verified finished chunks.
 
 ## Specialist briefs
 - Researcher: source-backed claims, two sources per factual claim, no invented facts.
