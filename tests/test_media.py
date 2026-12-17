@@ -50,6 +50,10 @@ class DecisionRecord(unittest.TestCase):
         self.assertTrue(any("b.png" in x and "not used" in x for x in w), w)
         self.assertEqual(media.check(self.p)[0], [])  # no plan given: tags are not checked
 
+    def test_hand_written_used_in_string(self):
+        self.entry("a.png", license="own", route="user", used_in="S1, S2")
+        self.assertEqual(media.check(self.p, plan="### S1 · a\n### S2 · b\n")[0], [])
+
     def test_plan_shots_v2_ids(self):
         self.assertEqual(media.plan_shots('### B1 · L1 · "x"\n### B12 · L2 · "y"\n## Notes\n'), {"B1", "B12"})
 
