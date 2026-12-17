@@ -42,3 +42,23 @@ Music-led promos and launch films mostly let one track carry the film and give o
 - `python <skill>/scripts/media.py search openverse audio "<physical event>"` (mostly Freesound CC0, licence recorded),
   the project's own SFX library, or `video-shotcraft`'s `sfx-source.py` if present. Every file goes in media.json.
 - Put files in `public/sfx/`; in code: `<Sequence from={frame}><Audio src={staticFile('sfx/x.wav')} volume={0.25}/></Sequence>`.
+
+
+## 1a. Alignment integrity (generated narration)
+
+For the built-in English Kokoro path, run `python scripts/voice.py script.txt --output vo.wav --words words.json`.
+It generates line-by-line narration, aligns it with faster-whisper, checks that the recognized words match
+the supplied script, then runs the audio glitch check. The default voice pipeline is English-only
+(`am_*` voices); do not imply multilingual TTS support until a language-specific Kokoro pipeline exists.
+
+When a script is supplied to `align.py`, line start/end times come from the actual matched Whisper
+word timestamps. Never assign line times by advancing a cursor by the script's word count: ASR can
+insert, omit or split words. Exact normalized token matches may inherit the script's capitalization
+and punctuation; a different recognized word must remain different so a pronunciation/content error
+cannot be silently hidden. Missing script words fail the alignment by default. The optional
+`--allow-missing-script-words` flag is for inspecting a partial diagnostic only; lines without
+matched words have null times and must not be sent into the storyboard/timing pipeline.
+
+Whisper's word timestamps are retained as measured. Do not snap every word to the loudest RMS sample
+nearby: that can move a word start into its vowel or a later syllable. If a future acoustic refinement
+is introduced, validate it against labelled speech clips and report its timing error before enabling it.
