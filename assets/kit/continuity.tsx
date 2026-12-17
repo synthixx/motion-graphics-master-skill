@@ -3,7 +3,7 @@
 // Frame-pure: every value is a function of the frame. Box x/y = box CENTRE in world px.
 import React from 'react';
 import { useCurrentFrame } from 'remotion';
-import { Box, EASE, Ease, M, mix, morphBox } from './mg';
+import { Box, CamKey, EASE, Ease, M, mix, morphBox } from './mg';
 
 /* ---------- SharedElement: the container morphs, its content cross-fades state by state ---------- */
 export type SharedState = { at: number; box: Box; content?: React.ReactNode; shadow?: number };
@@ -45,6 +45,13 @@ export const SharedElement: React.FC<{ states: SharedState[]; dur?: number; ease
   );
 };
 
+/* ---------- focus camera: push to the active element, pull back to context ---------- */
+/** camera key for mg.tsx <Camera>: centres `target` and scales it to `fill` × frame width (fill 1 = edge to edge) */
+export const focusKey = (frame: number, target: Pick<Box, 'x' | 'y' | 'w'>, frameW: number, fill: number): CamKey => {
+  if (!(target.w > 0)) throw new Error('focusKey: target width must be > 0');
+  return [frame, target.x, target.y, (fill * frameW) / target.w];
+};
+
 /* ---------- selfcheck (runs at fixture bundle load and in tests/remotion-worlds-smoke/selfcheck.mjs) ---------- */
 const assert = (cond: boolean, msg: string) => { if (!cond) throw new Error('continuity selfcheck: ' + msg); };
 const assertThrows = (fn: () => unknown, msg: string) => {
@@ -66,4 +73,8 @@ export const continuitySelfcheck = (): void => {
   assert(o54[0] > 0 && o54[1] > 0 && Math.abs(o54[0] + o54[1] - 1) < 1e-6, 'cross-fade sums to 1');
   assertThrows(() => assertSortedStates([{ at: 30, box: A }, { at: 10, box: B }] as SharedState[]), 'unsorted states throw');
   assertThrows(() => assertSortedStates([{ at: 10, box: A }, { at: 10, box: B }] as SharedState[]), 'duplicate frames throw');
+
+  const k = focusKey(30, { x: 540, y: 400, w: 270 }, 1080, 0.5);
+  assert(k[0] === 30 && k[1] === 540 && k[2] === 400 && Math.abs(k[3] - 2) < 1e-9, 'focusKey centres and fills');
+  assertThrows(() => focusKey(0, { x: 0, y: 0, w: 0 }, 1080, 0.5), 'zero-width target throws');
 };
