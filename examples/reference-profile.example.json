@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "profile_name": "Premium product-story visual grammar",
+  "profile_name": "Illustrative reference annotation fixture (synthetic)",
   "references": [
     {
       "id": "REF-01",
-      "source": "references/source-reel.mp4",
-      "provenance": "User-provided reference; permission confirmed for analysis only",
+      "source": "illustrative-example-not-a-real-reference.mp4",
+      "provenance": "Synthetic fixture authored only to demonstrate the annotation format; not based on user-supplied footage and not evidence of a real reference study.",
       "duration_s": 8.4,
       "fps": 30,
       "shots": [
@@ -14,7 +14,7 @@
           "start_s": 0,
           "end_s": 3.2,
           "confidence": "observed",
-          "notes": "All visible properties checked against sampled frames.",
+          "notes": "Synthetic demonstration only. Replace every field with timestamp-checked observations from the actual source footage.",
           "observed": {
             "shot_scale": "close-up",
             "focal_subject": "oversized mechanical watch",
@@ -39,7 +39,7 @@
           "start_s": 3.2,
           "end_s": 8.4,
           "confidence": "inferred",
-          "notes": "Camera direction inferred from parallax; object identity not tracked.",
+          "notes": "Synthetic demonstration only. Camera direction and scene interpretation are invented for schema illustration; replace after frame-by-frame review.",
           "observed": {
             "shot_scale": "medium",
             "focal_subject": "watch face transforms into a rotating portal",
