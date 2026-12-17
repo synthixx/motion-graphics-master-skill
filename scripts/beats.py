@@ -8,6 +8,7 @@ Writes {bpm, beat_s, offset, beats[], bars[], accents[], start, energy[]}:
   accents = the strongest real onsets (snap big hits to THESE, not to the grid)
   grid_fit= share of accents within 50 ms of the grid (< 0.6 = don't trust the grid, cut on accents)
   start   = suggested cut-in (a bar line) where the next --len seconds carry the most steady energy
+  energy  = RMS per second; sections = [{start, end, level low|mid|high}]; peak = loudest second (the hero moment)
 Needs numpy + ffmpeg (decodes any format). Then in the film: beatF(n) = round((start + n*beat_s) * fps).
 """
 import argparse, json, subprocess, sys
@@ -48,6 +49,33 @@ def tempo(env, lo=70, hi=180):
         a, b, c = ac[lag - 1], ac[lag], ac[lag + 1]
         lag = lag + 0.5 * (a - c) / (a - 2 * b + c + 1e-12)
     return 60 * fps / lag
+
+
+def energy_map(rms, min_len=2):
+    """per-second RMS → sections of low / mid / high energy (3 s median: a single hit is an accent, not a section;
+    levels relative to the track's loudest) + peak second.
+    Plan the film's shape on it: calm shots on low, the build on mid, the hero moment on `peak`."""
+    if not len(rms):
+        return {"sections": [], "peak": 0}
+    p = np.pad(np.asarray(rms, float), 1, mode="edge")
+    sm = np.median(np.stack([p[:-2], p[1:-1], p[2:]]), axis=0)
+    rel = sm / max(sm.max(), 1e-12)
+    lv = ["low" if r < 0.4 else "mid" if r < 0.75 else "high" for r in rel]
+    out = []
+    for i, l in enumerate(lv):
+        if out and out[-1]["level"] == l:
+            out[-1]["end"] = i + 1
+        else:
+            out.append({"start": i, "end": i + 1, "level": l})
+    merged = []  # runs shorter than min_len join the run before them (a short first run takes the next run's level)
+    for r in out:
+        if merged and (r["end"] - r["start"] < min_len or merged[-1]["level"] == r["level"]):
+            merged[-1]["end"] = r["end"]
+        elif merged and merged[-1]["end"] - merged[-1]["start"] < min_len:
+            merged[-1].update(end=r["end"], level=r["level"])
+        else:
+            merged.append(dict(r))
+    return {"sections": merged, "peak": int(np.argmax(sm))}
 
 
 def analyse(x, length=20.0):
@@ -101,7 +129,7 @@ def analyse(x, length=20.0):
     return {"grid_fit": round(grid_fit, 2), "bpm": round(float(bpm), 2), "beat_s": round(period, 4), "offset": round(offset, 3),
             "beats": [round(float(b), 3) for b in beats], "bars": [round(float(b), 3) for b in bars],
             "accents": sorted(round(a, 3) for a in acc[:24]), "start": round(start, 3),
-            "energy": [round(e, 4) for e in rms], "duration": round(dur, 2)}
+            "energy": [round(e, 4) for e in rms], "duration": round(dur, 2), **energy_map(rms)}
 
 
 def selfcheck():
@@ -118,6 +146,7 @@ def selfcheck():
     assert abs((r["offset"] - 0.3) % r["beat_s"]) < 0.03 or abs((r["offset"] - 0.3) % r["beat_s"] - r["beat_s"]) < 0.03, r["offset"]
     assert r["start"] >= 7.5, r["start"]  # skips the quiet intro
     assert len(r["accents"]) > 0 and r["grid_fit"] > 0.9, r["grid_fit"]
+    assert r["sections"][0]["level"] == "low" and r["sections"][-1]["level"] == "high" and r["peak"] >= 8, r["sections"]
     assert analyse(np.zeros(100, np.float32))["bpm"] > 0  # too short: no crash
     print("selfcheck ok")
 
