@@ -1,6 +1,7 @@
 """new_project.py: scaffold a Remotion motion-graphics project for motion-graphics-master. No look is copied.
 
-usage: python new_project.py <project dir> --words words.json [--audio vo.wav] [--size 1080x1920] [--fps 30]
+usage: python new_project.py <project dir> --words words.json [--audio vo.wav] [--size 1080x1920] [--fps 30] [--profile ui-promo]
+                             --profile sets fps/size from references/modes.md "Genre profiles" (ui-promo = 60 fps); --fps/--size win
                              [--node-modules <existing node_modules to link>]   (else runs `npm install`)
        music-led (no voice): python new_project.py <dir> --music track.mp3 --beats beats.json [--len 20] [--bars 2]
                              shots = every --bars bars from beats.json's suggested start; timeline gets BEAT + beatF(n)
@@ -99,6 +100,15 @@ def music_words(beats: Path, length: float, bars_per_shot: int) -> dict:
     return {"words": [], "lines": lines, "beat_s": b["beat_s"], "music_start": start, "bpm": b["bpm"]}
 
 
+PROFILES = {"ui-promo": {"fps": 60, "size": "1080x1920"}, "explainer": {"fps": 30}, "documentary": {"fps": 30}}
+
+
+def resolve(profile: str | None, size: str | None, fps: int | None) -> tuple[str, int]:
+    """explicit --size/--fps win; else the genre profile; else 1080x1920 at 30 fps"""
+    p = PROFILES.get(profile or "", {})
+    return size or p.get("size", "1080x1920"), fps or p.get("fps", 30)
+
+
 def make(dst: Path, words: Path | None, audio: Path | None, size: str, fps: int, nm: Path | None, install=True,
          music: Path | None = None, beats: Path | None = None, length: float = 20.0, bars: int = 2):
     if dst.exists() and any(dst.iterdir()):
@@ -173,9 +183,11 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("dir"); ap.add_argument("--words"); ap.add_argument("--audio")
     ap.add_argument("--music"); ap.add_argument("--beats"); ap.add_argument("--len", type=float, default=20.0); ap.add_argument("--bars", type=int, default=2)
-    ap.add_argument("--size", default="1080x1920"); ap.add_argument("--fps", type=int, default=30); ap.add_argument("--node-modules")
+    ap.add_argument("--size"); ap.add_argument("--fps", type=int); ap.add_argument("--node-modules")
+    ap.add_argument("--profile", choices=sorted(PROFILES))
     a = ap.parse_args()
     if not a.words and not (a.music and a.beats):
         ap.error("give --words (voice-led) or --music + --beats (music-led)")
     P = lambda x: Path(x) if x else None
-    make(Path(a.dir), P(a.words), P(a.audio), a.size, a.fps, P(a.node_modules), music=P(a.music), beats=P(a.beats), length=a.len, bars=a.bars)
+    size, fps = resolve(a.profile, a.size, a.fps)
+    make(Path(a.dir), P(a.words), P(a.audio), size, fps, P(a.node_modules), music=P(a.music), beats=P(a.beats), length=a.len, bars=a.bars)

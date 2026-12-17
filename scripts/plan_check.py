@@ -31,11 +31,17 @@ BRANDS = {"chatgpt": "openai", "openai": "openai", "claude": "claude", "anthropi
           "facebook": "facebook", "linkedin": "linkedin", "zapier": "zapier", "canva": "canva", "paypal": "paypal"}
 THEMES = Path(__file__).resolve().parents[1] / "assets" / "kit" / "themes.json"
 CATALOG = Path(__file__).resolve().parents[1] / "references" / "visual-devices.md"
-MOVE_LIB = CATALOG.with_name("moves.md")  # V3 move library ids are valid devices too
+MOVE_LIB = CATALOG.with_name("moves.md")
+MODES_FILE = CATALOG.with_name("modes.md")  # V3 move library ids are valid devices too
 
 
 def norm(s):
     return re.sub(r"[^\w]+", " ", s.lower()).strip()
+
+
+def known_modes() -> set[str]:
+    """the **mode** names of the modes.md table (explainer, documentary, ui-promo, ...)"""
+    return set(re.findall(r"^\|[^|\n]*\| \*\*([a-z-]+)\*\* \|", MODES_FILE.read_text(encoding="utf-8"), re.M)) if MODES_FILE.exists() else set()
 
 
 def device_ids():
@@ -97,6 +103,10 @@ def check(plan: str, script_lines: list[str], ids: set[str]) -> list[str]:
         for word, slug in BRANDS.items():
             if word in spoken and am and word not in am.group(1).lower() and slug not in am.group(1).lower():
                 errs.append(f"Assets: the script says '{word}' but Assets has no real mark for it (python scripts/logo.py <project> {slug})")
+        mo = re.search(r"^- Mode:[ \t]*([a-z-]+)", plan, re.M)
+        modes = known_modes()
+        if mo and modes and mo.group(1) not in modes:
+            errs.append(f"Mode '{mo.group(1)}' is not a mode in modes.md ({', '.join(sorted(modes))}); hybrids name the lead mode")
         tr = re.search(r"^- Treatment:[ \t]*(.*)$", plan, re.M)
         kinds = [x.split()[0] for x in re.split(r"\s*\+\s*", re.split(r"\s+[—–-]\s+", tr.group(1).strip().lower())[0]) if x.split()] if tr else []
         if not kinds:

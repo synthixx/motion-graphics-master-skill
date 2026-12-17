@@ -24,6 +24,7 @@ The measured "one world" rule (V3) is intensity 3; intensity 5 creator reels may
 | raw talking-head / interview footage | **talking-head** | the speaker (continuous by default) + captions inside the frame + cutaways | cutaway every 2–4 s | zoom in/out on emphasis, flash punch once | on, low | on cutaways + punches |
 | podcast / 2+ speakers | **podcast** | the speaker who talks; reaction shots; quote cards | follow the speaker | slow zooms, cut on speaker change | off or very low | almost none |
 | a screen recording / tutorial | **tutorial** | the real recording, zoomed to the action; cursor highlights | 1 step = 1 shot | zoom to the click, hold until it's read | off or very low | soft clicks |
+| an app / UI / SaaS feature shown as one continuous take (15–30 s, launch reel, feature demo) | **ui-promo** | real-fidelity UI (`ui.tsx`) where each surface is born from the last (`continuity.md`) | one take; a `Handoff` on every shot | push-in to the active element, pull back; 60 fps; cuts only masked at peak speed | on, rhythmic | UI taps, soft whoosh on morphs |
 | a CTA / ad / promo, < 20 s | **promo** | the offer + one proof; kinetic type allowed | 1–1.5 s shots | fast, beat-synced | on, drives the cut | on beats |
 | a music track, no voice (launch film, showreel, teaser) | **music-led** | moves from `moves.md` cut on bars: kinetic type, product, data | 1–2 bars per shot (`--bars`) | every cut and accent on a beat (`beatF(n)`); camera slams ≤ 3 per film, other beats move elements only | the track IS the timeline | few, on accents only |
 
@@ -31,6 +32,15 @@ Promo / launch / music-led rhythm (21 launch films measured, huashu-motion, MIT)
 shot 1.2–2.2 s; most have ONE burst of 5–8 cuts inside 5 s at 30–60 % of the length, framed by 1.5–4 s shots; tempo
 77–130 BPM (median ~105); a hook inside 3 s. Cutting strictly on every beat all the way through is rare (2 of 11).
 Voice-led explainers and documentaries cut far less: they follow the voice, not this table.
+
+## Genre profiles (V11): what a mode switches on
+| Profile | fps | Eye gates (step 8) | plan_check | Intensity |
+|---|---|---|---|---|
+| `ui-promo` | 60 (`new_project.py --profile ui-promo`) | `rhythm_check` + `fill_check --profile ui-promo`; `release_gate --profile ui-promo` | `Handoff` on every shot after the first; cuts only `cut — masked` | 4 |
+| `explainer` | 30 | none calibrated yet: judge rhythm and fill by eye on the sheet | the V2 rules | 2–3 |
+| `documentary` | 30 | none calibrated yet; holds on real images are allowed | the V2 rules | 1–3 |
+Only `ui-promo` has measured numbers (12 professional reels, `docs/V11_MASTER_PLAN.md` §3). Do not hold an explainer or
+a documentary to them: their stillness and holds are part of the craft. Add a profile only after measuring references.
 
 Music-led setup: `python S/scripts/beats.py music.mp3 -o beats.json --len 30` (gate: `grid_fit` ≥ 0.8; lower = the grid
 drifts, pick another track or section), then `python S/scripts/new_project.py <dir> --music music.mp3 --beats beats.json

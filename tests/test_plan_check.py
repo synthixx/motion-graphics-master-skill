@@ -85,6 +85,19 @@ class PlanCheckTest(unittest.TestCase):
         self.assertIn("Attention", errs(plan(b3_attention="")))
         self.assertIn("Attention", errs(plan(b3_attention="- Attention: the question → the send\n")))
 
+    def test_mode_must_be_a_known_mode(self):
+        self.assertIn("Mode 'vlog'", errs(plan(mode="vlog")))
+        self.assertIn("ui-promo", pc.known_modes())
+        self.assertTrue({"explainer", "documentary", "product", "music-led"} <= pc.known_modes())
+
+    def test_new_project_profile_sets_fps_unless_given(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import new_project
+        self.assertEqual(new_project.resolve("ui-promo", None, None), ("1080x1920", 60))
+        self.assertEqual(new_project.resolve("ui-promo", "1920x1080", 30), ("1920x1080", 30))
+        self.assertEqual(new_project.resolve(None, None, None), ("1080x1920", 30))
+        self.assertEqual(new_project.resolve("documentary", None, None)[1], 30)
+
     def test_v1_plan_needs_no_v11_lines(self):
         v1 = ('## World\n- World: w\n- Hero: icon — travels\n- Look: l\n\n'
               + "".join(shot(f"S{i}", "", t, d, "the icon", m).replace(" ·  · ", " · ").replace("- Weight: 2\n", "")
