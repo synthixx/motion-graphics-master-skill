@@ -5,7 +5,7 @@
 import React from 'react';
 import { Audio, Sequence, staticFile, useVideoConfig } from 'remotion';
 import { musicBed } from './mg';
-import type { CompiledSoundEvent, CompiledVisualTimeline } from './visual-plan-player';
+import type { CompiledVisualTimeline } from './visual-plan-player';
 
 type WordTiming = { start: number; end: number };
 
