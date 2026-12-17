@@ -53,7 +53,9 @@ def captions_ok(project: Path, words) -> bool:
     for f in (src.rglob("*.tsx") if src.is_dir() else []):
         if not (KIT / f.relative_to(src)).exists() and "<Captions" in f.read_text(encoding="utf-8"):
             return True
-    return any("node_modules" not in x.parts for x in [*p.rglob("*.srt"), *p.rglob("*.vtt")])
+    subs = [f for d in (p, p / "out", p / "public") if d.is_dir()  # not node_modules: tens of thousands of files
+            for f in (d.glob("*") if d == p else d.rglob("*")) if f.suffix in (".srt", ".vtt")]
+    return bool(subs)
 
 
 def wh(probe: str):
