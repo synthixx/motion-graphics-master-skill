@@ -94,6 +94,8 @@ def sources(project: Path):
 def check(project: Path, mem: dict, brand=None) -> list:
     guards = [(f["where"], f["pattern"], f"{f['id']} {f['date']} '{f['what']}'", f["fix"]) for f in mem["failures"]]
     if brand is not None:
+        if brand not in mem["brands"]:
+            raise KeyError(f"brand '{brand}' is not in memory (add it: memory.py brand {brand} --color … --font …)")
         guards += [(g["where"], g["pattern"], f"brand {brand}", g["why"]) for g in mem["brands"][brand]["never"]]
     hits = []
     for where, name, text in sources(project):
@@ -212,5 +214,7 @@ if __name__ == "__main__":
                 out.parent.mkdir(parents=True, exist_ok=True)
                 out.write_bytes(d.encode("utf-8"))
                 print(f"{out}\n  the owner reviews it, then from the skill folder: git apply {out.resolve()}")
-    except (ValueError, KeyError, PermissionError) as e:
+    except KeyError as e:
+        sys.exit(f"memory.py: {e.args[0]}")
+    except (ValueError, PermissionError) as e:
         sys.exit(f"memory.py: {e}")

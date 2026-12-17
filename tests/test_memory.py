@@ -109,6 +109,13 @@ class Memory(unittest.TestCase):
         r = subprocess.run(cli + ["check", "-p", str(film2)], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout)
 
+    def test_unknown_brand_message(self):
+        p = self.project()
+        r = subprocess.run([sys.executable, str(ROOT / "scripts/memory.py"), "check", "-p", str(p), "--brand", "nope"],
+                           capture_output=True, text=True)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("brand 'nope' is not in memory", r.stderr)
+
     def test_recall_lists_failures(self):
         p = self.project()
         m = memory.load(None)
