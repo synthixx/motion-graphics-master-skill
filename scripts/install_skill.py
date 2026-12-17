@@ -9,7 +9,6 @@ from pathlib import Path
 
 SKILL_NAME = "motion-graphics-master"
 AGENTS = ("claude-code", "codex", "gemini-cli", "cursor")
-SHARED_AGENTS = {"codex", "gemini-cli", "cursor"}
 PAYLOAD_FILES = ("SKILL.md", "LICENSE", "THIRD_PARTY.md")
 PAYLOAD_DIRS = ("agents", "assets", "examples", "references", "schemas", "scripts", "styles", "taste")
 IGNORE = shutil.ignore_patterns(".git", "node_modules", "__pycache__", "*.pyc", ".DS_Store")
@@ -26,8 +25,20 @@ def destination_for(base: Path, agent: str, scope: str) -> Path:
 
 def copy_payload(source_root: Path, staged: Path) -> None:
     source_root = source_root.resolve()
-    if not (source_root / "SKILL.md").is_file():
-        raise FileNotFoundError("Source folder does not contain root SKILL.md: " + str(source_root))
+    missing = [name for name in PAYLOAD_FILES if not (source_root / name).is_file()]
+    if missing:
+        raise FileNotFoundError("Skill package is missing required files: " + ", ".join(missing))
+    skill_text = (source_root / "SKILL.md").read_text(encoding="utf-8")
+    if not skill_text.startswith("---\n") or "\n---" not in skill_text[4:]:
+        raise ValueError("SKILL.md must begin with YAML frontmatter")
+    frontmatter = skill_text[4:].split("\n---", 1)[0]
+    metadata = {}
+    for line in frontmatter.splitlines():
+        if ":" in line and not line[:1].isspace():
+            key, value = line.split(":", 1)
+            metadata[key.strip()] = value.strip().strip("\\\"'")
+    if metadata.get("name") != SKILL_NAME or not metadata.get("description"):
+        raise ValueError("SKILL.md frontmatter must define the expected name and a non-empty description")
     staged.mkdir(parents=True, exist_ok=False)
     for filename in PAYLOAD_FILES:
         src = source_root / filename
@@ -101,6 +112,9 @@ def selfcheck() -> int:
         shared = destination_for(base, "codex", "user")
         assert destination_for(base, "gemini-cli", "user") == shared
         assert destination_for(base, "cursor", "user") == shared
+        assert destination_for(base, "claude-code", "workspace") == claude
+        assert destination_for(base, "codex", "workspace") == shared
+        assert len(targets("all", base, "user")) == 2
         installed, _ = install_to(source, shared)
         assert (installed / "SKILL.md").is_file()
         assert (installed / "assets/kit/moves/index.ts").is_file()
