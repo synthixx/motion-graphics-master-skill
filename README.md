@@ -14,12 +14,12 @@ with tracked rights, a checked sound mix. No editing or motion-design knowledge 
 [![Motion Graphics Master Skill on AI Agents Listing](https://aiagentslisting.com/motion-graphics-master-skill/badge.svg?claim=e03b0cbfff7efc57505d482fd08dbba1)](https://aiagentslisting.com/mcp/motion-graphics-master-skill)
 [![Motion Graphics Master score on AI Agents Listing](https://aiagentslisting.com/motion-graphics-master-skill/badge.svg?variant=score)](https://aiagentslisting.com/mcp/motion-graphics-master-skill)
 
-![One script in. One world, one hero object, one verified visual per sentence.](docs/results/hero.jpg)
+![One script in. One coherent world, story-led shots, and a designed visual for every meaningful beat.](docs/results/hero.jpg)
 
 </div>
 
 ## Results: films made with these skills
-Built from a plain script: one world, one hero object, one verified visual per sentence (9:16, ~28 s each).
+Built from a plain script: one coherent visual world, shots cut by meaning, and a visual job for every important beat (9:16, ~28 s each).
 
 | AI agent loop (motion-graphics-master) | Flamingo story (motion-graphics-master) |
 |---|---|
@@ -37,7 +37,7 @@ Also in this repo: [`storymotion/`](storymotion/), a second skill for calm one-p
 
 ## Motion Graphics Master v2 — autonomous studio (in progress)
 
-The v2 direction upgrades the **root Motion Graphics Master skill**, not the separate `storymotion/` skill. The target workflow accepts a topic, script, voice file or raw footage; the Director makes routine creative decisions, maps spoken beats to visible events, and aims to deliver a finished MP4 with measured QA.
+The v2 direction upgrades the **root Motion Graphics Master skill**, not the separate `storymotion/` skill. The target workflow accepts a topic, script, voice file or raw footage; the Director makes routine creative decisions, maps spoken beats to visible events, merges or splits shots by meaning, and aims to deliver a finished MP4 with measured QA.
 
 V2 foundation and the V3 creative-studio architecture are merged into `main`. The V4 reference-to-motion method and conservative film-source linter are now included; full autonomous topic/script/voice production and premium human review remain staged. See [the V4 master build and acceptance gates](docs/V4_MASTER_BUILD.md).
 
@@ -48,6 +48,7 @@ V2 foundation and the V3 creative-studio architecture are merged into `main`. Th
 - **Draft QA**: `scripts/qa_check.py` reports stream/duration checks and optional pixel-change samples around beat frames. Pixel changes are only a proxy, not proof of semantic correctness.
 - **Autonomous direction**: `references/director.md` defines ten stages and the one-question rule; `references/agents/` contains narrow specialist briefs.
 - **Style packs**: `styles/` includes Royal Cream, Swiss Clean, Soft Pastel Tech and Editorial Paper, all light-first.
+- **Reference grammar**: `references/REFERENCE_TO_MOTION.md` plus `scripts/reference_grammar.py` turn timestamped, confidence-labelled shot observations into reusable `STYLE_GRAMMAR.md` files; the example profile is explicitly synthetic. This is a guided evidence workflow, not automatic video understanding.
 
 This is a staged implementation, not a claim that the complete v2 vision is already shipped. Kokoro synthesis/alignment, the full tested device library, semantic beat verification, measured sound automation, full autonomous critic loop and three-input release gate remain open. See [the implementation status and phase gates](docs/V2_IMPLEMENTATION_STATUS.md).
 
