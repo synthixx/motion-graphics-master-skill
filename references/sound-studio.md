@@ -27,7 +27,7 @@ For a V4 visual plan, each SFX event is attached to the exact visual event frame
 `frame`, `kind`, `intent`, `src`, optional `volume` (0–1), `duration_frames`,
 `trim_start_frames`, `fade_in_frames` and `fade_out_frames`. Store files under the project's Remotion
 `public/sfx/` directory and register them in `media.json`; run `python scripts/media.py check`
-before public/commercial delivery.
+before public/commercial delivery. Run `python scripts/sound_check.py motion-timeline.json --project .` to verify event frames, asset paths, manifest rights, fades and same-frame collisions.
 
 Mount `<VisualPlanSoundEvents timeline={compiledTimeline} />` beside the visual renderer.
 It schedules each local SFX at its authored frame and applies its fades. The validator rejects remote/unsafe
