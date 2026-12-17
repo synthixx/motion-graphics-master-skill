@@ -1,0 +1,81 @@
+"""CI coverage for plan_check: the plan.md contract, V11 handoffs, treatment, attention and genre modes."""
+import importlib.util
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPT = ROOT / "scripts" / "plan_check.py"
+spec = importlib.util.spec_from_file_location("plan_check", SCRIPT)
+pc = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(pc)
+
+IDS = {"orbit-collapse", "type-on", "morph-card"}
+LINES = ["Ready to ship?", "Type the answer.", "It is done."]
+HEAD = """## World
+- World: one long app canvas
+- Hero: icon — the app icon becomes every surface
+- Look: warm paper ground, one sage accent
+- Mode: {mode}
+- Arc: curious → sure
+- Idea: one object becomes the next — rejected: a feature list; a talking avatar
+- Hero moment: B3 — the card shrinks into the sent bubble
+- System: smooth · shutter · accent = sent
+- Theme: signal
+- Background: studio
+- Captions: none
+- Assets: product screenshots
+- Treatment: ui + typography
+
+"""
+
+
+def shot(tag, ln, text, device, picture, inn, weight="2", handoff=None, extra=""):
+    h = f"- Handoff: {handoff}\n" if handoff else ""
+    return (f'### {tag} · {ln} · "{text}"\n- Weight: {weight}\n{h}- Gets: x\n- Device: {device}\n- Picture: {picture}\n'
+            f"- Focal: the icon 60 % width\n- Motion: m\n- Depth: ground / icon / words\n- Words: **ship**\n- In: {inn}\n"
+            f"- Out: o\n- SFX: none\n- Tests: mute ✓ · how ✓ · focal ✓ · chained ✓ · depth ✓\n{extra}")
+
+
+def plan(mode="explainer", b2_handoff="icon → composer", b3_handoff="composer → card", b2_in="morph — the icon stretches",
+         b3_attention="- Attention: the typed question → the emphasis word → the send press\n"):
+    return (HEAD.format(mode=mode)
+            + shot("B1", "L1", "Ready to ship?", "orbit-collapse", "the icon with orbiting chips", "start")
+            + shot("B2", "L2", "Type the answer.", "type-on", "the icon becomes the composer; text types", b2_in, handoff=b2_handoff)
+            + shot("B3", "L3", "It is done.", "morph-card", "the composer grows into the icon card", "zoom — push in", "3",
+                   handoff=b3_handoff, extra=b3_attention))
+
+
+def errs(p, lines=LINES):
+    return " | ".join(pc.check(p, lines, IDS))
+
+
+class PlanCheckTest(unittest.TestCase):
+    def test_selfcheck(self):
+        r = subprocess.run([sys.executable, str(SCRIPT), "--selfcheck"], capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_valid_v2_plan_passes(self):
+        self.assertEqual(errs(plan()), "")
+
+    def test_handoff_chain_in_order(self):
+        self.assertEqual(pc.handoffs(plan()), [("B2", "icon", "composer"), ("B3", "composer", "card")])
+
+    def test_handoff_from_must_be_in_previous_shot(self):
+        self.assertIn("Handoff", errs(plan(b3_handoff="bubble → card")))
+
+    def test_handoff_needs_two_sides(self):
+        self.assertIn("Handoff", errs(plan(b2_handoff="icon")))
+
+    def test_ui_promo_requires_handoff_after_first_shot(self):
+        self.assertIn("B2: 'Handoff:'", errs(plan(mode="ui-promo", b2_handoff=None)))
+        self.assertEqual(errs(plan(mode="explainer", b2_handoff=None)), "")
+
+    def test_ui_promo_cut_only_when_masked(self):
+        self.assertIn("masked", errs(plan(mode="ui-promo", b2_in="cut — to the composer")))
+        self.assertEqual(errs(plan(mode="ui-promo", b2_in="cut — masked: crash out of the orbit")), "")
+
+
+if __name__ == "__main__":
+    unittest.main()

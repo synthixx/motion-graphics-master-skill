@@ -11,6 +11,9 @@ V4 (V2 plans): `- Idea: <chosen> — rejected: <A>; <B>`, `- Hero moment: <shot>
 V6 (V2 plans): `- Theme: <themes.json name or custom: ...>`, `- Background: <mesh|studio|edge|grid|paper|dots|footage>`,
 `- Captions: <style> at <where>` (never a top band) and `- Assets: <real logos/screens/photos>`; every brand the
 script SAYS must appear in Assets (shown as its real mark, references/art-direction.md, Logos).
+V11: `- Handoff: <object> → <object>` = the shot's hero is born from an object of the previous shot (continuity.md);
+its left side must be named in the previous shot. `- Mode: ui-promo` requires a Handoff on every shot after the first,
+and a cut only as `In: cut — masked: …` (hidden at the peak of a move). On PASS the continuity chain is printed.
 """
 import json, re, sys
 from pathlib import Path
@@ -35,6 +38,32 @@ def norm(s):
 
 def device_ids():
     return {i for c in (CATALOG, MOVE_LIB) if c.exists() for i in re.findall(r"^\| `([a-z0-9-]+)` \|", c.read_text(encoding="utf-8"), re.M)}
+
+
+ARROW = re.compile(r"\s*(?:→|->)\s*")
+FILLER = {"the", "and", "its", "from", "with", "into", "that", "this"}
+
+
+def _handoff(block: str):
+    m = re.search(r"^- Handoff:[ \t]*(.*)$", block, re.M)
+    return [x.strip().strip("`*") for x in ARROW.split(m.group(1).strip())] if m and m.group(1).strip() else None
+
+
+def handoffs(plan: str) -> list[tuple[str, str, str]]:
+    """(shot tag, from, to) for every well-formed Handoff, in plan order"""
+    out = []
+    for b in re.split(r"^### ", plan, flags=re.M)[1:]:
+        h = _handoff(b)
+        if h and len(h) == 2 and all(h):
+            out.append((b.splitlines()[0].split("·")[0].strip(), h[0], h[1]))
+    return out
+
+
+def chain(plan: str) -> str:
+    hs, out = handoffs(plan), []
+    for _, a, z in hs:
+        out += ([a] if not out else [] if out[-1] == a else ["⋯", a]) + [z]
+    return " → ".join(out).replace("→ ⋯ →", "⋯")
 
 
 def check(plan: str, script_lines: list[str], ids: set[str]) -> list[str]:
@@ -73,6 +102,7 @@ def check(plan: str, script_lines: list[str], ids: set[str]) -> list[str]:
         errs.append(f"{len(blocks)} scene blocks for {len(script_lines)} script lines (need one per line)")
     covered, last = set(), 0
     devs, moves, hero_hits, weights = [], [], 0, []
+    ui = bool(re.search(r"^- Mode:\s*ui-promo\b", plan, re.M))
     hm = re.search(r"^- Hero:\s*(.+?)\s+(?:—|–|-)\s", plan, re.M)
     hero = hm.group(1).strip().strip("*`").lower() if hm else ""
     if hero == "none":  # talking head / B-roll led: continuity comes from the speaker or the world, not an object
@@ -128,6 +158,19 @@ def check(plan: str, script_lines: list[str], ids: set[str]) -> list[str]:
         if n == 1 and mv != "start" and not user:
             errs.append("S1: 'In' must be 'start' (frame 0 already moving)")
         moves.append(mv)
+        if ui and mv == "cut" and "masked" not in f.get("In", "").lower():
+            errs.append(f"{tag}: ui-promo cuts only at the peak of a move: write 'In: cut — masked: <the move it hides in>' or hand off")
+        h = _handoff(b)
+        if h is not None:
+            if len(h) != 2 or not all(h):
+                errs.append(f"{tag}: 'Handoff:' must be '<object> → <object>' (what in the previous shot becomes this shot's hero)")
+            elif n > 1:
+                prev = blocks[n - 2].lower()
+                lost = [w for w in re.findall(r"[^\W_]+", h[0].lower()) if len(w) >= 3 and w not in FILLER and w not in prev]
+                if lost:
+                    errs.append(f"{tag}: Handoff starts from '{h[0]}', which the previous shot never shows (born from an object of the previous shot)")
+        elif ui and n > 1 and not user:
+            errs.append(f"{tag}: 'Handoff:' missing (ui-promo: every shot is born from an object of the previous shot, continuity.md)")
         if not user and len([x for x in re.split(r"\s+/\s+", f.get("Depth", "")) if x.strip()]) < 3:
             errs.append(f"{tag}: Depth needs ≥ 3 layers separated by ' / '")
         t = f.get("Tests", "")
@@ -193,6 +236,10 @@ def selfcheck():
     assert check(good.replace("Hero: duck", "Hero: none"), lines, ids) == []
     ub = '### S · "Five."\n- Source: user\n- Picture: the owner\'s note: a red cup on a desk\n- Words: none\n'
     assert check(good.replace(good[good.index('### S · "Five."'):], ub), lines, ids) == [], "user-sourced block must pass as written"
+    ho = v2.replace("- Mode: explainer", "- Mode: ui-promo").replace('### B2 · L1 · "two."', '### B2 · L1 · "two."\n- Handoff: duck → receipt')
+    e = " | ".join(check(ho, lines, ids))
+    assert "B3: 'Handoff:' missing" in e and "B2" not in e, e
+    assert chain(ho) == "duck → receipt", chain(ho)
     assert device_ids(), "catalog ids not found"
     print("selfcheck ok")
 
@@ -205,4 +252,6 @@ if __name__ == "__main__":
     lines = [l.strip() for l in Path(sys.argv[2]).read_text(encoding="utf-8").splitlines() if l.strip()]
     errs = check(plan, lines, device_ids())
     print("PASS" if not errs else "FAIL\n- " + "\n- ".join(errs))
+    if not errs and handoffs(plan):
+        print("Continuity: " + chain(plan))
     sys.exit(1 if errs else 0)
