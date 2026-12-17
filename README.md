@@ -61,6 +61,7 @@ The root skill now has a machine-readable studio project contract and a first se
 - Asset provenance/licence contract and separate sound buses.
 - Semantic QA policy that explicitly distinguishes pixel change from meaning.
 - `schemas/studio-project.schema.json`, `scripts/studio_check.py`, `scripts/storyboard_check.py` and `scripts/critic_check.py`.
+- An 11-stage evidence-backed production ledger (`scripts/pipeline_state.py`) that resumes work, blocks unmet approvals and prevents downstream PASS claims before upstream gates.
 - `assets/kit/worlds.tsx`: WorldGround, DepthLayer, HeroStage, HeroReveal, MiniatureWorld, DataTheatre, ProcessWorld and KineticEditorial.
 
 This is a substantial production architecture and validation layer, not yet full autonomous topic-to-MP4 orchestration. The world components now pass TypeScript checking and a 90-frame Remotion 4.0.550 H.264 smoke render in CI, with the resulting MP4 inspected by ffprobe. This verifies they compile and render, not that the visuals are premium or semantically correct. True 3D integration, semantic vision verification, end-to-end orchestration, automated audio ducking, and the three-input release benchmark remain future gates. See [V3 build status](docs/AUTONOMOUS_STUDIO_V3.md).

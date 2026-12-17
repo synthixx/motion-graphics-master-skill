@@ -3,18 +3,402 @@
   "$id": "https://synthixx.com/schemas/motion-studio-project-v1.json",
   "title": "Motion Graphics Master Studio Project",
   "type": "object",
-  "required": ["schema_version", "project", "input", "creative_routes", "selected_route_id", "visual_bible", "storyboard", "assets", "sound", "qa"],
+  "required": [
+    "schema_version",
+    "project",
+    "input",
+    "creative_routes",
+    "selected_route_id",
+    "visual_bible",
+    "storyboard",
+    "assets",
+    "sound",
+    "qa"
+  ],
   "properties": {
-    "schema_version": {"const": 1},
-    "project": {"type": "object", "required": ["title", "format", "fps"], "properties": {"title": {"type": "string", "minLength": 1}, "format": {"enum": ["9:16", "16:9", "1:1"]}, "fps": {"type": "number", "minimum": 1}, "duration_seconds": {"type": "number", "exclusiveMinimum": 0}}},
-    "input": {"type": "object", "required": ["mode", "language", "timing_authority"], "properties": {"mode": {"enum": ["topic", "script", "voice", "footage"]}, "language": {"type": "string"}, "timing_authority": {"enum": ["generated_voice", "user_voice", "footage"]}}},
-    "creative_routes": {"type": "array", "minItems": 3, "items": {"type": "object", "required": ["id", "premise", "hero_world", "visual_grammar", "feasibility", "scores"], "properties": {"id": {"type": "string"}, "premise": {"type": "string"}, "hero_world": {"type": "string"}, "visual_grammar": {"type": "string"}, "feasibility": {"type": "string"}, "scores": {"type": "object"}}}},
-    "selected_route_id": {"type": "string"},
-    "rejected_routes": {"type": "array", "items": {"type": "object", "required": ["id", "reason"], "properties": {"id": {"type": "string"}, "reason": {"type": "string"}}}},
-    "visual_bible": {"type": "object", "required": ["palette", "typography", "materials", "lighting", "camera", "depth", "motion_personality", "ground", "captions", "transitions"], "properties": {"palette": {"type": "object"}, "typography": {"type": "object"}, "materials": {"type": "array"}, "lighting": {"type": "object"}, "camera": {"type": "object"}, "depth": {"enum": ["2d", "2.5d", "3d-hybrid"]}, "motion_personality": {"type": "string"}, "ground": {"type": "string"}, "captions": {"type": "object"}, "transitions": {"type": "array"}}},
-    "storyboard": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["id", "line_start", "line_end", "visual_event", "visual_system", "focal", "start_frame", "end_frame"], "properties": {"id": {"type": "string"}, "line_start": {"type": "integer", "minimum": 1}, "line_end": {"type": "integer", "minimum": 1}, "visual_event": {"type": "string"}, "visual_system": {"type": "string"}, "focal": {"type": "string"}, "start_frame": {"type": "integer", "minimum": 0}, "end_frame": {"type": "integer", "minimum": 1}, "beat_ids": {"type": "array", "items": {"type": "string"}}, "asset_ids": {"type": "array", "items": {"type": "string"}}}}},
-    "assets": {"type": "array", "items": {"type": "object", "required": ["id", "asset_type", "source", "license_status"], "properties": {"id": {"type": "string"}, "asset_type": {"type": "string"}, "source": {"type": "string"}, "license_status": {"enum": ["verified", "user-provided", "not-required", "unknown"]}, "commercial_use": {"type": ["boolean", "null"]}, "attribution_required": {"type": ["boolean", "null"]}}}},
-    "sound": {"type": "object", "required": ["voice", "music", "sfx"], "properties": {"voice": {"type": "object"}, "music": {"type": "object"}, "sfx": {"type": "array"}, "measurements": {"type": "object"}}},
-    "qa": {"type": "object", "required": ["technical", "sync", "semantic", "taste"], "properties": {"technical": {"type": "string"}, "sync": {"type": "string"}, "semantic": {"type": "string"}, "taste": {"type": "string"}, "critic_report": {"type": "string"}}}
+    "schema_version": {
+      "const": 1
+    },
+    "project": {
+      "type": "object",
+      "required": [
+        "title",
+        "format",
+        "fps"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "format": {
+          "enum": [
+            "9:16",
+            "16:9",
+            "1:1"
+          ]
+        },
+        "fps": {
+          "type": "number",
+          "minimum": 1
+        },
+        "duration_seconds": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      }
+    },
+    "input": {
+      "type": "object",
+      "required": [
+        "mode",
+        "language",
+        "timing_authority"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "topic",
+            "script",
+            "voice",
+            "footage"
+          ]
+        },
+        "language": {
+          "type": "string"
+        },
+        "timing_authority": {
+          "enum": [
+            "generated_voice",
+            "user_voice",
+            "footage"
+          ]
+        }
+      }
+    },
+    "creative_routes": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "premise",
+          "hero_world",
+          "visual_grammar",
+          "feasibility",
+          "scores"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "premise": {
+            "type": "string"
+          },
+          "hero_world": {
+            "type": "string"
+          },
+          "visual_grammar": {
+            "type": "string"
+          },
+          "feasibility": {
+            "type": "string"
+          },
+          "scores": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "selected_route_id": {
+      "type": "string"
+    },
+    "rejected_routes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "reason"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "visual_bible": {
+      "type": "object",
+      "required": [
+        "palette",
+        "typography",
+        "materials",
+        "lighting",
+        "camera",
+        "depth",
+        "motion_personality",
+        "ground",
+        "captions",
+        "transitions"
+      ],
+      "properties": {
+        "palette": {
+          "type": "object"
+        },
+        "typography": {
+          "type": "object"
+        },
+        "materials": {
+          "type": "array"
+        },
+        "lighting": {
+          "type": "object"
+        },
+        "camera": {
+          "type": "object"
+        },
+        "depth": {
+          "enum": [
+            "2d",
+            "2.5d",
+            "3d-hybrid"
+          ]
+        },
+        "motion_personality": {
+          "type": "string"
+        },
+        "ground": {
+          "type": "string"
+        },
+        "captions": {
+          "type": "object"
+        },
+        "transitions": {
+          "type": "array"
+        }
+      }
+    },
+    "storyboard": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "line_start",
+          "line_end",
+          "visual_event",
+          "visual_system",
+          "focal",
+          "start_frame",
+          "end_frame"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "line_start": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "line_end": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "visual_event": {
+            "type": "string"
+          },
+          "visual_system": {
+            "type": "string"
+          },
+          "focal": {
+            "type": "string"
+          },
+          "start_frame": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "end_frame": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "beat_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "asset_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "asset_type",
+          "source",
+          "license_status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "asset_type": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "license_status": {
+            "enum": [
+              "verified",
+              "user-provided",
+              "not-required",
+              "unknown"
+            ]
+          },
+          "commercial_use": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "attribution_required": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "sound": {
+      "type": "object",
+      "required": [
+        "voice",
+        "music",
+        "sfx"
+      ],
+      "properties": {
+        "voice": {
+          "type": "object"
+        },
+        "music": {
+          "type": "object"
+        },
+        "sfx": {
+          "type": "array"
+        },
+        "measurements": {
+          "type": "object"
+        }
+      }
+    },
+    "qa": {
+      "type": "object",
+      "required": [
+        "technical",
+        "sync",
+        "semantic",
+        "taste"
+      ],
+      "properties": {
+        "technical": {
+          "type": "string"
+        },
+        "sync": {
+          "type": "string"
+        },
+        "semantic": {
+          "type": "string"
+        },
+        "taste": {
+          "type": "string"
+        },
+        "critic_report": {
+          "type": "string"
+        }
+      }
+    },
+    "production_stages": {
+      "type": "array",
+      "minItems": 11,
+      "maxItems": 11,
+      "description": "Ordered, resumable stage ledger. Evidence is required before a stage can be marked passed by pipeline_state.py.",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "approval",
+          "artifacts",
+          "evidence",
+          "notes"
+        ],
+        "properties": {
+          "id": {
+            "enum": [
+              "intake",
+              "research",
+              "direction",
+              "storyboard",
+              "assets",
+              "animation",
+              "sound",
+              "render",
+              "quality",
+              "critique",
+              "delivery"
+            ]
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "in_progress",
+              "blocked",
+              "passed",
+              "not_run"
+            ]
+          },
+          "approval": {
+            "enum": [
+              "not_required",
+              "pending",
+              "approved",
+              "rejected"
+            ]
+          },
+          "artifacts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "notes": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    }
   }
 }

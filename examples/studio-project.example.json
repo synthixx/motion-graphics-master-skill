@@ -153,5 +153,95 @@
     "semantic": "NOT_RUN",
     "taste": "NOT_RUN",
     "critic_report": ""
-  }
+  },
+  "production_stages": [
+    {
+      "id": "intake",
+      "status": "pending",
+      "approval": "not_required",
+      "artifacts": [],
+      "evidence": [],
+      "notes": ""
+    },
+    {
+      "id": "research",
+      "status": "pending",
+      "approval": "not_required",
+      "artifacts": [],
+      "evidence": [],
+      "notes": ""
+    },
+    {
+      "id": "direction",
+      "status": "pending",
+      "approval": "not_required",
+      "artifacts": [],
+      "evidence": [],
+      "notes": ""
+    },
+    {
+      "id": "storyboard",
+      "status": "pending",
+      "approval": "not_required",
+      "artifacts": [],
+      "evidence": [],
+      "notes": ""
+    },
+    {
+      "id": "assets",
+      "status": "pending",
+      "approval": "not_required",
+      "artifacts": [],
+      "evidence": [],
+      "notes": ""
+    },
+    {
+      "id": "animation",
+      "status": "pending",
+      "approval": "not_required",
+      "artifacts": [],
+      "evidence": [],
+      "notes": ""
+    },
+    {
+      "id": "sound",
+      "status": "pending",
+      "approval": "not_required",
+      "artifacts": [],
+      "evidence": [],
+      "notes": ""
+    },
+    {
+      "id": "render",
+      "status": "pending",
+      "approval": "not_required",
+      "artifacts": [],
+      "evidence": [],
+      "notes": ""
+    },
+    {
+      "id": "quality",
+      "status": "pending",
+      "approval": "not_required",
+      "artifacts": [],
+      "evidence": [],
+      "notes": ""
+    },
+    {
+      "id": "critique",
+      "status": "pending",
+      "approval": "not_required",
+      "artifacts": [],
+      "evidence": [],
+      "notes": ""
+    },
+    {
+      "id": "delivery",
+      "status": "pending",
+      "approval": "not_required",
+      "artifacts": [],
+      "evidence": [],
+      "notes": ""
+    }
+  ]
 }
