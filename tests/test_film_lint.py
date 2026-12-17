@@ -13,7 +13,7 @@ class FilmLintTest(unittest.TestCase):
             cwd=str(ROOT), capture_output=True, text=True, check=False,
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn("PASS film_lint selfcheck", result.stdout)
+        self.assertIn("selfcheck ok", result.stdout)
 
 if __name__ == "__main__":
     unittest.main()
