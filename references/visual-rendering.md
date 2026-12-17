@@ -48,6 +48,10 @@ The prose design remains important: the descriptor is a concrete renderer recipe
 
 `editorial-type` needs `text`; `route-line` needs an SVG `path`; `data-bars` needs numeric `values`. Data labels cannot outnumber values. Colours use `#RRGGBB`. `variant` is `phone` or `laptop` for `device-frame`. `image-cutout` requires `src`, a safe relative path inside the Remotion `public/` directory (PNG, JPG, WebP or SVG); remote URLs and parent-directory traversal are rejected. Use transparent cut-outs for isolated heroes, `fit: contain` by default, and `object_position` to set the visual anchor. Set `shadow: false` only when the source already has a convincing contact shadow. `reveal_start_frame` and `reveal_duration_frames` are local to the scene; authored object tracks remain responsible for spatial choreography.
 
+## Entrances (`render.enter`)
+
+Every kind enters the same way unless told otherwise. The default `scale` grows the object from 0.9 to 1 with `M.softLand`, and its opacity is full after 35 % of the reveal. `from` makes the object arrive from where it was born: `"from": { "dx": -300, "dy": 120, "scale": 0.4 }` gives an offset in px and a start scale (default 0.6). `rise` is the old slide-up, and you must opt in to get it. `none` places the object at once. A body that only slides up says "template". Prefer `from` pointing at the parent object, or a `SharedElement` (references/continuity.md).
+
 ## Runtime
 
 \`\`\`tsx

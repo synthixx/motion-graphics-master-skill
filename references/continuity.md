@@ -37,6 +37,26 @@ A cut is allowed only at the peak speed of an accelerating move (`M.crashOut` in
   carry the speed changes.
 - Working example: `tests/remotion-worlds-smoke/src/ContinuitySmoke.tsx` (9:16 and 16:9).
 
+## Real-fidelity UI (assets/kit/ui.tsx)
+Grey bars and lorem read as "AI-made". Build the screen from real parts with real words; every part fills its parent
+box, so it drops straight into a `SharedElement` state or a positioned div.
+`AppIcon` · `Window` (traffic lights, title, sidebar, light/dark) · `Composer` · `MessageBubble` (avatar initial, `mine`,
+`dir`) · `Notification` (glass) · `SearchBar` (`query` can be a `<TypeOn/>`) · `Dock` · `Cursor` (`press` 0..1, pair with `Ripple`).
+Working example: `tests/remotion-worlds-smoke/src/UiKitSmoke.tsx` (window born from its dock icon, notification born from the composer).
+
+## Material timing (`MAT`, `matDur` in mg.tsx)
+`matDur(px, 'glass', fps)` = the distance-based duration × the material's weight; ease with `MAT[m].ease`.
+| material | × duration | ease | use for |
+|---|---|---|---|
+| `heavy` | 1.35 | softLand | devices, big cards, hero objects |
+| `metal` | 1.3 | snapSettle | hardware, coins, locks |
+| `glass` | 1.1 | glide | panels, notifications, overlays |
+| `type` | 1 | softLand | headlines, labels |
+| `paper` | 0.9 | softLand | messages, sheets, list rows |
+| `liquid` | 1.2 | softInOut | blobs, fills, progress |
+| `chip` | 0.7 | snapSettle (+overshoot) | small chips, badges, the cursor |
+Only `chip` may overshoot. Heavy things never bounce.
+
 ## Rhythm gate
 `python S/scripts/rhythm_check.py out/preview.mp4 --profile ui-promo` — still ≤ 35 %, longest hold ≤ 0.7 s,
 cold cuts ≤ 1 per 15 s, ≥ 50 fps. It measures rhythm only; it never approves design. Map where the frame goes still:
