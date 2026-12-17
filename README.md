@@ -12,7 +12,7 @@ with tracked rights, a checked sound mix. No editing or motion-design knowledge 
 [![Formats](https://img.shields.io/badge/9%3A16%20%C2%B7%2016%3A9-Shorts%20%C2%B7%20Reels%20%C2%B7%20TikTok%20%C2%B7%20YouTube-222)](#what-you-get)
 [![Stars](https://img.shields.io/github/stars/synthixx/motion-graphics-master-skill?style=social)](https://github.com/synthixx/motion-graphics-master-skill/stargazers)
 [![Motion Graphics Master Skill on AI Agents Listing](https://aiagentslisting.com/motion-graphics-master-skill/badge.svg?claim=e03b0cbfff7efc57505d482fd08dbba1)](https://aiagentslisting.com/mcp/motion-graphics-master-skill)
-[![Motion Graphics Master Skill MCP score on AI Agents Listing](https://aiagentslisting.com/motion-graphics-master-skill/badge.svg?variant=score)](https://aiagentslisting.com/mcp/motion-graphics-master-skill)
+[![Motion Graphics Master score on AI Agents Listing](https://aiagentslisting.com/motion-graphics-master-skill/badge.svg?variant=score)](https://aiagentslisting.com/mcp/motion-graphics-master-skill)
 
 ![One script in. One world, one hero object, one verified visual per sentence.](docs/results/hero.jpg)
 
