@@ -3,12 +3,12 @@
 Use this before tagging a public release. A checkbox is complete only when evidence exists.
 
 ## Package and installation
-- [ ] Root \x60SKILL.md\x60 metadata is valid and the folder name matches the skill name.
-- [ ] MIT \x60LICENSE\x60 and \x60THIRD_PARTY.md\x60 are present.
+- [ ] Root `SKILL.md` metadata is valid and the folder name matches the skill name.
+- [ ] MIT `LICENSE` and `THIRD_PARTY.md` are present.
 - [ ] Skills CLI can discover the repository root skill.
 - [ ] Curated installer passes in temporary user and workspace destinations.
-- [ ] Existing installs are protected by default; \x60--update\x60 creates a backup.
-- [ ] \x60storymotion/\x60 is unchanged and excluded from the root installer payload.
+- [ ] Existing installs are protected by default; `--update` creates a backup.
+- [ ] `storymotion/` is unchanged and excluded from the root installer payload.
 - [ ] Host paths and verification steps are documented.
 
 ## Build and technical checks
@@ -30,6 +30,6 @@ Use this before tagging a public release. A checkbox is complete only when evide
 ## Compatibility and communication
 - [ ] Record live test evidence separately for each host.
 - [ ] Distinguish verified, experimental and planned capabilities.
-- [ ] Update \x60CHANGELOG.md\x60, README and benchmark notes.
+- [ ] Update `CHANGELOG.md`, README and benchmark notes.
 - [ ] Publish a real demo with exact specs; never promise virality.
 - [ ] Keep MCP checks marked not applicable unless a real MCP server is intentionally shipped.

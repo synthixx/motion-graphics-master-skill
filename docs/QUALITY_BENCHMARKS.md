@@ -4,9 +4,9 @@ A successful script exit is not proof that a film is good. Mechanical validation
 
 ## Verified foundation in the current repository
 
-- 30 registered Remotion motion components in \x60assets/kit/moves/\x60.
-- 14 contrast-checked themes in \x60assets/kit/themes.json\x60.
-- Eight deterministic visual-world systems in \x60assets/kit/worlds.tsx\x60.
+- 30 registered Remotion motion components in `assets/kit/moves/`.
+- 14 contrast-checked themes in `assets/kit/themes.json`.
+- Eight deterministic visual-world systems in `assets/kit/worlds.tsx`.
 - Structured visual-plan schema/compiler, frame evaluator and renderer.
 - Reference-study, storyboard, project, critic, voice, sound, motion and render validators.
 - Pinned Remotion CI fixture, 90-frame smoke render, object-level visual-plan render, 35-second light-first vertical
@@ -23,19 +23,19 @@ These are checked-in inventory counts, not proof that every combination has been
 | Design craft | Silhouette, hierarchy, material, light, depth, negative space and phone readability | Theme/plan validators and stills |
 | Motion purpose | Does movement reveal, explain, compare or direct attention? | Motion spec and motion checks |
 | Continuity | Coherent world, motivated transitions, no accidental jumps | Storyboard and full-speed review |
-| Sound | Dialogue clarity, restrained music, event-specific SFX, measured master | \x60mix_check.py\x60, \x60sound_check.py\x60, \x60sync_check.py\x60 |
-| Technical output | Codec, dimensions, FPS, duration, streams and valid file | Remotion, ffprobe, \x60qa_check.py\x60 |
+| Sound | Dialogue clarity, restrained music, event-specific SFX, measured master | `mix_check.py`, `sound_check.py`, `sync_check.py` |
+| Technical output | Codec, dimensions, FPS, duration, streams and valid file | Remotion, ffprobe, `qa_check.py` |
 | Rights | Traceable source/licence for external assets | Provenance manifest and media checks |
 
 ## Release gates
 
 1. Package metadata, license and installation docs exist.
-2. Installer selfcheck passes; existing installs are not silently overwritten; \x60storymotion/\x60 is excluded.
+2. Installer selfcheck passes; existing installs are not silently overwritten; `storymotion/` is excluded.
 3. Python compilation, selfchecks, schemas, examples and Remotion typecheck pass.
 4. Smoke and golden benchmark MP4s exist and ffprobe can inspect them.
 5. Chunk cache reuses verified work and invalidates changed inputs.
 6. Contact sheet, hero frames and full-speed playback are reviewed; pixel change is not semantic proof.
-7. Voice, music and SFX are inspected and the final mix is measured; missing checks are \x60NOT_RUN\x60, not PASS.
+7. Voice, music and SFX are inspected and the final mix is measured; missing checks are `NOT_RUN`, not PASS.
 8. External asset rights are resolved.
 9. Release notes disclose which gates passed, failed or were not run.
 
@@ -50,6 +50,6 @@ These are checked-in inventory counts, not proof that every combination has been
 
 ## Benchmark policy
 
-Compare \x60none\x60, \x60old\x60 and \x60new\x60 using the same model, effort, voice and brief. Keep films blind until a human
+Compare `none`, `old` and `new` using the same model, effort, voice and brief. Keep films blind until a human
 reviewer selects a winner. A new version replaces the old one only if it wins at least two of three briefs and never
-loses to the no-skill baseline. Record reasons in \x60taste/verdicts.md\x60; do not optimize component count over film quality.
+loses to the no-skill baseline. Record reasons in `taste/verdicts.md`; do not optimize component count over film quality.
