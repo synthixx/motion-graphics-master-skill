@@ -50,7 +50,12 @@ def validate(profile: Any) -> list[str]:
             if not isinstance(observed,dict): errors.append(f"{sl}.observed must be an object"); continue
             for field in FIELDS:
                 value=observed.get(field)
-                if value is None or value=="" or value==[]: errors.append(f"{sl}.observed.{field} is required; use 'unknown' rather than guessing")
+                if value is None or value == "" or value == []:
+                    errors.append(f"{sl}.observed.{field} is required; use 'unknown' rather than guessing")
+                elif isinstance(value, list) and any(not isinstance(item, str) or not item.strip() for item in value):
+                    errors.append(f"{sl}.observed.{field} list entries must be non-empty strings")
+                elif not isinstance(value, (str, list)):
+                    errors.append(f"{sl}.observed.{field} must be a string or a list of strings")
             if confidence=="unknown" and not str(shot.get("notes","")).strip(): errors.append(f"{sl}: unknown confidence needs a note explaining what could not be verified")
     return errors
 def summarize(profile: dict) -> dict:
@@ -63,8 +68,10 @@ def summarize(profile: dict) -> dict:
             value=shot["observed"].get(field,"unknown")
             for item in value if isinstance(value,list) else [value]: counts[str(item)]+=1
         distributions[field]=dict(sorted(counts.items(),key=lambda item:(-item[1],item[0])))
+    confidence_counts = Counter(shot["confidence"] for shot in shots)
     return {"schema_version":1,"profile_name":profile["profile_name"],"reference_count":len(profile["references"]),
-            "shot_count":len(shots),"shot_duration_s":{"min":min(durations),"median":round(statistics.median(durations),3),"max":max(durations),"samples":durations},
+            "shot_count":len(shots),"confidence_distribution":{key:confidence_counts.get(key,0) for key in sorted(CONFIDENCE)},
+            "shot_duration_s":{"min":min(durations),"median":round(statistics.median(durations),3),"max":max(durations),"samples":durations},
             "observed_grammar":distributions,"interpretation_limit":"Counts summarize annotations only; they do not prove causation, object identity or visual quality."}
 def selfcheck():
     shot={"id":"S1","start_s":0.0,"end_s":2.5,"confidence":"observed","observed":{field:"unknown" for field in FIELDS}}
@@ -74,8 +81,17 @@ def selfcheck():
     if errors: raise AssertionError(errors)
     result=summarize(profile)
     if result["shot_count"]!=1 or result["shot_duration_s"]["median"]!=2.5: raise AssertionError(result)
+    if result["confidence_distribution"] != {"inferred":0,"observed":1,"unknown":0}: raise AssertionError(result)
     bad=json.loads(json.dumps(profile)); bad["references"][0]["shots"][0]["observed"].pop("lighting")
     if not any("observed.lighting" in e for e in validate(bad)): raise AssertionError("missing annotation was not rejected")
+    bad=json.loads(json.dumps(profile)); bad["references"][0]["shots"][0]["observed"]["materials"]=["metal",""]
+    if not any("list entries must be non-empty strings" in e for e in validate(bad)): raise AssertionError("empty material entry was not rejected")
+    bad=json.loads(json.dumps(profile)); bad["references"][0]["shots"][0]["confidence"]="guess"
+    if not any("confidence must be" in e for e in validate(bad)): raise AssertionError("invalid confidence was not rejected")
+    bad=json.loads(json.dumps(profile)); bad["references"][0]["shots"][0]["end_s"]=4.0
+    if not any("beyond reference duration" in e for e in validate(bad)): raise AssertionError("out-of-range shot was not rejected")
+    bad=json.loads(json.dumps(profile)); bad["references"][0]["shots"].append(dict(shot,id="S2",start_s=2.0,end_s=2.8))
+    if not any("overlaps the previous shot" in e for e in validate(bad)): raise AssertionError("overlapping shots were not rejected")
     print("PASS reference_grammar selfcheck")
 def main():
     parser=argparse.ArgumentParser(description=__doc__); parser.add_argument("profile",nargs="?"); parser.add_argument("--summary-out"); parser.add_argument("--selfcheck",action="store_true")
