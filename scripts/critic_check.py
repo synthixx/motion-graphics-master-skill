@@ -38,7 +38,7 @@ def evaluate(report):
             errors.append(f"{category} score must be 1–10")
 
     render_path = Path(str(report.get("render_path", "")))
-    if not render_path.is_file():
+    if not render_path.is_file() or render_path.suffix.lower() != ".mp4":
         errors.append("critic report must identify an existing rendered MP4")
     elif render_path.stat().st_size < 1024:
         errors.append("critic render is too small to be a valid film")
@@ -63,8 +63,10 @@ def evaluate(report):
                 if not isinstance(item, dict):
                     errors.append(f"{category} evidence entries must be objects")
                     break
-                if not any(k in item for k in ("frame", "timestamp")):
-                    errors.append(f"{category} evidence needs a frame or timestamp")
+                has_frame = isinstance(item.get("frame"), int) and item["frame"] >= 0
+                has_timestamp = isinstance(item.get("timestamp"), str) and bool(item["timestamp"].strip())
+                if not (has_frame or has_timestamp):
+                    errors.append(f"{category} evidence needs a non-negative frame or non-empty timestamp")
                     break
                 if not str(item.get("observation", "")).strip():
                     errors.append(f"{category} evidence needs an observation")
