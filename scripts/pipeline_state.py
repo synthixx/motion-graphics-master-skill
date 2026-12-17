@@ -184,7 +184,7 @@ def selfcheck() -> int:
             update_stage(path, "storyboard", status="passed", evidence=["storyboard.json"])
             raise AssertionError("later stage must not pass while direction is unfinished")
         except ValueError as exc:
-            if "previous stages" not in str(exc) and "prior stage" not in str(exc):
+            if "previous stages" not in str(exc) and "prior stage" not in str(exc) and "active stage" not in str(exc):
                 raise
         update_stage(path, "direction", status="passed", evidence=["visual-bible.json"])
         update_stage(path, "storyboard", status="in_progress")
