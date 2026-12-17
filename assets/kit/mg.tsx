@@ -2,7 +2,12 @@
 // Primitives only, no look: colours/fonts come from each video's own design spec.
 // Everything is a pure function of frame (no CSS transitions, no Math.random) so Studio and render match.
 import React from 'react';
-import { AbsoluteFill, Easing, interpolate, interpolateColors, useCurrentFrame, useVideoConfig } from 'remotion';
+import { AbsoluteFill, Easing, getInputProps, interpolate, interpolateColors, useCurrentFrame, useVideoConfig } from 'remotion';
+
+/** best-of-N (plan `- Variants:` on a Weight-3 shot): which variant to draw. best_of.py renders each via input props;
+ *  Studio and the final render use the fallback = the critic's `- Pick:`. */
+export const variant = (shot: string, fallback: string): string =>
+  (getInputProps() as { variants?: Record<string, string> }).variants?.[shot] ?? fallback;
 
 /* ---------- easing by PURPOSE ---------- */
 export const EASE = {

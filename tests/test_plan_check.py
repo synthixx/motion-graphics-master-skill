@@ -107,3 +107,29 @@ class PlanCheckTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class BestOfN(unittest.TestCase):
+    """V11 M5: Variants (best-of-N) only on Weight-3 shots, 2-3 of them, and a Pick that names one."""
+    V = "- Variants: a the card shrinks into the bubble; b the bubble swallows the card\n"
+
+    def test_variants_on_weight3_pass(self):
+        p = plan().replace("- Attention:", self.V + "- Pick: b — reads in one look\n- Attention:")
+        self.assertEqual(errs(p), "")
+
+    def test_variants_on_weight2_fail(self):
+        p = plan().replace("- In: morph — the icon stretches", self.V + "- In: morph — the icon stretches")
+        self.assertIn("B2: 'Variants:' only on a Weight-3 shot", errs(p))
+
+    def test_variant_count(self):
+        four = "- Variants: a one; b two; c three; d four\n"
+        self.assertIn("2 or 3 variants", errs(plan().replace("- Attention:", four + "- Attention:")))
+        one = "- Variants: a one\n"
+        self.assertIn("2 or 3 variants", errs(plan().replace("- Attention:", one + "- Attention:")))
+
+    def test_pick_must_name_a_variant(self):
+        p = plan().replace("- Attention:", self.V + "- Pick: c — why not\n- Attention:")
+        self.assertIn("Pick 'c' is not one of a, b", errs(p))
+
+    def test_pick_needs_variants(self):
+        self.assertIn("'Pick:' without 'Variants:'", errs(plan().replace("- Attention:", "- Pick: a — x\n- Attention:")))

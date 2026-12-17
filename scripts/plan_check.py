@@ -203,6 +203,20 @@ def check(plan: str, script_lines: list[str], ids: set[str]) -> list[str]:
             weights.append(wt)
             if wt == "3" and len([x for x in ARROW.split(f.get("Attention", "")) if x.strip()]) != 3:
                 errs.append(f"{tag}: Weight-3 shot needs '- Attention: <first look> → <second look> → <payoff>' (where the eye goes)")
+        # best-of-N (V11 M5): try the point 2-3 ways, an independent critic picks from best_of.py's sheet
+        var = [x.strip() for x in f.get("Variants", "").split(";") if x.strip()]
+        labels = [x.split()[0].lower() for x in var]
+        if "Variants" in f:
+            if not (v2 and (f.get("Weight", "").split() or [""])[0] == "3"):
+                errs.append(f"{tag}: 'Variants:' only on a Weight-3 shot (best-of-N is spent on the point, not everywhere)")
+            elif not 2 <= len(var) <= 3:
+                errs.append(f"{tag}: 'Variants:' needs 2 or 3 variants: 'a <idea>; b <idea>'")
+        if "Pick" in f:
+            pick = (f["Pick"].split() or [""])[0].strip("—-:,.").lower()
+            if not var:
+                errs.append(f"{tag}: 'Pick:' without 'Variants:'")
+            elif pick not in labels:
+                errs.append(f"{tag}: Pick '{pick}' is not one of {', '.join(labels)}")
     if v2 and (miss := sorted(set(range(1, len(script_lines) + 1)) - covered)):
         errs.append(f"script lines with no shot: {', '.join(f'L{m}' for m in miss)}")
     if hero and blocks and hero_hits < (len(blocks) + 1) // 2:

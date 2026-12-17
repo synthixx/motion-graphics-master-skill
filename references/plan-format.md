@@ -76,6 +76,10 @@ Plan the story before the shots: read the whole script, mark the hook, the turns
   previous shot that this shot's hero is born from (`references/continuity.md`). The left side must be named in the
   previous shot. On PASS, plan_check prints the chain (`Continuity: icon → composer → card → bubble`), which is the
   film's spine at a glance. In ui-promo a cut is only `In: cut — masked: <the fast move it hides in>`.
+- `- Variants: a the card shrinks into the bubble; b the bubble swallows the card` (optional, Weight-3 shots only, 2–3
+  ideas; V11 M5). Build each behind `variant('B3', 'a')` (mg.tsx). `python S/scripts/best_of.py --shot B3 --frame <f>`
+  renders them side by side. The critic picks from that sheet, not the builder: `- Pick: b — reads in one look`. The
+  picked label becomes the `variant()` fallback, and the losing branches are deleted before delivery.
 
 **Weight per shot** (`- Weight: 1|2|3`, required on V2 shots): 1 = connective (fast, small, a cut or a word swap),
 2 = supporting, 3 = the point (slower, larger, held to reading time + 0.5–1 s, its own sound). At least one 3 and at
