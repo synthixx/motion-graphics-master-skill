@@ -15,6 +15,17 @@ local and private; never commit someone else's footage.
    that creator's signature (leave it out).
 4. Show the user the filled "Always / Never" lines in one message; their corrections go straight into the file.
 
+## Shot grammar extension (V4 — required for serious reference matching)
+
+The measured \`ref_study.py\` outputs are useful for cut/colour/motion statistics, but they do not tell you what a shot means, which object is present, or how the camera moves. Do not turn flow vectors into camera/object claims.
+
+1. Keep the original video private. Sample candidate frames with \`reference_lab.py\`; inspect the actual frames and short passages at full speed.
+2. Create a JSON annotation using \`schemas/reference-grammar.schema.json\` as the contract and \`examples/reference-profile.example.json\` only as a synthetic format example. For every meaningful shot, record the 13 observations and label the shot \`observed\`, \`inferred\` or \`unknown\`. Unknowns need a note; do not fill gaps with guesses.
+3. Validate and export a human-readable grammar:
+   \`python <skill>/scripts/reference_grammar.py reference-profile.json --summary-out grammar-summary.json --markdown-out STYLE_GRAMMAR.md\`
+4. Read \`STYLE_GRAMMAR.md\` alongside \`STYLE_PROFILE.md\`. The former carries shot-level evidence and confidence; the latter carries measured statistics and the user's approved Always/Never rules. Keep the files separate so measured data is not mistaken for visual interpretation.
+5. For a new film, select only the useful principles. Translate the visual grammar into an original shot for the current story; never clone the reference's exact composition, art, copy, character or branded assets.
+
 ## Learn by recreating (when a style still looks wrong to the user)
 Pick ONE reference and rebuild its edit beat by beat on different, legal footage (same layout, timings, motion
 lengths, type scale, SFX placement). Compare your stills to `strip.jpg` side by side; every mismatch you fix is a
