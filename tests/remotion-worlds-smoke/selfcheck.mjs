@@ -1,24 +1,27 @@
 // Fast kit selfchecks without Chrome: bundle the selfcheck entry with Remotion's own esbuild and run it in Node.
 // usage (from tests/remotion-worlds-smoke): node selfcheck.mjs
 import { build } from 'esbuild';
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const dir = mkdtempSync(join(tmpdir(), 'kit-selfcheck-'));
+// output lives inside node_modules so the external packages (react, remotion…) resolve from it
+const dir = join(process.cwd(), 'node_modules', '.kit-selfcheck');
+mkdirSync(dir, { recursive: true });
 const out = join(dir, 'run.mjs');
 try {
   await build({
     stdin: {
       contents: `
+        import { renderToStaticMarkup } from 'react-dom/server';
         import { continuitySelfcheck } from '../../assets/kit/continuity';
+        import { uiSelfcheck } from '../../assets/kit/ui';
         continuitySelfcheck();
+        uiSelfcheck(renderToStaticMarkup);
         console.log('kit selfcheck ok');`,
-      resolveDir: process.cwd(), loader: 'ts',
+      resolveDir: process.cwd(), loader: 'tsx',
     },
-    bundle: true, platform: 'node', format: 'esm', outfile: out, jsx: 'automatic', logLevel: 'error',
-    nodePaths: [join(process.cwd(), 'node_modules')],
+    bundle: true, packages: 'external', platform: 'node', format: 'esm', outfile: out, jsx: 'automatic', logLevel: 'error',
   });
   await import(pathToFileURL(out).href);
 } finally {
