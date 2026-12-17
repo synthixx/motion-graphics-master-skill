@@ -49,7 +49,9 @@ import { FPS, L, LE, TOTAL } from './timeline';
 // qa = entry, middle and end frame of every sentence (qa-stills.mjs renders these, sheet.py labels them)
 const qa = L.flatMap((s, i) => [s + 6, Math.round((s + LE[i]) / 2), LE[i] - 2]);
 export const Root: React.FC = () => (
-  <Composition id="Main" component={Main} durationInFrames={TOTAL} fps={FPS} width={%(w)d} height={%(h)d} defaultProps={{ qa }} />
+  <>
+    <Composition id="Main" component={Main} durationInFrames={TOTAL} fps={FPS} width={%(w)d} height={%(h)d} defaultProps={{ qa }} />%(extra)s
+  </>
 );
 """
 MAIN = """import React from 'react';
@@ -100,6 +102,19 @@ def music_words(beats: Path, length: float, bars_per_shot: int) -> dict:
     return {"words": [], "lines": lines, "beat_s": b["beat_s"], "music_start": start, "bpm": b["bpm"]}
 
 
+FORMATS = {"9x16": (1080, 1920), "16x9": (1920, 1080), "1x1": (1080, 1080), "4x5": (1080, 1350)}
+
+
+def formats(spec: str) -> list:
+    """--formats 16x9,1x1 → [(name, W, H)]: extra compositions of the same Film, re-composed by useLayout() (not cropped)"""
+    out = []
+    for f in (x.strip() for x in spec.split(",") if x.strip()):
+        if f not in FORMATS:
+            raise ValueError(f"format '{f}' is not one of {', '.join(FORMATS)}")
+        out.append((f, *FORMATS[f]))
+    return out
+
+
 PROFILES = {"ui-promo": {"fps": 60, "size": "1080x1920"}, "explainer": {"fps": 30}, "documentary": {"fps": 30}}
 
 
@@ -110,7 +125,7 @@ def resolve(profile: str | None, size: str | None, fps: int | None) -> tuple[str
 
 
 def make(dst: Path, words: Path | None, audio: Path | None, size: str, fps: int, nm: Path | None, install=True,
-         music: Path | None = None, beats: Path | None = None, length: float = 20.0, bars: int = 2):
+         music: Path | None = None, beats: Path | None = None, length: float = 20.0, bars: int = 2, formats=()):
     if dst.exists() and any(dst.iterdir()):
         sys.exit(f"{dst} exists and is not empty: not overwriting")
     w, h = (int(v) for v in size.lower().split("x"))
@@ -136,7 +151,9 @@ def make(dst: Path, words: Path | None, audio: Path | None, size: str, fps: int,
     src = dst / "src"
     (src / "index.ts").write_text("import { registerRoot } from 'remotion';\nimport { Root } from './Root';\n\nregisterRoot(Root);\n", encoding="utf-8")
     (src / "timeline.ts").write_text(TIMELINE % {"fps": fps}, encoding="utf-8")
-    (src / "Root.tsx").write_text(ROOT % {"w": w, "h": h}, encoding="utf-8")
+    extra = "".join(f'\n    <Composition id="Main-{n}" component={{Main}} durationInFrames={{TOTAL}} fps={{FPS}} width={{{fw}}} height={{{fh}}} defaultProps={{{{ qa }}}} />'
+                    for n, fw, fh in formats if (fw, fh) != (w, h))
+    (src / "Root.tsx").write_text(ROOT % {"w": w, "h": h, "extra": extra}, encoding="utf-8")
     a = ("\n    <Audio src={staticFile('audio/vo.wav')} />", ", Audio, staticFile") if audio else ("", "")
     if music:  # music bed from the cut-in point, 10 f fade in, 20 f fade out
         a = (f"\n    <Audio src={{staticFile('music/{music.name}')}} trimBefore={{Math.round({d['music_start']} * {fps})}}"
@@ -163,6 +180,7 @@ def selfcheck():
         (t / "w.json").write_text(json.dumps({"words": [{"text": "hi", "start": 0, "end": 0.4}], "lines": [{"text": "hi", "start": 0, "end": 0.4}]}), encoding="utf-8")
         make(t / "p", t / "w.json", None, "1920x1080", 30, None, install=False)
         assert "width={1920}" in (t / "p/src/Root.tsx").read_text() and "Audio" not in (t / "p/src/Main.tsx").read_text()
+        assert "Main-" not in (t / "p/src/Root.tsx").read_text() and formats("1x1") == [("1x1", 1080, 1080)]
         assert "replace(/[^\\p{L}\\p{N}%$'-]/gu" in (t / "p/src/timeline.ts").read_text(encoding="utf-8")
         assert (t / "p/src/themes.json").exists() and (t / "p/src/captions.tsx").exists()
         assert (t / "p/src/mg.tsx").exists() and (t / "p/src/fx.tsx").exists() and (t / "p/src/moves/index.ts").exists() and any((t / "p/public/fonts").iterdir())
@@ -185,9 +203,11 @@ if __name__ == "__main__":
     ap.add_argument("--music"); ap.add_argument("--beats"); ap.add_argument("--len", type=float, default=20.0); ap.add_argument("--bars", type=int, default=2)
     ap.add_argument("--size"); ap.add_argument("--fps", type=int); ap.add_argument("--node-modules")
     ap.add_argument("--profile", choices=sorted(PROFILES))
+    ap.add_argument("--formats", default="", help="extra formats of the same film, e.g. 16x9,1x1 (Main-16x9 …): the Film re-composes via useLayout()")
     a = ap.parse_args()
     if not a.words and not (a.music and a.beats):
         ap.error("give --words (voice-led) or --music + --beats (music-led)")
     P = lambda x: Path(x) if x else None
     size, fps = resolve(a.profile, a.size, a.fps)
-    make(Path(a.dir), P(a.words), P(a.audio), size, fps, P(a.node_modules), music=P(a.music), beats=P(a.beats), length=a.len, bars=a.bars)
+    make(Path(a.dir), P(a.words), P(a.audio), size, fps, P(a.node_modules), music=P(a.music), beats=P(a.beats), length=a.len, bars=a.bars,
+         formats=formats(a.formats))
