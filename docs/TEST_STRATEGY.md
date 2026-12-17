@@ -1,5 +1,15 @@
 # V2 test strategy and results
 
+## Agent host compatibility
+
+The root skill follows the open Agent Skills directory format. CI validates package metadata, the curated installer and
+destination mapping for Claude Code, Codex, Gemini CLI and Cursor. This is a structural/package test, not a live test
+of each proprietary host application. The historical end-to-end plan-following test was run in Claude Code; Codex,
+Gemini CLI and Cursor remain **not live-tested** until a maintainer records a real host session.
+
+The installer test verifies that the root skill payload is copied, `storymotion/` is excluded, an existing install is
+never overwritten without `--update`, and an update keeps a recoverable backup.
+
 What was tested, how, and what actually happened. Benchmark projects live outside the repo (they hold
 downloaded media); only the method and numbers are recorded here.
 

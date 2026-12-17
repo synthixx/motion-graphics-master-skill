@@ -9,6 +9,21 @@ The engine must discover a concept, not choose a template. Generate five concept
 4. **Premium 3D production** — selected hero moments with designed geometry, lighting and camera; not a default for every shot.
 5. **Editorial visual storytelling** — typography, diagrams, paper, photography and purposeful graphic composition.
 
+## 50 creative blueprints
+
+Before shot design, inspect `references/creative-patterns.json`. It contains 50 distinct visual mechanisms—not 50
+prebuilt Remotion components and not a menu to apply mechanically. For each important beat:
+
+1. Shortlist at least three ideas from two or more different families.
+2. Choose the mechanism that best explains the meaning without narration.
+3. Adapt the object, materials, camera, pacing, sound and transition to this film's Visual Bible.
+4. Record `creative_pattern_id` and `creative_pattern_reason` in the scene object. Use `custom` when a new idea is better.
+5. Reject a pattern if it creates a misleading metaphor, unsupported factual implication or repetitive composition.
+
+The `component_hint` is only a starting point. A matching component may be adapted, or the scene may be custom-built.
+A custom design is preferred over forcing a poor fit. Avoid using the same pattern in adjacent scenes unless the repetition
+is itself the story.
+
 ## Score each route (1–10)
 - Relevance to the actual topic and audience.
 - Distinctiveness from generic AI explainer visuals.

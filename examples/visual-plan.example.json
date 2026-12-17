@@ -302,7 +302,9 @@
           "kind": "paper_fold",
           "intent": "reinforce the physical fold, not decorate the screen"
         }
-      ]
+      ],
+      "creative_pattern_id": "map-thread-journey",
+      "creative_pattern_reason": "The route is a literal journey through the folded task, so the line itself carries the process."
     }
   ]
 }

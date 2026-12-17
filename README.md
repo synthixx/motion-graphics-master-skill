@@ -12,7 +12,7 @@ with tracked rights, a checked sound mix. No editing or motion-design knowledge 
 [![Formats](https://img.shields.io/badge/9%3A16%20%C2%B7%2016%3A9-Shorts%20%C2%B7%20Reels%20%C2%B7%20TikTok%20%C2%B7%20YouTube-222)](#what-you-get)
 [![Stars](https://img.shields.io/github/stars/synthixx/motion-graphics-master-skill?style=social)](https://github.com/synthixx/motion-graphics-master-skill/stargazers)
 [![Motion Graphics Master Skill on AI Agents Listing](https://aiagentslisting.com/motion-graphics-master-skill/badge.svg?claim=e03b0cbfff7efc57505d482fd08dbba1)](https://aiagentslisting.com/mcp/motion-graphics-master-skill)
-[![Motion Graphics Master Skill MCP score on AI Agents Listing](https://aiagentslisting.com/motion-graphics-master-skill/badge.svg?variant=score)](https://aiagentslisting.com/mcp/motion-graphics-master-skill)
+[![Motion Graphics Master score on AI Agents Listing](https://aiagentslisting.com/motion-graphics-master-skill/badge.svg?variant=score)](https://aiagentslisting.com/mcp/motion-graphics-master-skill)
 
 ![One script in. One world, one hero object, one verified visual per sentence.](docs/results/hero.jpg)
 
@@ -55,11 +55,14 @@ This is a staged implementation, not a claim that the complete v2 vision is alre
 
 The root skill now has a machine-readable studio project contract and a first set of deterministic 2D/2.5D world-staging primitives. V3 adds:
 - Five-route creative concept discovery and route scoring guidance.
+- 50 structured creative blueprints across 14 families (design prompts, not prebuilt components), validated against the registered motion library.
 - Per-film Visual Bible before scene construction.
 - Eight visual-world systems and a 2D → 2.5D → selected 3D rendering ladder.
 - Asset provenance/licence contract and separate sound buses.
 - Semantic QA policy that explicitly distinguishes pixel change from meaning.
 - `schemas/studio-project.schema.json`, `scripts/studio_check.py`, `scripts/storyboard_check.py` and `scripts/critic_check.py`.
+- An 11-stage evidence-backed production ledger (`scripts/pipeline_state.py`) that resumes work, blocks unmet approvals and invalidates downstream results when upstream inputs change.
+- An 11-stage evidence-backed production ledger (`scripts/pipeline_state.py`) that resumes work, blocks unmet approvals and prevents downstream PASS claims before upstream gates.
 - `assets/kit/worlds.tsx`: WorldGround, DepthLayer, HeroStage, HeroReveal, MiniatureWorld, DataTheatre, ProcessWorld and KineticEditorial.
 
 This is a substantial production architecture and validation layer, not yet full autonomous topic-to-MP4 orchestration. The world components now pass TypeScript checking and a 90-frame Remotion 4.0.550 H.264 smoke render in CI, with the resulting MP4 inspected by ffprobe. This verifies they compile and render, not that the visuals are premium or semantically correct. True 3D integration, semantic vision verification, end-to-end orchestration, automated audio ducking, and the three-input release benchmark remain future gates. See [V3 build status](docs/AUTONOMOUS_STUDIO_V3.md).
@@ -258,35 +261,47 @@ The hero image above shows frames from the real video built end to end with it.
 
 ## Install
 
+### Fastest: Skills CLI
+
+Run from the project where you want the skill available:
+
 ```bash
-# Claude Code
-git clone https://github.com/synthixx/motion-graphics-master-skill ~/.claude/skills/motion-graphics-master
-# Codex, Gemini CLI, Cursor (shared Agent Skills folder)
-git clone https://github.com/synthixx/motion-graphics-master-skill ~/.agents/skills/motion-graphics-master
+npx skills add synthixx/motion-graphics-master-skill
 ```
 
-Then ask: *"make a motion graphic video about how LEGO started"*, paste your script, or give a raw clip.
-The skill follows the open [Agent Skills](https://agentskills.io/specification) format. Tested end to end in Claude
-Code; a smaller model (Haiku) followed the storyboard steps to a passing plan. Codex, Gemini CLI and Cursor read the
-same format but were **not** tested here (see `docs/TEST_STRATEGY.md`).
+Choose `motion-graphics-master` and the agents you use. Add `-g` for a user-wide install. Refresh CLI-managed installs with `npx skills update`.
 
-**Requirements:**
-- Node 18+ and Remotion 4 (`new_project.py` installs it, or links a shared `node_modules`).
+### Native Gemini CLI install
+
+```bash
+gemini skills install https://github.com/synthixx/motion-graphics-master-skill --scope user
+```
+
+Use `--scope workspace` for a project-local install. Verify with `/skills list` and refresh with `/skills reload`.
+
+### Curated installer for Claude Code, Codex, Gemini CLI and Cursor
+
+This installer deliberately excludes the separate `storymotion/` skill:
+
+```bash
+git clone --depth 1 https://github.com/synthixx/motion-graphics-master-skill.git
+cd motion-graphics-master-skill
+python scripts/install_skill.py --agent all --scope user
+```
+
+On Windows use `py -3 scripts/install_skill.py --agent all --scope user`. Add `--update` to replace an existing install after keeping a recoverable backup.
+
+See [platform paths, manual setup and verification](docs/PLATFORM_COMPATIBILITY.md).
+
+### Requirements
+
+- Node.js 18+ for Remotion projects and rendering.
 - Python 3.10+.
-- ffmpeg on PATH (`mix_check.py`, `ref_study.py`, voice and raw tools).
-- `sheet.py` / `media.py look` need Pillow; `voice_check.py` / `splice_line.py` need numpy + soundfile; `ref_study.py`
-  numpy + Pillow. Without installing anything: `uv run --with pillow --with numpy --with soundfile python …`
-- Optional: `PEXELS_API_KEY` (free) for Pexels B-roll. Everything else works without keys.
+- FFmpeg and ffprobe on PATH for render, media and audio QA.
+- Optional task-specific packages include Pillow, NumPy, soundfile and faster-whisper.
+- Optional `PEXELS_API_KEY` for Pexels B-roll. No paid API key is required for core planning.
 
-**Self-checks:**
-
-```bash
-python scripts/plan_check.py --selfcheck
-python scripts/new_project.py --selfcheck
-python scripts/est_timing.py --selfcheck
-python scripts/media.py --selfcheck
-python scripts/mix_check.py --selfcheck
-```
+**Important:** this is an Agent Skill, not an MCP server; it does not expose an `mcpServers` endpoint. Skill discovery does not mean rendering dependencies or model weights are installed. See [the compatibility matrix](docs/PLATFORM_COMPATIBILITY.md).
 
 ## Repository layout
 ```

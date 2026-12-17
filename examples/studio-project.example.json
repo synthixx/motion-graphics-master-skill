@@ -153,5 +153,106 @@
     "semantic": "NOT_RUN",
     "taste": "NOT_RUN",
     "critic_report": ""
-  }
+  },
+  "production_stages": [
+    {
+      "id": "intake",
+      "status": "pending",
+      "approval": "not_required",
+      "artifacts": [],
+      "evidence": [],
+      "notes": "",
+      "history": []
+    },
+    {
+      "id": "research",
+      "status": "pending",
+      "approval": "not_required",
+      "artifacts": [],
+      "evidence": [],
+      "notes": "",
+      "history": []
+    },
+    {
+      "id": "direction",
+      "status": "pending",
+      "approval": "not_required",
+      "artifacts": [],
+      "evidence": [],
+      "notes": "",
+      "history": []
+    },
+    {
+      "id": "storyboard",
+      "status": "pending",
+      "approval": "not_required",
+      "artifacts": [],
+      "evidence": [],
+      "notes": "",
+      "history": []
+    },
+    {
+      "id": "assets",
+      "status": "pending",
+      "approval": "not_required",
+      "artifacts": [],
+      "evidence": [],
+      "notes": "",
+      "history": []
+    },
+    {
+      "id": "animation",
+      "status": "pending",
+      "approval": "not_required",
+      "artifacts": [],
+      "evidence": [],
+      "notes": "",
+      "history": []
+    },
+    {
+      "id": "sound",
+      "status": "pending",
+      "approval": "not_required",
+      "artifacts": [],
+      "evidence": [],
+      "notes": "",
+      "history": []
+    },
+    {
+      "id": "render",
+      "status": "pending",
+      "approval": "not_required",
+      "artifacts": [],
+      "evidence": [],
+      "notes": "",
+      "history": []
+    },
+    {
+      "id": "quality",
+      "status": "pending",
+      "approval": "not_required",
+      "artifacts": [],
+      "evidence": [],
+      "notes": "",
+      "history": []
+    },
+    {
+      "id": "critique",
+      "status": "pending",
+      "approval": "not_required",
+      "artifacts": [],
+      "evidence": [],
+      "notes": "",
+      "history": []
+    },
+    {
+      "id": "delivery",
+      "status": "pending",
+      "approval": "not_required",
+      "artifacts": [],
+      "evidence": [],
+      "notes": "",
+      "history": []
+    }
+  ]
 }
