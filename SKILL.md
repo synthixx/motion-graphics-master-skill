@@ -183,7 +183,7 @@ media or write captions in parallel, but ONE hand writes the plan and `Film.tsx`
 | Chrome for Remotion | `npx remotion browser ensure`; if that fails, report the exact error, don't fake QA |
 
 ## Files
-- `references/`: `art-direction.md` (V6: theme, type, ground, captions, logos, diagrams, reference bar, smoothness), `moves.md` (generated move catalog), `taste.md` (anti-AI look), `modes.md` (mode + mood routing, music-led), `script.md`, `plan-format.md` (V2 shots + V1), `visual-devices.md`
+- `references/`: `creative-patterns.json` (50 semantic design blueprints; validated by `scripts/pattern_catalog.py`), `art-direction.md` (V6: theme, type, ground, captions, logos, diagrams, reference bar, smoothness), `moves.md` (generated move catalog), `taste.md` (anti-AI look), `modes.md` (mode + mood routing, music-led), `script.md`, `plan-format.md` (V2 shots + V1), `visual-devices.md`
   (meaning → device; footage devices), `premium.md`, `sound.md`, `media.md` (B-roll, SFX, music, rights),
   `ai-asset-sheets.md` (Look Lock: 2-3 AI images = heroes, grounds, style frame; prompts, resolution gate), `motion-map.md` (visual kind → motion recipe → review), `style-profile.md` (learn a look from references), `critic.md`, `creator-raw-motion-edit.md` (raw footage, before/after).
 - `assets/kit/mg.tsx` (EASE, measured eases `M` + `MF` frames, `twos`, `snapZoom`, `dive`, `pushFor`, `Smear`, ramp, keys, camAt, Camera, Parallax, material, Shadow, LightSweep, BlurWords, InlineSlot,

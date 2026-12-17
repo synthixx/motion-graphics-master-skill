@@ -252,7 +252,7 @@
       "motion_sequence": "Make the first word land clearly, send controlled echoes outward, then isolate the one that matters.",
       "camera_intent": "Slow pullback; keep the primary word dominant.",
       "sound_design": "One dry original voice-like hit followed by progressively softer material echoes.",
-      "component_hint": "word-swap-line",
+      "component_hint": "word-swap",
       "avoid": "Do not duplicate text until it becomes unreadable texture."
     },
     {
