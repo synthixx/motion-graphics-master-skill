@@ -146,8 +146,16 @@ def validate(plan: dict[str, Any]) -> tuple[list[str], list[str], dict[str, int]
     claimed: dict[str, list[str]] = {bid: [] for bid in beat_ids}
     scene_ranges: list[tuple[int, int, str]] = []
 
+    weight_three_scenes = 0
     for scene in scenes:
         sid = scene.get("id", "?")
+        weight = scene.get("weight")
+        if weight is None:
+            warnings.append(f"scene {sid}: add weight 1/2/3 so emphasis is intentionally budgeted")
+        elif not isinstance(weight, int) or isinstance(weight, bool) or weight not in (1, 2, 3):
+            errors.append(f"scene {sid}: weight must be integer 1, 2 or 3")
+        elif weight == 3:
+            weight_three_scenes += 1
         start, end = scene.get("start_frame"), scene.get("end_frame")
         if not isinstance(start, int) or not isinstance(end, int) or start < 0 or end <= start or end > duration:
             errors.append(f"scene {sid}: frame range must be within 0..{duration} and end after start")
@@ -375,6 +383,22 @@ def validate(plan: dict[str, Any]) -> tuple[list[str], list[str], dict[str, int]
                 errors.append(f"scene {sid}: sound events need kind and visual intent")
             counts["sound_events"] += 1
 
+    if scenes and weight_three_scenes / len(scenes) > 0.25:
+        warnings.append("weight-3 emphasis exceeds 25% of scenes; reserve the strongest scale/hold/sound for the true hook, proof or payoff")
+    hero_moment = plan.get("hero_moment")
+    if hero_moment is None:
+        warnings.append("hero_moment is missing; identify the exact screenshot-worthy frame and why it earns the film's strongest craft")
+    elif not isinstance(hero_moment, dict):
+        errors.append("hero_moment must be an object")
+    else:
+        hero_scene = next((s for s in scenes if s.get("id") == hero_moment.get("scene_id")), None)
+        if hero_scene is None:
+            errors.append("hero_moment.scene_id must reference a scene")
+        elif not isinstance(hero_moment.get("frame"), int) or not hero_scene.get("start_frame", 0) <= hero_moment.get("frame", -1) < hero_scene.get("end_frame", 0):
+            errors.append("hero_moment.frame must be inside its referenced scene")
+        if not _nonempty(hero_moment.get("reason")):
+            errors.append("hero_moment.reason is required")
+
     for bid, scenes_for_beat in claimed.items():
         if not scenes_for_beat:
             errors.append(f"unclaimed semantic beat {bid}; every meaningful spoken beat needs a visual event")
@@ -444,7 +468,7 @@ def compile_plan(plan: dict[str, Any]) -> dict[str, Any]:
         camera_tracks = {t["property"]: sorted(t["keyframes"], key=lambda k: k["frame"]) for t in scene["camera"].get("tracks", [])}
         compiled_scenes.append({
             "id": scene["id"], "start_frame": scene["start_frame"], "end_frame": scene["end_frame"],
-            "beat_ids": scene["beat_ids"], "concept": scene["concept"], "visual_system": scene["visual_system"],
+            "weight": scene.get("weight", 2), "beat_ids": scene["beat_ids"], "concept": scene["concept"], "visual_system": scene["visual_system"],
             "composition": scene["composition"], "objects": objects,
             "camera": {"intent": scene["camera"].get("intent", ""), "tracks": camera_tracks},
             "transition_out": scene.get("transition_out"),
@@ -453,7 +477,7 @@ def compile_plan(plan: dict[str, Any]) -> dict[str, Any]:
     return {
         "compiled_schema_version": 1, "source_schema_version": SCHEMA_VERSION,
         "project": plan["project"], "visual_bible": plan["visual_bible"],
-        "beats": plan["beats"], "scenes": compiled_scenes, "summary": counts,
+        "beats": plan["beats"], "hero_moment": plan.get("hero_moment"), "scenes": compiled_scenes, "summary": counts,
         "validation_warnings": warnings,
         "renderer_contract": "Evaluate all animation values from integer Remotion frame time; no timers, random values, CSS transitions or wall-clock dependencies.",
     }
@@ -465,8 +489,9 @@ def selfcheck() -> None:
         "project": {"title": "Motion spec selfcheck", "fps": 30, "width": 1080, "height": 1920, "duration_frames": 90},
         "visual_bible": {"concept": "A paper task becomes an automated route", "palette": {"bg": "cream"}, "typography": {"display": "Sora"}, "materials": ["paper", "glass"], "lighting": {"key": "top-left"}, "camera": {"lens": "50mm"}, "depth": "2.5d", "motion_personality": "precise and calm", "background": "textured studio", "transitions": ["match move"]},
         "beats": [{"id": "B1", "text": "The task moves itself.", "meaning": "Automation removes a manual handoff.", "purpose": "proof", "emotional_intent": "relief", "start_frame": 0, "end_frame": 60}],
+        "hero_moment": {"scene_id": "S1", "frame": 55, "reason": "The folded task and completed route communicate the payoff in one frame."},
         "scenes": [{
-            "id": "S1", "start_frame": 0, "end_frame": 90, "beat_ids": ["B1"],
+            "id": "S1", "start_frame": 0, "end_frame": 90, "weight": 2, "beat_ids": ["B1"],
             "concept": {"premise": "A paper task folds into a route", "reason": "Shows the manual-to-automatic transformation", "alternatives_rejected": ["Floating app card", "Generic robot icon"]},
             "visual_system": "Object Theatre", "composition": {"focal_object": "task", "support_objects": ["route"], "subject_coverage_pct": 64},
             "objects": [
@@ -496,6 +521,7 @@ def selfcheck() -> None:
     assert not errors, errors
     compiled = compile_plan(plan)
     assert compiled["summary"]["objects"] == 2
+    assert compiled["scenes"][0]["weight"] == 2 and compiled["hero_moment"]["frame"] == 55
     assert compiled["scenes"][0]["objects"][0]["tracks"]["rotation_y"]
     assert compiled["scenes"][0]["objects"][0]["design"]["render"]["kind"] == "paper-sheet"
     invalid_render = json.loads(json.dumps(plan))

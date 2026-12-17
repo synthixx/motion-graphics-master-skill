@@ -70,6 +70,8 @@ one. Scenes can span multiple sentences or split a sentence when the meaning cha
   It is a mechanical warning gate, not a taste or semantic judge.
 - \`REFERENCE_TO_MOTION.md\` turns reference study into an executable director method: timestamped evidence,
   grammar extraction, beat direction, scene construction, choreography, sound and blind benchmark.
+- `reference_grammar.py` validates shot-level annotation completeness, timestamp order, confidence labels and summarizes only observed grammar distributions.
+- `visual_compile.py` now carries shot weight and a frame-specific hero moment into the compiled timeline, warning when emphasis is missing or weight-3 shots exceed the 25% budget.
 - Audiovisual CI now uses \`am_liam\` when triggered by a push (where workflow_dispatch inputs do not exist), while
   preserving the manually selectable voice input.
 - Foundation CI compiles and selfchecks the linter and includes its unittest.
