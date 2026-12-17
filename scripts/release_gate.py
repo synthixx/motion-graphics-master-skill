@@ -98,12 +98,9 @@ def main_check(args):
     else:
         gates["sound_plan"] = not_run("compiled sound plan was not supplied")
 
-    if (root / "media.json").is_file():
-        gates["media_rights"] = run("media_rights", [
-            sys.executable, str(SCRIPTS / "media.py"), "check",
-        ], root)
-    else:
-        gates["media_rights"] = not_run("media.json manifest is missing")
+    gates["media_rights"] = run("media_rights", [
+        sys.executable, str(SCRIPTS / "media.py"), "check",
+    ], root)
 
     if args.critic:
         critic_path = (root / args.critic).resolve()
