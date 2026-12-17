@@ -2,7 +2,7 @@
 // Primitives only, no look: colours/fonts come from each video's own design spec.
 // Everything is a pure function of frame (no CSS transitions, no Math.random) so Studio and render match.
 import React from 'react';
-import { AbsoluteFill, Easing, interpolate, useCurrentFrame, useVideoConfig } from 'remotion';
+import { AbsoluteFill, Easing, interpolate, interpolateColors, useCurrentFrame, useVideoConfig } from 'remotion';
 
 /* ---------- easing by PURPOSE ---------- */
 export const EASE = {
@@ -140,6 +140,7 @@ export const InlineSlot: React.FC<{ at: number; w: number; children: React.React
 
 /* ---------- morph chain: ONE object changes shape/state instead of cutting ---------- */
 // states: [frame, {x,y,w,h,r,bg}] — e.g. button → menu → upload card → progress pill → check circle
+// x/y = the box CENTRE in world px. bg interpolates (no colour snap mid-morph). Rendered by continuity.tsx SharedElement.
 export type Box = { x: number; y: number; w: number; h: number; r: number; bg: string };
 export const morphBox = (f: number, states: [number, Box][], dur = 16, ease: Ease = EASE.move): Box & { i: number; t: number } => {
   let i = 0;
@@ -149,7 +150,7 @@ export const morphBox = (f: number, states: [number, Box][], dur = 16, ease: Eas
   const t = next ? ramp(f, next[0] - dur, dur, ease) : 0; // morph finishes ON the next state's frame
   const B = next ? next[1] : A;
   const n = (k: 'x' | 'y' | 'w' | 'h' | 'r') => mix(A[k], B[k], t);
-  return { x: n('x'), y: n('y'), w: n('w'), h: n('h'), r: n('r'), bg: t > 0.5 ? B.bg : A.bg, i, t };
+  return { x: n('x'), y: n('y'), w: n('w'), h: n('h'), r: n('r'), bg: A.bg === B.bg ? A.bg : interpolateColors(t, [0, 1], [A.bg, B.bg]), i, t };
 };
 
 /* ---------- numbers ---------- */

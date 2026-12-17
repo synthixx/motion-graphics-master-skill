@@ -1,0 +1,69 @@
+// continuity.tsx — one-take primitives (V11 M1-A): one object becomes the next instead of a cut.
+// SharedElement (morph chain on morphBox), focusKey (push the camera to an element), Orbit/Ripple.
+// Frame-pure: every value is a function of the frame. Box x/y = box CENTRE in world px.
+import React from 'react';
+import { useCurrentFrame } from 'remotion';
+import { Box, EASE, Ease, M, mix, morphBox } from './mg';
+
+/* ---------- SharedElement: the container morphs, its content cross-fades state by state ---------- */
+export type SharedState = { at: number; box: Box; content?: React.ReactNode; shadow?: number };
+
+export const assertSortedStates = (states: readonly { at: number }[]): void => {
+  if (!states.length) throw new Error('SharedElement: needs at least one state');
+  for (let i = 1; i < states.length; i++) {
+    if (states[i].at <= states[i - 1].at) {
+      throw new Error(`SharedElement: state frames must strictly increase (state ${i - 1} at ${states[i - 1].at}, state ${i} at ${states[i].at})`);
+    }
+  }
+};
+
+/** content opacity per state: state k takes over during the `dur` frames before its start; values always sum to 1 */
+export const stateOpacities = (f: number, starts: number[], dur: number): number[] => {
+  const p = starts.slice(1).reduce((acc, s) => acc + M.softInOut(Math.min(1, Math.max(0, (f - (s - dur)) / Math.max(1, dur)))), 0);
+  return starts.map((_, i) => Math.max(0, 1 - Math.abs(p - i)));
+};
+
+/** one object that becomes the next: icon → composer → card → bubble. Morph lands exactly on each state's frame. */
+export const SharedElement: React.FC<{ states: SharedState[]; dur?: number; ease?: Ease; style?: React.CSSProperties }> = ({
+  states, dur = 16, ease = EASE.move, style,
+}) => {
+  assertSortedStates(states);
+  const f = useCurrentFrame();
+  const b = morphBox(f, states.map((s) => [s.at, s.box] as [number, Box]), dur, ease);
+  const op = stateOpacities(f, states.map((s) => s.at), dur);
+  const sh = mix(states[b.i].shadow ?? 0.5, (states[b.i + 1] ?? states[b.i]).shadow ?? 0.5, b.t); // 0 flat … 1 lifted
+  return (
+    <div style={{
+      position: 'absolute', left: b.x - b.w / 2, top: b.y - b.h / 2, width: b.w, height: b.h, borderRadius: b.r,
+      background: b.bg, overflow: 'hidden',
+      boxShadow: `0 ${(6 + 40 * sh).toFixed(1)}px ${(14 + 90 * sh).toFixed(1)}px rgba(14,18,28,${(0.08 + 0.24 * sh).toFixed(3)})`,
+      ...style,
+    }}>
+      {states.map((s, i) => (s.content && op[i] > 0.001
+        ? <div key={i} style={{ position: 'absolute', inset: 0, opacity: op[i] }}>{s.content}</div> : null))}
+    </div>
+  );
+};
+
+/* ---------- selfcheck (runs at fixture bundle load and in tests/remotion-worlds-smoke/selfcheck.mjs) ---------- */
+const assert = (cond: boolean, msg: string) => { if (!cond) throw new Error('continuity selfcheck: ' + msg); };
+const assertThrows = (fn: () => unknown, msg: string) => {
+  let threw = false;
+  try { fn(); } catch { threw = true; }
+  assert(threw, msg);
+};
+
+export const continuitySelfcheck = (): void => {
+  const A: Box = { x: 540, y: 960, w: 180, h: 180, r: 40, bg: '#000000' };
+  const B: Box = { x: 540, y: 1500, w: 900, h: 120, r: 28, bg: '#ffffff' };
+  const at60 = morphBox(60, [[0, A], [60, B]], 16);
+  assert(at60.w === 900 && at60.h === 120 && at60.r === 28, 'morph lands exactly on the next state');
+  const mid = morphBox(52, [[0, A], [60, B]], 16);
+  assert(mid.w > 180 && mid.w < 900, 'mid-morph width is between states');
+  assert(mid.bg !== A.bg && mid.bg !== B.bg, 'bg interpolates, never snaps');
+  const o0 = stateOpacities(0, [0, 60], 12), o60 = stateOpacities(60, [0, 60], 12), o54 = stateOpacities(54, [0, 60], 12);
+  assert(o0[0] === 1 && o0[1] === 0 && o60[0] === 0 && o60[1] === 1, 'content owned by the active state');
+  assert(o54[0] > 0 && o54[1] > 0 && Math.abs(o54[0] + o54[1] - 1) < 1e-6, 'cross-fade sums to 1');
+  assertThrows(() => assertSortedStates([{ at: 30, box: A }, { at: 10, box: B }] as SharedState[]), 'unsorted states throw');
+  assertThrows(() => assertSortedStates([{ at: 10, box: A }, { at: 10, box: B }] as SharedState[]), 'duplicate frames throw');
+};
