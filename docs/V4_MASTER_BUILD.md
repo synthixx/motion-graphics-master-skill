@@ -71,6 +71,7 @@ one. Scenes can span multiple sentences or split a sentence when the meaning cha
 - \`REFERENCE_TO_MOTION.md\` turns reference study into an executable director method: timestamped evidence,
   grammar extraction, beat direction, scene construction, choreography, sound and blind benchmark.
 - `reference_grammar.py` validates shot-level annotation completeness, timestamp order, confidence labels and non-empty material/attribute lists; its summary reports confidence counts separately from observed grammar distributions. See `schemas/reference-grammar.schema.json` and the explicitly synthetic `examples/reference-profile.example.json`. Selfchecks cover missing fields, malformed list entries, invalid confidence, out-of-range and overlapping shots.
+- The same validator exports a timestamped `STYLE_GRAMMAR.md` for downstream Director use with `--markdown-out`; it preserves provenance and confidence instead of presenting inferred patterns as facts.
 - `visual_compile.py` now carries shot weight and a frame-specific hero moment into the compiled timeline, warning when emphasis is missing or weight-3 shots exceed the 25% budget.
 - Audiovisual CI now uses \`am_liam\` when triggered by a push (where workflow_dispatch inputs do not exist), while
   preserving the manually selectable voice input.
