@@ -19,3 +19,22 @@ The v2 Director's values are starting targets, not universal laws: voice near -1
 6. Keep a separate music-only / no-voice preview where useful.
 
 Do not normalize every bus independently to the same loudness. Preserve dynamic contrast and disclose any unavailable measurement.
+
+
+## Compiled sound events
+
+For a V4 visual plan, each SFX event is attached to the exact visual event frame and carries a local asset path:
+`frame`, `kind`, `intent`, `src`, optional `volume` (0–1), `duration_frames`,
+`trim_start_frames`, `fade_in_frames` and `fade_out_frames`. Store files under the project's Remotion
+`public/sfx/` directory and register them in `media.json`; run `python scripts/media.py check`
+before public/commercial delivery.
+
+Mount `<VisualPlanSoundEvents timeline={compiledTimeline} />` beside the visual renderer.
+It schedules each local SFX at its authored frame and applies its fades. The validator rejects remote/unsafe
+paths, out-of-scene frames, invalid volumes and two SFX landing on the same frame. Voice and music are separate
+buses: use `<VoiceAwareMusic src="music/bed.mp3" words={words} />` for a looped music bed that rises gently
+in measured speech pauses. Preserve supplied narration as its own audio track; do not place voice inside SFX events.
+
+The Remotion fixture generates a short test tone at build time and checks that the rendered visual-plan MP4
+contains an audio stream. That proves event scheduling/render integration, not subjective sound quality.
+Use `scripts/mix_check.py` on the complete film to measure integrated loudness, true peak and voice-to-bed gap.
