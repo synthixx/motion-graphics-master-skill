@@ -106,10 +106,23 @@ def main_check(args):
         gates["media_rights"] = not_run("media.json manifest is missing")
 
     if args.critic:
-        gates["independent_critic"] = run("independent_critic", [
-            sys.executable, str(SCRIPTS / "critic_check.py"),
-            str((root / args.critic).resolve()),
-        ], root)
+        critic_path = (root / args.critic).resolve()
+        try:
+            critic_report = json.loads(critic_path.read_text(encoding="utf-8"))
+            qa_report = json.loads(report_path.read_text(encoding="utf-8"))
+            critic_render = Path(str(critic_report.get("render_path", ""))).resolve()
+            same_render = critic_render == video and critic_report.get("render_sha256") == qa_report.get("render_sha256")
+            if not same_render:
+                gates["independent_critic"] = {
+                    "status": "FAIL",
+                    "output": "critic report does not reference this exact render path and QA SHA-256 receipt",
+                }
+            else:
+                gates["independent_critic"] = run("independent_critic", [
+                    sys.executable, str(SCRIPTS / "critic_check.py"), str(critic_path),
+                ], root)
+        except (OSError, ValueError, KeyError) as exc:
+            gates["independent_critic"] = {"status": "FAIL", "output": f"cannot verify critic receipt: {exc}"}
     else:
         gates["independent_critic"] = not_run("blind critic report for this render was not supplied")
 
