@@ -5,7 +5,7 @@ Example:
   python scripts/release_gate.py --video out/final.mp4 --project project.json \
     --beats beats.json --script script.txt --words words.json \
     --sound-plan motion-timeline.json --critic critic-report.json --project-root . [--profile ui-promo]
-Technical and creative verdicts are reported separately (V11); both must PASS. --profile adds the rhythm and fill gates.
+Technical and creative verdicts are reported separately (V11); both must PASS. --profile adds the rhythm and fill gates; accessibility + localisation always run (V11 M6).
 """
 import argparse
 import json
@@ -50,6 +50,16 @@ def eye_gates(profile, video, root):
         return {name: {"status": "FAIL", "output": f"render file is missing: {video}"} for name in ("rhythm", "fill")}
     return {name: run(name, [sys.executable, str(SCRIPTS / f"{name}_check.py"), str(video), "--profile", profile], root)
             for name in ("rhythm", "fill")}
+
+
+def release_gates(video, root, words):
+    """V11 M6, always run: accessibility (flashes + captions on voiced films) and localisation (Urdu/RTL rules)"""
+    if Path(video).is_file():
+        cmd = [sys.executable, str(SCRIPTS / "a11y_check.py"), str(video), "--project", str(root)]
+        a11y = run("accessibility", cmd + (["--words", str(words)] if words else []), root)
+    else:
+        a11y = {"status": "FAIL", "output": f"render file is missing: {video}"}
+    return {"accessibility": a11y, "localisation": run("localisation", [sys.executable, str(SCRIPTS / "locale_check.py"), str(root)], root)}
 
 
 def main_check(args):
@@ -153,6 +163,7 @@ def main_check(args):
         gates["independent_critic"] = not_run("blind critic report for this render was not supplied")
 
     gates.update(eye_gates(args.profile, video, root))
+    gates.update(release_gates(video, root, (root / args.words).resolve() if args.words else None))
     required = tuple(gates)
     ready = all(gates[name]["status"] == "PASS" for name in required)
     report = {
@@ -187,6 +198,7 @@ def selfcheck():
     assert all(g["status"] == "PASS" for g in gates.values())
     assert verdicts({**gates, "independent_critic": {"status": "NOT_RUN"}}) == {"technical": "PASS", "creative": "NOT_RUN"}
     assert eye_gates(None, "x.mp4", ".") == {}
+    assert release_gates(Path("missing.mp4"), Path("."), None)["accessibility"]["status"] == "FAIL"
     print("PASS release_gate.py selfcheck")
 
 

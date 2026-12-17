@@ -39,5 +39,23 @@ class ReleaseGateTest(unittest.TestCase):
         self.assertTrue(all(x["status"] == "FAIL" for x in gates.values()))
 
 
+class ReleaseGatesM6(unittest.TestCase):
+    """V11 M6: accessibility and localisation run on every release."""
+
+    def test_missing_render_fails_accessibility_and_english_project_passes_localisation(self):
+        with tempfile.TemporaryDirectory() as t:
+            gates = rg.release_gates(Path(t) / "missing.mp4", Path(t), None)
+        self.assertEqual(sorted(gates), ["accessibility", "localisation"])
+        self.assertEqual(gates["accessibility"]["status"], "FAIL")
+        self.assertEqual(gates["localisation"]["status"], "PASS")
+
+    def test_urdu_without_rtl_fails_localisation(self):
+        with tempfile.TemporaryDirectory() as t:
+            (Path(t) / "src").mkdir()
+            (Path(t) / "src/Film.tsx").write_text("<h1>سلام</h1>\n", encoding="utf-8")
+            gates = rg.release_gates(Path(t) / "missing.mp4", Path(t), None)
+        self.assertEqual(gates["localisation"]["status"], "FAIL")
+
+
 if __name__ == "__main__":
     unittest.main()

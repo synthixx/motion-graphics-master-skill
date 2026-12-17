@@ -67,6 +67,9 @@ words in 9:16, ≤ 5 in 16:9. Each word lands on its spoken frame, with a light 
 | none | no captions: the picture's own kinetic type carries the words | music-led, title-led films |
 Placement: under the hero (y ≈ 0.74 of the height), inside the safe zone, never over the focal object. When the
 key word is already the picture (a kinetic title), `hide` that window. Two texts saying the same thing = noise.
+Urdu/Arabic-script words switch the captions to rtl by themselves: right-to-left order, no tracking, no caps,
+and ۔ ، ؟ end a chunk. Pass `font="Noto Nastaliq Urdu"` (or Noto Naskh Arabic, in `public/fonts`): the theme fonts have
+no Urdu glyphs. `locale_check.py` fails the film until they are there.
 
 ## 5. Real assets: name it → show its real mark
 - Every product, app or company the voice names appears as its **real mark**: `python S/scripts/logo.py <project>

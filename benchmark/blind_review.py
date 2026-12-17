@@ -2,6 +2,7 @@
 
   python blind_review.py runs -o review              runs/<arm>/<brief>.mp4 -> review/blind.html + review/key.json
   python blind_review.py --score review results.md   results.md holds the copied lines "01-documentary: Y (reason)"
+  python blind_review.py --score review results.md --need 3   V11 rule: exit 0 only when `new` was picked on >= 3
   python blind_review.py --selfcheck
 """
 import html, json, random, re, shutil, sys
@@ -51,6 +52,12 @@ def score(review, results_text):
     return wins, lines
 
 
+def verdict(wins, briefs, need, arm="new"):
+    """V11 release rule: the owner picks `arm` on at least `need` briefs (README: 3 of the 4 V11 briefs)"""
+    n = wins.get(arm, 0)
+    return f"{'PASS' if n >= need else 'FAIL'}: {arm} picked on {n}/{briefs} briefs (need {need})"
+
+
 def selfcheck():
     import tempfile
     t = Path(tempfile.mkdtemp())
@@ -77,6 +84,10 @@ if __name__ == "__main__":
     elif a[0] == "--score":
         w, ls = score(a[1], Path(a[2]).read_text(encoding="utf-8"))
         print("\n".join(ls)); print("wins:", w)
+        if "--need" in a:
+            v = verdict(w, len(ls), int(a[a.index("--need") + 1]))
+            print(v)
+            sys.exit(0 if v.startswith("PASS") else 1)
     else:
         out = a[a.index("-o") + 1] if "-o" in a else "review"
         k = build(a[0], out)

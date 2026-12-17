@@ -14,7 +14,7 @@ jobs:
       - name: Install voice-check dependencies
         run: python -m pip install numpy soundfile
       - name: Compile studio scripts
-        run: python -m py_compile scripts/route.py scripts/beat_map.py scripts/render.py scripts/qa_check.py scripts/voice.py scripts/voice_check.py scripts/align.py scripts/studio_check.py scripts/storyboard_check.py scripts/critic_check.py scripts/visual_compile.py scripts/reference_lab.py scripts/sound_check.py scripts/release_gate.py scripts/install_skill.py scripts/pattern_catalog.py scripts/pipeline_state.py scripts/film_lint.py scripts/reference_grammar.py scripts/rhythm_check.py scripts/fill_check.py scripts/plan_check.py scripts/media.py scripts/beats.py scripts/memory.py scripts/best_of.py
+        run: python -m py_compile scripts/route.py scripts/beat_map.py scripts/render.py scripts/qa_check.py scripts/voice.py scripts/voice_check.py scripts/align.py scripts/studio_check.py scripts/storyboard_check.py scripts/critic_check.py scripts/visual_compile.py scripts/reference_lab.py scripts/sound_check.py scripts/release_gate.py scripts/install_skill.py scripts/pattern_catalog.py scripts/pipeline_state.py scripts/film_lint.py scripts/reference_grammar.py scripts/rhythm_check.py scripts/fill_check.py scripts/plan_check.py scripts/media.py scripts/beats.py scripts/memory.py scripts/best_of.py scripts/format_check.py scripts/a11y_check.py scripts/locale_check.py
       - name: Validate portable skill installer
         run: |
           python scripts/install_skill.py --selfcheck
@@ -27,6 +27,10 @@ jobs:
           python scripts/beats.py --selfcheck
           python scripts/memory.py --selfcheck
           python scripts/best_of.py --selfcheck
+          python scripts/format_check.py --selfcheck
+          python scripts/a11y_check.py --selfcheck
+          python scripts/locale_check.py --selfcheck
+          python benchmark/blind_review.py --selfcheck
           python scripts/reference_grammar.py --selfcheck
           python scripts/pipeline_state.py check examples/studio-project.example.json
           python -m unittest discover -s tests -p 'test_*.py' -v
@@ -134,6 +138,8 @@ jobs:
           python3 ../../scripts/smooth_check.py out/continuity-smoke.mp4
           python3 ../../scripts/fill_check.py out/continuity-smoke.mp4 --profile ui-promo
           python3 ../../scripts/fill_check.py out/continuity-smoke-h.mp4 --profile ui-promo
+          python3 ../../scripts/format_check.py out/continuity-smoke.mp4 out/continuity-smoke-h.mp4
+          python3 ../../scripts/a11y_check.py out/continuity-smoke.mp4
           ffmpeg -y -i out/continuity-smoke.mp4 -vf "fps=4,scale=150:-1,tile=8x3" -frames:v 1 out/continuity-smoke-sheet.jpg
           ffmpeg -y -i out/continuity-smoke-h.mp4 -vf "fps=4,scale=240:-1,tile=6x4" -frames:v 1 out/continuity-smoke-h-sheet.jpg
       - name: Render real-fidelity UI kit fixture and gate its rhythm

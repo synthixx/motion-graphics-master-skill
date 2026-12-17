@@ -24,6 +24,7 @@ FROZEN = [
     "V2_IMPLEMENTATION_STATUS.md", "V4_MASTER_BUILD.md", "V4_USER_TEST_PROTOCOL.md", "V4_AUTONOMOUS_MOTION_DESIGN.md",
     "verdicts.md", "styles/*.json", "references/agents/*.md",
     "memory.py", "best_of.py",  # V11 M5
+    "format_check.py", "a11y_check.py", "locale_check.py",  # V11 M6
 ]
 
 

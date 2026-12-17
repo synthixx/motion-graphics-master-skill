@@ -38,3 +38,16 @@ that answers all five with the same world, devices and pace has a template bias,
 
 `new` replaces `main` when it is picked for at least 2 of the 3 briefs and never loses to `none`. Every reason the
 person gives goes into `taste/verdicts.md`.
+
+## V11 release benchmark (owner, blind)
+V11 is tagged `v11.0` only after this benchmark is won (`docs/V11_MASTER_PLAN.md` M6).
+- **Arms:** `old` = tag `v6.0.0`, `new` = the V11 branch. Use the same model and effort for both, and a fresh session per film.
+- **Briefs:** `02-promo` (UI promo), `03-explainer`, `04-kinetic-type`, `05-data`. `01-documentary` stays in the 3-arm benchmark above.
+- **Setup:** one empty folder per arm, each with the skill in its workspace scope.
+  - **Move the user-level install aside first.** Otherwise both arms see V11: move `~/.claude/skills/motion-graphics-master` to `~/.claude/skills-backup/` and put it back afterwards.
+  - `old`: `mkdir -p old/.claude/skills/motion-graphics-master && git archive v6.0.0 | tar -x -C old/.claude/skills/motion-graphics-master`
+  - `new`: `cd new && python <repo>/scripts/install_skill.py --agent claude-code --scope workspace`
+- **Run:** make the 8 films as `runs/old/<brief>.mp4` and `runs/new/<brief>.mp4`, then `python benchmark/blind_review.py runs -o review`.
+- **Judge:** watch each brief with sound, then run `python benchmark/blind_review.py --score review results.md --need 3`.
+- **Rule:** `new` must be picked on at least 3 of the 4 briefs, and `release_gate.py` technical must PASS on the `new` films.
+- **After a win:** the owner tags with `git tag -a v11.0 -m "V11"`. Every reason the owner gives goes into `taste/verdicts.md`.
