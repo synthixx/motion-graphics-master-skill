@@ -88,7 +88,7 @@ const getSpec = (object: EvaluatedVisualObject): VisualRenderSpec => {
     const src = spec.src;
     if (typeof src !== 'string' || src.length > 240 ||
         src.startsWith('/') || src.includes('..') ||
-        !/^[a-zA-Z0-9_./-]+\\.(png|jpe?g|webp|svg)$/i.test(src)) {
+        !/^[a-zA-Z0-9_./-]+\.(png|jpe?g|webp|svg)$/i.test(src)) {
       throw new Error('Visual plan object "' + object.id + '" image-cutout needs a safe local public asset path in render.src.');
     }
     if (spec.fit !== undefined && spec.fit !== 'contain' && spec.fit !== 'cover') {
