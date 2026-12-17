@@ -2,6 +2,7 @@ import React from 'react';
 import { AbsoluteFill, Composition } from 'remotion';
 import type { CompiledVisualObject, CompiledVisualTimeline } from '../../../assets/kit/visual-plan-player';
 import { VisualPlanRenderer, assertRenderableVisualPlan, visualPlanRendererSelfcheck } from '../../../assets/kit/visual-plan-renderer';
+import { VisualPlanSoundEvents, assertPlayableSoundEvents, soundTrackSelfcheck } from '../../../assets/kit/sound';
 
 const object = (
   id: string,
@@ -54,7 +55,11 @@ const scenes: CompiledVisualTimeline['scenes'] = [
       object('cutout', 0, { kind: 'image-cutout', width: 250, height: 360, src: 'hero-cutout.svg', fit: 'contain', shadow: true }, 0, 60),
     ],
     camera: { intent: 'subtle camera push into the paired objects', tracks: { z: [{ frame: 0, value: 0, ease: 'linear' }, { frame: 48, value: 26, ease: 'ease_in_out' }] } },
-    sound_events: [],
+    sound_events: [{
+      frame: 42, kind: 'soft-impact', intent: 'the transparent hero asset settles onto the stage',
+      src: 'test-tone.wav', bus: 'sfx', volume: 0.2,
+      duration_frames: 15, fade_in_frames: 2, fade_out_frames: 4,
+    }],
   },
   {
     id: 'orb-and-route', start_frame: 60, end_frame: 120, beat_ids: ['B1'],
@@ -105,10 +110,13 @@ export const VISUAL_RENDERER_FIXTURE: CompiledVisualTimeline = {
 
 visualPlanRendererSelfcheck();
 assertRenderableVisualPlan(VISUAL_RENDERER_FIXTURE);
+soundTrackSelfcheck();
+assertPlayableSoundEvents(VISUAL_RENDERER_FIXTURE);
 
 const Film: React.FC = () => (
   <AbsoluteFill>
     <VisualPlanRenderer timeline={VISUAL_RENDERER_FIXTURE}/>
+    <VisualPlanSoundEvents timeline={VISUAL_RENDERER_FIXTURE}/>
   </AbsoluteFill>
 );
 
