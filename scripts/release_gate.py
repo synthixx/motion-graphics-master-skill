@@ -4,7 +4,8 @@
 Example:
   python scripts/release_gate.py --video out/final.mp4 --project project.json \
     --beats beats.json --script script.txt --words words.json \
-    --sound-plan motion-timeline.json --critic critic-report.json --project-root .
+    --sound-plan motion-timeline.json --critic critic-report.json --project-root . [--profile ui-promo]
+Technical and creative verdicts are reported separately (V11); both must PASS. --profile adds the rhythm and fill gates.
 """
 import argparse
 import json
@@ -29,6 +30,26 @@ def run(name, command, cwd):
 
 def not_run(reason):
     return {"status": "NOT_RUN", "output": reason}
+
+
+RANK = {"PASS": 0, "NOT_RUN": 1, "REVIEW": 2, "FAIL": 3}
+
+
+def verdicts(gates):
+    """creative = the independent critic; technical = every other gate, the worst status wins"""
+    tech = [g["status"] for name, g in gates.items() if name != "independent_critic"]
+    worst = max(tech, key=lambda s: RANK.get(s, 3), default="NOT_RUN")
+    return {"technical": worst, "creative": gates.get("independent_critic", {}).get("status", "NOT_RUN")}
+
+
+def eye_gates(profile, video, root):
+    """rhythm_check + fill_check against a genre profile; nothing when no profile was asked for"""
+    if not profile:
+        return {}
+    if not Path(video).is_file():
+        return {name: {"status": "FAIL", "output": f"render file is missing: {video}"} for name in ("rhythm", "fill")}
+    return {name: run(name, [sys.executable, str(SCRIPTS / f"{name}_check.py"), str(video), "--profile", profile], root)
+            for name in ("rhythm", "fill")}
 
 
 def main_check(args):
@@ -131,6 +152,7 @@ def main_check(args):
     else:
         gates["independent_critic"] = not_run("blind critic report for this render was not supplied")
 
+    gates.update(eye_gates(args.profile, video, root))
     required = tuple(gates)
     ready = all(gates[name]["status"] == "PASS" for name in required)
     report = {
@@ -139,6 +161,7 @@ def main_check(args):
         "qa_report_path": str(report_path),
         "gates": gates,
         "required_gates": list(required),
+        "verdicts": verdicts(gates),
         "overall": "RELEASE_READY" if ready else "NOT_RELEASE_READY",
     }
     out = Path(args.output)
@@ -148,6 +171,7 @@ def main_check(args):
     out.write_text(json.dumps(report, indent=2), encoding="utf-8")
     for name, gate in gates.items():
         print(f"{gate['status']}: {name}")
+    print(f"technical: {report['verdicts']['technical']} · creative: {report['verdicts']['creative']}")
     print(f"{report['overall']} — report: {out}")
     return 0 if ready else 1
 
@@ -161,6 +185,8 @@ def selfcheck():
     assert not all(g["status"] == "PASS" for g in gates.values())
     gates["sync"]["status"] = "PASS"
     assert all(g["status"] == "PASS" for g in gates.values())
+    assert verdicts({**gates, "independent_critic": {"status": "NOT_RUN"}}) == {"technical": "PASS", "creative": "NOT_RUN"}
+    assert eye_gates(None, "x.mp4", ".") == {}
     print("PASS release_gate.py selfcheck")
 
 
@@ -174,6 +200,7 @@ def main():
     parser.add_argument("--words")
     parser.add_argument("--sound-plan")
     parser.add_argument("--critic")
+    parser.add_argument("--profile", choices=["ui-promo"], help="also gate rhythm_check and fill_check against this profile")
     parser.add_argument("--target-lufs", type=float, default=-14.0)
     parser.add_argument("--qa-report", default="qa-report.json")
     parser.add_argument("--output", default="release-gate.json")
