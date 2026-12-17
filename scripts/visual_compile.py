@@ -34,6 +34,7 @@ VECTOR_PROPERTIES = {"position", "rotation", "scale"}
 COLOR_PROPERTIES = {"color", "emissive_color", "shadow_color"}
 PHASES = {"anticipation", "primary_action", "follow_through", "secondary_motion", "settle", "hold", "exit"}
 DEPTHS = {"background", "far", "midground", "foreground", "overlay"}
+RENDER_KINDS = {"paper-sheet", "glass-panel", "metallic-orb", "route-line", "editorial-type", "device-frame", "data-bars", "process-node"}
 
 
 def _is_number(value: Any) -> bool:
@@ -221,6 +222,45 @@ def validate(plan: dict[str, Any]) -> tuple[list[str], list[str], dict[str, int]
                 mats = design.get("materials", [])
                 if isinstance(mats, list) and len(mats) > 3:
                     warnings.append(f"scene {sid} object {oid}: more than three materials; simplify or justify")
+
+                render = design.get("render")
+                if render is None:
+                    warnings.append(f"scene {sid} object {oid}: design.render is missing; compiled motion can be evaluated but the reusable Remotion renderer cannot draw this object")
+                elif not isinstance(render, dict):
+                    errors.append(f"scene {sid} object {oid}: design.render must be an object")
+                else:
+                    kind = render.get("kind")
+                    if kind not in RENDER_KINDS:
+                        errors.append(f"scene {sid} object {oid}: design.render.kind must be one of {sorted(RENDER_KINDS)}")
+                    for dimension in ("width", "height"):
+                        value = render.get(dimension)
+                        if value is not None and (not _is_number(value) or not 80 <= value <= 1800):
+                            errors.append(f"scene {sid} object {oid}: design.render.{dimension} must be between 80 and 1800")
+                    for colour in ("base", "accent", "ink"):
+                        value = render.get(colour)
+                        if value is not None and (not isinstance(value, str) or re.fullmatch(r"#[0-9A-Fa-f]{6}", value) is None):
+                            errors.append(f"scene {sid} object {oid}: design.render.{colour} must be a #RRGGBB colour")
+                    if kind == "editorial-type" and not _nonempty(render.get("text")):
+                        errors.append(f"scene {sid} object {oid}: editorial-type requires design.render.text")
+                    if kind == "route-line" and not _nonempty(render.get("path")):
+                        errors.append(f"scene {sid} object {oid}: route-line requires design.render.path")
+                    if kind == "data-bars":
+                        values = render.get("values")
+                        if not isinstance(values, list) or not values or not all(_is_number(value) for value in values):
+                            errors.append(f"scene {sid} object {oid}: data-bars requires a non-empty finite numeric values array")
+                        labels = render.get("labels")
+                        if labels is not None and (not isinstance(labels, list) or not all(isinstance(label, str) for label in labels) or (isinstance(values, list) and len(labels) > len(values))):
+                            errors.append(f"scene {sid} object {oid}: data-bars labels must be strings and cannot outnumber values")
+                    for field in ("eyebrow", "text", "subtitle", "path"):
+                        value = render.get(field)
+                        if value is not None and (not isinstance(value, str) or len(value) > 1000):
+                            errors.append(f"scene {sid} object {oid}: design.render.{field} must be a string of at most 1000 characters")
+                    for field in ("reveal_start_frame", "reveal_duration_frames"):
+                        value = render.get(field)
+                        if value is not None and (not isinstance(value, int) or value < (0 if field == "reveal_start_frame" else 1)):
+                            errors.append(f"scene {sid} object {oid}: design.render.{field} has an invalid frame value")
+                    if render.get("variant") not in (None, "phone", "laptop"):
+                        errors.append(f"scene {sid} object {oid}: design.render.variant must be phone or laptop")
 
             initial = obj.get("initial")
             if not isinstance(initial, dict):
@@ -430,11 +470,11 @@ def selfcheck() -> None:
             "concept": {"premise": "A paper task folds into a route", "reason": "Shows the manual-to-automatic transformation", "alternatives_rejected": ["Floating app card", "Generic robot icon"]},
             "visual_system": "Object Theatre", "composition": {"focal_object": "task", "support_objects": ["route"], "subject_coverage_pct": 64},
             "objects": [
-                {"id": "task", "role": "hero", "design": {"silhouette": "folded rectangular sheet", "construction": "layered paper planes", "materials": ["warm paper"], "surface_details": ["fine fibre", "creased edge"], "lighting_response": "soft top-left key", "depth_layer": "midground"},
+                {"id": "task", "role": "hero", "design": {"silhouette": "folded rectangular sheet", "construction": "layered paper planes", "materials": ["warm paper"], "surface_details": ["fine fibre", "creased edge"], "lighting_response": "soft top-left key", "depth_layer": "midground", "render": {"kind": "paper-sheet", "width": 520, "height": 360, "base": "#F1E4D1"}},
                  "initial": {"x": 0, "y": 0, "z": 0, "rotation_x": 0, "rotation_y": 0, "rotation_z": 0, "scale_x": 1, "scale_y": 1, "scale_z": 1, "opacity": 1},
                  "choreography": [{"phase": "anticipation", "start_frame": 0, "end_frame": 8, "intent": "paper compresses before folding"}, {"phase": "primary_action", "start_frame": 8, "end_frame": 38, "intent": "paper folds into a route"}, {"phase": "follow_through", "start_frame": 38, "end_frame": 48, "intent": "paper edge settles"}, {"phase": "settle", "start_frame": 48, "end_frame": 70, "intent": "new route holds"}],
                  "tracks": [{"property": "rotation_y", "keyframes": [{"frame": 0, "value": 0, "ease": "linear"}, {"frame": 8, "value": -5, "ease": "ease_in_out"}, {"frame": 38, "value": 90, "ease": "ease_out"}, {"frame": 55, "value": 84, "ease": "ease_in_out"}]}, {"property": "scale_x", "keyframes": [{"frame": 0, "value": 1, "ease": "linear"}, {"frame": 8, "value": 0.96, "ease": "ease_in"}, {"frame": 38, "value": 1, "ease": "ease_out"}]}]},
-                {"id": "route", "role": "support", "design": {"silhouette": "single curved path", "construction": "drawn vector line", "materials": ["ink"], "surface_details": ["variable stroke cap"], "lighting_response": "flat editorial ink", "depth_layer": "foreground"},
+                {"id": "route", "role": "support", "design": {"silhouette": "single curved path", "construction": "drawn vector line", "materials": ["ink"], "surface_details": ["variable stroke cap"], "lighting_response": "flat editorial ink", "depth_layer": "foreground", "render": {"kind": "route-line", "width": 480, "height": 260, "path": "M 30 220 C 130 20 340 30 450 120"}},
                  "initial": {"x": 0, "y": 0, "z": 0, "rotation_x": 0, "rotation_y": 0, "rotation_z": 0, "scale_x": 1, "scale_y": 1, "scale_z": 1, "opacity": 0},
                  "choreography": [{"phase": "primary_action", "start_frame": 20, "end_frame": 55, "intent": "path draws after the fold"}],
                  "tracks": [{"property": "opacity", "keyframes": [{"frame": 20, "value": 0, "ease": "linear"}, {"frame": 32, "value": 1, "ease": "ease_out"}]}]}
@@ -457,6 +497,11 @@ def selfcheck() -> None:
     compiled = compile_plan(plan)
     assert compiled["summary"]["objects"] == 2
     assert compiled["scenes"][0]["objects"][0]["tracks"]["rotation_y"]
+    assert compiled["scenes"][0]["objects"][0]["design"]["render"]["kind"] == "paper-sheet"
+    invalid_render = json.loads(json.dumps(plan))
+    invalid_render["scenes"][0]["objects"][0]["design"]["render"]["kind"] = "floating-card"
+    invalid_errors, _, _ = validate(invalid_render)
+    assert any("design.render.kind" in error for error in invalid_errors), invalid_errors
     keyframes = plan["scenes"][0]["objects"][0]["tracks"][0]["keyframes"]
     samples = [sample_track(v, keyframes) for v in [0, 8, 23, 38, 55, 90]]
     assert samples[0] == 0 and samples[-1] == 84 and len(set(samples)) >= 4

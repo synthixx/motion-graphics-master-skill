@@ -22,12 +22,16 @@ Evolve the root motion-graphics-master skill from free-form shot prompting into 
 - assets/kit/motion-spec.ts: deterministic scalar, vector and hex-colour keyframe evaluator plus cubic Bezier path sampling.
 - assets/kit/visual-plan-player.ts: frame adapter that evaluates compiled scene timelines, object state, independent camera tracks and frame-aligned sound events.
 - A Remotion fixture and CI checks exercise the new motion evaluator without adding new rendering dependencies.
+- `assets/kit/visual-plan-renderer.tsx`: maps compiled object state plus explicit `design.render` descriptors into eight reusable deterministic Remotion constructions: paper, glass, metallic orb, route, editorial type, device frame, data bars and process node.
+- `references/visual-rendering.md` and the visual-plan schema document/validate those render descriptors; the Python compiler warns when a state-only object has no visible construction recipe.
+- `tests/remotion-worlds-smoke/src/VisualPlanSmoke.tsx`: a multi-scene fixture renders all eight constructions to MP4 and a contact sheet in CI.
 
 ## Deliberately not claimed as complete
 
 - Natural-language semantic understanding is still performed by the agent/Director, not by the Python validator.
 - Optical-flow labels are approximate signals; they do not identify persistent objects or prove camera motion.
 - The compiler does not yet construct arbitrary geometry, generate images, rig characters or author complex meshes.
+- The new renderer only constructs eight explicit CSS/SVG/2.5D object families. It does not generate photographic assets, arbitrary meshes, articulated characters or physics-based materials, and it rejects missing/unknown render descriptors.
 - Typed scalar/vector/hex-colour interpolation and a deterministic cubic Bezier path evaluator have been added in the follow-up motion-kernel phase. The compiler still does not compile shape morphs, masks, particles or articulated skeletons.
 - True 3D is not shipped by this PR; no @remotion/three version is added without a pinned render fixture.
 - No full topic/script/user-voice autonomous MP4 workflow is claimed until the release gates below pass.
@@ -36,7 +40,7 @@ Evolve the root motion-graphics-master skill from free-form shot prompting into 
 
 1. Expand reference lab with shot-level visual annotations and optional tracked-region identities, then calibrate against manually labelled samples.
 2. Add richer typed properties: vectors, paths, bezier/cubic curves, colour/material ramps, masks and shape morphs.
-3. Expand the Remotion scene adapter into reusable scene renderers that map visual-system types and designed assets to actual components, rather than only exposing evaluated state.
+3. Expand the first eight primitive renderers into visual-system-level scene builders, transitions and authored asset adapters; cover every supported system with designed-image fixtures rather than treating the primitive gallery as final art direction.
 4. Build one pinned true-3D hero fixture after verifying the current Remotion dependency matrix.
 5. Add design-frame fixtures for Product Theatre, Object Theatre, Miniature Worlds and Kinetic Editorial; inspect actual rendered images.
 6. Add a critic evidence contract that references full-speed clips/motion strips and frame/time evidence.

@@ -87,6 +87,21 @@ jobs:
           npx remotion render src/index.ts MotionSpecSmoke out/motion-spec-smoke.mp4 --codec=h264 --scale=0.25
           test -s out/motion-spec-smoke.mp4
           ffprobe -v error -show_entries stream=codec_type,width,height -show_entries format=duration -of json out/motion-spec-smoke.mp4
+      - name: Render compiled visual-plan primitives
+        run: |
+          npx remotion render src/index.ts VisualPlanSmoke out/visual-plan-smoke.mp4 --codec=h264 --scale=0.25
+          test -s out/visual-plan-smoke.mp4
+          ffprobe -v error -show_entries stream=codec_type,width,height -show_entries format=duration -of json out/visual-plan-smoke.mp4
+          ffmpeg -y -i out/visual-plan-smoke.mp4 -vf "fps=1/2,scale=270:-1,tile=2x2" -frames:v 1 out/visual-plan-smoke-contact-sheet.jpg
+      - name: Upload visual-plan renderer proof
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-plan-renderer-proof
+          path: |
+            tests/remotion-worlds-smoke/out/visual-plan-smoke.mp4
+            tests/remotion-worlds-smoke/out/visual-plan-smoke-contact-sheet.jpg
+          if-no-files-found: error
+          retention-days: 14
       - name: Test resumable chunk rendering and source invalidation
         run: |
           echo "source revision A" > cache-probe.txt

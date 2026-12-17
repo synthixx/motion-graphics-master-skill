@@ -6,6 +6,7 @@ import {
 } from '../../../assets/kit/worlds';
 import { GoldenFilmComposition } from './GoldenFilm';
 import { MotionSpecSmokeComposition } from './MotionSpecSmoke';
+import { VisualPlanSmokeComposition } from './VisualPlanSmoke';
 
 const palette = {
   bg: '#F4F0E8', surface: '#FFFDF8', ink: '#20252B',
@@ -40,5 +41,6 @@ export const WorldsSmokeRoot: React.FC = () => (
     <Composition id="WorldsSmoke" component={WorldsSmoke} durationInFrames={90} fps={30} width={1080} height={1920} />
     <GoldenFilmComposition />
     <MotionSpecSmokeComposition />
+    <VisualPlanSmokeComposition />
   </>
 );
