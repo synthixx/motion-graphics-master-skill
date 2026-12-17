@@ -22,6 +22,12 @@ Accept topic, supplied script, voice, or raw footage. Infer routine choices. Ask
 14. **Repair** — fix the highest-impact defects; maximum two rounds. Never lower a score to manufacture a pass.
 15. **Final delivery** — run `release_gate.py` with the render, project, beats, script/words, sound plan and blind critic report. Deliver only when every required gate is PASS; otherwise disclose each FAIL/NOT_RUN. Validate captions and thumbnail only if actually generated.
 
+## Memory (V11 M5)
+Before Intake run `memory.py recall` and treat every listed failure as a constraint. Before the draft render,
+`memory.py check` must PASS. After the owner's reaction, log mechanical rejections (`memory.py log`). Lessons reach the
+skill only as `memory.py propose` diffs that the owner applies. Best-of-N is reserved for Weight-3 shots
+(`- Variants:`), and the independent critic makes the pick.
+
 ## Parallel work
 Research can run while story structure is drafted only when claims are not yet asserted as facts. Art direction can develop while voice is generated. Asset generation can start after the visual bible and shot needs are stable. Critique starts only after a real draft render exists.
 

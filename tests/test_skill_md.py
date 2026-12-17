@@ -23,6 +23,7 @@ FROZEN = [
     "visual-plan-player.ts", "visual-plan-renderer.tsx", "motion-spec.ts", "worlds.tsx", "continuity.tsx", "kinetic.tsx",
     "V2_IMPLEMENTATION_STATUS.md", "V4_MASTER_BUILD.md", "V4_USER_TEST_PROTOCOL.md", "V4_AUTONOMOUS_MOTION_DESIGN.md",
     "verdicts.md", "styles/*.json", "references/agents/*.md",
+    "memory.py", "best_of.py",  # V11 M5
 ]
 
 

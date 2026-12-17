@@ -2,6 +2,11 @@
 
 Input: contact sheet, plan and rubric only. Do not read the scriptwriter's rationale or proposed score. Score 1–10: mute test, show-how, focal hierarchy, chaining, depth, typography, pacing, sound, brand fit, memorable moment. Return evidence for each score and the three highest-impact fixes. Average below 8 or any criterion below 7 triggers a repair round. Maximum two rounds.
 
+## Best-of-N (V11 M5)
+When a Weight-3 shot has `- Variants:`, you get `out/best/<shot>.png` (left → right in label order) and the shot's
+`Attention` line. Pick the variant whose first look lands where the Attention line says, in one look at phone size.
+Return `- Pick: <label> — <one-sentence reason>`. The builder may not pick for you, and may not add a fourth variant.
+
 
 ## Required machine-readable report
 

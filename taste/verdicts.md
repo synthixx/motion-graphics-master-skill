@@ -14,6 +14,14 @@ Write the user's own words when they give them, and the second (or frame) they p
 is still worth a line: ask which second, never ask them to write a prompt. Three lines on the same theme →
 promote it into the plan defaults for that channel.
 
+## Memory that checks itself (V11 M5)
+A rejection that a pattern can catch also goes into `taste/memory.json` next to this file:
+`python S/scripts/memory.py log --film … --what … --where plan|code --pattern <regex> --fix …`.
+`memory.py check` then fails the next film that repeats it. The same pattern in a second film makes it `verified`.
+`memory.py brand <name> --color … --font … --logo … --never code <regex> <why>` keeps a brand's facts and its don'ts.
+`memory.py propose` writes verified lessons as a diff of this skill's `references/taste.md`. Only the owner applies it
+(`git apply`); the skill never promotes its own rules.
+
 ## Examples (illustrative)
 - 2026-01-04 · product promo · − "too fast, I can't read the feature names" · supporting moves 12 f, reading hold 0.2 s/word
 - 2026-01-09 · history Short · + the map flight at 0:07 · map travel is this channel's signature move
