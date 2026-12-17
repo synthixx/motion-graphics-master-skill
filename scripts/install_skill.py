@@ -75,10 +75,13 @@ def install_to(source_root: Path, destination: Path, update: bool = False, dry_r
     try:
         copy_payload(source_root, staged)
         if destination.exists():
-            backup = parent / (SKILL_NAME + ".backup")
+            # beside the skills folder (skills -> skills-backup), never inside it: agents would load a backup as a second skill
+            backup_root = parent.parent / (parent.name + "-backup")
+            backup_root.mkdir(parents=True, exist_ok=True)
+            backup = backup_root / SKILL_NAME
             suffix = 1
             while backup.exists():
-                backup = parent / (SKILL_NAME + ".backup." + str(suffix))
+                backup = backup_root / (SKILL_NAME + "." + str(suffix))
                 suffix += 1
             destination.replace(backup)
         try:
@@ -129,6 +132,12 @@ def selfcheck() -> int:
             pass
         installed, backup = install_to(source, shared, update=True)
         assert backup is not None and backup.is_dir()
+        # the backup must not sit in the skills folder, or agents load it as a second skill
+        skill_dirs = [p.name for p in shared.parent.iterdir() if (p / "SKILL.md").is_file()]
+        assert skill_dirs == [SKILL_NAME], skill_dirs
+        assert backup.parent == shared.parent.parent / (shared.parent.name + "-backup"), backup
+        _, backup2 = install_to(source, shared, update=True)
+        assert backup2 != backup and backup.is_dir() and backup2.is_dir()
         install_to(source, claude)
         assert (claude / "SKILL.md").is_file()
     print("PASS install_skill.py selfcheck (paths, curated payload, storymotion exclusion, safe update)")

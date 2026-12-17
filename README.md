@@ -291,7 +291,7 @@ cd motion-graphics-master-skill
 python scripts/install_skill.py --agent all --scope user
 ```
 
-On Windows use `py -3 scripts/install_skill.py --agent all --scope user`. Add `--update` to replace an existing install after keeping a recoverable backup.
+On Windows use `py -3 scripts/install_skill.py --agent all --scope user`. Add `--update` to replace an existing install after keeping a recoverable backup in a sibling `skills-backup/` folder (outside the skills folder, so agents never load it as a second skill).
 
 See [platform paths, manual setup and verification](docs/PLATFORM_COMPATIBILITY.md).
 

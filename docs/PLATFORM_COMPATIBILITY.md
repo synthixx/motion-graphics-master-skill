@@ -87,7 +87,7 @@ package or rendering dependency is installed on the user's machine.
 
 - Skills CLI: `npx skills update`.
 - Gemini CLI: use its skills management commands and `/skills reload`.
-- Curated/manual install: rerun `install_skill.py --update`; inspect the backup before removing it.
+- Curated/manual install: rerun `install_skill.py --update`; the previous copy goes to the sibling `skills-backup/` folder; inspect it before removing it.
 - If discovery fails, verify that `SKILL.md` is at the skill folder root and refresh/restart the host.
 - If rendering fails, check Node, Python, FFmpeg/ffprobe, Remotion's browser and the selected feature's optional packages.
 
