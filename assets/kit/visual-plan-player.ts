@@ -22,7 +22,18 @@ export type CompiledVisualObject = {
   tracks: Record<string, MotionKeyframe[]>;
 };
 
-export type CompiledSoundEvent = { frame: number; kind: string; intent: string };
+export type CompiledSoundEvent = {
+  frame: number;
+  kind: string;
+  intent: string;
+  src?: string;
+  bus?: 'sfx';
+  volume?: number;
+  duration_frames?: number;
+  trim_start_frames?: number;
+  fade_in_frames?: number;
+  fade_out_frames?: number;
+};
 export type CompiledVisualScene = {
   id: string;
   start_frame: number;
