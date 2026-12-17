@@ -635,6 +635,36 @@
                 },
                 "intent": {
                   "type": "string"
+                },
+                "src": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 240,
+                  "description": "Safe relative audio asset path inside the Remotion public directory."
+                },
+                "bus": {
+                  "enum": ["sfx"]
+                },
+                "volume": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "duration_frames": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "trim_start_frames": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "fade_in_frames": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "fade_out_frames": {
+                  "type": "integer",
+                  "minimum": 0
                 }
               },
               "additionalProperties": true
