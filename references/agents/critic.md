@@ -11,5 +11,8 @@ After the blind review, write `critic-report.json` with:
 - `repair_round`: 0, 1 or 2.
 - `scores`: the ten category scores above.
 - `evidence`: one or more objects for every category, each with `frame` or `timestamp` and a concrete `observation`.
+- `repairs` (needed whenever the film does not pass; one at least for every category below 7). Each repair has these fields:
+  `{category, location: {frame | timestamp, element}, cause, fix, severity: blocker|major|minor, regression_checks: [...]}`.
+  `regression_checks` names what to re-run or re-look at, so the fix does not break an approved shot.
 
-Run `python scripts/critic_check.py critic-report.json`. The checker rejects missing category evidence, missing render files, stale hashes and invalid repair rounds. It does not decide taste; the independent critic does. A score average of 8 is insufficient if any category is below 7.
+Run `python scripts/critic_check.py critic-report.json`. The checker rejects missing category evidence, missing render files, stale hashes, invalid repair rounds, and failing reports without complete repairs. It does not decide taste; the independent critic does. A score average of 8 is insufficient if any category is below 7.

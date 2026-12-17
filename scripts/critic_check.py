@@ -89,7 +89,49 @@ def evaluate(report):
         decision = "REPAIR"
     else:
         decision = "STOP_AND_DISCLOSE"
+    repairs = report.get("repairs")
+    if decision != "PASS" or repairs is not None:
+        failing = [c for c in CATEGORIES if float(scores[c]) < 7]
+        errors = repair_errors(repairs, failing, needed=decision != "PASS")
+        if errors:
+            return {"errors": errors, "average": None, "minimum": None, "decision": "INVALID"}
     return {"errors": [], "average": round(average, 2), "minimum": minimum, "decision": decision}
+
+
+SEVERITIES = ("blocker", "major", "minor")
+
+
+def repair_errors(repairs, failing, needed=True):
+    """V11 repair format: every repair says where (frame/timestamp), why, what to change, how bad, and what to re-check.
+    A REPAIR/STOP report needs at least one, and every category scored below 7 needs its own."""
+    if repairs is None or (isinstance(repairs, list) and not repairs):
+        return ["repairs required: list location, cause, fix, severity and regression_checks for each defect"] if needed else []
+    if not isinstance(repairs, list):
+        return ["repairs must be a list"]
+    errors = []
+    for i, r in enumerate(repairs):
+        if not isinstance(r, dict):
+            errors.append(f"repair {i} must be an object")
+            continue
+        if r.get("category") not in CATEGORIES:
+            errors.append(f"repair {i} category must be one of the 10 critic categories")
+        loc = r.get("location")
+        if not isinstance(loc, dict) or not (
+            (isinstance(loc.get("frame"), int) and loc["frame"] >= 0)
+            or (isinstance(loc.get("timestamp"), str) and loc["timestamp"].strip())
+        ):
+            errors.append(f"repair {i} location needs a non-negative frame or a timestamp")
+        for key in ("cause", "fix"):
+            if not str(r.get(key, "")).strip():
+                errors.append(f"repair {i} needs a {key}")
+        if r.get("severity") not in SEVERITIES:
+            errors.append(f"repair {i} severity must be blocker, major or minor")
+        checks = r.get("regression_checks")
+        if not isinstance(checks, list) or not checks or not all(str(c).strip() for c in checks):
+            errors.append(f"repair {i} needs regression_checks (what to re-run so the fix breaks nothing)")
+    covered = {r.get("category") for r in repairs if isinstance(r, dict)}
+    errors += [f"category {c} scored below 7 but has no repair" for c in failing if c not in covered]
+    return errors
 
 
 def selfcheck():
@@ -109,6 +151,9 @@ def selfcheck():
         }
         assert evaluate(report)["decision"] == "PASS"
         report["scores"]["sound"] = 6
+        assert evaluate(report)["decision"] == "INVALID"  # a failing category needs a structured repair
+        report["repairs"] = [{"category": "sound", "location": {"frame": 90}, "cause": "hit is late", "fix": "move it to frame 84",
+                              "severity": "major", "regression_checks": ["sync_check render"]}]
         assert evaluate(report)["decision"] == "REPAIR"
         report["repair_round"] = 2
         assert evaluate(report)["decision"] == "STOP_AND_DISCLOSE"
