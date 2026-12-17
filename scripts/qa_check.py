@@ -4,7 +4,7 @@
 Requires ffmpeg/ffprobe. Optional numpy enables pixel-difference beat checks.
 The tool reports measured facts; it does not claim to judge taste or critic scores.
 """
-import argparse, hashlib, json, shutil, subprocess, sys
+import argparse, hashlib, json, shutil, subprocess, sys, tempfile
 from pathlib import Path
 
 def sha256_file(path):
@@ -21,7 +21,10 @@ def selfcheck():
     sample={"streams":[{"codec_type":"video","width":1920,"height":1080}]}
     assert any(s.get("codec_type")=="video" for s in sample["streams"])
     assert not any(s.get("codec_type")=="audio" for s in sample["streams"])
-    print("PASS qa_check.py selfcheck (stream classification)")
+    with tempfile.TemporaryDirectory() as folder:
+        sample_file=Path(folder)/"render.mp4"; sample_file.write_bytes(b"render receipt")
+        assert len(sha256_file(sample_file)) == 64
+    print("PASS qa_check.py selfcheck (stream classification + render hash)")
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
