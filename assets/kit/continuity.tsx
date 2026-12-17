@@ -2,9 +2,10 @@
 // SharedElement (morph chain on morphBox), focusKey (push the camera to an element), Orbit/Ripple.
 // Frame-pure: every value is a function of the frame. Box x/y = box CENTRE in world px.
 import React from 'react';
-import { useCurrentFrame } from 'remotion';
+import { AbsoluteFill, useCurrentFrame } from 'remotion';
 import { Box, CamKey, EASE, Ease, M, mix, morphBox } from './mg';
 import { caretVisible, graphemes, typedCount } from './kinetic';
+import { FastBlur } from './fx';
 
 /* ---------- SharedElement: the container morphs, its content cross-fades state by state ---------- */
 export type SharedState = { at: number; box: Box; content?: React.ReactNode; shadow?: number };
@@ -53,6 +54,57 @@ export const focusKey = (frame: number, target: Pick<Box, 'x' | 'y' | 'w'>, fram
   return [frame, target.x, target.y, (fill * frameW) / target.w];
 };
 
+/* ---------- Orbit: satellites around the hero, pulled in at peak speed (motion blur only there) ---------- */
+export type OrbitOpts = { cx: number; cy: number; r: number; degPerFrame: number; collapseAt?: number; collapseDur?: number };
+/** position + scale of satellite i of n at frame f; collapse accelerates into the centre (ends at peak speed) */
+export const orbitPos = (i: number, n: number, f: number, o: OrbitOpts): { x: number; y: number; s: number } => {
+  const a = (((i / n) * 360 + f * o.degPerFrame) * Math.PI) / 180;
+  const t = o.collapseAt === undefined ? 0 : Math.min(1, Math.max(0, (f - o.collapseAt) / Math.max(1, o.collapseDur ?? 24)));
+  const k = 1 - M.accelExit(t);
+  return { x: o.cx + o.r * k * Math.cos(a), y: o.cy + o.r * k * Math.sin(a), s: k };
+};
+
+export const Orbit: React.FC<Omit<OrbitOpts, 'degPerFrame'> & { items: React.ReactNode[]; degPerFrame?: number }> = ({
+  items, degPerFrame = 0.6, collapseDur = 24, ...o
+}) => {
+  const f = useCurrentFrame();
+  const end = o.collapseAt === undefined ? -1 : o.collapseAt + collapseDur;
+  if (end >= 0 && f > end) return null;
+  const body = (
+    <AbsoluteFill>
+      {items.map((item, i) => {
+        const p = orbitPos(i, items.length, f, { ...o, degPerFrame, collapseDur });
+        return (
+          <div key={i} style={{ position: 'absolute', left: p.x, top: p.y, transform: `translate(-50%, -50%) scale(${p.s.toFixed(4)})`, opacity: Math.min(1, p.s * 3) }}>
+            {item}
+          </div>
+        );
+      })}
+    </AbsoluteFill>
+  );
+  return o.collapseAt === undefined ? body : <FastBlur windows={[[o.collapseAt, end]]}>{body}</FastBlur>;
+};
+
+/* ---------- Ripple: press / pulse rings ---------- */
+export const Ripple: React.FC<{ x: number; y: number; at: number; size: number; color: string; rings?: number; gap?: number; dur?: number; stroke?: number }> = ({
+  x, y, at, size, color, rings = 3, gap = 6, dur = 36, stroke = 3,
+}) => {
+  const f = useCurrentFrame();
+  return (
+    <>
+      {Array.from({ length: rings }, (_, k) => {
+        const t = Math.min(1, Math.max(0, (f - (at + k * gap)) / dur));
+        if (t <= 0 || t >= 1) return null;
+        const sc = mix(1, 2.4, M.glide(t));
+        return (
+          <div key={k} style={{ position: 'absolute', left: x - size / 2, top: y - size / 2, width: size, height: size, borderRadius: '50%',
+            border: `${stroke}px solid ${color}`, transform: `scale(${sc.toFixed(4)})`, opacity: ((1 - t) * 0.6).toFixed(3) }} />
+        );
+      })}
+    </>
+  );
+};
+
 /* ---------- selfcheck (runs at fixture bundle load and in tests/remotion-worlds-smoke/selfcheck.mjs) ---------- */
 const assert = (cond: boolean, msg: string) => { if (!cond) throw new Error('continuity selfcheck: ' + msg); };
 const assertThrows = (fn: () => unknown, msg: string) => {
@@ -86,4 +138,11 @@ export const continuitySelfcheck = (): void => {
   assert(graphemes('سلامِ').length === 4, 'diacritic stays with its letter');
   assert(caretVisible(50, 100, 60) === true, 'caret solid while typing');
   assert(caretVisible(115, 100, 60) !== caretVisible(145, 100, 60), 'caret blinks after done');
+
+  const p0 = orbitPos(0, 4, 0, { cx: 0, cy: 0, r: 100, degPerFrame: 0 });
+  const p1 = orbitPos(1, 4, 0, { cx: 0, cy: 0, r: 100, degPerFrame: 0 });
+  assert(Math.abs(p0.x - 100) < 1e-6 && Math.abs(p0.y) < 1e-6, 'first satellite at angle 0');
+  assert(Math.abs(p1.x) < 1e-6 && Math.abs(p1.y - 100) < 1e-6, 'even spacing');
+  const pc = orbitPos(0, 4, 84, { cx: 0, cy: 0, r: 100, degPerFrame: 1, collapseAt: 60, collapseDur: 24 });
+  assert(Math.hypot(pc.x, pc.y) < 1e-6 && pc.s === 0, 'collapsed into the centre');
 };
