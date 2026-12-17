@@ -192,9 +192,9 @@ and confetti to make it feel "premium". It looks AI-made.
 code, the agent writes one visual idea per sentence, keeps them all inside ONE world around ONE hero object, and
 verifies every idea twice:
 
-1. **a linter** (`plan_check.py`): one block per sentence, ≤ 5 on-screen words per beat, max 2 cold cuts, no device
+1. **plan gates**: legacy `plan_check.py` keeps older V1/V2 text plans compatible; structured V4 plans use `visual_compile.py` to check beat coverage, authored objects, render descriptors, timing, shot weight and the frame-specific hero moment. No device
    or transition 3× in a row, the hero object in at least half the scenes, 3 depth layers, known visual devices;
-2. **five tests** per sentence:
+2. **five visual tests** per shot:
    - **Mute test:** a stranger can tell the point with the sound off.
    - **Show HOW, not THAT:** the picture shows the mechanism, change or comparison, not just a label or a logo.
    - **One focal object:** it fills 50–80 % of the width.
@@ -223,8 +223,8 @@ Only then does it build, check a labelled contact sheet, and hand the sheet to a
 |---|---|---|
 | 1 | **Script**: topic → facts with 2 sources, a hook of 14 words or fewer, one sentence per line | every line has one job |
 | 2 | **Timing**: your voice → `words.json`; `voice_check.py` finds noise bursts, clicks and dead air | 0 issues |
-| 3 | **Visual plan**: World + Hero + Look, then one block per sentence from a catalog of ~40 visual devices | `plan_check.py` = PASS |
-| 4 | **Self-verify**: the five tests on every block | all ✓ |
+| 3 | **Visual plan**: Visual Bible + semantic beats + scenes cut by meaning; explore distinct concepts for key beats, budget shot weight and name the hero frame | `visual_compile.py` = PASS |
+| 4 | **Self-verify**: mute, mechanism, focal hierarchy, continuity and depth on every shot | all ✓ |
 | 5 | **Assets**: real and legal only (official logos, real screenshots, licensed photos); never emoji, never fake UI | every asset exists |
 | 6 | **Build**: `new_project.py` scaffold + kit (camera with motion blur, parallax, materials, shadows, light sweep, blur-in words, counters, rings) | `tsc` passes |
 | 7 | **Sound**: 4–10 SFX on visual events only, quiet music optional | volumes in range |
