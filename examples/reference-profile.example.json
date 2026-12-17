@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "profile_name": "Premium product-story visual grammar",
+  "references": [
+    {
+      "id": "REF-01",
+      "source": "references/source-reel.mp4",
+      "provenance": "User-provided reference; permission confirmed for analysis only",
+      "duration_s": 8.4,
+      "fps": 30,
+      "shots": [
+        {
+          "id": "SHOT-01",
+          "start_s": 0,
+          "end_s": 3.2,
+          "confidence": "observed",
+          "notes": "All visible properties checked against sampled frames.",
+          "observed": {
+            "shot_scale": "close-up",
+            "focal_subject": "oversized mechanical watch",
+            "composition": "small human figure anchors scale in lower-right; watch dominates frame",
+            "depth": "foreground watch, distant figure, soft studio ground",
+            "camera": "slow push-in toward watch face",
+            "movement": "watch rotates slightly while figure remains still",
+            "materials": [
+              "brushed metal",
+              "glass"
+            ],
+            "lighting": "large soft key from upper-left with crisp rim on bezel",
+            "palette": "warm grey with one amber accent",
+            "typography": "none",
+            "transition": "watch hand aligns with next shot's circular object",
+            "sound": "low metallic tick and restrained whoosh",
+            "emotional_function": "make time pressure feel physically large"
+          }
+        },
+        {
+          "id": "SHOT-02",
+          "start_s": 3.2,
+          "end_s": 8.4,
+          "confidence": "inferred",
+          "notes": "Camera direction inferred from parallax; object identity not tracked.",
+          "observed": {
+            "shot_scale": "medium",
+            "focal_subject": "watch face transforms into a rotating portal",
+            "composition": "circular hero centred with asymmetrical negative space",
+            "depth": "three layered planes with foreground occlusion",
+            "camera": "gentle lateral orbit",
+            "movement": "dial markings separate and reassemble",
+            "materials": [
+              "glass",
+              "metal"
+            ],
+            "lighting": "same upper-left key; stronger edge reflections",
+            "palette": "warm grey with amber accent",
+            "typography": "single large keyword enters after transformation",
+            "transition": "object morphs into next scene's circular frame",
+            "sound": "reverse swell into soft impact",
+            "emotional_function": "turn anxiety into a clear decision"
+          }
+        }
+      ]
+    }
+  ]
+}

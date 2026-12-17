@@ -684,10 +684,42 @@
             "type": "string",
             "minLength": 1,
             "description": "Why this visual mechanism explains this beat better than alternatives."
+          },
+          "weight": {
+            "type": "integer",
+            "enum": [
+              1,
+              2,
+              3
+            ],
+            "description": "Relative story emphasis. Weight 3 is scarce; target no more than 25% of scenes."
           }
         },
         "additionalProperties": true
       }
+    },
+    "hero_moment": {
+      "type": "object",
+      "required": [
+        "scene_id",
+        "frame",
+        "reason"
+      ],
+      "properties": {
+        "scene_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "frame": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": true
     }
   },
   "additionalProperties": true
