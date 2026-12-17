@@ -47,10 +47,11 @@ const scenes: CompiledVisualTimeline['scenes'] = [
   {
     id: 'paper-and-glass', start_frame: 0, end_frame: 60, beat_ids: ['B1'],
     concept: { premise: 'A tactile paper object shares the stage with a translucent system panel.', reason: 'Verifies two materially distinct constructed assets.' },
-    visual_system: 'Object Theatre', composition: { focal_object: 'paper', support_objects: ['panel'], subject_coverage_pct: 64 },
+    visual_system: 'Object Theatre', composition: { focal_object: 'paper', support_objects: ['panel', 'transparent hero cutout'], subject_coverage_pct: 68 },
     objects: [
       object('paper', -245, { kind: 'paper-sheet', width: 430, height: 350, base: '#F1E4D1', accent: '#B96A42', ink: '#27313A', eyebrow: 'PAPER / FIBRE', text: 'MANUAL TASK', subtitle: 'A tactile folded surface.' }, 0, 60),
       object('panel', 245, { kind: 'glass-panel', width: 440, height: 330, base: '#F8FCFF', accent: '#7D9E9A', ink: '#26323B', eyebrow: 'LIVE SYSTEM', text: 'SYSTEM ONLINE', subtitle: 'A layered translucent interface.' }, 0, 60),
+      object('cutout', 0, { kind: 'image-cutout', width: 250, height: 360, src: 'hero-cutout.svg', fit: 'contain', shadow: true }, 0, 60),
     ],
     camera: { intent: 'subtle camera push into the paired objects', tracks: { z: [{ frame: 0, value: 0, ease: 'linear' }, { frame: 48, value: 26, ease: 'ease_in_out' }] } },
     sound_events: [],
