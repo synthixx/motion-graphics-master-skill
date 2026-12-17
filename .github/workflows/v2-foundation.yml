@@ -45,6 +45,10 @@ jobs:
           python scripts/sound_check.py --selfcheck
           python scripts/release_gate.py --selfcheck
           python -m json.tool schemas/critic-report.schema.json > /dev/null
+          python -m json.tool schemas/reference-grammar.schema.json > /dev/null
+          python -m json.tool examples/reference-profile.example.json > /dev/null
+          python -m json.tool schemas/visual-plan.schema.json > /dev/null
+          python scripts/reference_grammar.py examples/reference-profile.example.json --summary-out /tmp/reference-grammar.json
           python scripts/visual_compile.py examples/visual-plan.example.json --validate
           python scripts/visual_compile.py examples/visual-plan.example.json --compile -o /tmp/motion-timeline.json
           python scripts/studio_check.py examples/studio-project.example.json
