@@ -47,6 +47,9 @@ jobs:
       - name: Install pinned Remotion dependencies
         working-directory: tests/remotion-worlds-smoke
         run: npm install --no-audit --no-fund
+      - name: Link fixture dependencies for shared skill source
+        working-directory: tests/remotion-worlds-smoke
+        run: ln -s "$GITHUB_WORKSPACE/tests/remotion-worlds-smoke/node_modules" "$GITHUB_WORKSPACE/node_modules"
       - name: Generate and align real English narration
         working-directory: tests/remotion-worlds-smoke
         env:
