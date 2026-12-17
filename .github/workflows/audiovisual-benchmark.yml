@@ -1,6 +1,16 @@
 name: Audiovisual golden benchmark
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/audiovisual-benchmark.yml"
+      - "tests/remotion-worlds-smoke/**"
+      - "scripts/voice.py"
+      - "scripts/align.py"
+      - "scripts/voice_check.py"
+      - "scripts/sync_check.py"
+      - "scripts/mix_check.py"
   workflow_dispatch:
     inputs:
       voice:
