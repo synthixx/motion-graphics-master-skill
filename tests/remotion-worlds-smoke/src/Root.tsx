@@ -7,6 +7,7 @@ import {
 import { GoldenFilmComposition } from './GoldenFilm';
 import { MotionSpecSmokeComposition } from './MotionSpecSmoke';
 import { VisualPlanSmokeComposition } from './VisualPlanSmoke';
+import { ThreeHeroComposition } from './ThreeHero';
 
 const palette = {
   bg: '#F4F0E8', surface: '#FFFDF8', ink: '#20252B',
@@ -42,5 +43,6 @@ export const WorldsSmokeRoot: React.FC = () => (
     <GoldenFilmComposition />
     <MotionSpecSmokeComposition />
     <VisualPlanSmokeComposition />
+    <ThreeHeroComposition />
   </>
 );
