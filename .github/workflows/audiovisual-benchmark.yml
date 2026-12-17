@@ -1,0 +1,71 @@
+name: Audiovisual golden benchmark
+
+on:
+  workflow_dispatch:
+    inputs:
+      voice:
+        description: "Kokoro English voice (am_* only)"
+        required: true
+        default: "am_liam"
+
+permissions:
+  contents: read
+
+jobs:
+  audiovisual-golden:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Install narration dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install kokoro faster-whisper soundfile numpy
+      - name: Install pinned Remotion dependencies
+        working-directory: tests/remotion-worlds-smoke
+        run: npm install --no-audit --no-fund
+      - name: Generate and align real English narration
+        working-directory: tests/remotion-worlds-smoke
+        run: |
+          python ../../scripts/voice.py audio_script.txt --voice "${{ inputs.voice }}" --speed 1.03 --output public/audio/voice.wav --words public/audio/words.json --model tiny
+          python ../../scripts/voice_check.py public/audio/voice.wav --words public/audio/words.json
+          python ../../scripts/sync_check.py vo audio_script.txt public/audio/words.json
+      - name: Generate test-only music bed and SFX
+        working-directory: tests/remotion-worlds-smoke
+        run: python generate_audio_fixture.py
+      - name: Typecheck and render audiovisual film
+        working-directory: tests/remotion-worlds-smoke
+        run: |
+          npx tsc --noEmit
+          npx remotion render src/index.ts AudioGoldenFilm out/audio-golden-film-raw.mp4 --codec=h264 --scale=0.5
+          ffmpeg -y -i out/audio-golden-film-raw.mp4 -c:v copy -af "loudnorm=I=-14:TP=-1.5:LRA=11" -c:a aac -b:a 192k out/audio-golden-film.mp4
+      - name: Verify streams, sync inputs and measured mix
+        working-directory: tests/remotion-worlds-smoke
+        run: |
+          ffprobe -v error -show_entries stream=codec_type,codec_name,width,height,sample_rate -show_entries format=duration -of json out/audio-golden-film.mp4 | tee out/audio-golden-film-probe.json
+          python ../../scripts/mix_check.py out/audio-golden-film.mp4 --words public/audio/words.json
+          ffmpeg -y -i out/audio-golden-film.mp4 -vf "fps=1/5,scale=180:-1,tile=3x2" -frames:v 1 out/audio-golden-film-contact-sheet.jpg
+          test -s out/audio-golden-film.mp4
+          test -s out/audio-golden-film-contact-sheet.jpg
+      - name: Upload audiovisual golden benchmark
+        uses: actions/upload-artifact@v4
+        with:
+          name: audiovisual-golden-benchmark
+          path: |
+            tests/remotion-worlds-smoke/out/audio-golden-film.mp4
+            tests/remotion-worlds-smoke/out/audio-golden-film-contact-sheet.jpg
+            tests/remotion-worlds-smoke/out/audio-golden-film-probe.json
+            tests/remotion-worlds-smoke/public/audio/voice.wav
+            tests/remotion-worlds-smoke/public/audio/words.json
+          if-no-files-found: error
+          retention-days: 14

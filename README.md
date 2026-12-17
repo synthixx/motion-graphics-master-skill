@@ -51,6 +51,8 @@ V2 foundation and the V3 creative-studio architecture are merged into `main`. Th
 
 This is a staged implementation, not a claim that the complete v2 vision is already shipped. Kokoro synthesis/alignment, the full tested device library, semantic beat verification, measured sound automation, full autonomous critic loop and three-input release gate remain open. See [the implementation status and phase gates](docs/V2_IMPLEMENTATION_STATUS.md).
 
+A separate [manual audiovisual benchmark workflow](.github/workflows/audiovisual-benchmark.yml) renders the same visual film with Kokoro English narration, faster-whisper word alignment, timed captions, a clearly labelled test-only music/SFX bed, and measured final audio checks. Run it from GitHub Actions → Audiovisual golden benchmark → Run workflow. It is an engineering QA fixture, not a production soundtrack or a claim of Urdu/Hindi TTS support.
+
 ## Autonomous Creative Studio V3 (in progress)
 
 The root skill now has a machine-readable studio project contract and a first set of deterministic 2D/2.5D world-staging primitives. V3 adds:

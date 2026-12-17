@@ -1,0 +1,31 @@
+{
+  "estimated": true,
+  "words": [],
+  "lines": [
+    {
+      "text": "A customer sends a message, but the real work begins after it arrives.",
+      "start": 0,
+      "end": 4.5
+    },
+    {
+      "text": "The team needs to understand the request, keep the details together, and decide what happens next.",
+      "start": 4.75,
+      "end": 10.5
+    },
+    {
+      "text": "A clear workflow captures the enquiry, qualifies the need, and prepares a useful reply.",
+      "start": 10.75,
+      "end": 16.5
+    },
+    {
+      "text": "That does not replace the human conversation. It removes repetitive admin around it.",
+      "start": 16.75,
+      "end": 22.5
+    },
+    {
+      "text": "The result is a calmer process, clearer ownership, and a better next step for the customer.",
+      "start": 22.75,
+      "end": 29.5
+    }
+  ]
+}
