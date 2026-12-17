@@ -84,7 +84,7 @@ export const textPoints = (text: string, font: string, cx: number, cy: number, n
 /** n points evenly along an SVG path (outline), offset to (ox, oy) */
 export const pathPoints = (d: string, n: number, ox = 0, oy = 0): Pt[] => {
   const L = getLength(d);
-  return Array.from({ length: n }, (_, i) => { const p = getPointAtLength(d, (i / n) * L); return { x: p.x + ox, y: p.y + oy }; });
+  return Array.from({ length: n }, (_, i) => { const p = getPointAtLength(d, (i / n) * L); return p ? { x: p.x + ox, y: p.y + oy } : { x: ox, y: oy }; });
 };
 /** n points scattered in a box (the "chaos" state) */
 export const scatterPoints = (n: number, W: number, H: number, seed = 3): Pt[] =>

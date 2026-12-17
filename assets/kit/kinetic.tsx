@@ -5,8 +5,9 @@
 //   scramble random glyphs resolve into the word left→right (tech, data, "decode")
 //   drop     units fall from above with overshoot (playful, rhythm)
 import React from 'react';
-import { useCurrentFrame } from 'remotion';
-import { EASE, mix, ramp } from './mg';
+import { useCurrentFrame, useVideoConfig } from 'remotion';
+import { EASE, M, mix, ramp } from './mg';
+import { fitFont } from './fx';
 import { rand } from './look';
 
 export type KMode = 'rise' | 'blur' | 'track' | 'scramble' | 'drop';
@@ -67,5 +68,44 @@ export const WordSwap: React.FC<{ words: string[]; at: number[]; style?: React.C
       {i > 0 && t < 1 && <span style={{ position: 'absolute', left: 0, top: 0, transform: `translateY(${-t * 110}%)`, filter: `blur(${t * 6}px)`, whiteSpace: 'nowrap' }}>{prev}</span>}
       <span style={{ position: 'absolute', left: 0, top: 0, transform: `translateY(${(1 - t) * 110}%)`, filter: t < 1 ? `blur(${(1 - t) * 6}px)` : undefined, whiteSpace: 'nowrap' }}>{cur}</span>
     </span>
+  );
+};
+
+/* ---------- TypeOn: display-scale caret type-on (V11 M1-A) ---------- */
+// Counts grapheme clusters, so Urdu/Arabic letters keep their diacritics and the visible prefix is shaped as one run.
+const SEG = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+export const graphemes = (text: string): string[] => Array.from(SEG.segment(text), (s) => s.segment);
+/** graphemes visible at frame f when typing `text` from `at` at `cps` graphemes per second */
+export const typedCount = (f: number, at: number, text: string, cps: number, fps: number): number =>
+  Math.max(0, Math.min(graphemes(text).length, Math.floor(((f - at) * cps) / fps)));
+/** caret is solid while typing, then blinks with a 0.5 s half-period */
+export const caretVisible = (f: number, doneAt: number, fps: number): boolean =>
+  f < doneAt || Math.floor((f - doneAt) / (fps * 0.5)) % 2 === 0;
+
+/** a headline that types itself in. Font size is fitted to the FULL text once, so it never re-sizes mid-word.
+ *  `emphasis` (a word of `text`) turns bold and blurs in as it types. Wrap in SharedElement to shrink it into UI. */
+export const TypeOn: React.FC<{
+  text: string; at: number; family: string; weight?: number; maxWidth: number; max?: number; cps?: number;
+  emphasis?: string; dir?: 'ltr' | 'rtl'; caretColor?: string; caretOff?: number; style?: React.CSSProperties;
+}> = ({ text, at, family, weight = 600, maxWidth, max = 220, cps = 12, emphasis, dir = 'ltr', caretColor = 'currentColor', caretOff, style }) => {
+  const f = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const g = graphemes(text);
+  const n = typedCount(f, at, text, cps, fps);
+  const doneAt = at + Math.ceil((g.length * fps) / cps);
+  const size = fitFont(text, family, weight, maxWidth, max);
+  const eIdx = emphasis ? graphemes(text.slice(0, Math.max(0, text.indexOf(emphasis)))).length : -1;
+  const hasE = emphasis !== undefined && text.includes(emphasis);
+  const head = g.slice(0, hasE ? Math.min(n, eIdx) : n).join('');
+  const tail = hasE && n > eIdx ? g.slice(eIdx, n).join('') : '';
+  const e = hasE ? ramp(f, at + Math.ceil((eIdx * fps) / cps), Math.round(fps * 0.2), M.softInOut) : 0;
+  const showCaret = f >= at && (caretOff === undefined || f < caretOff) && caretVisible(f, doneAt, fps);
+  return (
+    <div dir={dir} style={{ fontFamily: family, fontWeight: weight, fontSize: size, lineHeight: 1.04, letterSpacing: '-0.03em', maxWidth, ...style }}>
+      <span style={{ whiteSpace: 'pre-wrap' }}>{head}</span>
+      {tail ? <span style={{ whiteSpace: 'pre-wrap', fontWeight: Math.min(900, weight + 200), filter: e < 1 ? `blur(${((1 - e) * 10).toFixed(1)}px)` : undefined }}>{tail}</span> : null}
+      <span style={{ display: 'inline-block', width: '0.06em', height: '0.92em', marginInlineStart: '0.04em', verticalAlign: '-0.1em',
+        background: caretColor, opacity: showCaret ? 1 : 0 }} />
+    </div>
   );
 };

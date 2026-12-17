@@ -4,6 +4,7 @@
 import React from 'react';
 import { useCurrentFrame } from 'remotion';
 import { Box, CamKey, EASE, Ease, M, mix, morphBox } from './mg';
+import { caretVisible, graphemes, typedCount } from './kinetic';
 
 /* ---------- SharedElement: the container morphs, its content cross-fades state by state ---------- */
 export type SharedState = { at: number; box: Box; content?: React.ReactNode; shadow?: number };
@@ -77,4 +78,12 @@ export const continuitySelfcheck = (): void => {
   const k = focusKey(30, { x: 540, y: 400, w: 270 }, 1080, 0.5);
   assert(k[0] === 30 && k[1] === 540 && k[2] === 400 && Math.abs(k[3] - 2) < 1e-9, 'focusKey centres and fills');
   assertThrows(() => focusKey(0, { x: 0, y: 0, w: 0 }, 1080, 0.5), 'zero-width target throws');
+
+  assert(typedCount(9, 10, 'Ready to ship?', 12, 60) === 0, 'nothing before at');
+  assert(typedCount(70, 10, 'Ready to ship?', 12, 60) === 12, '12 graphemes after 1 s at 60 fps');
+  assert(typedCount(40, 10, 'Ready to ship?', 12, 30) === 12, '12 graphemes after 1 s at 30 fps');
+  assert(typedCount(10_000, 10, 'Ready to ship?', 12, 60) === 14, 'clamps to length');
+  assert(graphemes('سلامِ').length === 4, 'diacritic stays with its letter');
+  assert(caretVisible(50, 100, 60) === true, 'caret solid while typing');
+  assert(caretVisible(115, 100, 60) !== caretVisible(145, 100, 60), 'caret blinks after done');
 };
