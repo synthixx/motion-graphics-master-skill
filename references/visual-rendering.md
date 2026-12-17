@@ -44,8 +44,9 @@ The prose design remains important: the descriptor is a concrete renderer recipe
 | \`device-frame\` | generic product/device context | phone or laptop shell, inset screen and authored UI-like regions |
 | \`data-bars\` | verified numerical comparisons | baseline, staged bar growth, value labels and category labels |
 | \`process-node\` | one focal workflow/system node | dimensional node, outer rings and a clear centre label |
+| `image-cutout` | AI-generated, photographed or user-supplied hero assets | transparent local image, frame-based reveal, fit/anchor control and contact shadow |
 
-\`editorial-type\` needs \`text\`; \`route-line\` needs an SVG \`path\`; \`data-bars\` needs numeric \`values\`. Data labels cannot outnumber values. Colours use \`#RRGGBB\`. \`variant\` is \`phone\` or \`laptop\` for \`device-frame\`. \`reveal_start_frame\` and \`reveal_duration_frames\` are local to the scene and only control the primitive's own visual reveal; authored object tracks remain responsible for the object's spatial choreography.
+`editorial-type` needs `text`; `route-line` needs an SVG `path`; `data-bars` needs numeric `values`. Data labels cannot outnumber values. Colours use `#RRGGBB`. `variant` is `phone` or `laptop` for `device-frame`. `image-cutout` requires `src`, a safe relative path inside the Remotion `public/` directory (PNG, JPG, WebP or SVG); remote URLs and parent-directory traversal are rejected. Use transparent cut-outs for isolated heroes, `fit: contain` by default, and `object_position` to set the visual anchor. Set `shadow: false` only when the source already has a convincing contact shadow. `reveal_start_frame` and `reveal_duration_frames` are local to the scene; authored object tracks remain responsible for spatial choreography.
 
 ## Runtime
 
