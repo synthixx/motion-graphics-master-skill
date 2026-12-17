@@ -110,15 +110,15 @@ def check_mode(mode, config, root, target):
     if not config:
         result["reason"] = "mode benchmark configuration was not supplied"
         return result
+    project_root = (root / config.get("project_root", ".")).resolve()
     try:
-        routed = route_mode(mode, config.get("input", {}), root, target["format"])
+        routed = route_mode(mode, config.get("input", {}), project_root, target["format"])
         result["route"] = {"status": "PASS", "result": routed}
     except (ValueError, FileNotFoundError, RuntimeError, KeyError) as exc:
         result["route"] = {"status": "FAIL", "reason": str(exc)}
         result["status"] = "FAIL"
         return result
 
-    project_root = (root / config.get("project_root", ".")).resolve()
     release = config.get("release", {})
     required = ("video", "project", "beats", "script", "words", "sound_plan", "critic")
     missing = [key for key in required if not release.get(key)]
