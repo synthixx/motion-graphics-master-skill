@@ -3,12 +3,12 @@
 Technical correctness (tsc, plan_check, media check, mix_check) does not mean the video is good. After those PASS,
 run the creative critic. With subagents: dispatch ONE fresh, cheap subagent that only reads. Without subagents:
 run the same prompt yourself, but only after closing every source file, looking at the sheet first and the plan second.
-Without image input: say the visual review was not possible, and ask the user to watch the Studio preview.
+Without video/image/audio inspection capability: do not invent scores; mark the critic gate NOT_RUN and ask for a watchable Studio preview.
 
 ```
 You are an independent, strict motion-graphics critic. Do NOT edit files; only read and report.
 Read: <skill>/references/premium.md (rules), <skill>/references/taste.md ("Never ship"), <project>/plan.md (what each shot must show, Mode, Arc),
-and the contact sheet <project>/out/sheet.jpg (labelled stills: entry/mid/end with frame numbers).
+watch the exact rendered MP4 at <project>/out/final.mp4 (including transitions and holds), listen to its audio, and use the contact sheet <project>/out/sheet.jpg (labelled stills: entry/mid/end with frame numbers) only as navigation.
 Motion blur in a few stills is intentional (camera travel).
 FIRST describe every sheet frame in one plain sentence (what is on screen, what is the hero, would it pass as a
 slide or a website hero?) before you judge anything; judging before seeing is how agents certify broken films.
