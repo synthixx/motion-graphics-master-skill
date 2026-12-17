@@ -45,6 +45,8 @@ a documentary to them: their stillness and holds are part of the craft. Add a pr
 Music-led setup: `python S/scripts/beats.py music.mp3 -o beats.json --len 30` (gate: `grid_fit` ≥ 0.8; lower = the grid
 drifts, pick another track or section), then `python S/scripts/new_project.py <dir> --music music.mp3 --beats beats.json
 --len 30 --bars 2`: `L[i]` are bar lines from the track's best steady section, `beatF(n)` = frame of beat n.
+beats.json `sections` (low / mid / high energy runs) shape the film: calm shots on low, the build on mid, the Hero
+moment on `peak`.
 
 Format: 9:16 for Shorts/Reels/TikTok (safe zone y 240–1600), 16:9 for YouTube long-form, 1:1 only if asked.
 Long-form (> 90 s): split the script into sequences of 20–60 s, each with its own small world and an `Arc`; the

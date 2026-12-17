@@ -1,0 +1,91 @@
+[
+ {
+  "file": "public/hero-cutout.svg",
+  "license": "own",
+  "source": "written for this fixture",
+  "credit": "",
+  "provider": "written for this fixture",
+  "route": "code",
+  "used_in": [
+   "VisualPlanSmoke"
+  ],
+  "why": "hand-written SVG test cut-out: exact shape, no rights question",
+  "commercial": true,
+  "modify": true,
+  "attribution": false,
+  "known": true,
+  "downloaded": "2026-12-18"
+ },
+ {
+  "file": "public/test-tone.wav",
+  "license": "own",
+  "source": "generate_test_tone.py",
+  "credit": "",
+  "provider": "generate_test_tone.py",
+  "route": "code",
+  "used_in": [
+   "VisualPlanSmoke"
+  ],
+  "why": "deterministic tone: tests the SFX bus without a licensed file",
+  "build": "python generate_test_tone.py",
+  "commercial": true,
+  "modify": true,
+  "attribution": false,
+  "known": true,
+  "downloaded": "2026-12-18"
+ },
+ {
+  "file": "public/audio/music-bed.wav",
+  "license": "own",
+  "source": "generate_audio_fixture.py",
+  "credit": "",
+  "provider": "generate_audio_fixture.py",
+  "route": "code",
+  "used_in": [
+   "AudioGoldenFilm"
+  ],
+  "why": "synth pad: tests the music bus; not production music",
+  "build": "python generate_audio_fixture.py",
+  "commercial": true,
+  "modify": true,
+  "attribution": false,
+  "known": true,
+  "downloaded": "2026-12-18"
+ },
+ {
+  "file": "public/audio/soft-hit.wav",
+  "license": "own",
+  "source": "generate_audio_fixture.py",
+  "credit": "",
+  "provider": "generate_audio_fixture.py",
+  "route": "code",
+  "used_in": [
+   "AudioGoldenFilm"
+  ],
+  "why": "synth impact: tests SFX timing",
+  "build": "python generate_audio_fixture.py",
+  "commercial": true,
+  "modify": true,
+  "attribution": false,
+  "known": true,
+  "downloaded": "2026-12-18"
+ },
+ {
+  "file": "public/audio/voice.wav",
+  "license": "generated",
+  "source": "Kokoro-82M (Apache-2.0) via scripts/voice.py",
+  "credit": "",
+  "provider": "Kokoro-82M (Apache-2.0) via scripts/voice.py",
+  "route": "generated",
+  "used_in": [
+   "AudioGoldenFilm"
+  ],
+  "why": "local TTS narration for the audiovisual benchmark",
+  "build": "python ../../scripts/voice.py audio_script.txt --output public/audio/voice.wav --words public/audio/words.json",
+  "commercial": true,
+  "modify": true,
+  "attribution": false,
+  "known": true,
+  "downloaded": "2026-12-18"
+ }
+]

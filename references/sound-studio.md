@@ -33,7 +33,9 @@ Mount `<VisualPlanSoundEvents timeline={compiledTimeline} />` beside the visual 
 It schedules each local SFX at its authored frame and applies its fades. The validator rejects remote/unsafe
 paths, out-of-scene frames, invalid volumes and two SFX landing on the same frame. Voice and music are separate
 buses: use `<VoiceAwareMusic src="music/bed.mp3" words={words} />` for a looped music bed that rises gently
-in measured speech pauses. Preserve supplied narration as its own audio track; do not place voice inside SFX events.
+in measured speech pauses. With `beats.py` output, pass `energy={beats.energy}` and `startSeconds={beats.start}`:
+the bed under the voice is pulled down on the track's loud passages (to its median level, never boosted), pauses keep
+the music's own shape. Preserve supplied narration as its own audio track; do not place voice inside SFX events.
 
 The Remotion fixture generates a short test tone at build time and checks that the rendered visual-plan MP4
 contains an audio stream. That proves event scheduling/render integration, not subjective sound quality.
