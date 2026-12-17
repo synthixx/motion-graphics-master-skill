@@ -48,10 +48,15 @@ export const ContinuitySmoke: React.FC<{ text: string; emphasis: string }> = ({ 
   const u = Math.min(W, H); // every size is a fraction of the short side, so 9:16 and 16:9 both compose
   const cx = W / 2, cy = H / 2;
   const icon = { x: cx, y: cy, w: u * 0.17, h: u * 0.17, r: u * 0.045, bg: C.accent };
-  const composer = { x: cx, y: cy, w: u * 0.83, h: u * 0.11, r: u * 0.03, bg: C.card };
-  const card = { x: cx, y: cy, w: u * 0.89, h: u * 0.5, r: u * 0.045, bg: C.card };
+  // 16:9: UI widths follow the frame width, and the film ends pushed in on the answer (fill_check: no small card on a void)
+  const land = W > H;
+  const composer = { x: cx, y: cy, w: land ? W * 0.6 : u * 0.83, h: u * 0.11, r: u * 0.03, bg: C.card };
+  const card = { x: cx, y: cy, w: land ? W * 0.6 : u * 0.89, h: u * 0.5, r: u * 0.045, bg: C.card };
   const bubble = { x: cx, y: cy - u * 0.04, w: u * 0.56, h: u * 0.13, r: u * 0.065, bg: C.sage };
-  const cam: CamKey[] = [[0, cx, cy + u * 0.03, 0.94], [86, cx, cy, 1.04], [136, cx, cy, 1], focusKey(272, { ...card, y: cy - u * 0.04 }, u, 1.06), [304, cx, cy, 1.02], [360, cx, cy + u * 0.02, 0.95]];
+  const answer = { x: cx, y: cy + u * 0.03, w: bubble.w };
+  const cam: CamKey[] = land
+    ? [[0, cx, cy + u * 0.03, 0.94], [86, cx, cy, 1.04], [136, cx, cy, 1], focusKey(272, { ...card, y: cy - u * 0.04 }, W, 0.68), focusKey(318, answer, W, 0.58), focusKey(360, answer, W, 0.64)]
+    : [[0, cx, cy + u * 0.03, 0.94], [86, cx, cy, 1.04], [136, cx, cy, 1], focusKey(272, { ...card, y: cy - u * 0.04 }, u, 1.06), [304, cx, cy, 1.02], [360, cx, cy + u * 0.02, 0.95]];
   if (!ready) return <AbsoluteFill style={{ background: C.bg }} />;
   return (
     <AbsoluteFill>
@@ -72,7 +77,7 @@ export const ContinuitySmoke: React.FC<{ text: string; emphasis: string }> = ({ 
           ) },
           { at: 136, box: card, shadow: 0.9, content: (
             <AbsoluteFill style={{ padding: u * 0.05, justifyContent: 'space-between', color: C.ink }}>
-              <TypeOn text={text} emphasis={emphasis} at={142} cps={22} family={FAMILY} weight={600} maxWidth={u * 0.79} max={u * 0.15} caretColor={C.accent} caretOff={272} />
+              <TypeOn text={text} emphasis={emphasis} at={142} cps={22} family={FAMILY} weight={600} maxWidth={card.w - u * 0.1} max={u * 0.15} caretColor={C.accent} caretOff={272} />
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontFamily: FAMILY, fontSize: u * 0.03, color: C.mute }}>
                 <span>Aa · @ · #</span>
                 <span style={{ padding: `${u * 0.01}px ${u * 0.03}px`, borderRadius: u * 0.014, background: C.sage, color: '#fff', fontWeight: 700 }}>Send</span>
@@ -81,7 +86,7 @@ export const ContinuitySmoke: React.FC<{ text: string; emphasis: string }> = ({ 
           ) },
           { at: 300, box: bubble, shadow: 0.6, content: (
             <AbsoluteFill style={{ alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: `0 ${u * 0.05}px`, color: '#fff',
-              fontFamily: FAMILY, fontWeight: 600, fontSize: Math.min(u * 0.042, (u * 0.85) / text.length), lineHeight: 1.15 }}>{text}</AbsoluteFill>
+              fontFamily: FAMILY, fontWeight: 600, fontSize: Math.max(u * 0.032, Math.min(u * 0.042, (u * 0.85) / text.length)), lineHeight: 1.15 }}>{text}</AbsoluteFill>
           ) },
         ]} />
         <Ripple x={cx} y={cy} at={80} size={u * 0.17} color={C.accent} />
