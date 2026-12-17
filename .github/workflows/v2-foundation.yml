@@ -87,6 +87,8 @@ jobs:
           npx remotion render src/index.ts MotionSpecSmoke out/motion-spec-smoke.mp4 --codec=h264 --scale=0.25
           test -s out/motion-spec-smoke.mp4
           ffprobe -v error -show_entries stream=codec_type,width,height -show_entries format=duration -of json out/motion-spec-smoke.mp4
+      - name: Generate deterministic SFX fixture
+        run: python generate_test_tone.py
       - name: Render compiled visual-plan primitives
         run: |
           npx remotion render src/index.ts VisualPlanSmoke out/visual-plan-smoke.mp4 --codec=h264 --scale=0.25
