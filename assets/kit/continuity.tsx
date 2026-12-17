@@ -3,7 +3,7 @@
 // Frame-pure: every value is a function of the frame. Box x/y = box CENTRE in world px.
 import React from 'react';
 import { AbsoluteFill, useCurrentFrame } from 'remotion';
-import { Box, CamKey, EASE, Ease, M, mix, morphBox } from './mg';
+import { Box, CamKey, EASE, Ease, M, MAT, matDur, mix, morphBox } from './mg';
 import { caretVisible, graphemes, typedCount } from './kinetic';
 import { FastBlur } from './fx';
 
@@ -152,4 +152,9 @@ export const continuitySelfcheck = (): void => {
   assert(Math.abs(p1.x) < 1e-6 && Math.abs(p1.y - 100) < 1e-6, 'even spacing');
   const pc = orbitPos(0, 4, 84, { cx: 0, cy: 0, r: 100, degPerFrame: 1, collapseAt: 60, collapseDur: 24 });
   assert(Math.hypot(pc.x, pc.y) < 1e-6 && pc.s === 0, 'collapsed into the centre');
+
+  assert(matDur(400, 'chip', 60) < matDur(400, 'heavy', 60), 'a chip moves faster than a heavy panel');
+  assert(Math.abs(matDur(400, 'glass', 30) * 2 - matDur(400, 'glass', 60)) <= 1, 'material timing scales with fps');
+  assertThrows(() => matDur(400, 'jelly' as never, 60), 'unknown material throws');
+  assert(Object.entries(MAT).filter(([, m]) => m.overshoot).map(([k]) => k).join() === 'chip', 'only small chips may overshoot');
 };

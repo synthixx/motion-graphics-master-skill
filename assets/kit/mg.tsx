@@ -93,6 +93,22 @@ export const dive = (f: number, at: number, dur: number, to: number, ease: Ease 
 /** push/pull size measured by duration: 6 f punch 1.25×, 12-18 f 1.4×, 20-45 f 1.5×, slow drift 2.4× */
 // frames for a move of `px` pixels; weight 0.7 light, 1 normal, 1.35 heavy (formula: hughminhphan/motion-kit, MIT)
 export const durFor = (px: number, weight = 1, fps = 30) => Math.max(2, Math.round((9 + 1.15 * Math.sqrt(Math.abs(px))) * weight * fps / 60));
+/** material-aware motion (V11): the same distance takes longer for a heavy panel than for a UI chip; only chips may
+ *  overshoot. mul scales durFor; ease is the landing. Use: dur = matDur(px, 'glass', fps), then ramp(f, at, dur, MAT.glass.ease) */
+export const MAT = {
+  heavy: { mul: 1.35, ease: M.softLand, overshoot: false },   // big panels, devices: slow start, controlled stop
+  metal: { mul: 1.3, ease: M.snapSettle, overshoot: false },  // weighty, strong settle
+  glass: { mul: 1.1, ease: M.glide, overshoot: false },       // smooth, restrained
+  paper: { mul: 0.9, ease: M.softLand, overshoot: false },    // light card, slight flex
+  type: { mul: 1, ease: M.softLand, overshoot: false },       // headlines and words
+  liquid: { mul: 1.2, ease: M.softInOut, overshoot: false },  // fluid forms, morphs
+  chip: { mul: 0.7, ease: M.snapSettle, overshoot: true },    // small UI chips, badges: quick and precise
+} as const;
+export const matDur = (px: number, mat: keyof typeof MAT, fps: number) => {
+  const m = MAT[mat];
+  if (!m) throw new Error(`matDur: unknown material "${String(mat)}" (use ${Object.keys(MAT).join(', ')})`);
+  return durFor(px, m.mul, fps);
+};
 export const pushFor = (frames: number) => (frames <= 6 ? 1.25 : frames <= 18 ? 1.4 : frames <= 45 ? 1.5 : 2.4);
 /** directional smear (smear grammar only): blur along the travel axis, peak on the move's first frame, halving per frame.
  *  wrap the moving thing; dx/dy = this frame's displacement in px */
