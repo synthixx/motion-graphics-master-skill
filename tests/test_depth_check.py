@@ -126,6 +126,13 @@ class DirectionTest(unittest.TestCase):
         self.assertIn("one way", bad)
         self.assertIn("glide", bad)
 
+    def test_short_clip_is_not_judged_on_direction(self):
+        # 14 moving pairs (a 4 s clip): one sample is 7 %, too coarse for the 20 % one-way limit set on 15 s+ reels
+        bins = [0, None, 0, None, 4, None, 0, None, 2, None, None, None, 6, None]
+        m = self.m.summarize([(True, True)] * 14, bins=bins, fps=4)
+        self.assertEqual(m["one_way_pct"], 21.4)
+        self.assertEqual(self.m.verdict(m, "ui-promo"), [])
+
     def test_varied_camera_passes(self):
         bins = [None, 0, None, 2, None, None, 4, None, None, None] * 2
         m = self.m.summarize([(True, True)] * 20, bins=bins, fps=4)

@@ -4,6 +4,10 @@ Notable user-facing changes are recorded here. Versions and dates are added only
 
 ## Unreleased
 
+## v13.0.1 (2026-12-18)
+
+- `depth_check` judges the V13 pan / one-way ratios only from 20 moving pairs (5 s at 4 fps): on the 4 s UI-kit CI fixture one sample is 7 %, and a Linux render read 21.4 % one-way where Windows read 7.1 %. Films of 5 s and more are judged as before (the 12 reels and both JARVIS cuts give the same verdicts); the glide limit applies at any length.
+
 ## v13.0.0 (2026-12-18)
 
 - V13 smart + fast (owner, 2026-12-18): a user's visual prompt (shot notes or a look) now wins over every default (palette, carrier, captions, cursor); the skill self-directs only what the prompt leaves open (`motion-language.md` §9, SKILL.md route 3). `ideas.py` deals carrier → handoff → camera → beat chains that already obey the V13 rules (continuous carrier, no repeat in a row, never one camera axis twice, pans ≤ 35 %); its vocabulary covers > 10^17 different 6-shot films. `gates.py <project>` runs every preview gate in parallel into one table and `out/gates.json` (repair.py reads it): 25 s → 17 s on the JARVIS preview. Measured, not adopted: a 0.25-scale gate render saves a third of render time but drops depth_check from 88 % to 63 % camera, so gate renders stay at 0.5. `repair.py` no longer says every voiced film needs captions. README opens with the white-UI JARVIS film.

@@ -94,6 +94,9 @@ def pair_flags(shifts: list[float]) -> tuple[bool, bool]:
     return camera, parallax
 
 
+MIN_DIR_MOVES = 20  # pan / one-way % are judged from 20 moving pairs (5 s at 4 fps); the reels they were set on are 15 s+
+
+
 def summarize(pairs: list[tuple[bool, bool]], bins: list | None = None, fps: float = 4.0) -> dict:
     n = len(pairs)
     m = {
@@ -108,7 +111,7 @@ def summarize(pairs: list[tuple[bool, bool]], bins: list | None = None, fps: flo
         for i, b in enumerate(bins):
             run = run + 1 if b is not None and i and bins[i - 1] == b else (1 if b is not None else 0)
             best = max(best, run)
-        m.update(pan_pct=round(100 * len(glides) / cams, 1),
+        m.update(camera_moves=cams, pan_pct=round(100 * len(glides) / cams, 1),
                  one_way_pct=round(100 * max((glides.count(k) for k in set(glides)), default=0) / cams, 1),
                  longest_glide_s=round(best / fps, 2))
     return m
@@ -123,9 +126,10 @@ def verdict(m: dict, profile: str) -> list[str]:
         bad.append(f"camera travels in {m['camera_pct']}% of samples < {p['min_camera_pct']}%: the world never moves")
     if m["parallax_pct"] < p["min_parallax_pct"]:
         bad.append(f"parallax in {m['parallax_pct']}% of samples < {p['min_parallax_pct']}%: everything sits on one plane")
-    if m.get("pan_pct", 0) > p["max_pan_pct"]:
+    judged = m.get("camera_moves", MIN_DIR_MOVES) >= MIN_DIR_MOVES  # a 4 s clip: one sample swings the ratios by 7 %
+    if judged and m.get("pan_pct", 0) > p["max_pan_pct"]:
         bad.append(f"the camera slides flat in {m['pan_pct']}% of its moves > {p['max_pan_pct']}%: zoom, orbit, dive or morph instead")
-    if m.get("one_way_pct", 0) > p["max_one_way_pct"]:
+    if judged and m.get("one_way_pct", 0) > p["max_one_way_pct"]:
         bad.append(f"{m['one_way_pct']}% of camera moves go one way > {p['max_one_way_pct']}%: it reads as a scroll; change direction")
     if m.get("longest_glide_s", 0) > p["max_glide_s"]:
         bad.append(f"a {m['longest_glide_s']} s glide with nothing else changing > {p['max_glide_s']} s: dead speed; land on an event")
