@@ -42,6 +42,8 @@ KIT_DIR = Path(__file__).resolve().parent.parent / "assets" / "kit"
 KIT_FILES = {p.name for p in KIT_DIR.glob("*.tsx")} if KIT_DIR.is_dir() else set()
 EMPTY_TAG = re.compile(r"<(?:div|span|i)\s+style=\{\{((?:(?!\}\}).)*)\}\}\s*/>", re.S)
 BAR_HEIGHT = re.compile(r"\bheight\s*:\s*['\"]?(\d+(?:\.\d+)?)(?:px)?['\"]?\s*(?:,|$)")
+# a width computed every frame (an underline drawing on, a strike, a progress fill) is a line, not a fake text line
+ANIMATED_W = re.compile(r"\bwidth\s*:\s*(?![\d'\"]+[^,]*(?:,|$))[^,]*[\w)]\s*[-+*/]|\bwidth\s*:\s*`")
 
 
 def fake_ui_bars(s: str) -> list[int]:
@@ -49,7 +51,7 @@ def fake_ui_bars(s: str) -> list[int]:
     out = []
     for m in EMPTY_TAG.finditer(s):
         st, h = m.group(1), BAR_HEIGHT.search(m.group(1))
-        if h and 3 <= float(h.group(1)) <= 14 and "background" in st and "borderRadius" in st:
+        if h and 3 <= float(h.group(1)) <= 14 and "background" in st and "borderRadius" in st and not ANIMATED_W.search(st):
             out.append(m.start())
     return out
 

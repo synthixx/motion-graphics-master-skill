@@ -21,7 +21,8 @@ into out up down over about after before again also all any each more most some 
 
 
 def key(s):
-    return re.sub(r"[^\w%$'-]", "", s.lower())
+    """timing key: lower case, punctuation dropped, a possessive ("OpenAI's", curly too) matches the bare cue"""
+    return re.sub(r"'s$", "", re.sub(r"[^\w%$'-]", "", s.lower().replace("’", "'")))
 
 
 def load_words(p):

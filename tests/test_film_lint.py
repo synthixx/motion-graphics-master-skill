@@ -45,6 +45,16 @@ class FilmLintTest(unittest.TestCase):
         self.assertFalse(any("fake UI" in f for f in fails), fails)
 
 
+    def test_animated_lines_are_not_fake_text(self):
+        # V13: an underline drawing on, a strike line and a progress track change width every frame; fake text lines don't
+        src = ("<div style={{ height: 8, width: 420 * ramp(f, 10, 16), background: BLUE, borderRadius: 4 }} />\n"
+               "<div style={{ height: 6, width: `${s * 100}%`, background: BLUE, borderRadius: 3 }} />\n"
+               "<div style={{ height: 10, width: kx - x0, borderRadius: 5, background: BLUE }} />\n")
+        fails, _ = film_lint.lint(src, "screen")
+        self.assertFalse(any("fake UI" in f for f in fails), fails)
+        static = "<div style={{ height: 8, width: 220, borderRadius: 4, background: '#ddd' }} />\n" * 3
+        self.assertTrue(any("fake UI" in f for f in film_lint.lint(static, "screen")[0]))
+
     def test_whoosh_sfx_fails(self):
         for src in ("['whoosh', b(7), 0.4]", "staticFile('sfx/swoosh_02.wav')", 'const s = "swish";'):
             fails, _ = film_lint.lint(src, "f")

@@ -14,13 +14,33 @@ type Rect = { l: number; t: number; r: number; b: number };
 const clipRect = (a: Rect, b: Rect): Rect => ({ l: Math.max(a.l, b.l), t: Math.max(a.t, b.t), r: Math.min(a.r, b.r), b: Math.min(a.b, b.b) });
 const area = (r: Rect) => Math.max(0, r.r - r.l) * Math.max(0, r.b - r.t);
 
+/** the glyphs that can be SEEN: each text node's box clipped by its overflow-hidden ancestors inside `el` (V13: a word
+ *  waiting under a mask line, the usual rise-in, is hidden and must not count as text sitting there) */
+const inkRect = (el: HTMLElement): DOMRect | null => {
+  let u: Rect | null = null;
+  const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+    if (!n.textContent?.trim()) continue;
+    const r = document.createRange(); r.selectNodeContents(n);
+    const g = r.getBoundingClientRect();
+    let v: Rect = { l: g.left, t: g.top, r: g.right, b: g.bottom };
+    for (let p = n.parentElement; p && p !== el.parentElement; p = p.parentElement) {
+      if (getComputedStyle(p).overflow !== 'visible') { const pr = p.getBoundingClientRect(); v = clipRect(v, { l: pr.left, t: pr.top, r: pr.right, b: pr.bottom }); }
+    }
+    if (area(v) <= 0) continue;
+    u = u ? { l: Math.min(u.l, v.l), t: Math.min(u.t, v.t), r: Math.max(u.r, v.r), b: Math.max(u.b, v.b) } : v;
+  }
+  if (!u) { const e = el.getBoundingClientRect(); return el.textContent?.trim() ? new DOMRect(e.left, e.top, 0, 0) : null; } // all hidden: no box
+  return new DOMRect(u.l, u.t, u.r - u.l, u.b - u.t);
+};
+
 /** one element's box in composition px (relative to the frame rect `fr`), visible fraction (frame + clipping
  *  ancestors) and text overflow. The renderer may place and scale the page, so everything is measured against `fr`. */
 export const measure = (el: HTMLElement, fr: DOMRect, W: number, H: number, inkOnly = false) => {
   const k = W / fr.width;
   // text: the box of the glyphs themselves (a wide text block is not text in the margin; its letters may be)
   let rc = el.getBoundingClientRect();
-  if (inkOnly) { const r = document.createRange(); r.selectNodeContents(el); const g = r.getBoundingClientRect(); if (g.width > 0) rc = g; }
+  if (inkOnly) rc = inkRect(el) ?? rc;
   const own: Rect = { l: rc.left, t: rc.top, r: rc.right, b: rc.bottom };
   let vis: Rect = clipRect(own, { l: fr.left, t: fr.top, r: fr.right, b: fr.bottom });
   let op = 1;
