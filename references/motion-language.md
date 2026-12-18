@@ -53,6 +53,11 @@ Gate: `plan_check` FAILs an Assets line that shows a said brand as text.
 Motion graphics carry the words in the picture (kinetic type, labels). Burned-in captions only when the user asks;
 then `<Captions>` + `release_gate.py --captions`.
 
-## 9. Direct yourself
-The best films came from one-line briefs ("show what you can do, go all out"). With little input: research the brand,
-pick the carrier and the look, write the beat map, render one still per beat, look, then build the full film.
+## 9. The user's picture first, else direct yourself
+If the user describes the picture (shot notes, a look, a reference, "make it dark and neon"), that IS the direction:
+follow it word for word and let it override every default in this skill (light palette, carrier, captions off,
+cursor rate). Quality gates still run (smooth, layout, fill, depth: never flat); a default-only rule the user
+overrode is reported as "user asked", never "fixed" back. Fill only the gaps the prompt leaves open.
+With no visual prompt, direct yourself. The best films came from one-line briefs ("show what you can do, go all out"):
+research the brand, pick the carrier and the look (`python S/scripts/ideas.py` deals fresh carrier, handoff and camera
+chains), write the beat map, render one still per beat, look, then build the full film.

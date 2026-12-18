@@ -22,7 +22,7 @@ RECIPES = [
     ("audio_mix", "peak", "peak", "true peak too hot: lower the music (0.72) and SFX (x0.85), keep the limiter at -1 dBTP"),
     ("audio_mix", "lufs", "loudness", "loudness off target: scale the whole mix to -14 LUFS, do not boost single SFX"),
     ("accessibility", "flash", "flash", "more than 3 flashes in 1 s: slow or soften the flashes in these seconds"),
-    ("accessibility", "caption", "captions", "a voiced film needs <Captions> (captions.tsx) or an .srt"),
+    ("accessibility", "caption", "captions", "the user asked for captions (--captions): add <Captions> (captions.tsx) or an .srt"),
     ("sync", "", "sync", "an event misses its word: move it to the word time in words.json (sync_check.py lists them)"),
 ]
 LAYOUT = {"overflow": "keep it inside the frame, or tag an intended crop qa(id, kind, true)",

@@ -27,6 +27,12 @@ with measured quality gates so it never ships the flat "AI-made" look.
 [![Motion Graphics Master Skill on AI Agents Listing](https://aiagentslisting.com/motion-graphics-master-skill/badge.svg?claim=e03b0cbfff7efc57505d482fd08dbba1)](https://aiagentslisting.com/mcp/motion-graphics-master-skill)
 [![Motion Graphics Master score on AI Agents Listing](https://aiagentslisting.com/motion-graphics-master-skill/badge.svg?variant=score)](https://aiagentslisting.com/mcp/motion-graphics-master-skill)
 
+<a href="docs/results/jarvis-white.mp4"><img src="docs/results/jarvis-white.gif" width="300" alt="AI motion graphics film made by the Motion Graphics Master skill: a white UI world where one blue dot becomes a chat box, a flight booking, a real OpenAI card, a to-do list, a dark-mode toggle, a GitHub repo card and a permission dialog, with the camera moving in every direction"></a>
+
+**Newest (V13): "Is AI becoming Tony Stark's JARVIS?"**, a 32 s 9:16 explainer on a clean white UI. One blue dot is
+carried from scene to scene, the cursor shows only when the AI acts, real logos, no captions, 60 fps.
+[Watch with sound (MP4)](docs/results/jarvis-white.mp4). Music: "Super Power Pop Rock" by Kara Square, CC BY 3.0.
+
 <a href="docs/results/tally-glass.mp4"><img src="docs/results/tally-glass.gif" width="300" alt="AI motion graphics app promo made by the Motion Graphics Master skill: a typed headline on frosted glass, a notification that becomes a shopping list, a custom cursor ticks items, a split-the-bill menu opens, and the app icon lands"></a>
 
 **Made with this skill from a one-paragraph brief:** a 15 s app promo for "Tally", a made-up shared shopping list.
