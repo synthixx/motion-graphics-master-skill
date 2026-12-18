@@ -4,6 +4,7 @@ usage: python film_lint.py <project dir or .tsx files…>      exit 0 = PASS, 1 
 Scans src/*.tsx (not src/moves/ or the kit files new_project.py copies into src/: library code) with comments removed. FAIL = must fix, WARN = say why it's right.
   FAIL  nondeterminism (Math.random, Date.now, CSS transition/animation): Studio and render differ
   FAIL  fake UI: 3+ empty grey bars (height 3-14 px, background, borderRadius) standing in for words; use assets/kit/ui.tsx
+  FAIL  whoosh/swoosh/swish SFX (camera moves are silent; use the event sounds in public/sfx/ui)
   FAIL  emoji in on-screen strings (build the object or use a real icon)
   FAIL  HUD counters ("01 / 04", "STEP 2", "SCENE 3") and production metadata (timecodes, fps, BPM, 1080p, 4K)
   WARN  tracked caps (uppercase + letterSpacing >= 0.1em / 4px): a label, not a film; fine for one real sign or stamp
@@ -16,6 +17,7 @@ from pathlib import Path
 FAILS = [
     (r"Math\.random\s*\(|Date\.now\s*\(", "nondeterministic: Math.random/Date.now (seed it from the index or frame)"),
     (r"\btransition\s*:\s*['\"`]|\banimation\s*:\s*['\"`]", "CSS transition/animation: drive it from the frame instead"),
+    (r"(?i)\b(?:whoosh|swoosh|swish)\w*", "whoosh SFX: camera moves are silent; sound marks events (type, click, land, notify, hero): assets/sfx/ui"),
 ]
 STRING = r"'(?:[^'\\\n]|\\.)*'|\"(?:[^\"\\\n]|\\.)*\"|`(?:[^`\\]|\\.)*`|>[^<>{}\n]+<"   # literals + JSX text
 TEXT_FAILS = [

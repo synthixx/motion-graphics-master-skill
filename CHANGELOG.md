@@ -2,6 +2,10 @@
 
 Notable user-facing changes are recorded here. Versions and dates are added only when a release is actually cut.
 
+## Unreleased
+
+- V11 design pass (owner, 2026-12-18): `references/design-styles.md` (5 styles, one per film; glass reel recipe measured on two study films); `bg.tsx` `<Wallpaper>` (glass pills, glass waves, white glass, defocused photo); brand `Cursor variant="brand"` + `cursorAt()` curved, pressing path; `ContextMenu`, `Highlight` marker; `continuity.tsx` `LensReveal`; 12 CC0 UI sounds (Kenney Interface Sounds) in every new project's `public/sfx/ui/`; `film_lint` fails whoosh/swoosh/swish SFX; `sound.md`/`modes.md` no longer recommend whooshes; `taste.md` glass is right only over a real wallpaper.
+
 ## v11.0.0 (2026-12-18)
 
 - V11 M7 Depth: `depth_check.py` fails a promo whose camera never travels or whose layers never part (camera ≥ 35 %, parallax ≥ 60 % of samples; 12 reference reels measured 42–78 % / 69–94 %, the two flat round-1 promos 17–19 % / 36–46 %); runs in `release_gate --profile ui-promo` and CI; `taste.md` world recipe; the skill's own promo `docs/results/promo-v11.mp4`. Tagged on the owner's instruction after round 1 of the blind benchmark (not the full 4 rounds; see `docs/V11_RELEASE_NOTES.md`).

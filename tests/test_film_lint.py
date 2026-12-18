@@ -45,5 +45,22 @@ class FilmLintTest(unittest.TestCase):
         self.assertFalse(any("fake UI" in f for f in fails), fails)
 
 
+    def test_whoosh_sfx_fails(self):
+        for src in ("['whoosh', b(7), 0.4]", "staticFile('sfx/swoosh_02.wav')", 'const s = "swish";'):
+            fails, _ = film_lint.lint(src, "f")
+            self.assertTrue(any("whoosh" in f for f in fails), (src, fails))
+
+    def test_fresh_project_has_cc0_ui_sounds(self):
+        with tempfile.TemporaryDirectory() as t:
+            t = Path(t)
+            (t / "w.json").write_text(json.dumps({"words": [{"text": "hi", "start": 0, "end": 0.4}],
+                                                  "lines": [{"text": "hi", "start": 0, "end": 0.4}]}), encoding="utf-8")
+            new_project.make(t / "p", t / "w.json", None, "1080x1920", 30, None, install=False)
+            ui = t / "p" / "public" / "sfx" / "ui"
+            for name in ("type_1.ogg", "click.ogg", "land.ogg", "notify.ogg", "open.ogg", "hero.ogg", "LICENSE.txt"):
+                self.assertTrue((ui / name).is_file(), name)
+            self.assertFalse(any("whoosh" in p.name for p in ui.iterdir()))
+
+
 if __name__ == "__main__":
     unittest.main()

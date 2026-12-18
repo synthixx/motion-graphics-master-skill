@@ -102,3 +102,48 @@ export const Reveal: React.FC<{ at: number; dur?: number; x?: number; y?: number
   if (t <= 0) return null;
   return <AbsoluteFill style={{ clipPath: t >= 1 ? undefined : `circle(${(t * 150).toFixed(2)}% at ${x}% ${y}%)` }}>{children}</AbsoluteFill>;
 };
+
+/* ---------- Wallpaper (design pass): the defocused ground of UI reels ----------
+ * The reference UI reels never sit UI on a flat swatch or a dark desk: crisp app parts float over a wallpaper that is
+ * out of focus (photo, glossy glass pills, curved glass sheets, white glass). That defocus IS the depth.
+ * Pure: pass the frame `f` (drift) so it renders anywhere, including selfcheck. */
+export type WallpaperKind = 'glass-pills' | 'glass-waves' | 'white-glass' | 'photo';
+const pillGrad = (hue: string, light: string) => `linear-gradient(180deg, ${light} 0%, ${hue} 46%, ${light} 100%)`;
+export const Wallpaper: React.FC<{ kind: WallpaperKind; f: number; hue?: string; hue2?: string; src?: string; blur?: number; w: number; h: number }> = ({
+  kind, f, hue = '#D6309E', hue2 = '#8FB8E8', src, blur = 22, w, h,
+}) => {
+  const drift = Math.sin(f / 140) * w * 0.012, rise = Math.cos(f / 170) * h * 0.008;
+  const wrap = (children: React.ReactNode, base: string) => (
+    <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', background: base }}>
+      <div style={{ position: 'absolute', inset: -blur * 3, filter: `blur(${blur}px)`, transform: `translate(${drift.toFixed(1)}px, ${rise.toFixed(1)}px)` }}>{children}</div>
+    </div>
+  );
+  if (kind === 'photo') return (
+    <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', background: '#222' }}>
+      {src ? <img src={src} style={{ position: 'absolute', inset: -blur * 2, width: w + blur * 4, height: h + blur * 4, objectFit: 'cover',
+        filter: `blur(${blur}px) saturate(1.08)`, transform: `scale(${(1.06 + 0.02 * Math.sin(f / 200)).toFixed(4)}) translate(${drift.toFixed(1)}px, 0)` }} /> : null}
+    </div>
+  );
+  if (kind === 'glass-pills') {
+    const n = 5, pw = w / 3.6;
+    return wrap(Array.from({ length: n }, (_, i) => (
+      <div key={i} style={{ position: 'absolute', left: -pw * 0.4 + i * (w / (n - 1.6)), top: (i % 2 ? -0.08 : 0.18) * h, width: pw, height: h * 0.9,
+        borderRadius: pw, background: pillGrad(i % 2 ? hue2 : hue, '#FBEFF7'), boxShadow: `inset ${pw * 0.12}px 0 ${pw * 0.2}px rgba(255,255,255,0.55)` }} />
+    )), '#F6E6F1');
+  }
+  const sat = kind === 'white-glass';
+  return wrap([0, 1, 2].map((i) => (
+    <div key={i} style={{ position: 'absolute', left: -w * 0.3 + i * w * 0.18, top: h * (0.15 + i * 0.22), width: w * 1.6, height: h * 0.5,
+      borderRadius: '50%', transform: `rotate(${-24 + i * 9}deg)`,
+      background: sat ? `linear-gradient(90deg, #FFFFFF, #DCE3E6 50%, #FFFFFF)` : `linear-gradient(90deg, #F4FBF9, ${i === 1 ? hue2 : hue} 55%, #F4FBF9)`,
+      boxShadow: 'inset 0 18px 40px rgba(255,255,255,0.7)' }} />
+  )), sat ? '#EEF2F3' : '#E9F5F2');
+};
+
+export const wallpaperSelfcheck = (render: (el: React.ReactElement) => string): void => {
+  const ok = (c: boolean, m: string) => { if (!c) throw new Error('wallpaper selfcheck: ' + m); };
+  const pills = render(<Wallpaper kind="glass-pills" f={0} hue="#D6309E" w={1080} h={1920} />);
+  ok(pills.includes('blur(22px)') && pills.includes('#D6309E'), 'glass pills are defocused and wear the brand hue');
+  ok(render(<Wallpaper kind="photo" f={0} src="bg.jpg" w={1080} h={1920} />).includes('bg.jpg'), 'photo wallpaper shows its photo');
+  ok(render(<Wallpaper kind="glass-waves" f={0} w={1080} h={1920} blur={30} />).includes('blur(30px)'), 'blur is the caller\'s depth of field');
+};

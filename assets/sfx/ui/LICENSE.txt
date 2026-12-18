@@ -1,0 +1,14 @@
+UI sound effects for films (V11 design pass).
+Source: "Interface Sounds" (1.0) by Kenney, https://kenney.nl/assets/interface-sounds
+License: Creative Commons Zero (CC0), http://creativecommons.org/publicdomain/zero/1.0/
+Free for personal and commercial use, no attribution required (credit "Kenney" is appreciated).
+
+file          event                         original
+type_1..4     a key while text types         click_001, click_003, click_005, select_002
+click         a cursor press                 select_003
+land, land_2  a card or chip lands           pluck_002, drop_001
+notify(_2)    a notification arrives         confirmation_003, glass_001
+open          a menu or sheet opens          maximize_007
+toggle        a switch flips                 toggle_001
+hero          the end mark settles           confirmation_002
+No whoosh: camera moves are silent (references/sound-studio.md).

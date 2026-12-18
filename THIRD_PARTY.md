@@ -35,3 +35,8 @@ Studied in 2026-12; everything below is written in our own words and code unless
 | [Google Fonts](https://github.com/google/fonts): Geist, Geist Mono (Vercel), Space Grotesk, Sora, Unbounded, Manrope, Syne, Instrument Sans, Fraunces, Anton, DM Serif Display | SIL Open Font License 1.1 (`assets/fonts/OFL.txt`) | the font files in `assets/fonts/`, unmodified |
 | [Simple Icons](https://simpleicons.org) | CC0-1.0 (icon data) | nothing bundled; `scripts/logo.py` downloads marks per project. The marks are trademarks of their owners: identification only, unaltered |
 | [video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft) | see its repository | nothing bundled; `scripts/shot_find.py` searches a local copy if you installed it |
+
+## V11 design pass assets
+| Source | Licence | What is included |
+|---|---|---|
+| [Kenney, Interface Sounds](https://kenney.nl/assets/interface-sounds) | CC0-1.0 | 12 of its .ogg files, renamed by event, in `assets/sfx/ui/` (map in its `LICENSE.txt`); copied into every new project's `public/sfx/ui/`. Credit is not required; given here anyway. |

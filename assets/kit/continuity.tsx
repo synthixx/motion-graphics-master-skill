@@ -110,6 +110,31 @@ export const Ripple: React.FC<{ x: number; y: number; at: number; size: number; 
   );
 };
 
+/* ---------- LensReveal: a glass circle that opens from a point and magnifies into the next scene ---------- */
+/** lens radius at frame f: 0 before `at`, `maxR` after `at + dur`, eased in between */
+export const lensRadius = (f: number, at: number, dur: number, maxR: number): number => {
+  if (f < at) return 0;
+  if (f >= at + dur) return maxR;
+  return maxR * M.softInOut((f - at) / dur);
+};
+/** the next scene (children) seen through a growing lens at (x, y); the scene starts magnified 1.18× and settles to 1 */
+export const LensReveal: React.FC<{ at: number; dur?: number; x: number; y: number; maxR: number; rim?: string; children: React.ReactNode }> = ({
+  at, dur = 22, x, y, maxR, rim = 'rgba(255,255,255,0.9)', children,
+}) => {
+  const f = useCurrentFrame();
+  const r = lensRadius(f, at, dur, maxR);
+  if (r <= 0) return null;
+  const k = Math.min(1, (f - at) / dur);
+  const mag = mix(1.18, 1, M.softInOut(k));
+  return (
+    <AbsoluteFill style={{ clipPath: r >= maxR ? undefined : `circle(${r.toFixed(1)}px at ${x}px ${y}px)` }}>
+      <AbsoluteFill style={{ transform: `scale(${mag.toFixed(4)})`, transformOrigin: `${x}px ${y}px` }}>{children}</AbsoluteFill>
+      {r < maxR ? <div style={{ position: 'absolute', left: x - r, top: y - r, width: 2 * r, height: 2 * r, borderRadius: '50%',
+        boxShadow: `inset 0 0 0 ${Math.max(2, r * 0.012)}px ${rim}, inset 0 0 ${r * 0.18}px rgba(255,255,255,0.35)` }} /> : null}
+    </AbsoluteFill>
+  );
+};
+
 /* ---------- selfcheck (runs at fixture bundle load and in tests/remotion-worlds-smoke/selfcheck.mjs) ---------- */
 const assert = (cond: boolean, msg: string) => { if (!cond) throw new Error('continuity selfcheck: ' + msg); };
 const assertThrows = (fn: () => unknown, msg: string) => {
@@ -157,4 +182,7 @@ export const continuitySelfcheck = (): void => {
   assert(Math.abs(matDur(400, 'glass', 30) * 2 - matDur(400, 'glass', 60)) <= 1, 'material timing scales with fps');
   assertThrows(() => matDur(400, 'jelly' as never, 60), 'unknown material throws');
   assert(Object.entries(MAT).filter(([, m]) => m.overshoot).map(([k]) => k).join() === 'chip', 'only small chips may overshoot');
+  assert(lensRadius(9, 10, 20, 1500) === 0 && lensRadius(40, 10, 20, 1500) === 1500, 'lens is closed before, fully open after');
+  const r1 = lensRadius(15, 10, 20, 1500), r2 = lensRadius(25, 10, 20, 1500);
+  assert(r1 > 0 && r2 > r1 && r2 < 1500, 'lens grows while it opens');
 };

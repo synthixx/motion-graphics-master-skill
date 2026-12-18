@@ -18,12 +18,14 @@ try {
         import { soundTrackSelfcheck } from '../../assets/kit/sound';
         import { captionsSelfcheck } from '../../assets/kit/captions';
         import { uiSelfcheck } from '../../assets/kit/ui';
+        import { wallpaperSelfcheck } from '../../assets/kit/bg';
         import { visualPlanRendererSelfcheck } from '../../assets/kit/visual-plan-renderer';
         continuitySelfcheck();
         soundTrackSelfcheck();
         captionsSelfcheck();
         visualPlanRendererSelfcheck();
         uiSelfcheck(renderToStaticMarkup);
+        wallpaperSelfcheck(renderToStaticMarkup);
         console.log('kit selfcheck ok');`,
       resolveDir: process.cwd(), loader: 'tsx',
     },

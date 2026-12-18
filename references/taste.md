@@ -11,7 +11,7 @@ The tell is not the motion. It's the colour, the light and the type.
 | Neon glow / bloom on text, lines, dots | light without a source | glow only on things that ARE light (a screen, a lamp, a laser line), max one per frame |
 | Pure white text on pure black, or saturated colours everywhere | screen defaults | warm white ink (#ece8e1-ish), tinted blacks, ONE saturated accent, the rest neutral |
 | Two accents fighting (blue + pink, cyan + magenta) | complementary neon = gaming/AI | accent2 is a quiet relative (mustard next to vermilion, ink next to cobalt), used for ≤ 10 % |
-| Everything centred, same size, glassmorphism cards | template layout | type contrast (huge word + small label), left alignment, a grid, real edges and hairlines |
+| Everything centred, same size, glass cards on a flat or dark void | template layout | type contrast (huge word + small label), left alignment, a grid, real edges and hairlines. Glass is right only over a real defocused wallpaper that shows through it (`bg.tsx` `<Wallpaper>`, `references/design-styles.md`) |
 | Blobby mesh gradient moving in the background | the 2023 "AI startup" look | a still or slow ground: paper, film grain, a real photo, one soft light that drifts ≤ 3 % |
 
 ## Rules for the kit

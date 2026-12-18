@@ -107,12 +107,69 @@ export const Dock: React.FC<{ u: number; icons: React.ReactNode[] }> = ({ u, ico
   </div>
 );
 
-/** pointer arrow; press 0..1 dips it (pair with Ripple on the press frame) */
-export const Cursor: React.FC<{ u: number; press?: number }> = ({ u, press = 0 }) => (
-  <svg width={u * 0.04} height={u * 0.055} viewBox="0 0 16 22" style={{ transform: `scale(${(1 - 0.18 * press).toFixed(3)})`, transformOrigin: '2px 2px',
-    filter: `drop-shadow(0 ${u * 0.003}px ${u * 0.005}px rgba(0,0,0,0.35))` }}>
-    <path d="M1.5 1.5 L1.5 17 L5.6 13.2 L8.4 19.6 L11.2 18.4 L8.5 12.1 L14 12.1 Z" fill="#111" stroke="#fff" strokeWidth="1.4" strokeLinejoin="round" />
-  </svg>
+/** pointer arrow; press 0..1 dips it (pair with Ripple on the press frame).
+ *  variant 'mac' = the system arrow; 'brand' = the film's own cursor: a rounded, softer arrow with an accent rim and a
+ *  lifted shadow, so a click reads as designed, not screen-recorded. */
+export const Cursor: React.FC<{ u: number; press?: number; variant?: 'mac' | 'brand'; accent?: string }> = ({ u, press = 0, variant = 'mac', accent = '#0A84FF' }) =>
+  variant === 'brand' ? (
+    <svg width={u * 0.05} height={u * 0.058} viewBox="0 0 26 30" style={{ transform: `scale(${(1 - 0.12 * press).toFixed(3)})`, transformOrigin: '4px 4px',
+      filter: `drop-shadow(0 ${u * (0.006 - 0.004 * press)}px ${u * (0.009 - 0.004 * press)}px rgba(20,20,40,0.32))`, overflow: 'visible' }}>
+      <path d="M4 3.2 C4 2 5.3 1.4 6.2 2.2 L22.6 16.4 C23.6 17.3 23 18.9 21.7 19 L14.6 19.6 L10.4 26.4 C9.7 27.5 8 27.2 7.8 25.9 Z"
+        fill="#16161C" stroke={accent} strokeWidth="2.2" strokeLinejoin="round" />
+      <path d="M6.6 5.6 L19 16.4" stroke="rgba(255,255,255,0.22)" strokeWidth="1.4" strokeLinecap="round" />
+    </svg>
+  ) : (
+    <svg width={u * 0.04} height={u * 0.055} viewBox="0 0 16 22" style={{ transform: `scale(${(1 - 0.18 * press).toFixed(3)})`, transformOrigin: '2px 2px',
+      filter: `drop-shadow(0 ${u * 0.003}px ${u * 0.005}px rgba(0,0,0,0.35))` }}>
+      <path d="M1.5 1.5 L1.5 17 L5.6 13.2 L8.4 19.6 L11.2 18.4 L8.5 12.1 L14 12.1 Z" fill="#111" stroke="#fff" strokeWidth="1.4" strokeLinejoin="round" />
+    </svg>
+  );
+
+/** cursor keys: [frame, x, y, click?]. A click key presses on that frame. */
+export type CursorKey = [number, number, number, boolean?];
+const inout = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+/** where the cursor is at frame f: eased legs that bow sideways (a hand moves on an arc, never a ruler line);
+ *  press rises over 3 frames into a click key and releases over 6 */
+export const cursorAt = (f: number, K: CursorKey[]): { x: number; y: number; press: number } => {
+  let press = 0;
+  for (const [kf, , , click] of K) {
+    if (!click) continue;
+    const d = f - kf;
+    if (d >= -3 && d <= 0) press = Math.max(press, 1 + d / 3);
+    else if (d > 0 && d < 6) press = Math.max(press, 1 - d / 6);
+  }
+  if (f <= K[0][0]) return { x: K[0][1], y: K[0][2], press };
+  const last = K[K.length - 1];
+  if (f >= last[0]) return { x: last[1], y: last[2], press };
+  let i = 0;
+  while (f >= K[i + 1][0]) i++;
+  const [f0, x0, y0] = K[i], [f1, x1, y1] = K[i + 1];
+  const t = inout((f - f0) / Math.max(1, f1 - f0));
+  const dx = x1 - x0, dy = y1 - y0, bow = Math.sin(Math.PI * t) * 0.14; // 14 % of the leg, to the leg's left
+  return { x: x0 + dx * t - dy * bow, y: y0 + dy * t + dx * bow, press };
+};
+
+/** context menu (share sheet style): icon dot + label rows; `selected` row fills with the accent */
+export const ContextMenu: React.FC<{ u: number; items: string[]; selected?: number; accent: string; icons?: string[] }> = ({ u, items, selected = -1, accent, icons }) => (
+  <div style={{ ...fill, borderRadius: u * 0.018, background: 'rgba(246,246,248,0.86)', backdropFilter: 'blur(26px)', padding: u * 0.008,
+    border: '1px solid rgba(0,0,0,0.08)', boxShadow: `0 ${u * 0.02}px ${u * 0.05}px rgba(0,0,0,0.18)` }}>
+    {items.map((it, i) => (
+      <div key={it} style={{ display: 'flex', alignItems: 'center', gap: u * 0.012, height: u * 0.045, padding: `0 ${u * 0.012}px`,
+        borderRadius: u * 0.01, background: i === selected ? accent : 'transparent', color: i === selected ? '#fff' : '#1C1C1F', fontSize: u * 0.024 }}>
+        <span style={{ width: u * 0.026, height: u * 0.026, borderRadius: u * 0.007, background: icons?.[i] ?? (i === selected ? 'rgba(255,255,255,0.9)' : '#C9C9CF') }} />
+        {it}
+      </div>
+    ))}
+  </div>
+);
+
+/** marker highlight behind a word; t 0..1 sweeps it left to right */
+export const Highlight: React.FC<{ t: number; color: string; children: React.ReactNode }> = ({ t, color, children }) => (
+  <span style={{ position: 'relative', display: 'inline-block' }}>
+    <span style={{ position: 'absolute', left: '-0.06em', right: '-0.06em', top: '0.1em', bottom: '0.02em', background: color, borderRadius: '0.08em',
+      transform: `scaleX(${Math.max(0, Math.min(1, t)).toFixed(3)})`, transformOrigin: '0 50%' }} />
+    <span style={{ position: 'relative' }}>{children}</span>
+  </span>
 );
 
 /* ---------- selfcheck: markup assertions, run in Node with react-dom/server (tests/remotion-worlds-smoke/selfcheck.mjs) ---------- */
@@ -127,4 +184,14 @@ export const uiSelfcheck = (render: (el: React.ReactElement) => string): void =>
   ok(render(<Composer u={1080} placeholder="Message #launch" accent="#2F6F5E" />).includes('Message #launch'), 'composer shows placeholder');
   ok(render(<SearchBar u={1080} query="night swim" placeholder="Search" />).includes('night swim'), 'search shows the query');
   ok(![bubble, note].some((m) => /lorem/i.test(m)), 'no lorem ipsum');
+  // design pass: brand cursor, curved cursor path, context menu, highlighter
+  ok(render(<Cursor u={1080} variant="brand" accent="#FF5A36" />).includes('#FF5A36'), 'brand cursor wears its accent rim');
+  const K: CursorKey[] = [[0, 100, 100], [30, 500, 100, true], [60, 500, 500]];
+  const a = cursorAt(0, K), m = cursorAt(15, K), c = cursorAt(30, K), h = cursorAt(33, K), e = cursorAt(90, K);
+  ok(a.x === 100 && a.y === 100 && e.x === 500 && e.y === 500, 'cursor rests on its first and last keys');
+  ok(Math.abs(m.y - 100) > 4, 'a straight leg bows into a curve (hand-made path, not a ruler line)');
+  ok(c.press > 0.9 && h.press > 0 && h.press < c.press && a.press === 0, 'a click key presses, then releases');
+  const menu = render(<ContextMenu u={1080} items={['AirDrop', 'Mail']} selected={0} accent="#0A84FF" />);
+  ok(menu.includes('AirDrop') && menu.includes('#0A84FF'), 'menu shows its rows and the selected row in the accent');
+  ok(render(<Highlight t={1} color="#FFE066">channel</Highlight>).includes('channel'), 'highlight keeps its word');
 };

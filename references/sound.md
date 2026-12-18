@@ -27,18 +27,19 @@ legal track, and how to record it: `media.md`. Check the real mix on a preview r
 |---|---|---|
 | card/object lands, card flips | short low thump ~50 ms | onset 2–3 f before the landing frame |
 | click, tick, word highlight, tag lands | dry tick | on the frame (or 1 f before) |
-| object travels across | whoosh sized to the move | peak on the fastest frame |
+| object travels, camera pushes, card morphs | nothing: travel is silent (owner, 2026-12-18: no whoosh, no push sweep) | the landing gets the sound |
 | big reveal / turn | ~0.3 s near-silence, then a hit or soft swell | on the lock frame |
 | stamp / impact | stamp/press | 1–2 f before contact |
 | CTA | one soft low hit | when the avatar/keyword locks |
-Never: marimba/bells/chimes as effects, braams, explosions, long risers. Never two effects on one frame.
-Volume 0.15–0.35. If a whoosh is consciously noticed, it's too loud.
-Music-led promos and launch films mostly let one track carry the film and give only 1–3 moments a sound of their own (a beat of silence before the reveal, one signature hit); score every event only in a voice-led explainer. Use recorded sounds, not synthesised imitations. Many identical hits in lockstep fuse into a tone: vary the sample and break the timing by 1–3 f. Over a bass-heavy track keep ONE sub hit; high-pass the other effects (~150 Hz).
+Never: whooshes/swooshes/sweeps (`film_lint.py` fails them), marimba/bells as decoration, braams, explosions, long risers; a chime only where a notification arrives. Never two effects on one frame.
+Volume 0.15–0.35. If an effect is consciously noticed, it's too loud.
+Music-led promos and launch films mostly let one track carry the film and give only 1–3 moments a sound of their own (a beat of silence before the reveal, one signature hit); score every event only in a voice-led explainer, or in a UI reel (`ui-promo`): the measured reference reels give every UI event its own short 2–6 kHz transient over the music (a click per typed character, a click on each press, a pluck when a card lands, a chime when a notification arrives, one confirmation on the end icon). Use recorded sounds, not synthesised imitations. Many identical hits in lockstep fuse into a tone: vary the sample and break the timing by 1–3 f. Over a bass-heavy track keep ONE sub hit; high-pass the other effects (~150 Hz).
 
 ## 4. Where sounds come from (pick what the machine has)
 - **earshot** (if installed): `earshot make "<what you hear>" -o sfx/x.wav`; if the reply names the wrong kind
   (marimba, synth), use a named design: `--sound tick/soft`, `thump/soft`, `stamp/press`, `page/turn`, `paper/card`,
-  `rise/breath --dur 0.9`, `whoosh/sweep`.
+  `rise/breath --dur 0.9`.
+- **Bundled UI set** (CC0, Kenney Interface Sounds; every new project gets it in `public/sfx/ui/`): `type_1..4` (rotate per typed character), `click`, `toggle`, `open` (menu/sheet opens), `land`/`land_2` (card lands), `notify`/`notify_2` (notification arrives), `hero` (end icon). Map in `assets/sfx/ui/LICENSE.txt`.
 - `python <skill>/scripts/media.py search openverse audio "<physical event>"` (mostly Freesound CC0, licence recorded),
   the project's own SFX library, or `video-shotcraft`'s `sfx-source.py` if present. Every file goes in media.json.
 - Put files in `public/sfx/`; in code: `<Sequence from={frame}><Audio src={staticFile('sfx/x.wav')} volume={0.25}/></Sequence>`.

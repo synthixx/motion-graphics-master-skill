@@ -142,6 +142,7 @@ def make(dst: Path, words: Path | None, audio: Path | None, size: str, fps: int,
         if f.suffix in (".ts", ".tsx", ".json"):  # .json = themes.json (V6 look library)
             shutil.copy(f, dst / "src" / f.name)
     shutil.copytree(A / "kit" / "moves", dst / "src" / "moves")
+    shutil.copytree(A / "sfx" / "ui", dst / "public" / "sfx" / "ui")  # CC0 UI sounds, one per event (assets/sfx/ui/LICENSE.txt)
     (dst / "public" / "audio" / "words.json").write_text(json.dumps(d, indent=1), encoding="utf-8")
     if music:
         (dst / "public" / "music").mkdir(parents=True, exist_ok=True)
