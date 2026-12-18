@@ -43,13 +43,14 @@ Use the reference reels' premium SFX.
    - The reference audio stays private and is used only to measure event density and band.
 2. **No whoosh by default.** Camera moves are silent. Sound marks events (type, click, land, notify, hero), never
    movement. The rule goes in `sound-studio.md`, and film_lint flags `whoosh` / `swoosh` files.
-3. **Design styles are chosen, not defaulted.** `references/design-styles.md` holds:
+3. **Design is invented per film, never limited to a list** (owner, 2026-12-18: "koi limit set mt krna"). The only
+   limit is flat. `references/design-styles.md` holds the anti-flat bar plus measured starting points:
    - glass over wallpaper;
    - clean light UI;
    - photo-ground editorial;
    - dark product;
    - flat print.
-   Each style lists when it fits, its ground, its materials and its tells. The plan names one (`- Style:`).
+   Each lists when it fits, its ground, its materials and its tells. The plan describes its own look (`- Style:`).
    `taste.md`'s glassmorphism warning becomes conditional: glass is right over a real wallpaper and wrong as cards on
    a void.
 4. **A unique cursor.** The kit `Cursor` gains a brand variant:

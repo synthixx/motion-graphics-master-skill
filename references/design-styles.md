@@ -1,7 +1,20 @@
-# Design styles: pick one on purpose (V11 design pass)
+# Design: invent the look of every film (V11 design pass)
 
-Read this at step 3, before the theme. A film's style is a decision, written in the plan as `- Style: <name> — because
-<one sentence about THIS film>`. Each style has a ground, a material, a type voice, a camera habit and its tells.
+This is a master skill: no film is limited to one design, one template or the table below. Design the look from THIS
+brief, brand and story, and write it in the plan as `- Style: <what it looks like> — because <one sentence about THIS
+film>`. Any look is open: glass, clay, paper cut-out, risograph, blueprint, chrome, isometric toy world, neon night,
+brutalist type, a mix of two, or something new. The one thing that is not open is **flat**: every look must pass the
+bar below.
+
+## The bar every look must pass (this is the only limit)
+- **A designed ground, never a flat swatch or a void:** out of focus, textured, lit or built (`taste.md`).
+- **Depth:** layers that part and a camera that travels (`depth_check.py`: camera ≥ 35 %, parallax ≥ 60 %).
+- **Material and light:** surfaces react to one light logic (shadow, rim, blur, grain, reflection).
+- **Real content:** the product's real UI, real numbers, real images; no grey placeholder bars (`film_lint`).
+- **Hierarchy:** one focal object big (fill median ≥ 0.6), a type voice with contrast.
+- **Motion that never dies:** still ≤ 35 %, no hold > 0.7 s, end hold ≤ 1.4 s (`rhythm_check`, `motion_check`).
+
+## Directions measured so far (starting points to use, bend or mix, not a menu)
 The numbers come from 12 measured UI reels (inside the 9:16 panel); reel names stay private.
 
 | Style | Fits | Ground | Material | Type | Camera | Tells (don't) |
@@ -12,20 +25,18 @@ The numbers come from 12 measured UI reels (inside the 9:16 panel); reel names s
 | **Dark product** | hardware, launches, premium objects | near-black with one warm or cool light pool | the real product render or photo, rim light, reflections | thin large sans or none; numbers as heroes | orbit and push on the object, macro detail crops | generic glow on void; fake 3D blobs |
 | **Flat print / editorial** | history, documentary, quotes, data stories | paper, newsprint, one ink colour | paper texture, halftone, real archive images | serif display + sans text | one travelling camera over a page/board | used for an app promo (reads as a slide deck) |
 
-## Rules
-- One style per film. A second style is allowed only for one deliberate beat (a photo-ground headline inside a glass
-  reel), and it returns.
-- The ground is always out of focus or textured. A flat colour is not a ground (`taste.md`, `depth_check.py`).
-- The app's real brand colour is the hue; the rest stays neutral. Glass takes its colour from the wallpaper behind it.
-- Clicks use the `Cursor variant="brand"` (rounded arrow, accent rim, press squash) on a `cursorAt()` curved path. The
-  target must answer within 2–3 frames of the press: a menu opens, a row fills, a button depresses.
-- The end is the app or brand icon (`AppIcon`) alone, large, centred and settling, ≥ 0.6 s and ≤ 1.4 s before the end.
+## Craft notes (what worked; use them where they serve the film)
+- Mix directions freely when the story asks; keep one light and colour logic so the film reads as made by one hand.
+- The brand's real colour leads; glass takes its colour from what is behind it.
+- When the film shows clicks, give it its own cursor (`Cursor variant="brand"` or a new one drawn for the brand) on a
+  curved `cursorAt()` path; the target answers within 2–3 frames of the press (a menu opens, a row fills).
+- App promos often end on the app icon (`AppIcon`); any ending works if it lands and stays alive ≤ 1.4 s.
 - Sound: events only (type, click, land, notify, open, hero) from `public/sfx/ui` over the music. No whoosh
   (`film_lint` fails it).
 
-## Glass reel recipe (learned from the two study films, measured)
-Two 9:16, 14.5 s, 60 fps reels were built in the glass style after the reference UI reels and fixed until every gate
-passed. What moved the numbers, in order:
+## Worked example: two glass reels (measured)
+One worked example, not a template. Two 9:16, 14.5 s, 60 fps reels were built in the glass direction after the
+reference UI reels and fixed until every gate passed. What moved the numbers (most of it holds for any look):
 1. **Frame 0 is never empty.** The hook starts already half typed (`at` = −1 s) on a 0.78 white frost over the
    wallpaper; the frost lifts on the drop (beat 4) and the first UI part drops in on the same beat.
 2. **Three planes and a hand that never stops.** Wallpaper at depth 0.3, headlines at 0.2 (so a push never crops
