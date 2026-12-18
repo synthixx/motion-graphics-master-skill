@@ -9,11 +9,11 @@ V4 (V2 plans): `- Idea: <chosen> — rejected: <A>; <B>`, `- Hero moment: <shot>
 `- System: <smooth|twos> · <shutter|smear|crisp> · accent = <meaning>` in the header, and `- Weight: 1|2|3` per shot
 (1 connective, 2 supporting, 3 the point): at least one 3, at most a quarter of the shots are 3.
 V6 (V2 plans): `- Theme: <themes.json name or custom: ...>`, `- Background: <mesh|studio|edge|grid|paper|dots|footage>`,
-`- Captions: <style> at <where>` (never a top band) and `- Assets: <real logos/screens/photos>`; every brand the
-script SAYS must appear in Assets (shown as its real mark, references/art-direction.md, Logos).
+`- Assets: <real logos/screens/photos>`; every brand the script SAYS must appear in Assets as its real mark, never as a
+text badge (art-direction.md, Logos). `- Captions: <style> at <where>` only when the user asked (V13: off by default; never top).
 V11: `- Handoff: <object> → <object>` = the shot's hero is born from an object of the previous shot (continuity.md);
-its left side must be named in the previous shot. `- Mode: ui-promo` requires a Handoff on every shot after the first,
-and a cut only as `In: cut — masked: …` (hidden at the peak of a move). On PASS the continuity chain is printed.
+its left side must be named in the previous shot. V13: every V2 plan needs a Handoff on every shot after the first
+(the next scene is born from the previous one); `- Mode: ui-promo` also allows a cut only as `In: cut — masked: …` (hidden at the peak of a move). On PASS the continuity chain is printed.
 V11 (V2 plans): `- Treatment: <lead>[ + <second>]` (typography, object, ui, data, environment, character, abstract,
 footage) in the header, and every Weight-3 shot plans where the eye goes: `- Attention: <first> → <second> → <payoff>`.
 V12 visual writing: `- Concepts: <kind>: <idea>; <kind>: <idea>; <kind>: <idea>` (three different kinds) + `- Chosen: <kind> — <why>`
@@ -139,7 +139,7 @@ def check(plan: str, script_lines: list[str], ids: set[str]) -> list[str]:
         im = re.search(r"^- Idea:.*?rejected:\s*(.+)$", plan, re.M)
         if not im or len([x for x in re.split(r"\s*;\s*", im.group(1)) if x.strip()]) < 2:
             errs.append("World header: '- Idea: <chosen> — rejected: <A>; <B>' (two other ideas of a different kind, so the first idea isn't the only one)")
-        for k in ("Theme", "Background", "Captions", "Assets"):
+        for k in ("Theme", "Background", "Assets"):  # V13: Captions is optional, missing = off (on only when the user asks)
             if not re.search(rf"^- {k}:\s*\S", plan, re.M):
                 errs.append(f"World header (V6): '- {k}:' missing (art-direction.md: theme, ground, captions and real assets are designed, not defaults)")
         tm = re.search(r"^- Theme:\s*([\w-]+)", plan, re.M)
@@ -155,6 +155,8 @@ def check(plan: str, script_lines: list[str], ids: set[str]) -> list[str]:
         for word, slug in BRANDS.items():
             if word in spoken and am and word not in am.group(1).lower() and slug not in am.group(1).lower():
                 errs.append(f"Assets: the script says '{word}' but Assets has no real mark for it (python scripts/logo.py <project> {slug})")
+            elif word in spoken and am and re.search(rf"{word}[^;,.]*\b(text badge|typed name|no logo|miss)", am.group(1), re.I):
+                errs.append(f"Assets: '{word}' is said aloud, so it shows its real mark, not text (logo.py <project> {slug}, or --site <its domain>)")
         mo = re.search(r"^- Mode:[ \t]*([a-z-]+)", plan, re.M)
         modes = known_modes()
         if mo and modes and mo.group(1) not in modes:
@@ -240,8 +242,8 @@ def check(plan: str, script_lines: list[str], ids: set[str]) -> list[str]:
                 lost = [w for w in re.findall(r"[^\W_]+", h[0].lower()) if len(w) >= 3 and w not in FILLER and w not in prev]
                 if lost:
                     errs.append(f"{tag}: Handoff starts from '{h[0]}', which the previous shot never shows (born from an object of the previous shot)")
-        elif ui and n > 1 and not user:
-            errs.append(f"{tag}: 'Handoff:' missing (ui-promo: every shot is born from an object of the previous shot, continuity.md)")
+        elif v2 and n > 1 and not user:
+            errs.append(f"{tag}: 'Handoff:' missing (V13, every mode: the next shot is born from an object of the previous shot, continuity.md)")
         if not user and len([x for x in re.split(r"\s+/\s+", f.get("Depth", "")) if x.strip()]) < 3:
             errs.append(f"{tag}: Depth needs ≥ 3 layers separated by ' / '")
         t = f.get("Tests", "")
@@ -308,8 +310,9 @@ def selfcheck():
     h2 = head.replace("- Look: l", "- Look: l\n- Mode: explainer\n- Arc: curious → sure\n- Idea: a duck — rejected: a chart; a quiz\n"
                       "- Hero moment: B3 — the duck splits\n- System: smooth · shutter · accent = the duck\n"
                       "- Theme: signal\n- Background: studio\n- Captions: center-pill at 0.74\n- Assets: duck photo (Pexels)\n- Treatment: object")
-    b2 = lambda id_, ln, s_, d, mv, w="2": blk(s_, d, mv).replace("### S · ", f"### {id_} · {ln} · ") + f"- Weight: {w}\n"
-    v2 = h2 + b2("B1", "L1", "One", "object-twist", "start") + b2("B2", "L1", "two.", "split-whole", "zoom") + b2("B3", "L2-3", "Three four! Five.", "receipt", "travel", "3") + "- Attention: the duck → the split → the receipt\n"
+    b2 = lambda id_, ln, s_, d, mv, w="2", ho="": blk(s_, d, mv).replace("### S · ", f"### {id_} · {ln} · ") + f"- Weight: {w}\n" + (f"- Handoff: {ho}\n" if ho else "")
+    v2 = (h2 + b2("B1", "L1", "One", "object-twist", "start") + b2("B2", "L1", "two.", "split-whole", "zoom", ho="duck → receipt")
+          + b2("B3", "L2-3", "Three four! Five.", "receipt", "travel", "3", ho="duck → receipt") + "- Attention: the duck → the split → the receipt\n")
     assert check(v2, lines, ids) == [], check(v2, lines, ids)
     e = " | ".join(check(v2.replace("rejected: a chart; a quiz", "rejected: a chart").replace("· shutter ·", "·").replace("- Weight: 2", "- Weight: 3"), lines, ids))
     for s in ("rejected: <A>; <B>", "ONE blur grammar", "3 shots are Weight 3 (max 1"):
@@ -317,15 +320,16 @@ def selfcheck():
     e = " | ".join(check(v2.replace("- Theme: signal", "- Theme: neon").replace("center-pill at 0.74", "top band").replace('"One"', '"Ask ChatGPT"'), ["Ask ChatGPT two.", "Three four!", "Five."], ids))
     for s in ("Theme 'neon'", "no top caption", "says 'chatgpt'"):
         assert s in e, (s, e)
-    assert "'- Captions:' missing" in " | ".join(check(v2.replace("- Captions: center-pill at 0.74\n", ""), lines, ids))
+    assert "Captions" not in " | ".join(check(v2.replace("- Captions: center-pill at 0.74\n", ""), lines, ids))  # V13: off = fine
     assert "no shot has Weight 3" in " | ".join(check(v2.replace("- Weight: 3", "- Weight: 1"), lines, ids))
-    e = " | ".join(check(head + b2("B1", "L1", "One two.", "receipt", "start") + b2("B2", "L3", "Six", "receipt", "zoom"), lines, ids))
+    e = " | ".join(check(head + b2("B1", "L1", "One two.", "receipt", "start") + b2("B2", "L3", "Six", "receipt", "zoom", ho="duck → receipt"), lines, ids))
     for s in ("'- Mode:'", "B2: heading text", "no shot: L2"):
         assert s in e, (s, e)
     assert check(good.replace("Hero: duck", "Hero: none"), lines, ids) == []
     ub = '### S · "Five."\n- Source: user\n- Picture: the owner\'s note: a red cup on a desk\n- Words: none\n'
     assert check(good.replace(good[good.index('### S · "Five."'):], ub), lines, ids) == [], "user-sourced block must pass as written"
-    ho = v2.replace("- Mode: explainer", "- Mode: ui-promo").replace('### B2 · L1 · "two."', '### B2 · L1 · "two."\n- Handoff: duck → receipt')
+    ho = v2.replace("- Mode: explainer", "- Mode: ui-promo")
+    ho = ho[:ho.rindex("- Handoff: duck → receipt\n")] + ho[ho.rindex("- Handoff: duck → receipt\n") + 26:]  # B3 loses its handoff
     e = " | ".join(check(ho, lines, ids))
     assert "B3: 'Handoff:' missing" in e and "B2" not in e, e
     assert chain(ho) == "duck → receipt", chain(ho)

@@ -1,10 +1,10 @@
-"""a11y_check.py: accessibility gate for a rendered film: flashes, captions, and (with --theme) text contrast.
+"""a11y_check.py: accessibility gate for a rendered film: flashes, captions when the user asked for them (--captions), and (with --theme) text contrast.
 
-usage: python a11y_check.py out/final.mp4 [--project .] [--words public/audio/words.json] [--theme name]
+usage: python a11y_check.py out/final.mp4 [--project .] [--words public/audio/words.json] [--captions] [--theme name]
        python a11y_check.py --selfcheck
 Flash (WCAG 2.3.1, general-flash approximation): a transition is a frame-to-frame change in relative luminance of
 >= 0.1 where the darker state is < 0.8, on >= 25 % of the frame; a flash is a pair of opposing transitions; more than
-3 flashes in any 1 s window FAILs. Captions: a voiced film (--words given) needs <Captions> in the film's own code or
+3 flashes in any 1 s window FAILs. Captions (V13: off by default): with --captions a voiced film needs <Captions> in the film's own code or
 an .srt/.vtt file. Contrast: --theme runs theme_check.py on the project's src/themes.json.
 Needs numpy + ffmpeg.
 """
@@ -45,8 +45,9 @@ def flashes(lum: np.ndarray, fps: float) -> int:
     return max((int(((times >= t) & (times < t + win)).sum()) // 2 for t in times), default=0)
 
 
-def captions_ok(project: Path, words) -> bool:
-    if not words:
+def captions_ok(project: Path, words, asked: bool = False) -> bool:
+    """V13: motion graphics ship without captions; only when the user asked for them (--captions) must a voiced film have them"""
+    if not words or not asked:
         return True
     p = Path(project)
     src = p / "src"
@@ -91,13 +92,14 @@ if __name__ == "__main__":
         selfcheck(); sys.exit()
     ap = argparse.ArgumentParser()
     ap.add_argument("video"); ap.add_argument("--project", default="."); ap.add_argument("--words"); ap.add_argument("--theme")
+    ap.add_argument("--captions", action="store_true", help="the user asked for captions: a voiced film must carry them")
     a = ap.parse_args()
     lum, fps = decode(a.video)
     n = flashes(lum, fps)
-    cap = captions_ok(Path(a.project), a.words)
+    cap = captions_ok(Path(a.project), a.words, a.captions)
     bad = n > LIMIT or not cap
     print(f"{'FAIL' if n > LIMIT else 'PASS'}: flashes {n} in the worst 1 s (limit {LIMIT}, WCAG 2.3.1)")
-    print(f"{'PASS' if cap else 'FAIL'}: captions {'present or not needed' if cap else 'missing on a voiced film: add <Captions> (captions.tsx) or an .srt'}")
+    print(f"{'PASS' if cap else 'FAIL'}: captions {'present, or off (default: on only when the user asks)' if cap else 'missing on a voiced film: add <Captions> (captions.tsx) or an .srt'}")
     if a.theme:
         r = subprocess.run([sys.executable, str(SKILL / "scripts" / "theme_check.py"), str(Path(a.project) / "src" / "themes.json"),
                             "--theme", a.theme], capture_output=True, text=True)

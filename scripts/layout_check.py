@@ -11,7 +11,8 @@ crop = the element was tagged `qa(id, kind, 'intended')` (or sits inside one): a
 in transit (camera move), never a defect, and nothing "covers" it. A box wholly off screen (vis < 2 %) is ignored.
 Defects: overflow (vis < 0.98, not intended) · text-clipped (text wider than its own box) · safe-area (text/caption
 inside the platform UI margins) · collision (text on text > 4 % of the smaller box, caption on focal > 12 % of the
-focal, a badge more than half on the focal). The cursor may touch what it clicks. Exit 1 on any defect.
+focal, a badge more than half on the focal) · cursor-always (V13: a cursor visible in > 50 % of the sampled frames;
+it comes in for the shot where it acts, then leaves). The cursor may touch what it clicks. Exit 1 on any defect.
 """
 import argparse
 import json
@@ -23,6 +24,8 @@ SAFE = {"9x16": {"top": 0.06, "bottom": 0.16, "left": 0.05, "right": 0.12},
         "16x9": {"top": 0.05, "bottom": 0.05, "left": 0.05, "right": 0.05},
         "1x1": {"top": 0.05, "bottom": 0.08, "left": 0.05, "right": 0.05}}
 TEXT = {"text", "caption"}
+
+CURSOR_MAX = 0.5  # V13: share of sampled frames a cursor may be visible in
 
 
 def _area(b):
@@ -80,6 +83,12 @@ def defects(frames, profile):
     for g in groups.values():
         g["from"], g["to"] = g["frames"][0], g["frames"][-1]
         out.append(g)
+    seen = [fr["frame"] for fr in frames if any(b["kind"] == "cursor" and _area(b) > 0 and b.get("vis", 1.0) >= 0.02
+                                                 and b.get("op", 1.0) > 0.05 for b in fr.get("boxes", []))]
+    if len(frames) >= 4 and len(seen) > CURSOR_MAX * len(frames):
+        out.append({"type": "cursor-always", "ids": ["cursor"], "frames": seen, "from": seen[0], "to": seen[-1],
+                    "msg": f"a cursor is on screen in {100 * len(seen) / len(frames):.0f}% of the film (max {100 * CURSOR_MAX:.0f}%): "
+                           "it enters for the shot where it clicks, drags or types, then leaves"})
     return sorted(out, key=lambda g: (g["from"], g["type"]))
 
 

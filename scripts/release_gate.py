@@ -52,11 +52,11 @@ def eye_gates(profile, video, root):
             for name in ("rhythm", "fill", "depth")}
 
 
-def release_gates(video, root, words):
-    """V11 M6, always run: accessibility (flashes + captions on voiced films) and localisation (Urdu/RTL rules)"""
+def release_gates(video, root, words, captions=False):
+    """V11 M6, always run: accessibility (flashes; captions only when the user asked, V13) and localisation (Urdu/RTL rules)"""
     if Path(video).is_file():
         cmd = [sys.executable, str(SCRIPTS / "a11y_check.py"), str(video), "--project", str(root)]
-        a11y = run("accessibility", cmd + (["--words", str(words)] if words else []), root)
+        a11y = run("accessibility", cmd + (["--words", str(words)] if words else []) + (["--captions"] if captions else []), root)
     else:
         a11y = {"status": "FAIL", "output": f"render file is missing: {video}"}
     return {"accessibility": a11y, "localisation": run("localisation", [sys.executable, str(SCRIPTS / "locale_check.py"), str(root)], root)}
@@ -163,7 +163,7 @@ def main_check(args):
         gates["independent_critic"] = not_run("blind critic report for this render was not supplied")
 
     gates.update(eye_gates(args.profile, video, root))
-    gates.update(release_gates(video, root, (root / args.words).resolve() if args.words else None))
+    gates.update(release_gates(video, root, (root / args.words).resolve() if args.words else None, args.captions))
     required = tuple(gates)
     ready = all(gates[name]["status"] == "PASS" for name in required)
     report = {
@@ -210,6 +210,7 @@ def main():
     parser.add_argument("--beats")
     parser.add_argument("--script")
     parser.add_argument("--words")
+    parser.add_argument("--captions", action="store_true", help="the user asked for captions (V13: off by default)")
     parser.add_argument("--sound-plan")
     parser.add_argument("--critic")
     parser.add_argument("--profile", choices=["ui-promo"], help="also gate rhythm_check, fill_check and depth_check against this profile")

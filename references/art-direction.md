@@ -3,7 +3,7 @@
 Read at step 3, before the shots. The movement can be perfect and the film still look like a template: a flat
 background, random colours, one default font, a caption band on top, a name said aloud with no logo on screen.
 A viewer judges the look in the first frame, before any motion. Decide these five things first and write them in
-the plan header: `Theme`, `Background`, `Captions`, `Assets` (+ the fonts the theme names).
+the plan header: `Theme`, `Background`, `Assets` (+ `Captions` only when the user asked) (+ the fonts the theme names).
 
 ## 1. Theme: one look library entry, then make it yours
 `assets/kit/themes.json` holds 14 looks: signal, mintlab, forest, cobalt, ember, noirlime, paperpress, sandsage,
@@ -53,7 +53,8 @@ A light↔dark flip is a strong beat change (problem dark → solution light, as
 Use `<Reveal at x y>` to grow the new ground from where the eye already is. At most 2 grounds per film.
 Soft light is radial-gradient, not CSS `filter: blur` on big layers: those make Studio stutter on small GPUs.
 
-## 4. Captions: big, low-centre, in the theme. Never a top band
+## 4. Captions: OFF by default (V13). When asked: big, low-centre, in the theme, never a top band
+Motion graphics carry the words in the picture; add burned-in captions only when the user asks for them.
 `captions.tsx` → `<Captions theme={T} words={words} keys={['agent']} hide={[[a, b]]} />`. Short chunks: ≤ 3
 words in 9:16, ≤ 5 in 16:9. Each word lands on its spoken frame, with a light blur rise.
 | style | how the spoken word is marked | fits |

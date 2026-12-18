@@ -68,9 +68,18 @@ class PlanCheckTest(unittest.TestCase):
     def test_handoff_needs_two_sides(self):
         self.assertIn("Handoff", errs(plan(b2_handoff="icon")))
 
-    def test_ui_promo_requires_handoff_after_first_shot(self):
+    def test_every_mode_requires_handoff_after_first_shot(self):
+        # V13: the next scene is born from the previous one in every mode, not only ui-promo
         self.assertIn("B2: 'Handoff:'", errs(plan(mode="ui-promo", b2_handoff=None)))
-        self.assertEqual(errs(plan(mode="explainer", b2_handoff=None)), "")
+        self.assertIn("B2: 'Handoff:'", errs(plan(mode="explainer", b2_handoff=None)))
+
+    def test_captions_line_is_optional(self):
+        # V13: captions are off unless the user asked; a plan without the line is fine
+        self.assertEqual(errs(plan().replace("- Captions: none\n", "")), "")
+
+    def test_said_brand_as_text_badge_fails(self):
+        p = plan().replace("- Assets: product screenshots", "- Assets: OpenAI as a clean text badge (logo.py MISS)")
+        self.assertIn("real mark", errs(p, ["Ready to ship with OpenAI?", "Type the answer.", "It is done."]))
 
     def test_ui_promo_cut_only_when_masked(self):
         self.assertIn("masked", errs(plan(mode="ui-promo", b2_in="cut — to the composer")))
@@ -95,7 +104,7 @@ class PlanCheckTest(unittest.TestCase):
         import new_project
         self.assertEqual(new_project.resolve("ui-promo", None, None), ("1080x1920", 60))
         self.assertEqual(new_project.resolve("ui-promo", "1920x1080", 30), ("1920x1080", 30))
-        self.assertEqual(new_project.resolve(None, None, None), ("1080x1920", 30))
+        self.assertEqual(new_project.resolve(None, None, None), ("1080x1920", 60))  # V13: motion graphics default to 60 fps (smooth)
         self.assertEqual(new_project.resolve("documentary", None, None)[1], 30)
 
     def test_v1_plan_needs_no_v11_lines(self):

@@ -66,6 +66,24 @@ class LayoutCheckTest(unittest.TestCase):
             self.assertIn("overflow", r.stdout)
 
 
+class CursorOnlyWhenNeeded(unittest.TestCase):
+    """V13: the cursor enters for the shot where it acts and leaves; on screen in most of the film it is clutter"""
+    def test_cursor_in_most_frames_fails(self):
+        fr = [frame(f, box("cur", "cursor", 500, 900, 40, 50)) for f in range(0, 100, 10)]
+        d = [x for x in lc.defects(fr, "9x16") if x["type"] == "cursor-always"]
+        self.assertEqual(len(d), 1)
+        self.assertIn("100%", d[0]["msg"])
+
+    def test_cursor_in_a_few_shots_passes(self):
+        fr = [frame(f, *([box("cur", "cursor", 500, 900, 40, 50)] if f < 40 else [])) for f in range(0, 100, 10)]
+        self.assertFalse([x for x in lc.defects(fr, "9x16") if x["type"] == "cursor-always"])
+
+    def test_faded_out_cursor_does_not_count(self):
+        hidden = dict(box("cur", "cursor", 500, 900, 40, 50), op=0)
+        fr = [frame(f, hidden) for f in range(0, 100, 10)]
+        self.assertFalse([x for x in lc.defects(fr, "9x16") if x["type"] == "cursor-always"])
+
+
 if __name__ == "__main__":
     unittest.main()
 

@@ -90,5 +90,48 @@ class DepthCheckTest(unittest.TestCase):
         self.assertTrue(any("too short" in b for b in bad))
 
 
+def zoom(world, s, w=160, h=90):
+    """the centre of the world scaled by s (camera push-in): blocks move outward in different directions"""
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    cy, cx = h / 2, w / 2
+    sy = np.clip(((yy - cy) / s + cy).round().astype(int), 0, world.shape[0] - 1)
+    sx = np.clip(((xx - cx) / s + cx).round().astype(int), 0, world.shape[1] - 1)
+    return world[sy, sx]
+
+
+class DirectionTest(unittest.TestCase):
+    """V13: a film whose camera only ever slides one way reads as a scroll, not motion graphics"""
+    def setUp(self):
+        self.m = load()
+
+    def glide(self, a, b):
+        return self.m.glide_bin(self.m.block_vectors(a, b))
+
+    def test_pan_is_a_glide(self):
+        w = texture()
+        self.assertIn(self.glide(view(w, 0), view(w, 3)), (0, 4))
+
+    def test_push_in_is_not_a_glide(self):
+        w = texture(seed=4)
+        self.assertIsNone(self.glide(zoom(w, 1.0), zoom(w, 1.08)))
+
+    def test_still_is_not_a_glide(self):
+        w = texture()
+        self.assertIsNone(self.glide(view(w, 0), view(w, 0)))
+
+    def test_one_way_scroll_fails(self):
+        m = self.m.summarize([(True, True)] * 20, bins=[2] * 20, fps=4)
+        self.assertEqual((m["pan_pct"], m["one_way_pct"], m["longest_glide_s"]), (100.0, 100.0, 5.0))
+        bad = " | ".join(self.m.verdict(m, "ui-promo"))
+        self.assertIn("one way", bad)
+        self.assertIn("glide", bad)
+
+    def test_varied_camera_passes(self):
+        bins = [None, 0, None, 2, None, None, 4, None, None, None] * 2
+        m = self.m.summarize([(True, True)] * 20, bins=bins, fps=4)
+        self.assertEqual(m["longest_glide_s"], 0.25)
+        self.assertEqual(self.m.verdict(m, "ui-promo"), [])
+
+
 if __name__ == "__main__":
     unittest.main()

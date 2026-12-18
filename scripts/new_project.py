@@ -121,9 +121,9 @@ PROFILES = {"ui-promo": {"fps": 60, "size": "1080x1920"}, "explainer": {"fps": 3
 
 
 def resolve(profile: str | None, size: str | None, fps: int | None) -> tuple[str, int]:
-    """explicit --size/--fps win; else the genre profile; else 1080x1920 at 30 fps"""
+    """explicit --size/--fps win; else the genre profile; else 1080x1920 at 60 fps (V13: smooth motion; documentary keeps 30)"""
     p = PROFILES.get(profile or "", {})
-    return size or p.get("size", "1080x1920"), fps or p.get("fps", 30)
+    return size or p.get("size", "1080x1920"), fps or p.get("fps", 60)
 
 
 def make(dst: Path, words: Path | None, audio: Path | None, size: str, fps: int, nm: Path | None, install=True,

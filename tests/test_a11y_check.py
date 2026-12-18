@@ -55,14 +55,15 @@ class Captions(unittest.TestCase):
             (p / "src/captions.tsx").write_text("export const Captions = () => <Captions />;\n", encoding="utf-8")  # kit copy
             w = p / "words.json"
             w.write_text("{}", encoding="utf-8")
-            self.assertTrue(a11y_check.captions_ok(p, None))  # music-only film
-            self.assertFalse(a11y_check.captions_ok(p, w))  # the kit file alone does not count
+            self.assertTrue(a11y_check.captions_ok(p, None, asked=True))  # music-only film
+            self.assertTrue(a11y_check.captions_ok(p, w))  # V13: captions are off unless the user asked for them
+            self.assertFalse(a11y_check.captions_ok(p, w, asked=True))  # the kit file alone does not count
             (p / "src/Film.tsx").write_text("<Captions theme={T} words={words} />\n", encoding="utf-8")
-            self.assertTrue(a11y_check.captions_ok(p, w))
+            self.assertTrue(a11y_check.captions_ok(p, w, asked=True))
             (p / "src/Film.tsx").write_text("x\n", encoding="utf-8")
             (p / "out").mkdir()
             (p / "out/film.srt").write_text("1\n", encoding="utf-8")
-            self.assertTrue(a11y_check.captions_ok(p, w))
+            self.assertTrue(a11y_check.captions_ok(p, w, asked=True))
 
     def test_selfcheck(self):
         r = subprocess.run([sys.executable, str(ROOT / "scripts/a11y_check.py"), "--selfcheck"], capture_output=True, text=True)
