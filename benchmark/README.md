@@ -51,3 +51,13 @@ V11 is tagged `v11.0` only after this benchmark is won (`docs/V11_MASTER_PLAN.md
 - **Judge:** watch each brief with sound, then run `python benchmark/blind_review.py --score review results.md --need 3`.
 - **Rule:** `new` must be picked on at least 3 of the 4 briefs, and `release_gate.py` technical must PASS on the `new` films.
 - **After a win:** the owner tags with `git tag -a v11.0 -m "V11"`. Every reason the owner gives goes into `taste/verdicts.md`.
+
+## V12 regression brief (the film that started V12)
+`06-jarvis.md` is the script an outside reviewer judged "not right" on V11. A V12 run of it must show, with evidence:
+- **Pronunciation:** `lexicon.json` has JARVIS (and any other caps name), and `lexicon.py vo` passes on the voice;
+  nobody hears "J-A-R-V-I-S".
+- **Layout:** `qa()` tags on the headline, captions and focal; `layout_check.py` PASS under 9x16 (nothing in the
+  TikTok UI margins, nothing clipped, no text on text).
+- **Visual writing:** `plan_check.py` PASS with no cliché WARN. "Use your computer for you" is SHOWN, with a pointer
+  moving on its own and a task completing, never a robot next to a laptop. Real logos only where one exists (`logo.py`).
+- **Repair:** `repair.py` reaches CLEAN in at most 2 rounds, and its ledger ships with the film.

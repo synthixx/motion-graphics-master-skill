@@ -1,0 +1,70 @@
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+import layout_check as lc  # noqa: E402
+
+W, H = 1080, 1920
+
+
+def box(id, kind, x, y, w, h, vis=1.0, crop=False, clipped=False):
+    return {"id": id, "kind": kind, "x": x, "y": y, "w": w, "h": h, "vis": vis, "crop": crop, "clippedText": clipped}
+
+
+def frame(f, *boxes):
+    return {"frame": f, "w": W, "h": H, "boxes": list(boxes)}
+
+
+class LayoutCheckTest(unittest.TestCase):
+    def kinds(self, frames, profile="9x16"):
+        return sorted({d["type"] for d in lc.defects(frames, profile)})
+
+    def test_clean_layout_passes(self):
+        fr = [frame(0, box("title", "text", 80, 200, 800, 200), box("hero", "focal", 140, 600, 800, 700))]
+        self.assertEqual(lc.defects(fr, "9x16"), [])
+
+    def test_ui_that_leaves_the_frame_fails_but_intended_crop_passes(self):
+        self.assertEqual(self.kinds([frame(0, box("window", "ui", 600, 600, 700, 600, vis=0.7))]), ["overflow"])
+        self.assertEqual(self.kinds([frame(0, box("window", "ui", 600, 600, 700, 600, vis=0.7, crop=True))]), [])
+
+    def test_clipped_text_fails(self):
+        self.assertEqual(self.kinds([frame(0, box("label", "text", 80, 300, 400, 60, clipped=True))]), ["text-clipped"])
+
+    def test_caption_in_tiktok_bottom_zone_fails(self):
+        self.assertEqual(self.kinds([frame(0, box("cap", "caption", 80, 1700, 800, 120))]), ["safe-area"])
+        self.assertEqual(self.kinds([frame(0, box("cap", "caption", 80, 1700, 800, 120))], profile="16x9"), [])
+
+    def test_text_on_text_and_caption_on_focal_collide(self):
+        two_texts = frame(0, box("a", "text", 100, 300, 600, 120), box("b", "text", 300, 340, 600, 120))
+        self.assertEqual(self.kinds([two_texts]), ["collision"])
+        cap_on_hero = frame(0, box("hero", "focal", 140, 600, 800, 700), box("cap", "caption", 140, 900, 800, 160))
+        self.assertEqual(self.kinds([cap_on_hero]), ["collision"])
+
+    def test_badge_over_focal_collides_but_cursor_may_touch_it(self):
+        badge = frame(0, box("hero", "focal", 140, 600, 800, 700), box("tag", "badge", 400, 800, 300, 120))
+        self.assertEqual(self.kinds([badge]), ["collision"])
+        cursor = frame(0, box("hero", "focal", 140, 600, 800, 700), box("cur", "cursor", 400, 800, 60, 70))
+        self.assertEqual(self.kinds([cursor]), [])
+
+    def test_frames_group_into_ranges(self):
+        fr = [frame(f, box("w", "ui", 600, 600, 700, 600, vis=0.7)) for f in (10, 20, 30)]
+        d = lc.defects(fr, "9x16")
+        self.assertEqual(len(d), 1)
+        self.assertEqual((d[0]["from"], d[0]["to"]), (10, 30))
+
+    def test_cli_reads_jsonl_and_fails(self):
+        with tempfile.TemporaryDirectory() as t:
+            p = Path(t) / "layout.jsonl"
+            p.write_text(json.dumps(frame(0, box("w", "ui", 600, 600, 700, 600, vis=0.7))) + "\n", encoding="utf-8")
+            r = subprocess.run([sys.executable, str(ROOT / "scripts/layout_check.py"), str(p)], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("overflow", r.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()

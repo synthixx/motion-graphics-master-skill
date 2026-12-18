@@ -58,6 +58,7 @@ MAIN = """import React from 'react';
 import { AbsoluteFill, useCurrentFrame%(aimp)s } from 'remotion';
 import { useFonts } from './fonts';
 import { Film } from './Film';
+import { QAProbe } from './qa';
 
 // ambient camera: a slow continuous breathe + drift over the whole film (never resets, so no jump at any cut);
 // holds stay alive instead of reading as dead frames. Remove (drift = false) for UI demos that must stay pixel-still.
@@ -69,6 +70,7 @@ export const Main: React.FC<{ qa?: number[] }> = () => {
   return (
     <AbsoluteFill style={{ overflow: 'hidden' }}>
       <AbsoluteFill style={{ transform: `translate(${x}%%, ${y}%%) scale(${s})` }}><Film /></AbsoluteFill>%(audio)s
+      <QAProbe />
     </AbsoluteFill>
   );
 };
@@ -133,7 +135,7 @@ def make(dst: Path, words: Path | None, audio: Path | None, size: str, fps: int,
     assert d.get("lines") and (beats or d.get("words")), "words.json needs 'words' and 'lines' (or use --music + --beats)"
     for sub in ("src", "public/audio", "public/sfx", "public/img", "public/fonts"):
         (dst / sub).mkdir(parents=True, exist_ok=True)
-    for f in ("tsconfig.json", "remotion.config.ts", "qa-stills.mjs"):
+    for f in ("tsconfig.json", "remotion.config.ts", "qa-stills.mjs", "qa-layout.mjs"):
         shutil.copy(A / "template" / f, dst / f)
     (dst / "package.json").write_text(json.dumps({"name": dst.name.lower(), **PKG}, indent=2), encoding="utf-8")
     for f in (A / "fonts").iterdir():

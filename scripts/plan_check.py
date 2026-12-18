@@ -16,6 +16,9 @@ its left side must be named in the previous shot. `- Mode: ui-promo` requires a 
 and a cut only as `In: cut — masked: …` (hidden at the peak of a move). On PASS the continuity chain is printed.
 V11 (V2 plans): `- Treatment: <lead>[ + <second>]` (typography, object, ui, data, environment, character, abstract,
 footage) in the header, and every Weight-3 shot plans where the eye goes: `- Attention: <first> → <second> → <payoff>`.
+V12 visual writing: `- Concepts: <kind>: <idea>; <kind>: <idea>; <kind>: <idea>` (three different kinds) + `- Chosen: <kind> — <why>`
+on Weight-3 shots (missing = WARN). Stock AI imagery (glowing brain, robot head, hologram…) the line never says FAILS on a
+Weight-3 shot and WARNS elsewhere; a line that says something is done (use, click, type, control…) must show it happening.
 """
 import json, re, sys
 from pathlib import Path
@@ -33,6 +36,55 @@ THEMES = Path(__file__).resolve().parents[1] / "assets" / "kit" / "themes.json"
 CATALOG = Path(__file__).resolve().parents[1] / "references" / "visual-devices.md"
 MOVE_LIB = CATALOG.with_name("moves.md")
 MODES_FILE = CATALOG.with_name("modes.md")  # V3 move library ids are valid devices too
+
+
+CONCEPT_KINDS = {"literal", "demonstration", "metaphor", "data", "typography", "character", "environment", "contrast",
+                 "evidence", "process", "scale", "abstract"}
+CLICHES = {"glowing brain": r"glowing brain|brain (?:made )?of (?:light|circuits)", "robot head": r"robot (?:head|face)|humanoid robot",
+           "hologram": r"holo(?:gram|graphic)", "floating card": r"floating (?:ai |glass )?(?:card|panel)s?",
+           "circuit board": r"circuit[- ]?board", "binary rain": r"binary (?:rain|code)|matrix rain|falling code",
+           "lightbulb": r"light ?bulb", "gears": r"\b(?:gears|cogs)\b", "rocket": r"\brocket", "handshake": r"handshake",
+           "ai sparkle": r"\bai sparkles?|sparkle icon", "neural web": r"neural (?:net|network) (?:web|lines|glow)|node network"}
+ACTS = re.compile(r"\b(?:use|uses|using|control|controls|click|clicks|type|types|open|opens|send|sends|book|books|fill|fills"
+                  r"|drag|drags|perform|performs|interact|interacting|move|moves|run|runs|do|does|doing)\b", re.I)
+SHOWN = re.compile(r"cursor|click|typ|drag|scroll|press|tap|select|highlight|fill|open|screen|window|desktop|form|button", re.I)
+
+
+def concept_issues(tag: str, said: str, f: dict, wt: str) -> tuple[list[str], list[str]]:
+    """V12 visual writing for one shot: (errors, warnings)."""
+    errs, warns = [], []
+    opts = [x.strip() for x in f.get("Concepts", "").split(";") if x.strip()]
+    kinds = [x.split(":")[0].strip().lower() for x in opts]
+    if "Concepts" in f:
+        if bad := [k for k in kinds if k not in CONCEPT_KINDS]:
+            errs.append(f"{tag}: concept kind '{bad[0]}' is not one of {', '.join(sorted(CONCEPT_KINDS))}")
+        elif len(opts) < 3 or len(set(kinds)) < 3 or not all(":" in x for x in opts):
+            errs.append(f"{tag}: Concepts needs three ideas of three different kinds: '<kind>: <idea>; <kind>: <idea>; <kind>: <idea>'")
+        chosen = (f.get("Chosen", "").split() or [""])[0].strip("—-:,.").lower()
+        if chosen not in kinds:
+            errs.append(f"{tag}: Chosen '{chosen}' is not one of the Concepts ({', '.join(kinds)}): write '- Chosen: <kind> — <why>'")
+    elif wt == "3":
+        warns.append(f"{tag}: Weight-3 shot without '- Concepts:' (write three ideas of different kinds before the first one wins)")
+    look, line = (f.get("Picture", "") + " " + f.get("Focal", "")).lower(), said.lower()
+    for name, rx in CLICHES.items():
+        if re.search(rx, look) and not any(w in line for w in name.split() if len(w) >= 4):
+            (errs if wt == "3" else warns).append(f"{tag}: cliché '{name}' — stock AI imagery the line never says; show this film's own object or the act itself")
+    if ACTS.search(said) and not SHOWN.search(f.get("Picture", "")) and "demonstration" not in kinds:
+        warns.append(f"{tag}: the line says something is done ('{ACTS.search(said).group(0)}'): show it happening (cursor, click, typing, the screen changing), not a symbol of it")
+    return errs, warns
+
+
+def warnings(plan: str, script_lines: list[str]) -> list[str]:
+    """V12 advisories that never fail a plan (printed as WARN)."""
+    out = []
+    for b in re.split(r"^### ", plan, flags=re.M)[1:]:
+        head = b.splitlines()[0]
+        q = re.search(r'"(.+)"', head)
+        f = {m.group(1): m.group(2).strip() for m in re.finditer(r"^- ([A-Za-z]+):[ \t]*(.*)$", b, re.M)}
+        if f.get("Source", "").lower().startswith("user"):
+            continue
+        out += concept_issues(head.split("·")[0].strip(), q.group(1) if q else "", f, (f.get("Weight", "").split() or [""])[0])[1]
+    return out
 
 
 def norm(s):
@@ -203,6 +255,8 @@ def check(plan: str, script_lines: list[str], ids: set[str]) -> list[str]:
             weights.append(wt)
             if wt == "3" and len([x for x in ARROW.split(f.get("Attention", "")) if x.strip()]) != 3:
                 errs.append(f"{tag}: Weight-3 shot needs '- Attention: <first look> → <second look> → <payoff>' (where the eye goes)")
+        if not user:
+            errs += concept_issues(tag, q.group(1) if q else "", f, (f.get("Weight", "").split() or [""])[0] if v2 else "")[0]
         # best-of-N (V11 M5): try the point 2-3 ways, an independent critic picks from best_of.py's sheet
         var = [x.strip() for x in f.get("Variants", "").split(";") if x.strip()]
         labels = [x.split()[0].lower() for x in var]
@@ -287,6 +341,8 @@ if __name__ == "__main__":
     lines = [l.strip() for l in Path(sys.argv[2]).read_text(encoding="utf-8").splitlines() if l.strip()]
     errs = check(plan, lines, device_ids())
     print("PASS" if not errs else "FAIL\n- " + "\n- ".join(errs))
+    for w in warnings(plan, lines):
+        print("WARN " + w)
     if not errs and handoffs(plan):
         print("Continuity: " + chain(plan))
     sys.exit(1 if errs else 0)

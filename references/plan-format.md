@@ -81,6 +81,18 @@ Plan the story before the shots: read the whole script, mark the hook, the turns
   renders them side by side. The critic picks from that sheet, not the builder: `- Pick: b — reads in one look`. The
   picked label becomes the `variant()` fallback, and the losing branches are deleted before delivery.
 
+**V12 visual writing** (plan_check; WARN lines never fail a plan, the rest do):
+- `- Concepts: literal: the card is stamped done; demonstration: the cursor presses send by itself; metaphor: a baton
+  handed over` + `- Chosen: demonstration — the act itself, no symbol` on every Weight-3 shot. Three ideas of three
+  different kinds (literal · demonstration · metaphor · data · typography · character · environment · contrast ·
+  evidence · process · scale · abstract) before the first one wins. Missing = WARN; malformed = FAIL.
+- Stock AI imagery is not a picture: glowing brain, robot head, hologram, floating card, circuit board, binary rain,
+  lightbulb, gears, rocket, handshake, AI sparkle, neural web. On a Weight-3 shot it FAILS, elsewhere it WARNS, unless
+  the line itself says the word (a film about rockets may show a rocket).
+- A line that says something is DONE (use, control, click, type, open, send, book, fill, run…) shows it happening: the
+  cursor moving, the field filling, the window changing. "AI uses your computer" is a desktop where the pointer moves on
+  its own and a task completes, never a robot next to a laptop. Otherwise WARN, unless a `demonstration` concept is chosen.
+
 **Weight per shot** (`- Weight: 1|2|3`, required on V2 shots): 1 = connective (fast, small, a cut or a word swap),
 2 = supporting, 3 = the point (slower, larger, held to reading time + 0.5–1 s, its own sound). At least one 3 and at
 most a quarter of the shots. Animating every shot the same is the number-one AI tell.

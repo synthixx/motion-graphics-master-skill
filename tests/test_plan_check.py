@@ -133,3 +133,53 @@ class BestOfN(unittest.TestCase):
 
     def test_pick_needs_variants(self):
         self.assertIn("'Pick:' without 'Variants:'", errs(plan().replace("- Attention:", "- Pick: a — x\n- Attention:")))
+
+
+class VisualWriting(unittest.TestCase):
+    """V12: the point of the film is chosen from three concepts of different kinds, never stock AI imagery,
+    and a line that says something happens shows it happening."""
+    C = ("- Concepts: literal: the card is stamped done; demonstration: the cursor presses send by itself; "
+         "metaphor: a baton handed over\n- Chosen: demonstration — the act itself, no symbol\n")
+
+    def with_concepts(self, c=None):
+        return plan().replace("- Attention:", (self.C if c is None else c) + "- Attention:")
+
+    def test_concepts_of_three_kinds_pass_with_no_warnings(self):
+        self.assertEqual(errs(self.with_concepts()), "")
+        self.assertEqual(pc.warnings(self.with_concepts(), LINES), [])
+
+    def test_concepts_need_three_different_kinds(self):
+        c = "- Concepts: literal: a; literal: b; metaphor: c\n- Chosen: literal — x\n"
+        self.assertIn("B3: Concepts", errs(self.with_concepts(c)))
+
+    def test_concept_kind_must_be_known(self):
+        c = "- Concepts: literal: a; vibes: b; metaphor: c\n- Chosen: literal — x\n"
+        self.assertIn("'vibes'", errs(self.with_concepts(c)))
+
+    def test_chosen_must_name_a_listed_kind(self):
+        c = self.C.replace("Chosen: demonstration", "Chosen: data")
+        self.assertIn("Chosen 'data'", errs(self.with_concepts(c)))
+
+    def test_missing_concepts_on_weight3_only_warns(self):
+        self.assertEqual(errs(plan()), "")
+        self.assertTrue(any("B3" in w and "Concepts" in w for w in pc.warnings(plan(), LINES)))
+
+    def test_stock_ai_picture_fails_on_the_point(self):
+        p = self.with_concepts().replace("the composer grows into the icon card", "a glowing brain over a circuit board")
+        self.assertIn("B3: cliché", errs(p))
+
+    def test_stock_picture_elsewhere_warns(self):
+        p = self.with_concepts().replace("the icon with orbiting chips", "a robot head with a hologram")
+        self.assertEqual(errs(p), "")
+        self.assertTrue(any("B1" in w and "cliché" in w for w in pc.warnings(p, LINES)))
+
+    def test_cliche_allowed_when_the_line_says_it(self):
+        lines = ["Ready to ship the robot?", "Type the answer.", "It is done."]
+        p = (self.with_concepts().replace('"Ready to ship?"', '"Ready to ship the robot?"')
+             .replace("the icon with orbiting chips", "the robot head turns"))
+        self.assertEqual(errs(p, lines), "")
+        self.assertFalse(any("cliché" in w for w in pc.warnings(p, lines)))
+
+    def test_action_line_must_show_the_action(self):
+        p = self.with_concepts().replace("the icon becomes the composer; text types", "a calm gradient with the logo")
+        self.assertTrue(any("B2" in w and "happening" in w for w in pc.warnings(p, LINES)))

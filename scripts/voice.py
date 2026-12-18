@@ -45,6 +45,7 @@ def main():
     p.add_argument("--output", default="vo.wav")
     p.add_argument("--words", default="words.json")
     p.add_argument("--model", default="base")
+    p.add_argument("--lexicon", help="display→spoken words (default: lexicon.json next to the script)")
     p.add_argument("--selfcheck", action="store_true")
     a = p.parse_args()
     if a.selfcheck:
@@ -62,6 +63,15 @@ def main():
     lines = [line.strip() for line in script.read_text(encoding="utf-8").splitlines() if line.strip()]
     if not lines:
         sys.exit("Script is empty")
+    # V12: the TTS reads the spoken form (JARVIS -> Jarvis); captions and words.json keep the display spelling
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import lexicon
+    lex = lexicon.load(a.lexicon or script.with_name("lexicon.json"))
+    unknown = lexicon.check(lines, lex)
+    if unknown:
+        sys.exit("All-caps words with no lexicon entry (a TTS may spell them): " + ", ".join(p["word"] for p in unknown)
+                 + '. Add them to lexicon.json, e.g. {"JARVIS": {"spoken": "Jarvis", "say": "JAR-vis"}}')
+    tts_lines = [lexicon.spoken_line(line, lex) for line in lines]
 
     try:
         import numpy as np
@@ -75,7 +85,7 @@ def main():
     sample_rate = 24000
     line_pauses = pauses(lines)
     for i, line in enumerate(lines):
-        generated = list(pipeline(line, voice=a.voice, speed=a.speed))
+        generated = list(pipeline(tts_lines[i], voice=a.voice, speed=a.speed))
         if not generated:
             sys.exit(f"Kokoro returned no audio for line {i + 1}")
         audio_parts = [np.asarray(item[2], dtype=np.float32) for item in generated]
@@ -114,6 +124,9 @@ def main():
         [sys.executable, str(scripts_dir / "voice_check.py"), str(out), "--words", str(words)],
         check=True
     )
+    if lex:
+        subprocess.run([sys.executable, str(scripts_dir / "lexicon.py"), "vo", str(words), "--lexicon",
+                        str(a.lexicon or script.with_name("lexicon.json"))], check=True)
     print(f"Voice ready: {out}; word alignment: {words}")
 
 
