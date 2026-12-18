@@ -5,7 +5,7 @@ Example:
   python scripts/release_gate.py --video out/final.mp4 --project project.json \
     --beats beats.json --script script.txt --words words.json \
     --sound-plan motion-timeline.json --critic critic-report.json --project-root . [--profile ui-promo]
-Technical and creative verdicts are reported separately (V11); both must PASS. --profile adds the rhythm and fill gates; accessibility + localisation always run (V11 M6).
+Technical and creative verdicts are reported separately (V11); both must PASS. --profile adds the rhythm, fill and depth gates; accessibility + localisation always run (V11 M6).
 """
 import argparse
 import json
@@ -43,13 +43,13 @@ def verdicts(gates):
 
 
 def eye_gates(profile, video, root):
-    """rhythm_check + fill_check against a genre profile; nothing when no profile was asked for"""
+    """rhythm_check + fill_check + depth_check (M7) against a genre profile; nothing when no profile was asked for"""
     if not profile:
         return {}
     if not Path(video).is_file():
-        return {name: {"status": "FAIL", "output": f"render file is missing: {video}"} for name in ("rhythm", "fill")}
+        return {name: {"status": "FAIL", "output": f"render file is missing: {video}"} for name in ("rhythm", "fill", "depth")}
     return {name: run(name, [sys.executable, str(SCRIPTS / f"{name}_check.py"), str(video), "--profile", profile], root)
-            for name in ("rhythm", "fill")}
+            for name in ("rhythm", "fill", "depth")}
 
 
 def release_gates(video, root, words):
@@ -212,7 +212,7 @@ def main():
     parser.add_argument("--words")
     parser.add_argument("--sound-plan")
     parser.add_argument("--critic")
-    parser.add_argument("--profile", choices=["ui-promo"], help="also gate rhythm_check and fill_check against this profile")
+    parser.add_argument("--profile", choices=["ui-promo"], help="also gate rhythm_check, fill_check and depth_check against this profile")
     parser.add_argument("--target-lufs", type=float, default=-14.0)
     parser.add_argument("--qa-report", default="qa-report.json")
     parser.add_argument("--output", default="release-gate.json")

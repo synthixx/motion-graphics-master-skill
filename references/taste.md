@@ -33,6 +33,19 @@ The tell is not the motion. It's the colour, the light and the type.
 10. **A web-footer ending**: logo + tagline + button + URL, or any end card held past 1.4 s.
 11. **Self-certification**: "looks great" with no `NOTE.md`, no quoted check numbers; a film nobody looked at.
 
+## Flat promo → a world (V11 M7, `depth_check.py --profile ui-promo`)
+The owner's verdict on two benchmark promos: "abhi bhi flat design". Both were UI mockups sliding over a still gradient.
+Measured, pro UI reels move the whole picture in 42–78 % of samples and part their layers in 69–94 %; those two moved
+in 17–19 % and 36–46 %. What changes the numbers and the look:
+- **A ground with texture.** A smooth gradient cannot be seen to move; build a surface (desk, wall, paper, a real photo,
+  a blurred room) with grain, so the camera's travel reads.
+- **One camera that always travels** in `Stage3D` (`track()` keys, `DollyThrough`, `SpaceTour`, `DeviceHero`): push,
+  orbit, rise. A cut lands on a moving camera, never a locked one.
+- **At least three planes at different speeds**: blurred foreground object, the hero (device in perspective, `ry`/`rx`
+  ≠ 0, a real contact shadow) and the far ground. The near plane moves fastest.
+- **Light from one side** that falls off across the ground and leaves a soft shadow under the hero.
+A deliberate flat 2D frame (a quote, a face, an editorial card) is still allowed for a beat; the gate counts the film.
+
 ## The default mind (run on the PLAN, step 4)
 Slop is what comes out when no decision was made. Each of these is fine if you chose it for a reason you can say in one
 sentence about THIS film; otherwise redesign:

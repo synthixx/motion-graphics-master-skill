@@ -1,0 +1,94 @@
+"""CI coverage for depth_check: a promo whose camera never travels and whose layers never part reads as flat."""
+import importlib.util
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPT = ROOT / "scripts" / "depth_check.py"
+
+
+def load():
+    spec = importlib.util.spec_from_file_location("depth_check", SCRIPT)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def texture(h=90, w=200, seed=0):
+    from numpy.fft import ifft2, fft2
+    rng = np.random.default_rng(seed)
+    n = rng.uniform(0, 255, (h, w))
+    k = np.zeros((h, w)); k[:3, :3] = 1  # blur a little so sub-pixel shifts are measurable
+    t = np.real(ifft2(fft2(n) * fft2(k))) / 9
+    return t.astype(np.float32)
+
+
+def view(world, dx, w=160):
+    """a 160-px window onto a wider world, moved dx px (camera pan)"""
+    return world[:, dx:dx + w]
+
+
+class DepthCheckTest(unittest.TestCase):
+    def setUp(self):
+        self.m = load()
+
+    def flags(self, a, b):
+        return self.m.pair_flags(self.m.block_shifts(a, b))
+
+    def test_selfcheck(self):
+        r = subprocess.run([sys.executable, str(SCRIPT), "--selfcheck"], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("selfcheck ok", r.stdout)
+
+    def test_static_frame_is_neither(self):
+        w = texture()
+        self.assertEqual(self.flags(view(w, 0), view(w, 0)), (False, False))
+
+    def test_pan_is_camera_not_parallax(self):
+        w = texture()
+        self.assertEqual(self.flags(view(w, 0), view(w, 3)), (True, False))
+
+    def test_two_speeds_is_parallax(self):
+        far, near = texture(seed=1), texture(seed=2)
+        a = np.vstack([view(far, 0)[:45], view(near, 0)[45:]])
+        b = np.vstack([view(far, 1)[:45], view(near, 4)[45:]])
+        self.assertEqual(self.flags(a, b), (True, True))
+
+    def test_moving_gradient_looks_still(self):
+        g = np.tile(np.linspace(60, 120, 200, dtype=np.float32)[None, :], (90, 1))
+        self.assertEqual(self.flags(view(g, 0), view(g, 3)), (False, False))
+
+    def test_grain_on_a_still_frame_is_not_camera(self):
+        rng = np.random.default_rng(5)
+        w = texture()
+        a = view(w, 0) + rng.uniform(-3, 3, (90, 160)).astype(np.float32)
+        b = view(w, 0) + rng.uniform(-3, 3, (90, 160)).astype(np.float32)
+        self.assertFalse(self.flags(a, b)[0])
+
+    def test_card_sliding_on_a_still_ground_is_not_camera(self):
+        g = np.tile(np.linspace(60, 120, 90, dtype=np.float32)[:, None], (1, 160))
+        card = texture(30, 40, seed=3)
+        a, b = g.copy(), g.copy()
+        a[30:60, 20:60] = card
+        b[30:60, 24:64] = card
+        self.assertFalse(self.flags(a, b)[0])
+
+    def test_summarize_and_verdict(self):
+        m = self.m.summarize([(True, True), (True, False), (False, False), (False, True)])
+        self.assertEqual((m["camera_pct"], m["parallax_pct"], m["pairs"]), (50.0, 50.0, 4))
+        self.assertEqual(self.m.verdict({"camera_pct": 50.0, "parallax_pct": 70.0, "pairs": 40}, "ui-promo"), [])
+        bad = self.m.verdict({"camera_pct": 18.0, "parallax_pct": 40.0, "pairs": 40}, "ui-promo")
+        self.assertEqual(len(bad), 2)
+        self.assertTrue(any("camera" in b for b in bad))
+
+    def test_too_short_fails_clearly(self):
+        bad = self.m.verdict(self.m.summarize([]), "ui-promo")
+        self.assertTrue(any("too short" in b for b in bad))
+
+
+if __name__ == "__main__":
+    unittest.main()

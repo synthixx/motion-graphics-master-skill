@@ -35,7 +35,7 @@ class ReleaseGateTest(unittest.TestCase):
     def test_profile_on_missing_render_fails_both_eye_gates(self):
         with tempfile.TemporaryDirectory() as t:
             gates = rg.eye_gates("ui-promo", Path(t) / "missing.mp4", Path(t))
-        self.assertEqual(sorted(gates), ["fill", "rhythm"])
+        self.assertEqual(sorted(gates), ["depth", "fill", "rhythm"])
         self.assertTrue(all(x["status"] == "FAIL" for x in gates.values()))
 
 
