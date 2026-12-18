@@ -115,7 +115,7 @@ def main():
         sf.write(str(raw), merged, sample_rate)
         subprocess.run(
             ["ffmpeg", "-y", "-i", str(raw), "-af",
-             "loudnorm=I=-16:TP=-1.5:LRA=11", "-ar", str(sample_rate), str(out)],
+             "loudnorm=I=-14:TP=-1.5:LRA=11", "-ar", str(sample_rate), str(out)],
             check=True, capture_output=True
         )
     finally:
