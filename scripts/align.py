@@ -28,11 +28,29 @@ def script_tokens(lines):
     return tokens
 
 
+def join_split(transcribed, script_words):
+    """Merge neighbours the voice said apart when together they spell one hyphenated script word ("open source" ->
+    "open-source"); the merged word spans both timings."""
+    joined = {norm(x) for x in script_words if "-" in x}
+    out, i = [], 0
+    while i < len(transcribed):
+        for n in (3, 2):
+            part = transcribed[i:i + n]
+            if len(part) == n and "".join(norm(x.get("text", "")) for x in part) in joined:
+                out.append({**part[0], "text": "-".join(str(x.get("text", "")).strip() for x in part), "end": part[-1]["end"]})
+                i += n
+                break
+        else:
+            out.append(transcribed[i])
+            i += 1
+    return out
+
+
 def align_words(transcribed, script_words=None):
     """Restore script spelling only for normalized exact matches; never hide mispronunciation."""
-    out = [dict(w) for w in transcribed]
     if not script_words:
-        return out
+        return [dict(w) for w in transcribed]
+    out = [dict(w) for w in join_split(transcribed, script_words)]
     left = [norm(w.get("text", "")) for w in out]
     right = [norm(x) for x in script_words]
     matcher = difflib.SequenceMatcher(a=left, b=right, autojunk=False)
@@ -46,6 +64,7 @@ def align_words(transcribed, script_words=None):
 def align_script(transcribed, lines):
     """Return exact token matches, honest line ranges, and unmatched token diagnostics."""
     tokens = script_tokens(lines)
+    transcribed = join_split(transcribed, [t["text"] for t in tokens])
     left = [norm(w.get("text", "")) for w in transcribed]
     right = [norm(t["text"]) for t in tokens]
     matcher = difflib.SequenceMatcher(a=left, b=right, autojunk=False)

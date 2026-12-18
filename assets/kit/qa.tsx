@@ -6,7 +6,7 @@ import React, { useLayoutEffect, useRef } from 'react';
 import { AbsoluteFill, continueRender, delayRender, getInputProps, useCurrentFrame, useVideoConfig } from 'remotion';
 
 export type QAKind = 'text' | 'caption' | 'focal' | 'ui' | 'badge' | 'cursor';
-/** spread on the element: <div {...qa('title', 'text')}>; 'intended' = a deliberate cinematic crop (never a defect) */
+/** spread on the element: <div {...qa('title', 'text')}>; 'intended' = a deliberate cinematic crop or a focal in transit (never a defect; tags inside it inherit it) */
 export const qa = (id: string, kind: QAKind, crop?: 'intended') =>
   ({ 'data-qa': id, 'data-qa-kind': kind, ...(crop ? { 'data-qa-crop': 'intended' } : {}) });
 
@@ -58,7 +58,7 @@ export const QAProbe: React.FC = () => {
       }
       const boxes = Array.from((anchor.parentElement ?? document.body).querySelectorAll<HTMLElement>('[data-qa]')).map((el) => {
         const m = measure(el, fr, width, height, el.dataset.qaKind === 'text' || el.dataset.qaKind === 'caption');
-        return { id: el.dataset.qa, kind: el.dataset.qaKind, crop: el.dataset.qaCrop === 'intended', ...m };
+        return { id: el.dataset.qa, kind: el.dataset.qaKind, crop: !!el.closest('[data-qa-crop="intended"]'), ...m }; // inside an intended crop = intended too
       }).filter((b) => b.op > 0.05 && b.w > 0 && b.h > 0);
       console.log('QA_LAYOUT ' + JSON.stringify({ frame, w: width, h: height, boxes }));
       continueRender(h);

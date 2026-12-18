@@ -7,7 +7,8 @@ Input: one JSON object per sampled frame, written by `node qa-layout.mjs` (kit `
 real DOM boxes in Chrome while Remotion renders, after camera transforms):
   {"frame": 120, "w": 1080, "h": 1920, "boxes": [{"id","kind","x","y","w","h","vis","crop","clippedText"}]}
 kind: text | caption | focal | ui | badge | cursor. vis = visible fraction inside the frame and every clipping ancestor.
-crop = the element was tagged `qa(id, kind, 'intended')`: a deliberate cinematic crop, never a defect.
+crop = the element was tagged `qa(id, kind, 'intended')` (or sits inside one): a deliberate cinematic crop or a focal
+in transit (camera move), never a defect, and nothing "covers" it. A box wholly off screen (vis < 2 %) is ignored.
 Defects: overflow (vis < 0.98, not intended) · text-clipped (text wider than its own box) · safe-area (text/caption
 inside the platform UI margins) · collision (text on text > 4 % of the smaller box, caption on focal > 12 % of the
 focal, a badge more than half on the focal). The cursor may touch what it clicks. Exit 1 on any defect.
@@ -36,7 +37,8 @@ def _inter(a, b):
 
 def frame_defects(fr, profile):
     W, H, out = fr["w"], fr["h"], []
-    boxes = [b for b in fr.get("boxes", []) if _area(b) > 0]
+    # a box wholly off screen is not seen (vis < 2 %): nothing to judge
+    boxes = [b for b in fr.get("boxes", []) if _area(b) > 0 and b.get("vis", 1.0) >= 0.02]
     m = SAFE.get(profile, SAFE["16x9"])
     for b in boxes:
         if b.get("crop"):
@@ -58,6 +60,8 @@ def frame_defects(fr, profile):
             if ka in TEXT and kb in TEXT and ov > 0.04 * min(_area(a), _area(b)):
                 out.append(("collision", pair, f"text {a['id']} overlaps text {b['id']}"))
             for x, y in ((a, b), (b, a)):
+                if x.get("crop"):  # a focal crossing the frame is in transit; covers are judged once it settles
+                    continue
                 if x["kind"] == "focal" and y["kind"] == "caption" and ov > 0.12 * _area(x):
                     out.append(("collision", pair, f"caption {y['id']} covers the focal {x['id']}"))
                 if x["kind"] == "focal" and y["kind"] == "badge" and ov > 0.5 * _area(y):

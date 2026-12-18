@@ -5,6 +5,7 @@ import React from 'react';
 import { AbsoluteFill, useCurrentFrame, useVideoConfig } from 'remotion';
 import { EASE, ramp } from './mg';
 import { CaptionStyle, Theme } from './theme';
+import { qa } from './qa';
 
 export type CapWord = { text: string; start: number; end: number };
 type Chunk = { words: CapWord[]; start: number; end: number };
@@ -63,7 +64,8 @@ export const Captions: React.FC<{
   const radius = Math.min(t.radius, px * 0.5);
   return (
     <AbsoluteFill style={{ pointerEvents: 'none' }}>
-      <div style={{ position: 'absolute', left: tall ? 60 : 160, right: tall ? 60 : 160, top: cy, transform: 'translateY(-50%)', display: 'flex', justifyContent: 'center' }}>
+      {/* 9:16: 150 px each side keeps a long chunk clear of the TikTok/Reels action rail (right 12 %) even under Main's 1.04 drift scale; it wraps instead */}
+      <div {...qa('captions', 'caption')} style={{ position: 'absolute', left: tall ? 150 : 160, right: tall ? 150 : 160, top: cy, transform: 'translateY(-50%)', display: 'flex', justifyContent: 'center' }}>
         <div style={{
           display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', columnGap: px * 0.24, rowGap: px * 0.1,
           fontFamily: font ?? (lower ? t.fText : t.fDisplay), fontWeight: lower ? 600 : t.displayWeight, fontSize: px, lineHeight: 1.08,

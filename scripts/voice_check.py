@@ -45,6 +45,14 @@ def scan(x, sr):
     return sorted(out)
 
 
+def classify(hits, ws):
+    """BURST inside an s/sh/z word (±0.05 s), or starting <= 0.12 s after a word that ENDS in one (Whisper ends words
+    early, the fricative tail sits just after), is `sibilant`; a burst in a real pause stays BURST"""
+    sib = lambda s, e: any(w['start'] - 0.05 <= e and s <= w['end'] + 0.05 and re.search(r'[sxzcf]|sh|ch', w['text'].lower()) for w in ws)
+    tail = lambda s: any(0 <= s - w['end'] <= 0.12 and re.search(r'(s|z|x|ce|sh|ch)\W*$', w['text'].lower()) for w in ws)
+    return [(s, e, 'sibilant' if k == 'BURST' and (sib(s, e) or tail(s)) else k) for s, e, k in hits]
+
+
 if __name__ == '__main__':
     if '--selfcheck' in sys.argv:  # a clean 200 Hz tone with one hard jump; a file shorter than one window
         t = np.sin(np.arange(48000) * 2 * np.pi * 200 / 48000).astype(np.float32); t[24000:24002] = (1, -1)
@@ -60,8 +68,7 @@ if __name__ == '__main__':
     hits = scan(x, sr)
     if a.words:
         ws = json.load(open(a.words, encoding='utf-8'))['words']
-        sib = lambda s, e: any(w['start'] - 0.05 <= e and s <= w['end'] + 0.05 and re.search(r'[sxzcf]|sh|ch', w['text'].lower()) for w in ws)
-        hits = [(s, e, 'sibilant' if k == 'BURST' and sib(s, e) else k) for s, e, k in hits]
+        hits = classify(hits, ws)
     for s, e, k in hits:
         print(f'{k:5s} {s:7.2f}s' + (f' - {e:.2f}s' if e > s else ''))
     bad = [h for h in hits if h[2] != 'sibilant']

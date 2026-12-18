@@ -68,3 +68,19 @@ class LayoutCheckTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class InTransit(unittest.TestCase):
+    """V12: a box wholly off screen is not shown, and a focal crossing the frame (crop intended) is in transit."""
+
+    def test_box_fully_off_screen_is_ignored(self):
+        fr = [frame(0, box("old-title", "text", 80, -600, 800, 200, vis=0.0))]
+        self.assertEqual(lc.defects(fr, "9x16"), [])
+
+    def test_caption_over_a_focal_in_transit_is_not_a_collision(self):
+        fr = [frame(0, box("hero", "focal", 140, 900, 800, 900, vis=0.6, crop=True), box("cap", "caption", 200, 1300, 680, 110))]
+        self.assertEqual(lc.defects(fr, "9x16"), [])
+
+    def test_caption_over_a_settled_focal_still_collides(self):
+        fr = [frame(0, box("hero", "focal", 140, 700, 800, 700), box("cap", "caption", 200, 1300, 680, 110))]
+        self.assertIn("collision", {d["type"] for d in lc.defects(fr, "9x16")})

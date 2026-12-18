@@ -21,6 +21,16 @@ def pauses(lines):
     ]
 
 
+def trim_edges(audio, sr, pad=0.06, floor=0.01):
+    """cut a line's own lead/tail silence to `pad` s, so pauses() is the real gap (Kokoro adds ~0.4 s each side)"""
+    import numpy as np
+    loud = np.flatnonzero(np.abs(audio) > floor * (np.abs(audio).max() + 1e-9))
+    if audio.size == 0 or not np.abs(audio).max() or loud.size == 0:
+        return audio
+    p = int(sr * pad)
+    return audio[max(0, loud[0] - p):loud[-1] + 1 + p]
+
+
 def output_paths(output):
     out = Path(output)
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -38,6 +48,7 @@ def selfcheck():
 
 
 def main():
+    sys.stdout.reconfigure(encoding="utf-8")  # Windows consoles default to cp1252 and crash on →
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("script")
     p.add_argument("--voice", default="am_liam")
@@ -89,7 +100,7 @@ def main():
         if not generated:
             sys.exit(f"Kokoro returned no audio for line {i + 1}")
         audio_parts = [np.asarray(item[2], dtype=np.float32) for item in generated]
-        audio = np.concatenate(audio_parts)
+        audio = trim_edges(np.concatenate(audio_parts), sample_rate)
         if audio.size == 0:
             sys.exit(f"Kokoro returned empty audio for line {i + 1}")
         chunks.append(audio)
