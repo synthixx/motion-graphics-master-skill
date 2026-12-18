@@ -18,6 +18,27 @@ with tracked rights, a checked sound mix. No editing or motion-design knowledge 
 
 </div>
 
+## V11: the promo this skill made for itself
+
+[![Motion Graphics Master V11 promo: a 3D camera travels over a designer's cutting mat from brief to storyboard, code, beat-cut timeline and QA gates](docs/results/promo-v11.jpg)](docs/results/promo-v11.mp4)
+
+30 s, 16:9, music + sound effects. One 3D world (a lit cutting mat), one camera that never stops travelling, every cut on
+the beat. The numbers on the gate card are this film's own measurements. Click the poster to play.
+Music: "Super Power Pop Rock" by Kara Square, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
+([source](https://www.jamendo.com/track/1163228)); sound effects made in code.
+
+**What V11 adds for AI motion graphics in Claude Code:**
+- **Not flat, measured:** `depth_check.py` fails a promo whose camera never travels or whose layers never part
+  (calibrated on 12 professional UI reels), and `taste.md` gives the world recipe: textured ground, light from one side,
+  a travelling `Stage3D` camera, three planes.
+- **Eyes:** `rhythm_check.py`, `fill_check.py`, `smooth_check.py` against a `ui-promo` genre profile.
+- **Sound:** a beat grid and energy map from the music (`beats.py`), cuts on the beat, mix checked in LUFS.
+- **Assets with rights:** every file in `media.json` with licence, route and reason.
+- **Release gate:** accessibility (flash limit, captions), Urdu/RTL localisation, multi-format re-composition, and
+  separate technical and creative verdicts.
+
+Details: [V11 release notes](docs/V11_RELEASE_NOTES.md).
+
 ## Results: films made with these skills
 Built from a plain script: one coherent visual world, shots cut by meaning, and a visual job for every important beat (9:16, ~28 s each).
 

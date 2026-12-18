@@ -2,8 +2,9 @@
 
 Notable user-facing changes are recorded here. Versions and dates are added only when a release is actually cut.
 
-## Unreleased
+## v11.0.0 (2026-12-18)
 
+- V11 M7 Depth: `depth_check.py` fails a promo whose camera never travels or whose layers never part (camera ≥ 35 %, parallax ≥ 60 % of samples; 12 reference reels measured 42–78 % / 69–94 %, the two flat round-1 promos 17–19 % / 36–46 %); runs in `release_gate --profile ui-promo` and CI; `taste.md` world recipe; the skill's own promo `docs/results/promo-v11.mp4`. Tagged on the owner's instruction after round 1 of the blind benchmark (not the full 4 rounds; see `docs/V11_RELEASE_NOTES.md`).
 - V11 M1: `continuity.tsx` one-take kit (`SharedElement` morph chain, `focusKey` push camera, `Orbit` collapse, `Ripple`) and `TypeOn` grapheme-safe caret headline; `morphBox` colours interpolate.
 - V11 M2: `rhythm_check.py` measures still %, longest hold, cold vs motion-masked cuts and fps against the `ui-promo` profile (calibrated on 12 reference reels).
 - V11 M6 Release: `new_project --formats 16x9,1x1` registers re-composed formats and `format_check.py` fails a centre crop; `a11y_check.py` (WCAG 2.3.1 flash approximation, captions on voiced films, theme contrast); `locale_check.py` (Urdu/Arabic-script: rtl, a font with the glyphs, no per-letter split); kit `Captions` turn rtl for Urdu words (no tracking or caps) and break on ۔ ، ؟; `release_gate` always runs accessibility + localisation; benchmark briefs `04-kinetic-type` + `05-data`, the V11 blind protocol and `blind_review --need 3`; `docs/V11_RELEASE_NOTES.md` (not tagged until the owner's benchmark is won).
