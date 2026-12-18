@@ -61,6 +61,8 @@ export const ContinuitySmoke: React.FC<{ text: string; emphasis: string }> = ({ 
   return (
     <AbsoluteFill>
       <Ground W={W} H={H} />
+      {/* the world floats ~28 px and breathes 2 % in scale on a 47-61 f period (rhythm recipe), so the holds between camera keys never stop dead */}
+      <AbsoluteFill style={{ transform: `translate(${breathe(f, u * 0.026, 54).toFixed(2)}px, ${breathe(f, u * 0.02, 61, 20).toFixed(2)}px) scale(${(1 + breathe(f, 0.02, 47, 10)).toFixed(4)})` }}>
       <Camera keys={cam} blur={false} ease={M.cruise}>
         <Orbit cx={cx} cy={cy} r={u * 0.33} degPerFrame={0.55} collapseAt={52} collapseDur={26}
           items={['#launch', '@team', 'v2.1', 'QA passed', 'Q4', 'Design'].map((l) => <Chip key={l} label={l} u={u} />)} />
@@ -92,6 +94,7 @@ export const ContinuitySmoke: React.FC<{ text: string; emphasis: string }> = ({ 
         <Ripple x={cx} y={cy} at={80} size={u * 0.17} color={C.accent} />
         <Reply cx={cx} cy={cy} u={u} />
       </Camera>
+      </AbsoluteFill>
     </AbsoluteFill>
   );
 };
