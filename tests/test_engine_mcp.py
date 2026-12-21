@@ -60,7 +60,7 @@ class McpTest(unittest.TestCase):
 
     def test_live_editing_tools_are_listed_but_not_approve(self):
         names = {t["name"] for t in self.rpc("tools/list")["tools"]}
-        for n in ("timeline_get", "timeline_ops", "presence", "act", "propose_edit", "library_search", "gates", "approvals_status", "write_storyboard"):
+        for n in ("timeline_get", "timeline_ops", "presence", "act", "claim", "say", "plan", "propose_edit", "library_search", "gates", "approvals_status", "write_storyboard"):
             self.assertIn(n, names)
         self.assertFalse([n for n in names if "approve" in n and n != "approvals_status"])
 
@@ -83,6 +83,15 @@ class McpTest(unittest.TestCase):
             time.sleep(0.05)
         else:
             self.fail("the drop never happened")
+
+    def test_claim_say_and_plan_reach_the_studio(self):
+        self.assertFalse(self.call("claim", project="m", by="Claude3", track="A2", t0=0, t1=5)[0])
+        self.assertFalse(self.call("say", project="m", by="Claude3", to="Critic", text="music lane is mine for 5 s")[0])
+        self.assertFalse(self.call("plan", project="m", by="Claude3", steps=["pick a track", "drop it"])[0])
+        L = self.http("GET", "/api/timeline/m/live")
+        self.assertIn("Claude3", [c["by"] for c in L["claims"]])
+        self.assertEqual(L["says"][-1]["text"], "music lane is mine for 5 s")
+        self.assertEqual([x["text"] for x in L["plans"]["Claude3"]], ["pick a track", "drop it"])
 
     def test_proposed_edit_waits_for_the_user(self):
         self.call("propose_edit", project="m", by="Claude", label="cool grade", ops=[{"op": "add_clip", "track": "F2", "start": 5, "dur": 1, "kind": "grade", "label": "cool", "params": {}}])

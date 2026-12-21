@@ -97,6 +97,56 @@ class StudioActTest(unittest.TestCase):
         self.wait_for(lambda: any(g["label"] == "warm grade" and g["by"] == "Color" for g in self.call("GET", "/api/timeline/demo/live")["ghosts"]))
         self.assertFalse(any(c["track"] == "F2" and c["start"] == 3 for c in self.call("GET", "/api/timeline/demo")["state"]["clips"]))
 
+    def add(self, by, track, start, dur=1):
+        return self.call("POST", "/api/timeline/demo/ops", {"by": by, "ops": [{"op": "add_clip", "track": track, "start": start, "dur": dur, "kind": "audio", "src": "lib:sfx-click-01"}]})
+
+    def live(self):
+        return self.call("GET", "/api/timeline/demo/live")
+
+    def test_claim_keeps_other_agents_out_of_a_lane_region(self):
+        self.call("POST", "/api/timeline/demo/claim", {"by": "ClaimA", "track": "F1", "t0": 100, "t1": 110})
+        self.assertEqual([c["by"] for c in self.live()["claims"] if c["track"] == "F1" and c["t0"] == 100], ["ClaimA"])
+        r = self.add("ClaimB", "F1", 102)
+        self.assertEqual(r.get("_status"), 409)
+        self.assertIn("claimed by ClaimA", r["error"])
+        self.assertNotIn("_status", self.add("ClaimB", "F1", 120))        # outside the region
+        self.assertNotIn("_status", self.add("ClaimA", "F1", 103))        # the owner
+        self.assertNotIn("_status", self.add("you", "F1", 105))           # the user is never blocked
+        self.call("POST", "/api/timeline/demo/claim", {"by": "ClaimA", "release": True})
+        self.assertNotIn("_status", self.add("ClaimB", "F1", 104))
+
+    def test_paused_agent_cannot_edit_until_resumed(self):
+        self.call("POST", "/api/timeline/demo/pause", {"by": "Rogue", "paused": True})
+        self.assertIn("Rogue", self.live()["paused"])
+        r = self.add("Rogue", "F1", 130)
+        self.assertEqual(r.get("_status"), 409)
+        self.assertIn("paused", r["error"])
+        self.call("POST", "/api/timeline/demo/pause", {"by": "Rogue", "paused": False})
+        self.assertNotIn("_status", self.add("Rogue", "F1", 130))
+
+    def test_revert_removes_only_that_agents_clips(self):
+        self.add("Rev1", "F1", 140)
+        self.add("Rev2", "F1", 142)
+        r = self.call("POST", "/api/timeline/demo/revert", {"by": "Rev1"})
+        self.assertEqual(r["removed"], 1)
+        who = [c["by"] for c in self.call("GET", "/api/timeline/demo")["state"]["clips"]]
+        self.assertNotIn("Rev1", who)
+        self.assertIn("Rev2", who)
+
+    def test_say_and_plan_are_visible_to_everyone(self):
+        self.call("POST", "/api/timeline/demo/presence", {"by": "Talker", "t": 1, "role": "Sound", "task": "place sfx", "progress": 0.25})
+        self.call("POST", "/api/timeline/demo/say", {"by": "Talker", "to": "Critic", "text": "sound pass is ready"})
+        self.call("POST", "/api/timeline/demo/plan", {"by": "Talker", "steps": [{"text": "search clicks", "done": True}, {"text": "drop on beats"}]})
+        self.call("POST", "/api/timeline/demo/presence", {"by": "Talker", "t": 2})       # later update keeps role, task, progress
+        L = self.live()
+        me = next(p for p in L["presence"] if p["by"] == "Talker")
+        self.assertEqual((me["role"], me["task"], me["progress"]), ("Sound", "place sfx", 0.25))
+        self.assertEqual(me["say"]["text"], "sound pass is ready")
+        self.assertEqual(L["says"][-1]["to"], "Critic")
+        self.assertEqual([x["done"] for x in L["plans"]["Talker"]], [True, False])
+        self.call("POST", "/api/timeline/demo/plan", {"by": "Talker", "done": 1})
+        self.assertEqual([x["done"] for x in self.live()["plans"]["Talker"]], [True, True])
+
 
 if __name__ == "__main__":
     unittest.main()

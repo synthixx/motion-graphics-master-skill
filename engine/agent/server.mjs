@@ -1,21 +1,13 @@
 // HTTP routes for the agent, mounted by desktop/local.mjs. Models config + keys stay server-side (keys are never returned).
 import fs from "node:fs"; import path from "node:path";
-import { loadModels, saveModel, publicModel, route, PRESETS } from "./providers.mjs"; import { Agent } from "./loop.mjs"; import { Swarm } from "./swarm.mjs";
+import { loadModels, saveModel, publicModel, route, PRESETS } from "./providers.mjs"; import { Agent } from "./loop.mjs";
 export function agentRoutes({ ENGINE, PROJECTS, safe, pdir, json, body, live }) {
-  const cfgDir = path.join(PROJECTS, "_config"); const sessions = new Map(), swarms = new Map(); const models = () => loadModels(cfgDir);
+  const cfgDir = path.join(PROJECTS, "_config"); const sessions = new Map(); const models = () => loadModels(cfgDir);
   const get = (project) => { const k = safe(project); let a = sessions.get(k); if (!a && fs.existsSync(path.join(pdir(k), ".agent/session.json"))) { a = Agent.load({ engine: ENGINE, project: k, dir: pdir(k), models: models() }); if (a) sessions.set(k, a); } return a; };
   const view = (a) => a ? { status: a.status, goal: a.goal, model: a.modelId, steps: a.steps, renders: a.renders, plan: a.plan, usage: a.usage, limits: a.limits, seq: a.seq, lastVideo: a.ctx?.lastVideo || a.preload?.lastVideo || null } : { status: "none" };
   return async (req, res, p, u) => {
     if (p[1] === "models") { if (req.method === "GET" && !p[2]) return json(res, 200, models().map(publicModel)); if (req.method === "PUT" && p[2]) { const b = JSON.parse(await body(req) || "{}"); const id = safe(p[2]); const m = { id }; for (const k of ["label", "model", "baseUrl", "apiKeyEnv", "provider", "tier", "caps", "cost", "local", "maxTokens"]) if (b[k] !== undefined) m[k] = b[k]; if (b.apiKey) m.apiKey = String(b.apiKey).trim(); if (m.provider && !["anthropic", "openai-compat"].includes(m.provider) && !PRESETS.find(x => x.id === id)) return json(res, 400, { error: "provider must be anthropic or openai-compat" }); saveModel(cfgDir, m); return json(res, 200, publicModel(models().find(x => x.id === id))); } return false; }
     if (p[1] !== "agent") return false; const project = safe(p[2]), act = p[3]; if (!project || !fs.existsSync(pdir(project))) return json(res, 404, { error: "no such project" });
-    if (act === "swarm") { const sw = swarms.get(project);   // the live agent team: Director, Sound, Color, Editor, Critic
-      if (req.method === "GET") return json(res, 200, sw ? sw.view(+u.searchParams.get("from") || 0) : { agents: [], events: [], seq: 0 });
-      if (req.method !== "POST") return false;
-      if (p[4] === "cancel") { sw?.cancel(); return json(res, 200, { ok: true }); }
-      const b = JSON.parse(await body(req) || "{}"), goal = String(b.goal || "").trim(); if (sw?.agents.some(x => ["running", "waiting"].includes(x.status))) return json(res, 409, { error: "The team is already working on this project." }); if (goal.length < 3) return json(res, 400, { error: "Tell the team what to do." });
-      const ms = models(), main = ms.find(m => m.id === b.model) || route(ms, { need: ["tools"] }); if (!main) return json(res, 400, { error: "No usable model. Add an API key in Models, or run a local model (Ollama, LM Studio)." });
-      if (!publicModel(main).hasKey) return json(res, 400, { error: `${main.label} has no API key (${main.apiKeyEnv || "apiKey"}). Add one in Models.` }); if (!main.model) return json(res, 400, { error: `Choose a model name for ${main.label} in Models.` });
-      const team = new Swarm({ engine: ENGINE, project, dir: pdir(project), models: ms, modelId: main.id, goal, hooks: live, limits: b.limits }); swarms.set(project, team); team.start(); return json(res, 200, { ok: true, model: main.label }); }
     if (req.method === "GET" && act === "state") { const a = get(project); const from = +u.searchParams.get("from") || 0; return json(res, 200, { ...view(a), events: a ? a.events.filter(e => e.seq > from) : [] }); }
     if (req.method === "GET" && act === "events") { const a = get(project); if (!a) return json(res, 404, { error: "no session" }); res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-cache", connection: "keep-alive" }); const from = +u.searchParams.get("from") || 0; a.events.filter(e => e.seq > from).forEach(e => res.write(`data: ${JSON.stringify(e)}\n\n`)); const f = e => res.write(`data: ${JSON.stringify(e)}\n\n`); a.listeners.add(f); const hb = setInterval(() => res.write(": hb\n\n"), 15000); req.on("close", () => { a.listeners.delete(f); clearInterval(hb); }); return true; }
     if (req.method !== "POST") return false; const b = JSON.parse(await body(req) || "{}"); let a = get(project);

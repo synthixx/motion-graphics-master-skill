@@ -26,12 +26,13 @@ or the user; take their output (`vo.wav`, `words.json`, clips) as input.
 | 4 **talking head** | transcript = script (`raw_review.py`) | graphics ON the speaker: `references/creator-raw-motion-edit.md` (continuous by default) | same |
 | 5 **raw footage / B-roll** | transcript or the user's notes | footage devices + graphics (`visual-devices.md` → footage) | same |
 
+**Topic only? Offer the two ways first** (`references/script-prompt.md`): A = the user has ChatGPT write the script + visuals with the ready prompt and pastes them back (route 3, better result); B = you do everything. No answer means B.
+
 First run `python S/scripts/route.py` with the one primary input; `references/director.md` says who owns what. Before
 creating or resuming a project read `references/production-orchestration.md` and keep the `production_stages` ledger
 (`python S/scripts/pipeline_state.py init|next|set|check|invalidate studio-project.json`): resume from the first
 unfinished stage, record real evidence. The structured studio tools (concept routes, Visual Bible, `studio-project.json`,
-`visual-plan.json` → `motion-timeline.json`) live in `references/studio-pipeline.md`; each step below names its part.
-`plan.md` is the storyboard every film has; the JSON contracts are its machine-readable form, never a second plan.
+`visual-plan.json` → `motion-timeline.json`) live in `references/studio-pipeline.md`; each step below names its part. `plan.md` is the storyboard every film has; the JSON contracts are its machine-readable form, never a second plan.
 
 **Never**: re-voice the user's audio, rewrite a supplied script, or invent a voice, timestamps, a source, a licence, a
 measurement or a QA result. A gate that did not run is NOT_RUN, never PASS. Two repair rounds, then stop and disclose.
@@ -47,10 +48,9 @@ the user's past reactions beat every default in this skill. Then `python S/scrip
 failures this studio already rejected (each is a guard) and the brand's colours, fonts and unaltered logo.
 
 ## Token discipline
-- Read a reference file only at the step that names it. Scripts do the mechanical work; don't hand-write it.
-- One `src/Film.tsx` world built from the kit (`assets/kit/mg.tsx`). Look at ONE contact sheet per QA pass.
-- Don't re-read files you just wrote. Never deliver a render the user didn't ask for: open Studio; a small QA
-  preview render for `mix_check.py` is fine.
+- Read a reference only at the step that names it; scripts do the mechanical work. One `src/Film.tsx` world from the kit
+  (`assets/kit/mg.tsx`), ONE contact sheet per QA pass. Don't re-read files you just wrote. Never deliver a render the
+  user didn't ask for: open Studio; a small QA preview render for `mix_check.py` is fine.
 
 ## The loop (S = this skill's folder)
 
