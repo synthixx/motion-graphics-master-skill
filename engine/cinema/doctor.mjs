@@ -2,7 +2,7 @@
 import { execSync } from "node:child_process"; import fs from "node:fs"; import path from "node:path"; import os from "node:os"; import { fileURLToPath } from "node:url";
 const R = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."); let bad = 0;
 const ok = (n, c, fix) => { console.log((c ? "OK   " : "FAIL ") + n + (c ? "" : "  -> " + fix)); if (!c) bad++; };
-const sh = (c) => { try { return execSync(c, { stdio: ["ignore", "pipe", "ignore"] }).toString().trim(); } catch { return ""; } };
+const sh = (c) => { try { return execSync(c, { cwd: R, stdio: ["ignore", "pipe", "ignore"] }).toString().trim(); } catch { return ""; } };
 ok("node >= 18", +process.versions.node.split(".")[0] >= 18, "install Node 18+");
 ok("ffmpeg", !!sh("ffmpeg -version"), "apt-get install -y ffmpeg");
 ok("python3 modules (soundfile numpy scipy onnxruntime sherpa_onnx kokoro_onnx)", !!sh((process.env.SYNTHIXX_PYTHON || (process.platform === "win32" ? "python" : "python3")) + " -c \"import soundfile,numpy,scipy,onnxruntime,sherpa_onnx,kokoro_onnx;print(1)\""), "python scripts/engine.py setup --models");

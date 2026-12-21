@@ -63,6 +63,7 @@ for (let f = 0; f < (CO ? 0 : TOTAL_FRAMES); f += 15) {
     L.forEach(x => lint.add(x)); }
   if (lint.size) { log(`LINT: ${lint.size} warning(s) (non-blocking; add data-nolint to silence)`); console.log([...lint].slice(0, 20).join("\n")); } else log("LINT clean"); }
 const WORKERS_EST = +opt("workers", 2), CUESN = (await pg.evaluate("window.CUES.length")); const starts = await pg.evaluate("window.SCENE_STARTS"); fs.writeFileSync(path.join(BUILD, "scenes.json"), JSON.stringify({ starts, total: TOTAL_FRAMES / FPS, fps: FPS, scenes: (spec.scenes || []).map(x => x.piece) })); fs.writeFileSync(path.join(BUILD, "cues.json"), JSON.stringify(await pg.evaluate("window.CUES")));
+fs.writeFileSync(path.join(BUILD, "bounds.json"), JSON.stringify(issues.map(i => { const m = /^([\d.]+)s (.*)$/.exec(i); return { t: +m[1], text: m[2] }; })));   // read by the Studio gate strip
 if (issues.length) { log(`BOUNDS: ${issues.length} issue(s)`); console.log([...new Set(issues)].slice(0, 25).join("\n")); if (!flag("force")) { await br.close(); console.error("fix the layout (or pass --force)"); process.exit(2); } } else log("BOUNDS OK (every 0.25 s)");
 
 if (flag("dry")) { const eta = Math.round(TOTAL_FRAMES * 0.27 / WORKERS_EST); log(`DRY RUN ok: ${seconds}s, ${TOTAL_FRAMES} frames, ${starts.length - 1} scenes, ${CUESN} sfx cues, anchors resolved, bounds ${issues.length ? "FAILED" : "clean"}, est. final render ~${Math.floor(eta / 60)}m${eta % 60}s, draft ~${Math.max(1, Math.round(eta / 4))}s`); await br.close(); process.exit(issues.length ? 1 : 0); }

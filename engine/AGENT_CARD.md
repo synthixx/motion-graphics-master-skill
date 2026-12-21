@@ -38,4 +38,4 @@ Full details only if stuck: `skills/synthixx-motion/SKILL.md`.
 4. Record their approval with `node cinema/lib/approvals.mjs approve <dir> storyboard|preview --said "<their words>"`, or the Studio buttons.
 
 ## Live editing in the Studio (the user watches)
-Post to `/api/timeline/<project>/presence {by,t,track,note}` to show your cursor, `/ghost {by,label,ops[]}` to propose an edit the user accepts or rejects, `/ops {by,ops[]}` for a real edit, `/gates {by,gates[{name,ok,t0,t1,note}]}` for quality results. `node desktop/demo_agents.mjs <project>` shows the pattern.
+Post to `/api/timeline/<project>/presence {by,t,track,note}` to show your cursor, `/ghost {by,label,ops[]}` to propose an edit the user accepts or rejects, `/ops {by,ops[]}` for a real edit, `/gates {by,gates[{name,ok,t0,t1,note}]}` for quality results. Team runs: `POST /api/agent/<project>/swarm {goal, model}` starts Director, Sound, Color, Editor and Critic (real model calls; ghost roles only propose).
