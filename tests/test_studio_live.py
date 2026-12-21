@@ -21,6 +21,7 @@ def free_port():
     return port
 
 
+@unittest.skipUnless((ROOT / "engine/package.json").exists(), "engine not installed: python scripts/engine.py setup")
 class StudioLiveTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

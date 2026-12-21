@@ -41,7 +41,7 @@ Studied in 2026-12; everything below is written in our own words and code unless
 |---|---|---|
 | [Kenney, Interface Sounds](https://kenney.nl/assets/interface-sounds) | CC0-1.0 | 12 of its .ogg files, renamed by event, in `assets/sfx/ui/` (map in its `LICENSE.txt`); copied into every new project's `public/sfx/ui/`. Credit is not required; given here anyway. |
 
-## Synthixx engine (`engine/`)
+## Synthixx engine (`engine/`, cloned from [synthixx/synthixx-studio](https://github.com/synthixx/synthixx-studio) by `engine.py setup`, not stored in this repo)
 | Source | Licence | What is included |
 |---|---|---|
 | Synthixx Cinema engine and Studio | MIT (this repository) | the engine code, style packs and templates written by the project owner |

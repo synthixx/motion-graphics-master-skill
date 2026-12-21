@@ -20,6 +20,7 @@ def free_port():
     return p
 
 
+@unittest.skipUnless((ROOT / "engine/package.json").exists(), "engine not installed: python scripts/engine.py setup")
 class McpTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

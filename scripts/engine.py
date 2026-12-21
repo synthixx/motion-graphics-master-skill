@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Synthixx engine front door. The engine lives in engine/ next to this skill; use it first.
+"""Synthixx engine front door. The engine is the separate Synthixx Studio repo (github.com/synthixx/synthixx-studio);
+`setup` clones it into engine/ next to this skill. Use it first.
 
-  engine.py setup [--models]     npm install, gsap, doctor. --models also downloads the voice models (~300 MB)
+  engine.py setup [--models]     clone the Studio repo, npm install, gsap, doctor. --models also downloads the voice models (~300 MB)
   engine.py doctor               what is missing on this machine
   engine.py studio [--port N]    open the Synthixx Studio (editor dashboard) on localhost
   engine.py new <name> [--template T]
@@ -24,6 +25,8 @@ import urllib.request
 from pathlib import Path
 
 ENGINE = Path(__file__).resolve().parents[1] / "engine"
+ENGINE_REPO = os.environ.get("SYNTHIXX_STUDIO_REPO", "https://github.com/synthixx/synthixx-studio")
+ENGINE_REF = "v2.0.0"  # the Studio release this skill is tested against
 PROJECTS = Path(os.environ.get("SYNTHIXX_PROJECTS") or Path.home() / "SynthixxProjects")
 NODE = os.environ.get("SYNTHIXX_NODE", "node")
 KOKORO = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0"
@@ -45,6 +48,8 @@ def approvals(*args):
 
 def setup(models=False):
     npm = shutil.which("npm") or "npm"
+    if not (ENGINE / "package.json").exists():
+        subprocess.check_call(["git", "clone", "--depth", "1", "--branch", ENGINE_REF, ENGINE_REPO, str(ENGINE)])
     if not (ENGINE / "node_modules").exists():
         subprocess.check_call([npm, "install", "--no-audit", "--no-fund"], cwd=ENGINE)
     gsap = ENGINE / "vendor/gsap.min.js"
@@ -73,6 +78,9 @@ def main(argv):
         print(__doc__)
         return 0
     cmd, rest = argv[0], argv[1:]
+    if cmd != "setup" and not (ENGINE / "package.json").exists():
+        print("The Synthixx Studio engine is not installed yet. Run: python scripts/engine.py setup", file=sys.stderr)
+        return 2
     flag = lambda k: "--" + k in rest
     opt = lambda k, d=None: rest[rest.index("--" + k) + 1] if "--" + k in rest else d
     pos = [a for i, a in enumerate(rest) if not a.startswith("--") and (i == 0 or not rest[i - 1].startswith("--") or rest[i - 1] in ("--draft", "--models"))]

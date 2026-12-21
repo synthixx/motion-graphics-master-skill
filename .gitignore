@@ -6,6 +6,5 @@ out/
 .cache/
 gallery/previews/
 .superpowers/
-engine/node_modules
-engine/cinema/models/
-engine/vendor/gsap.min.js
+# the Synthixx Studio engine is its own repo; `python scripts/engine.py setup` clones it here
+engine/

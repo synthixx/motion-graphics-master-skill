@@ -5,7 +5,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-GATES = Path(__file__).resolve().parents[1] / "engine/cinema/lib/gates.mjs"
+ROOT = Path(__file__).resolve().parents[1]
+GATES = ROOT / "engine/cinema/lib/gates.mjs"
 
 
 def project(sfx_at=(), bounds=()):
@@ -31,6 +32,7 @@ def pick(gs, name, t0):
     return next(g for g in gs if g["name"] == name and g["t0"] == t0)
 
 
+@unittest.skipUnless((ROOT / "engine/package.json").exists(), "engine not installed: python scripts/engine.py setup")
 class GatesTest(unittest.TestCase):
     def test_silent_scene_fails_sound_coverage(self):
         gs = gates(project(sfx_at=[1.0]))

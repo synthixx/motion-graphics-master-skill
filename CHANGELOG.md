@@ -4,6 +4,10 @@ Notable user-facing changes are recorded here. Versions and dates are added only
 
 ## Unreleased
 
+## v14.1.0 (2026-12-21)
+
+- **Studio split into its own repo** ([synthixx/synthixx-studio](https://github.com/synthixx/synthixx-studio), tag `v2.0.0`). `engine/` is no longer stored here: `python scripts/engine.py setup` clones the pinned Studio release into `engine/` (git-ignored); every other `engine.py` command says so if it is missing. `install_skill.py` no longer copies `engine/`. The five engine/Studio test files skip when the engine is not installed.
+
 ## v14.0.0 (2026-12-21)
 
 - **Synthixx Studio v2 release.** Outside AIs drive the Studio over MCP (`plan`, `claim`, `say`, `act`, `presence`; no approve tool), cursors v2, multi-colour aurora theme, resizable panels, real Synthixx logo in the header. The Studio is also published as its own repo, `synthixx/synthixx-studio`.

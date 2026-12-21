@@ -120,10 +120,10 @@ every gate passed. Its first render failed three of them; the fixes it learned a
 
 ## Synthixx Studio: the open-source AI video editor (first choice)
 
-The skill ships its own render engine and editor, **Synthixx Studio**, in `engine/` (also published as its own repo, [synthixx/synthixx-studio](https://github.com/synthixx/synthixx-studio)). Any AI that speaks **MCP** (Claude Code, Codex, Gemini CLI, Cursor) can edit live in it: agents get named cursors, claim lanes, pick and drop sounds on the beat, and propose edits you accept or reject. It is the default for every film; Remotion or another editor is used only when you ask.
+The skill uses its own render engine and editor, **Synthixx Studio**, which lives in its own repo, [synthixx/synthixx-studio](https://github.com/synthixx/synthixx-studio). `engine.py setup` clones it into `engine/` for you. Any AI that speaks **MCP** (Claude Code, Codex, Gemini CLI, Cursor) can edit live in it: agents get named cursors, claim lanes, pick and drop sounds on the beat, and propose edits you accept or reject. It is the default for every film; Remotion or another editor is used only when you ask.
 
 ```powershell
-python scripts/engine.py setup            # npm install, GSAP from npm, engine check (add --models for the voice models)
+python scripts/engine.py setup            # clone the Studio repo, npm install, GSAP from npm, engine check (add --models for the voice models)
 python scripts/engine.py studio           # the editor dashboard on http://localhost:5050
 python scripts/engine.py mcp              # lets Claude Code (or any MCP client) edit live in the Studio
 ```

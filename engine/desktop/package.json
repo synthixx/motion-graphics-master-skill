@@ -1,3 +1,0 @@
-{ "name": "synthixx-studio", "version": "0.1.0", "main": "main.js", "scripts": { "start": "electron .", "web": "node local.mjs", "dist": "electron-builder --win --x64" },
-  "devDependencies": { "electron": "^33.0.0", "electron-builder": "^25.0.0" },
-  "build": { "appId": "com.synthixx.studio", "productName": "Synthixx Studio", "files": ["main.js", "local.mjs", "renderer.html", "../cinema/**", "../audio/**", "../vendor/**", "../ENGINE_VERSION", "../package.json"], "win": { "target": "nsis" } } }

@@ -41,6 +41,7 @@ def status(d):
     return json.loads(node(APPROVALS, "status", d)[1])
 
 
+@unittest.skipUnless((ROOT / "engine/package.json").exists(), "engine not installed: python scripts/engine.py setup")
 class ApprovalTest(unittest.TestCase):
     def test_fresh_project_has_no_approvals(self):
         s = status(project())
@@ -120,6 +121,7 @@ class ApprovalTest(unittest.TestCase):
             self.assertNotEqual(node(MAKE, d, flag)[0], 3)
 
 
+@unittest.skipUnless((ROOT / "engine/package.json").exists(), "engine not installed: python scripts/engine.py setup")
 class EnginePyTest(unittest.TestCase):
     def test_render_command_is_gated_too(self):
         d = project()

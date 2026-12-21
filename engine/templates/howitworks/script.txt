@@ -1,1 +1,0 @@
-{{hook}}. It works in three steps. First, {{step1}}. Then, {{step2}}. Finally, {{step3}}. {{closing}}.
