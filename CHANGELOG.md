@@ -4,6 +4,13 @@ Notable user-facing changes are recorded here. Versions and dates are added only
 
 ## Unreleased
 
+## v14.0.0 (2026-12-21)
+
+- **Synthixx Studio v2 release.** Outside AIs drive the Studio over MCP (`plan`, `claim`, `say`, `act`, `presence`; no approve tool), cursors v2, multi-colour aurora theme, resizable panels, real Synthixx logo in the header. The Studio is also published as its own repo, `synthixx/synthixx-studio`.
+- **Showcase film** `docs/results/synthixx-studio-live.mp4`: a 32 s, 60 fps recording of the real Studio edited live by four agents (22 sounds dropped on the beat), shot full-bleed with a camera path, ends where the voice ends. Rendered only after the storyboard and the live preview were approved with the Studio buttons.
+- Engine: `window.seek` waits for queued footage frames, so frame-by-frame capture of image-sequence footage is exact.
+- SEO: README, repo description and topics now lead with the open-source AI video editor.
+
 - **Synthixx engine ships in the skill** (`engine/`, code only, 5 MB): `python scripts/engine.py setup` installs it, `studio` opens the editor dashboard on localhost. It is the first choice for every film; Remotion or another editor only when the user asks. `install_skill.py` now copies `engine/`.
 - **Approval gates**: a film is built only from a `storyboard.md` the user approved, then watched in a live in-browser preview (no encode), and `render` / `--draft` are refused (exit 3) in `make.mjs`, `cli.mjs`, MCP and the Studio until both approvals exist and still match the files. Editing the script or scene plan stales the storyboard approval, any other change stales the preview approval. `engine/cinema/lib/approvals.mjs`, `tests/test_engine_gate.py` (13 tests).
 - **Studio rebuilt to the reference design** (`engine/desktop/studio.html`, now `/`; the old project editor is `/classic`): top bar with search, online avatars, Share and Export; left rail with assets panel; live preview; Inspector, AI Tools, Collaboration and Activity panels; timeline with a beat-diamond lane, coloured clip outlines per agent and a red/green quality-gate strip. Agents show as named live cursors, propose **ghost edits** you Accept or Reject, and every accepted edit is a real timeline op. New API `/api/timeline/<project>/{live,presence,ghost,gates}` (`desktop/live_routes.mjs`). Nothing is scripted: the gate strip is computed from the real timeline, cues and layout scan (`cinema/lib/gates.mjs`),. The scripted Demo model and `mock.mjs` are removed (the Studio's own agent team was dropped later: outside AIs drive it through MCP). Every rail item works (projects, templates, elements, scene text, transitions, settings with model keys).

@@ -2,7 +2,7 @@
 
 # Motion Graphics Master
 
-### The autonomous AI motion graphics skill for Claude Code, Codex, Gemini CLI and Cursor
+### The autonomous AI motion graphics skill and open-source AI video editor (Synthixx Studio) for Claude Code, Codex, Gemini CLI and Cursor
 
 **One line in, a finished video out.** Give your AI agent a topic, a script, a voice-over or raw footage.
 It writes, storyboards, designs, animates, scores and checks a premium motion graphics video in Remotion,
@@ -27,9 +27,16 @@ with measured quality gates so it never ships the flat "AI-made" look.
 [![Motion Graphics Master Skill on AI Agents Listing](https://aiagentslisting.com/motion-graphics-master-skill/badge.svg?claim=e03b0cbfff7efc57505d482fd08dbba1)](https://aiagentslisting.com/mcp/motion-graphics-master-skill)
 [![Motion Graphics Master score on AI Agents Listing](https://aiagentslisting.com/motion-graphics-master-skill/badge.svg?variant=score)](https://aiagentslisting.com/mcp/motion-graphics-master-skill)
 
+<a href="docs/results/synthixx-studio-live.mp4"><img src="docs/results/synthixx-studio-live.gif" width="480" alt="Synthixx Studio, an open-source AI video editor: several AI agents connected over MCP move real cursors across the timeline, pick sounds, drag them onto the beat, claim lanes, and wait for your approval before anything renders"></a>
+
+**Newest (V14): Synthixx Studio, an open-source video editor your AI drives.** This 32 s film is a real 60 fps screen
+recording of the Studio while four AI agents edit it over MCP: cursors cross the real timeline, drop 22 sounds on the beat,
+claim lanes and wait for your yes. Nothing is scripted. [Watch with sound (MP4)](docs/results/synthixx-studio-live.mp4).
+The Studio also lives in its own repo: [synthixx/synthixx-studio](https://github.com/synthixx/synthixx-studio).
+
 <a href="docs/results/jarvis-white.mp4"><img src="docs/results/jarvis-white.gif" width="300" alt="AI motion graphics film made by the Motion Graphics Master skill: a white UI world where one blue dot becomes a chat box, a flight booking, a real OpenAI card, a to-do list, a dark-mode toggle, a GitHub repo card and a permission dialog, with the camera moving in every direction"></a>
 
-**Newest (V13): "Is AI becoming Tony Stark's JARVIS?"**, a 32 s 9:16 explainer on a clean white UI. One blue dot is
+**V13: "Is AI becoming Tony Stark's JARVIS?"**, a 32 s 9:16 explainer on a clean white UI. One blue dot is
 carried from scene to scene, the cursor shows only when the AI acts, real logos, no captions, 60 fps.
 [Watch with sound (MP4)](docs/results/jarvis-white.mp4). Music: "Super Power Pop Rock" by Kara Square, CC BY 3.0.
 
@@ -111,9 +118,9 @@ every gate passed. Its first render failed three of them; the fixes it learned a
 - **Memory:** your reactions become guards, so a rejected look is not repeated.
 - **Accessibility and languages:** flash limits, captions, Urdu and Arabic-script right-to-left text.
 
-## The Synthixx engine (first choice)
+## Synthixx Studio: the open-source AI video editor (first choice)
 
-The skill ships its own render engine and editor, **Synthixx Studio**, in `engine/`. It is the default for every film; Remotion or another editor is used only when you ask.
+The skill ships its own render engine and editor, **Synthixx Studio**, in `engine/` (also published as its own repo, [synthixx/synthixx-studio](https://github.com/synthixx/synthixx-studio)). Any AI that speaks **MCP** (Claude Code, Codex, Gemini CLI, Cursor) can edit live in it: agents get named cursors, claim lanes, pick and drop sounds on the beat, and propose edits you accept or reject. It is the default for every film; Remotion or another editor is used only when you ask.
 
 ```powershell
 python scripts/engine.py setup            # npm install, GSAP from npm, engine check (add --models for the voice models)
