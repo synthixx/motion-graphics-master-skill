@@ -192,6 +192,15 @@ from a topic, script, voice-over or raw footage.
 Claude Code, OpenAI Codex, Gemini CLI and Cursor. `SKILL.md` follows the open Agent Skills format; the rest is Markdown,
 Python and TypeScript.
 
+**Is there an open-source AI video editor that Claude Code can drive?**
+Yes: [Synthixx Studio](https://github.com/synthixx/synthixx-studio), the editor this skill uses. Claude Code, Codex, Gemini CLI or Cursor connect over MCP and edit a real timeline live, with named cursors, claimed lanes and approval gates.
+
+**How do I make an AI explainer video or YouTube Short with Claude Code?**
+Install the skill, give your agent a topic or script, approve the storyboard, watch the live preview, then render. The skill writes the script, voice timing, visuals, sound and quality checks.
+
+**Can it work as a Remotion or HyperFrames alternative?**
+The Synthixx engine renders HTML and GSAP scenes to 60 fps video with FFmpeg and needs no React project. Remotion is still supported when you ask for it.
+
 **Is it free?**
 Yes. The skill is MIT-licensed. Remotion has its own licence: free for individuals and small teams, larger companies
 may need a paid licence.
