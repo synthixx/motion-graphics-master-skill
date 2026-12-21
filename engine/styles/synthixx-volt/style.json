@@ -1,0 +1,66 @@
+{
+ "id": "synthixx-volt",
+ "name": "Synthixx Volt",
+ "version": "1.0.0",
+ "tagline": "Near-black violet with electric lime. Fast, loud, scroll-stopping.",
+ "tags": [
+  "punchy",
+  "shorts",
+  "dark"
+ ],
+ "formats": [
+  "9:16",
+  "16:9"
+ ],
+ "author": "Synthixx",
+ "license": "Synthixx original; palettes and layouts are original, inspired by general editorial/neon/earth-tone design conventions",
+ "defaults": {
+  "theme": "dark",
+  "captions": false,
+  "transition": "fade",
+  "music": "synth:upbeat",
+  "musicGain": 0.09,
+  "mx": 66,
+  "tail": 1.8,
+  "colors": {
+   "bg": "#0B0612",
+   "panel": "#140C22",
+   "panel2": "#1B1030",
+   "line": "#33204F",
+   "ink": "#F4EEFF",
+   "ink2": "#CFC3EA",
+   "mut": "#9484B8",
+   "dim": "#6E5F92",
+   "cy": "#CDFF37",
+   "vi": "#8E5BFF",
+   "ok": "#5BE37D",
+   "warn": "#FFB020",
+   "bad": "#FF4D6D",
+   "onAcc": "#0B0612",
+   "glowA": "#1B0F33",
+   "glowB": "#25103F",
+   "grid": "rgba(205,255,55,.05)",
+   "shadow": "rgba(0,0,0,.5)",
+   "track": "#271642",
+   "dia": "#120A20"
+  },
+  "font": "Montserrat",
+  "fontFile": "assets/fonts/montserrat-700.woff2",
+  "captionStyle": {
+   "style": "karaoke",
+   "upper": true,
+   "color": "#F4EEFF",
+   "bg": "rgba(11,6,18,.88)",
+   "hi": "#CDFF37"
+  }
+ },
+ "pacing": {
+  "maxHold": 2.8,
+  "hookBy": 0.3,
+  "avgShot": 2.0
+ },
+ "grammar": {
+  "statement": "kinetic"
+ },
+ "pieces": []
+}

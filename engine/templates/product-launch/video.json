@@ -1,0 +1,41 @@
+{
+ "format": "16:9",
+ "theme": "white",
+ "voice": "af_bella",
+ "speed": 1.0,
+ "mx": 100,
+ "captions": "karaoke",
+ "transition": "fade",
+ "music": "synth:calm",
+ "musicGain": 0.09,
+ "tail": 2.0,
+ "scenes": [
+  {
+   "piece": "title",
+   "title": "{{hook}}",
+   "sub": "What is new"
+  },
+  {
+   "piece": "list",
+   "title": "What makes it different",
+   "items": [
+    "{{feature1}}",
+    "{{feature2}}",
+    "{{feature3}}"
+   ],
+   "start": "@2",
+   "at": {
+    "i0": "@3",
+    "i1": "@4",
+    "i2": "@5"
+   }
+  },
+  {
+   "piece": "cta",
+   "title": "{{closing}}",
+   "button": "{{button}}",
+   "url": "{{url}}",
+   "start": "@6"
+  }
+ ]
+}

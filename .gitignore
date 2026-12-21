@@ -6,3 +6,6 @@ out/
 .cache/
 gallery/previews/
 .superpowers/
+engine/node_modules
+engine/cinema/models/
+engine/vendor/gsap.min.js

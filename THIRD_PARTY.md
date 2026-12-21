@@ -40,3 +40,11 @@ Studied in 2026-12; everything below is written in our own words and code unless
 | Source | Licence | What is included |
 |---|---|---|
 | [Kenney, Interface Sounds](https://kenney.nl/assets/interface-sounds) | CC0-1.0 | 12 of its .ogg files, renamed by event, in `assets/sfx/ui/` (map in its `LICENSE.txt`); copied into every new project's `public/sfx/ui/`. Credit is not required; given here anyway. |
+
+## Synthixx engine (`engine/`)
+| Source | Licence | What is included |
+|---|---|---|
+| Synthixx Cinema engine and Studio | MIT (this repository) | the engine code, style packs and templates written by the project owner |
+| [GSAP](https://gsap.com) 3.12.5 | GreenSock standard licence | **not bundled**: `engine.py setup` installs it from npm into `engine/vendor/` (git-ignored) |
+| [Inter](https://rsms.me/inter/) | SIL OFL 1.1 | two weights in `engine/vendor/fonts/` |
+| FFmpeg, Playwright/Chromium, Kokoro, sherpa-onnx, three, sharp | their own licences | not bundled; installed by `engine.py setup` / the user's machine |

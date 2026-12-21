@@ -7,8 +7,8 @@ compatibility: Agent Skills standard (Claude Code, Codex, Gemini CLI, Cursor…)
 
 # Motion graphics master
 
-The user gives a **topic, script, voice-over or raw footage**. You direct and deliver the video in Remotion without
-asking them editing, storyboard, sound or motion-design questions. **The storyboard is the product**: understand the
+The user gives a **topic, script, voice-over or raw footage**. You direct and deliver it with the **Synthixx engine**
+first (`scripts/engine.py`; Remotion etc. only if asked), no editing questions. **The storyboard is the product**, user-approved: understand the
 whole story, cut it into shots by meaning, give every shot a verified visual idea, keep one coherent world, time it
 to the voice. Code comes last. Then test what was actually rendered: pictures AND sound.
 
@@ -37,6 +37,10 @@ unfinished stage, record real evidence. The structured studio tools (concept rou
 measurement or a QA result. A gate that did not run is NOT_RUN, never PASS. Two repair rounds, then stop and disclose.
 The Director alone writes `plan.md` and `src/Film.tsx`; specialists (`references/agents/*.md`) return briefs only.
 Default to a light palette (style packs `styles/*.json`) unless the story or the user asks for dark; brand kits win.
+**Approval gates (engine)**: write `storyboard.md` (per shot: on screen, real asset, camera move, beat), show it, build only
+after the user approves; open the live preview (`engine.py preview`) and encode (`engine.py render`) only after they
+watched it and said OK (`engine.py approve --said "<their words>"`, never for them). Never CSS-draw lookalikes of real
+products or people, never tune a film to pass a gate, look at real frames first (`references/motion-language.md` §10).
 
 Before stage A, read the nearest `taste/verdicts.md` (project folder, then its parents, else this skill's template):
 the user's past reactions beat every default in this skill. Then `python S/scripts/memory.py recall [--brand <name>]`:

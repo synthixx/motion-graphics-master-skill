@@ -1,0 +1,34 @@
+{
+ "id": "tips3",
+ "name": "3 quick tips",
+ "category": "Short",
+ "format": "9:16",
+ "description": "Hook, three tips as a numbered list, closing call to action. 20-30 s.",
+ "vars": [
+  {
+   "key": "hook",
+   "label": "Hook line",
+   "default": "Most people waste hours on email"
+  },
+  {
+   "key": "tip1",
+   "label": "Tip one",
+   "default": "Batch your replies twice a day"
+  },
+  {
+   "key": "tip2",
+   "label": "Tip two",
+   "default": "Unsubscribe from everything you never read"
+  },
+  {
+   "key": "tip3",
+   "label": "Tip three",
+   "default": "Use templates for repeat answers"
+  },
+  {
+   "key": "button",
+   "label": "Button text",
+   "default": "Try it today"
+  }
+ ]
+}

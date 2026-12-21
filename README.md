@@ -111,6 +111,17 @@ every gate passed. Its first render failed three of them; the fixes it learned a
 - **Memory:** your reactions become guards, so a rejected look is not repeated.
 - **Accessibility and languages:** flash limits, captions, Urdu and Arabic-script right-to-left text.
 
+## The Synthixx engine (first choice)
+
+The skill ships its own render engine and editor, **Synthixx Studio**, in `engine/`. It is the default for every film; Remotion or another editor is used only when you ask.
+
+```powershell
+python scripts/engine.py setup            # npm install, GSAP from npm, engine check (add --models for the voice models)
+python scripts/engine.py studio           # the editor dashboard on http://localhost:5050
+```
+
+Nothing is built or rendered behind your back: the agent writes `storyboard.md` and you approve it, the video is built and plays **live in the Studio preview with no encode**, and the render unlocks only after you watched it and said OK. Any later edit asks for a new approval. The gate is enforced in the engine itself (exit code 3), not just in the instructions.
+
 ## Install
 
 ### Fastest: Skills CLI

@@ -1,0 +1,29 @@
+{
+ "id": "mythfact",
+ "name": "Myth vs fact",
+ "category": "Short",
+ "format": "9:16",
+ "description": "A common myth, the truth, a closing line. 15-25 s.",
+ "vars": [
+  {
+   "key": "myth",
+   "label": "Myth",
+   "default": "Cold weather gives you a cold"
+  },
+  {
+   "key": "fact",
+   "label": "Fact",
+   "default": "Viruses cause colds, not temperature"
+  },
+  {
+   "key": "closing",
+   "label": "Closing line",
+   "default": "Wash your hands and skip the guilt"
+  },
+  {
+   "key": "button",
+   "label": "Button text",
+   "default": "Share this"
+  }
+ ]
+}

@@ -1,0 +1,4 @@
+const THEMES = {
+  dark: { bg: '#0A0F1F', panel: '#111936', panel2: '#162043', line: '#27345F', ink: '#EEF3FF', ink2: '#C7D0F2', mut: '#8D9AC0', dim: '#6C79A3', cy: '#4DE1FF', vi: '#8B7BFF', ok: '#4ADE80', warn: '#FFB454', bad: '#FF6B7A', onAcc: '#06101F', glowA: '#16224A', glowB: '#1A1647', shadow: 'rgba(0,0,0,.45)', grid: 'rgba(77,225,255,.055)', vig: 0.5, fail_bg: '#3A1620', ok_bg: '#123324', dia: '#0C1330', track: '#1B2550', bub: '#27345F', skel: '#27345F' },
+  white: { bg: '#FFFFFF', panel: '#FFFFFF', panel2: '#F6F8FE', line: '#D3DBEE', ink: '#0B1220', ink2: '#26324F', mut: '#53608A', dim: '#8793B8', cy: '#0A74D4', vi: '#5B4BE8', ok: '#0F9A49', warn: '#C26A00', bad: '#D8334A', onAcc: '#FFFFFF', glowA: '#E6EFFF', glowB: '#EFEBFF', shadow: 'rgba(30,50,110,.16)', grid: 'rgba(10,116,212,.07)', vig: 0, fail_bg: '#FDECEF', ok_bg: '#E5F6EC', dia: '#EEF3FF', track: '#E6ECFA', bub: '#E8EEFB', skel: '#DCE4F6' }
+};

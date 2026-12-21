@@ -61,3 +61,17 @@ overrode is reported as "user asked", never "fixed" back. Fill only the gaps the
 With no visual prompt, direct yourself. The best films came from one-line briefs ("show what you can do, go all out"):
 research the brand, pick the carrier and the look (`python S/scripts/ideas.py` deals fresh carrier, handoff and camera
 chains), write the beat map, render one still per beat, look, then build the full film.
+
+## 10. Approval, real assets, honest checks (lessons from a film the user rejected)
+A 30 s film was built from an unapproved storyboard: every scene was a headline plus one small object, the phones and
+the founder were CSS shapes, the lower third sat empty, and the gates were tuned until they passed. The user said the
+visuals were bad. Never again:
+1. **Storyboard first, in writing, approved.** `storyboard.md` has one `## Scene N` per scene: what fills the frame
+   (a hero visual, not a headline), the real asset, the camera move, the beat. The user reads it; build after their yes.
+2. **Watch before render.** The live preview plays in the Studio with no encode. Only the user's "OK" after watching
+   unlocks `engine.py render`. Any edit after that makes the approval stale.
+3. **Real things are real.** Real products, logos, people and places come from a real photo, logo file or footage
+   (licence recorded) or the user. A CSS rectangle "phone" or capsule "person" is a lookalike: ask instead.
+4. **Fill the frame.** One idea per scene, but the hero visual takes about two thirds of the height; text is large.
+5. **Gates inform, they do not steer.** Fix the picture, never the parameter that trips a gate. Look at a contact sheet
+   of real frames before writing "acceptable"; if it looks weak, say so and redo it.

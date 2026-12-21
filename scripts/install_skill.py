@@ -10,7 +10,7 @@ from pathlib import Path
 SKILL_NAME = "motion-graphics-master"
 AGENTS = ("claude-code", "codex", "gemini-cli", "cursor")
 PAYLOAD_FILES = ("SKILL.md", "LICENSE", "THIRD_PARTY.md")
-PAYLOAD_DIRS = ("agents", "assets", "examples", "gallery", "references", "schemas", "scripts", "styles", "taste")
+PAYLOAD_DIRS = ("agents", "assets", "engine", "examples", "gallery", "references", "schemas", "scripts", "styles", "taste")
 IGNORE = shutil.ignore_patterns(".git", "node_modules", "__pycache__", "*.pyc", ".DS_Store")
 
 

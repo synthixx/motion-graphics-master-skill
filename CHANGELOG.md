@@ -4,6 +4,11 @@ Notable user-facing changes are recorded here. Versions and dates are added only
 
 ## Unreleased
 
+- **Synthixx engine ships in the skill** (`engine/`, code only, 5 MB): `python scripts/engine.py setup` installs it, `studio` opens the editor dashboard on localhost. It is the first choice for every film; Remotion or another editor only when the user asks. `install_skill.py` now copies `engine/`.
+- **Approval gates**: a film is built only from a `storyboard.md` the user approved, then watched in a live in-browser preview (no encode), and `render` / `--draft` are refused (exit 3) in `make.mjs`, `cli.mjs`, MCP and the Studio until both approvals exist and still match the files. Editing the script or scene plan stales the storyboard approval, any other change stales the preview approval. `engine/cinema/lib/approvals.mjs`, `tests/test_engine_gate.py` (13 tests).
+- **Studio re-skin**: violet-to-coral brand, new logo (`docs/brand/`), Storyboard tab, approval chips and buttons, Watch preview page (`/preview/<project>`), render buttons locked until approved.
+- `references/motion-language.md` §10 and one SKILL.md paragraph record the lessons of a rejected film: written approved storyboard, no CSS lookalikes of real things, no tuning to gates, look at real frames.
+
 ## v13.0.2 (2026-12-18)
 
 - CI-only: the `ContinuitySmoke` fixture floats and breathes between camera keys (rhythm recipe), so its camera travel reads 56 % (CI had 34.8 % against the 35 % gate). No skill change; v13.0.0 and v13.0.1 had a red fixture step, this tag is the green one.

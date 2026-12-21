@@ -1,0 +1,67 @@
+{
+ "id": "synthixx-clay",
+ "name": "Synthixx Clay",
+ "version": "1.0.0",
+ "tagline": "Warm cream, earthy green and rust. Calm, human, trustworthy.",
+ "tags": [
+  "calm",
+  "light",
+  "brand"
+ ],
+ "formats": [
+  "9:16",
+  "16:9"
+ ],
+ "author": "Synthixx",
+ "license": "Synthixx original; palettes and layouts are original, inspired by general editorial/neon/earth-tone design conventions",
+ "defaults": {
+  "theme": "white",
+  "captions": false,
+  "transition": "fade",
+  "music": "synth:calm",
+  "musicGain": 0.07,
+  "mx": 66,
+  "tail": 1.8,
+  "colors": {
+   "bg": "#F3EEE8",
+   "panel": "#FBF8F4",
+   "panel2": "#EAE3DA",
+   "line": "#D5CABD",
+   "ink": "#3B332D",
+   "ink2": "#4A423C",
+   "mut": "#7A6F65",
+   "dim": "#A19589",
+   "cy": "#3F8A4A",
+   "vi": "#B4531D",
+   "ok": "#3F8A4A",
+   "warn": "#B4531D",
+   "bad": "#B83A2E",
+   "onAcc": "#FFFFFF",
+   "glowA": "#F7F1EA",
+   "glowB": "#F0E8DE",
+   "grid": "rgba(74,66,60,.05)",
+   "shadow": "rgba(60,45,30,.14)",
+   "track": "#E3DACE",
+   "dia": "#F6F1EA"
+  },
+  "font": "DM Sans",
+  "fontFile": "assets/fonts/dm-sans-700.woff2",
+  "captionStyle": {
+   "style": "karaoke",
+   "upper": false,
+   "color": "#FBF8F4",
+   "bg": "rgba(59,51,45,.92)",
+   "hi": "#8FD19A",
+   "shadow": "rgba(60,45,30,.2)"
+  }
+ },
+ "pacing": {
+  "maxHold": 5.0,
+  "hookBy": 0.5,
+  "avgShot": 3.4
+ },
+ "grammar": {
+  "statement": "title"
+ },
+ "pieces": []
+}

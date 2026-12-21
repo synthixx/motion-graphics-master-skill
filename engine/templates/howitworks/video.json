@@ -1,0 +1,46 @@
+{
+ "format": "9:16",
+ "theme": "white",
+ "voice": "af_bella",
+ "speed": 1.0,
+ "mx": 66,
+ "captions": "karaoke",
+ "transition": "fade",
+ "music": "synth:calm",
+ "musicGain": 0.09,
+ "tail": 2.0,
+ "scenes": [
+  {
+   "piece": "title",
+   "title": "{{hook}}",
+   "sub": "How it works"
+  },
+  {
+   "piece": "timeline",
+   "title": "Three steps",
+   "steps": [
+    {
+     "title": "{{step1}}"
+    },
+    {
+     "title": "{{step2}}"
+    },
+    {
+     "title": "{{step3}}"
+    }
+   ],
+   "start": "@2",
+   "at": {
+    "s0": "@3",
+    "s1": "@4",
+    "s2": "@5"
+   }
+  },
+  {
+   "piece": "cta",
+   "title": "{{closing}}",
+   "button": "{{button}}",
+   "start": "@6"
+  }
+ ]
+}

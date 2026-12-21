@@ -1,0 +1,22 @@
+{
+ "name": "synthixx-motion-engine",
+ "version": "2.0.0",
+ "private": true,
+ "type": "module",
+ "scripts": {
+  "video": "node cinema/make.mjs",
+  "doctor": "node cinema/doctor.mjs",
+  "golden": "node cinema/golden.mjs",
+  "studio": "node desktop/local.mjs",
+  "saas": "node saas/server.mjs",
+  "farm-worker": "node farm/worker.mjs",
+  "mcp": "node mcp/server.mjs"
+ },
+ "dependencies": {
+  "playwright": "^1.49.1",
+  "playwright-core": "^1.49.1",
+  "sharp": "^0.35.5",
+  "simple-icons": "^16.37.0",
+  "three": "^0.160.0"
+ }
+}

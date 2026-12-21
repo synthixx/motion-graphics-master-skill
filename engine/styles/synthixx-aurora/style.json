@@ -1,0 +1,73 @@
+{
+ "id": "synthixx-aurora",
+ "name": "Synthixx Aurora",
+ "version": "1.0.0",
+ "tagline": "Lilac-white aurora gradients, blur-in type, floating tilt cards, light and dark scene rhythm.",
+ "tags": [
+  "saas",
+  "promo",
+  "explainer",
+  "premium"
+ ],
+ "formats": [
+  "9:16",
+  "16:9"
+ ],
+ "author": "Synthixx",
+ "license": "Synthixx original; grammar learned from public motion-design references (measured: timing, structure, palette families). No assets or code copied.",
+ "defaults": {
+  "theme": "white",
+  "colors": {
+   "bg": "#F6F2FB",
+   "panel": "#FFFFFF",
+   "panel2": "#EFE8FA",
+   "line": "#DCD2F0",
+   "ink": "#17112B",
+   "ink2": "#3A2F5C",
+   "mut": "#7B6FA0",
+   "dim": "#A99FC6",
+   "cy": "#7C4DFF",
+   "vi": "#FF6B4A",
+   "ok": "#2FBF8A",
+   "warn": "#FFB02E",
+   "bad": "#F0476B",
+   "onAcc": "#FFFFFF",
+   "glowA": "#EADFFF",
+   "glowB": "#FFE6DA",
+   "grid": "rgba(23,17,43,0)",
+   "shadow": "rgba(60,30,120,.16)",
+   "track": "#E6E1EE",
+   "dia": "#F1EAFF"
+  },
+  "font": "DM Sans",
+  "fontFile": "assets/fonts/dm-sans-700.woff2",
+  "captions": false,
+  "transition": "whip",
+  "music": "synth:bright",
+  "musicGain": 0.07,
+  "mx": 66,
+  "tail": 1.8,
+  "zoom": 1,
+  "topR": 110,
+  "botR": 340,
+  "captionStyle": {
+   "style": "karaoke",
+   "upper": false,
+   "color": "#FFFFFF",
+   "bg": "rgba(23,17,43,.9)",
+   "hi": "#C9B3FF",
+   "shadow": "rgba(23,17,43,.25)"
+  }
+ },
+ "pacing": {
+  "maxHold": 3.4,
+  "hookBy": 0.3,
+  "avgShot": 3.2
+ },
+ "grammar": {
+  "statement": "kinetic"
+ },
+ "pieces": [
+  "aurora.js"
+ ]
+}

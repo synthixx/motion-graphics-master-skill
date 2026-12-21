@@ -1,0 +1,41 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Synthixx preview</title>
+<style>
+:root{--bg:#0b0a14;--panel:#14122a;--line:#2a2650;--tx:#e9e7ff;--mut:#8f8bb8;--v:#7c5cff;--c:#ff6b6b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px Inter,system-ui,sans-serif;height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--panel)}
+header b{font-size:15px}header span{color:var(--mut)}header .sp{flex:1}
+button{background:#1d1a3d;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer}
+button.ok{background:linear-gradient(135deg,var(--v),var(--c));border:0;font-weight:600}button:disabled{opacity:.4;cursor:not-allowed}
+main{flex:1;display:flex;min-height:0}#stagewrap{flex:1;display:flex;align-items:center;justify-content:center;min-width:0;padding:16px}
+#frame{position:relative;overflow:hidden;border-radius:10px;box-shadow:0 20px 60px #0008}#frame iframe{border:0;position:absolute;left:0;top:0;transform-origin:0 0}
+aside{width:340px;border-left:1px solid var(--line);background:var(--panel);padding:16px;overflow:auto;white-space:pre-wrap;line-height:1.5}
+aside h3{margin:0 0 8px;font-size:12px;letter-spacing:.08em;color:var(--mut);text-transform:uppercase}
+footer{display:flex;align-items:center;gap:12px;padding:10px 16px;border-top:1px solid var(--line);background:var(--panel)}
+input[type=range]{flex:1;accent-color:var(--v)}#msg{color:var(--mut);padding:0 16px 8px}
+</style></head><body>
+<header><b>synthixx</b><span id="nm"></span><span class="sp"></span><span id="st"></span>
+<button id="aSb">Approve storyboard</button><button id="aPv" class="ok">I watched it · render OK</button></header>
+<main><div id="stagewrap"><div id="frame"><iframe id="f"></iframe></div></div><aside><h3>Storyboard</h3><div id="sb"></div></aside></main>
+<footer><button id="pp">Play</button><input id="sk" type="range" min="0" max="1" step="1" value="0"><span id="tm">0.0 s</span></footer>
+<div id="msg">Live playback in the browser. No video file is written. Music and sound effects are added at render; this preview plays the voice only.</div>
+<audio id="au" preload="auto"></audio>
+<script>
+const name=decodeURIComponent(location.pathname.split("/").pop()),base="/api/project/"+encodeURIComponent(name),$=s=>document.querySelector(s);
+const f=$("#f"),au=$("#au"),sk=$("#sk");let FPS=60,TOTAL=1,W=1080,H=1920,playing=false,frame=0;$("#nm").textContent=name;
+async function approvals(){const a=await (await fetch(base+"/approvals")).json();$("#sb").textContent=a.storyboardText||"(no storyboard.md yet)";
+ const s=a.status;$("#st").textContent=(s.storyboard.ok?"storyboard approved":"storyboard not approved")+" · "+(s.preview.ok?"preview approved":"preview not approved");
+ $("#aSb").disabled=s.storyboard.ok||!a.storyboardText;$("#aPv").disabled=!s.storyboard.ok||s.preview.ok}
+async function boot(){const sc=await (await fetch(base+"/file/build/scenes.json")).json(),v=JSON.parse((await (await fetch(base)).json()).video);
+ W=v.format==="16:9"?1920:1080;H=v.format==="16:9"?1080:1920;TOTAL=Math.round(sc.total*FPS);sk.max=TOTAL;
+ f.width=W;f.height=H;f.src=base+"/file/build/index.html";au.src=base+"/file/work/voice.wav";fit();approvals()}
+function fit(){const w=$("#stagewrap"),k=Math.min((w.clientWidth-32)/W,(w.clientHeight-32)/H);f.style.transform="scale("+k+")";$("#frame").style.width=W*k+"px";$("#frame").style.height=H*k+"px"}
+addEventListener("resize",fit);
+function show(n){frame=Math.max(0,Math.min(TOTAL,n));try{f.contentWindow.seek(frame)}catch(e){}sk.value=frame;$("#tm").textContent=(frame/FPS).toFixed(1)+" s"}
+function tick(){if(playing){show(Math.round(au.currentTime*FPS));if(frame>=TOTAL){playing=false;au.pause();$("#pp").textContent="Play"}}requestAnimationFrame(tick)}
+$("#pp").onclick=()=>{playing=!playing;if(playing){au.currentTime=frame/FPS;au.play()}else au.pause();$("#pp").textContent=playing?"Pause":"Play"};
+sk.oninput=()=>{show(+sk.value);au.currentTime=frame/FPS};
+async function approve(stage,said){const r=await fetch(base+"/approve",{method:"POST",body:JSON.stringify({stage,said,via:"studio"})}),j=await r.json();$("#msg").textContent=r.ok?"Approved: "+stage:j.error;approvals()}
+$("#aSb").onclick=()=>approve("storyboard","approved with the Studio button");
+$("#aPv").onclick=()=>approve("preview","watched the preview and approved with the Studio button");
+f.onload=()=>{show(0);tick()};boot();
+</script></body></html>

@@ -1,0 +1,1 @@
+Here is a myth you probably believe. {{myth}}. Here is the fact. {{fact}}. {{closing}}.

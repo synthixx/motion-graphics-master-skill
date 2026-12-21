@@ -1,0 +1,44 @@
+{
+ "id": "product-launch",
+ "name": "Product launch",
+ "category": "Long",
+ "format": "16:9",
+ "description": "Hook, what it is, three features, call to action. 30-45 s.",
+ "vars": [
+  {
+   "key": "hook",
+   "label": "Hook line",
+   "default": "Meet the fastest way to plan your week"
+  },
+  {
+   "key": "feature1",
+   "label": "Feature 1",
+   "default": "Drag and drop scheduling"
+  },
+  {
+   "key": "feature2",
+   "label": "Feature 2",
+   "default": "Smart reminders"
+  },
+  {
+   "key": "feature3",
+   "label": "Feature 3",
+   "default": "Works offline"
+  },
+  {
+   "key": "closing",
+   "label": "Closing line",
+   "default": "Available today"
+  },
+  {
+   "key": "button",
+   "label": "Button text",
+   "default": "Download now"
+  },
+  {
+   "key": "url",
+   "label": "Website",
+   "default": "example.com"
+  }
+ ]
+}
