@@ -60,17 +60,29 @@ class McpTest(unittest.TestCase):
 
     def test_live_editing_tools_are_listed_but_not_approve(self):
         names = {t["name"] for t in self.rpc("tools/list")["tools"]}
-        for n in ("timeline_get", "timeline_ops", "presence", "propose_edit", "library_search", "gates", "approvals_status", "write_storyboard"):
+        for n in ("timeline_get", "timeline_ops", "presence", "act", "propose_edit", "library_search", "gates", "approvals_status", "write_storyboard"):
             self.assertIn(n, names)
         self.assertFalse([n for n in names if "approve" in n and n != "approvals_status"])
 
     def test_agent_cursor_and_real_edit_show_up_in_the_studio(self):
         self.assertFalse(self.call("presence", project="m", by="Claude", t=2.5, track="F2", note="looking at the grade")[0])
         live = self.http("GET", "/api/timeline/m/live")
-        self.assertEqual([(p["by"], p["t"]) for p in live["presence"]], [("Claude", 2.5)])
+        self.assertEqual([(p["by"], p["t"]) for p in live["presence"] if p["by"] == "Claude"], [("Claude", 2.5)])
         err, out = self.call("timeline_ops", project="m", by="Claude", ops=[{"op": "add_clip", "track": "F2", "start": 0, "dur": 2, "kind": "grade", "label": "warm", "params": {"lut": "warm"}}])
         self.assertFalse(err, out)
-        self.assertEqual([c["by"] for c in self.http("GET", "/api/timeline/m")["state"]["clips"]], ["Claude"])
+        self.assertEqual([c["by"] for c in self.http("GET", "/api/timeline/m")["state"]["clips"] if c["by"] == "Claude"], ["Claude"])
+
+    def test_act_moves_the_cursor_and_drops_a_real_edit(self):
+        steps = [{"target": "search", "ms": 40, "search": "click"}, {"target": "lane:F1@3", "ms": 60, "drag": {"id": "sfx-click-01", "label": "click-01"},
+                 "ops": [{"op": "add_clip", "track": "F1", "start": 3, "dur": 0.1, "kind": "audio", "src": "lib:sfx-click-01"}]}]
+        err, out = self.call("act", project="m", by="Claude2", steps=steps)
+        self.assertFalse(err, out)
+        for _ in range(40):
+            if any(c["by"] == "Claude2" for c in self.http("GET", "/api/timeline/m")["state"]["clips"]):
+                break
+            time.sleep(0.05)
+        else:
+            self.fail("the drop never happened")
 
     def test_proposed_edit_waits_for_the_user(self):
         self.call("propose_edit", project="m", by="Claude", label="cool grade", ops=[{"op": "add_clip", "track": "F2", "start": 5, "dur": 1, "kind": "grade", "label": "cool", "params": {}}])
