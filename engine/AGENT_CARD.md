@@ -36,3 +36,6 @@ Full details only if stuck: `skills/synthixx-motion/SKILL.md`.
 2. Only then build: `node cinema/make.mjs <dir> --dry` makes the live preview (nothing encoded); the user watches it at `/preview/<project>`.
 3. `render` / `--draft` work only after the user approved the storyboard and the preview. Any later edit makes the approval stale.
 4. Record their approval with `node cinema/lib/approvals.mjs approve <dir> storyboard|preview --said "<their words>"`, or the Studio buttons.
+
+## Live editing in the Studio (the user watches)
+Post to `/api/timeline/<project>/presence {by,t,track,note}` to show your cursor, `/ghost {by,label,ops[]}` to propose an edit the user accepts or rejects, `/ops {by,ops[]}` for a real edit, `/gates {by,gates[{name,ok,t0,t1,note}]}` for quality results. `node desktop/demo_agents.mjs <project>` shows the pattern.
