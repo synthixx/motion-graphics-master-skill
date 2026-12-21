@@ -4,6 +4,10 @@ Notable user-facing changes are recorded here. Versions and dates are added only
 
 ## Unreleased
 
+## v13.0.2 (2026-12-18)
+
+- CI-only: the `ContinuitySmoke` fixture floats and breathes between camera keys (rhythm recipe), so its camera travel reads 56 % (CI had 34.8 % against the 35 % gate). No skill change; v13.0.0 and v13.0.1 had a red fixture step, this tag is the green one.
+
 ## v13.0.1 (2026-12-18)
 
 - `depth_check` judges the V13 pan / one-way ratios only from 20 moving pairs (5 s at 4 fps): on the 4 s UI-kit CI fixture one sample is 7 %, and a Linux render read 21.4 % one-way where Windows read 7.1 %. Films of 5 s and more are judged as before (the 12 reels and both JARVIS cuts give the same verdicts); the glide limit applies at any length.
