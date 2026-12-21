@@ -40,7 +40,8 @@ scenes.forEach((sc, i) => {
 tl.fromTo('#grid', { x: 0, y: 0 }, { x: -160, y: -80, duration: TOTAL, ease: 'none' }, 0);
 tl.to('#cam', { opacity: 0, duration: 0.5, ease: 'power1.in' }, TOTAL - 0.5);
 tl.to({}, { duration: 0.001 }, TOTAL);
-window.seek = (f) => { tl.time(f / FPS + 1e-4, false); return true; };
+/* pieces may queue image decodes in window.__pend (footage frames): a seek then resolves only when every queued frame is ready */
+window.seek = (f) => { tl.time(f / FPS + 1e-4, false); const q = window.__pend; if (q && q.length) { window.__pend = []; return Promise.all(q).then(() => true); } return true; };
 
 BRANDKIT();
 if (SPEC.captions) CAPTIONS();
