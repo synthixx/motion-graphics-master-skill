@@ -6,7 +6,7 @@ Notable user-facing changes are recorded here. Versions and dates are added only
 
 ## v14.1.0 (2026-12-21)
 
-- **Studio split into its own repo** ([synthixx/synthixx-studio](https://github.com/synthixx/synthixx-studio), tag `v2.0.0`). `engine/` is no longer stored here: `python scripts/engine.py setup` clones the pinned Studio release into `engine/` (git-ignored); every other `engine.py` command says so if it is missing. `install_skill.py` no longer copies `engine/`. The five engine/Studio test files skip when the engine is not installed.
+- **Studio split into its own repo** ([synthixx/synthixx-studio](https://github.com/synthixx/synthixx-studio), tag `v2.0.1`). `engine/` is no longer stored here: `python scripts/engine.py setup` clones the pinned Studio release into `engine/` (git-ignored); every other `engine.py` command says so if it is missing. `install_skill.py` no longer copies `engine/`. The five engine/Studio test files skip when the engine is not installed.
 
 ## v14.0.0 (2026-12-21)
 

@@ -26,7 +26,7 @@ from pathlib import Path
 
 ENGINE = Path(__file__).resolve().parents[1] / "engine"
 ENGINE_REPO = os.environ.get("SYNTHIXX_STUDIO_REPO", "https://github.com/synthixx/synthixx-studio")
-ENGINE_REF = "v2.0.0"  # the Studio release this skill is tested against
+ENGINE_REF = "v2.0.1"  # the Studio release this skill is tested against
 PROJECTS = Path(os.environ.get("SYNTHIXX_PROJECTS") or Path.home() / "SynthixxProjects")
 NODE = os.environ.get("SYNTHIXX_NODE", "node")
 KOKORO = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0"
