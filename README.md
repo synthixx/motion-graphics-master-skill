@@ -118,6 +118,7 @@ The skill ships its own render engine and editor, **Synthixx Studio**, in `engin
 ```powershell
 python scripts/engine.py setup            # npm install, GSAP from npm, engine check (add --models for the voice models)
 python scripts/engine.py studio           # the editor dashboard on http://localhost:5050
+python scripts/engine.py mcp              # lets Claude Code (or any MCP client) edit live in the Studio
 ```
 
 Nothing is built or rendered behind your back: the agent writes `storyboard.md` and you approve it, the video is built and plays **live in the Studio preview with no encode**, and the render unlocks only after you watched it and said OK. Any later edit asks for a new approval. The gate is enforced in the engine itself (exit code 3), not just in the instructions.

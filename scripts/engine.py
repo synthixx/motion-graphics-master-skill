@@ -9,11 +9,13 @@
   engine.py preview <project>    build the live preview (encodes nothing) and print its URL
   engine.py approve <project> storyboard|preview --said "<the user's words>"
   engine.py status <project>     which approvals exist
+  engine.py mcp                  register the engine's MCP server with Claude Code (live Studio editing tools)
   engine.py render <project> [--draft]   encodes the mp4; refused until both approvals exist
 
 A video is built only from a storyboard the user approved, and encoded only after they watched the preview and said OK.
 Exit code 3 means "not approved".
 """
+import json
 import os
 import shutil
 import subprocess
@@ -78,6 +80,13 @@ def main(argv):
         return setup(flag("models"))
     if cmd == "doctor":
         return node(ENGINE / "cinema/doctor.mjs")
+    if cmd == "mcp":
+        server = ENGINE / "mcp/server.mjs"
+        claude = shutil.which("claude")
+        if not claude:
+            print(json.dumps({"mcpServers": {"synthixx": {"command": "node", "args": [str(server)]}}}, indent=2))
+            return 0
+        return subprocess.call([claude, "mcp", "add", "--scope", "user", "synthixx", "--", NODE, str(server)])
     if cmd == "studio":
         env = {**os.environ, "SYNTHIXX_PROJECTS": str(PROJECTS), "PORT": opt("port", "5050")}
         print(f"Synthixx Studio: http://localhost:{opt('port', '5050')}")
