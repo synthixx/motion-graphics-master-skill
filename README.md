@@ -26,6 +26,7 @@ with measured quality gates so it never ships the flat "AI-made" look.
 
 [![Motion Graphics Master Skill on AI Agents Listing](https://aiagentslisting.com/motion-graphics-master-skill/badge.svg?claim=e03b0cbfff7efc57505d482fd08dbba1)](https://aiagentslisting.com/mcp/motion-graphics-master-skill)
 [![Motion Graphics Master score on AI Agents Listing](https://aiagentslisting.com/motion-graphics-master-skill/badge.svg?variant=score)](https://aiagentslisting.com/mcp/motion-graphics-master-skill)
+[![Security: A — Skills Directory](https://www.skillsdirectory.com/api/skills/synthixx-motion-graphics-master/badge)](https://www.skillsdirectory.com/skills/synthixx-motion-graphics-master)
 
 <a href="docs/results/karak.mp4"><img src="docs/results/karak.gif" width="300" alt="AI motion graphics film made by the Motion Graphics Master skill: a drop of tea becomes an app icon, a timer dial, a photoreal cup in the sun and the full stop of the name Karak"></a>
 
