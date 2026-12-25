@@ -57,6 +57,32 @@ def copy_payload(source_root: Path, staged: Path) -> None:
             shutil.copy2(src, target)
 
 
+PACK_LIMIT = 200  # the Claude app refuses a skill with more files
+
+
+def pack(source_root: Path, out: Path) -> int:
+    """one .skill file for the Claude app: SKILL.md at the top, history docs and the move gallery left on GitHub, two asset folders zipped"""
+    with tempfile.TemporaryDirectory() as tmp:
+        staged = Path(tmp) / SKILL_NAME
+        copy_payload(source_root, staged)
+        for name in ("gallery", "scripts/install_skill.py", "scripts/moves_catalog.py", "film/package-lock.json"):
+            target = staged / name
+            shutil.rmtree(target) if target.is_dir() else target.unlink(missing_ok=True)
+        for doc in (staged / "docs").rglob("*.md"):
+            if doc.name != "V15_MASTER_PLAN.md":
+                doc.unlink()
+        for name in ("assets/kit/moves", "assets/sfx/ui"):
+            shutil.make_archive(str(staged / name), "zip", staged / name)
+            shutil.rmtree(staged / name)
+        count = sum(1 for p in staged.rglob("*") if p.is_file())
+        if count > PACK_LIMIT:
+            raise ValueError(f"{count} files; the Claude app takes at most {PACK_LIMIT}")
+        out.parent.mkdir(parents=True, exist_ok=True)
+        made = shutil.make_archive(str(out.with_suffix("")), "zip", staged)
+        shutil.move(made, out)
+        return count
+
+
 def install_to(source_root: Path, destination: Path, update: bool = False, dry_run: bool = False):
     destination = destination.expanduser()
     if destination.name != SKILL_NAME:
@@ -151,9 +177,17 @@ def main(argv=None) -> int:
     parser.add_argument("--update", action="store_true", help="Back up an existing install before replacing it")
     parser.add_argument("--dry-run", action="store_true", help="Print destinations without writing files")
     parser.add_argument("--selfcheck", action="store_true", help="Run installer safety checks in a temporary directory")
+    parser.add_argument("--pack", metavar="FILE.skill", help="Write one .skill file for the Claude app instead of installing")
     args = parser.parse_args(argv)
     if args.selfcheck:
         return selfcheck()
+    if args.pack:
+        try:
+            print(f"{args.pack}: {pack(Path(__file__).resolve().parents[1], Path(args.pack).resolve())} files")
+            return 0
+        except (OSError, ValueError) as exc:
+            print("Pack failed: " + str(exc), file=sys.stderr)
+            return 1
     base = Path.home() if args.scope == "user" else Path.cwd()
     try:
         for name, destination in targets(args.agent, base, args.scope):

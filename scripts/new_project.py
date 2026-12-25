@@ -93,6 +93,12 @@ export const Film: React.FC = () => (
 """
 
 
+def unpack(src: Path, dst: Path):
+    """copy a folder, or its .zip when the skill was packed for the Claude app (at most 200 files: install_skill.py --pack)"""
+    if src.is_dir(): shutil.copytree(src, dst)
+    else: shutil.unpack_archive(src.with_name(src.name + ".zip"), dst)
+
+
 def music_words(beats: Path, length: float, bars_per_shot: int) -> dict:
     """shots on bar lines from the suggested cut-in, so every scene change lands on a downbeat"""
     b = json.loads(beats.read_text(encoding="utf-8"))
@@ -143,8 +149,8 @@ def make(dst: Path, words: Path | None, audio: Path | None, size: str, fps: int,
     for f in (A / "kit").iterdir():  # whole kit, flat in src/ (moves/ import '../mg' etc.)
         if f.suffix in (".ts", ".tsx", ".json"):  # .json = themes.json (V6 look library)
             shutil.copy(f, dst / "src" / f.name)
-    shutil.copytree(A / "kit" / "moves", dst / "src" / "moves")
-    shutil.copytree(A / "sfx" / "ui", dst / "public" / "sfx" / "ui")  # CC0 UI sounds, one per event (assets/sfx/ui/LICENSE.txt)
+    unpack(A / "kit" / "moves", dst / "src" / "moves")
+    unpack(A / "sfx" / "ui", dst / "public" / "sfx" / "ui")  # CC0 UI sounds, one per event (assets/sfx/ui/LICENSE.txt)
     (dst / "public" / "audio" / "words.json").write_text(json.dumps(d, indent=1), encoding="utf-8")
     if music:
         (dst / "public" / "music").mkdir(parents=True, exist_ok=True)
