@@ -2,8 +2,8 @@
 
 A line like "premium 15 s promo, smooth, modern" leaves every decision to the model's defaults, and defaults look like AI. A spec
 removes those decisions: how big, where, which colour, on which beat, along which curve, born from what. Two people building from
-the same spec should end up with nearly the same film. The worked example is `film/karak/spec.md` (13.5 s, one page); its film is
-`docs/results/karak.mp4`. Copy its shape. A second one, not built yet, for a story in the street: `examples/specs/barish.spec.md`.
+the same spec should end up with nearly the same film. The worked example is `film/barish/spec.md`
+(12 s, one page: 2D with one 3D shot). Copy its shape. The same story planned for a strong machine, all in 3D: `examples/specs/barish-3d.spec.md`.
 
 ## 1. Find the film (before any numbers)
 0. **A small human problem inside a thing people know.** Not "our app has reminders" but one person, one object, one pressure: an email sent to the wrong

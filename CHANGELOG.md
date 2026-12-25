@@ -4,12 +4,21 @@ Notable user-facing changes are recorded here. Versions and dates are added only
 
 ## Unreleased
 
+## v16.0.0 (it looks at your computer, then fetches the real things)
+
+- **2D, mixed or 3D, decided by the machine.** `film/start.py machine` times real frames in about 15 s and says how many minutes 3D would cost; the skill plans the film to that and never spends the user's hours unasked.
+- **New example film** `film/barish/` (12 s): 2D with one 3D shot; the flat umbrella is drawn from the 3D one's own shape and camera, so the two meet exactly. The same story for a strong machine: `examples/specs/barish-3d.spec.md`.
+
 - **The film engine runs on Windows and on a GPU.** 3D uses an installed Blender 5 app, or `start.py doctor --fix` puts Blender's Python module in its own Python 3.13; a plate script now works from any Python. The OptiX denoiser cuts a 720x1280 frame of Karak from 7.3 s to 1.1 s on a GTX 970. Default 12 samples, chosen by comparison with 512; Karak's 3D is now 1080x1920.
 - Fixed: a quote in a folder name broke sheets and films; `spec_check.py` crashed on an unfilled Hero line; in Karak the waiting sugar cubes hung in front of the lens at 3.0-3.9 s, and the cup's handle did not touch the cup.
 - Streets are cheap to build: equal `box` and `ball` parts share one mesh, so a lane of about 1,500 parts sets up in seconds instead of most of a minute. `window_light` keeps its bars off the hero.
 - **Real things by name.** `film/assets.py` finds and fetches CC0 surfaces, props and skies (Poly Haven), checks every file and writes the credits; `pbr`, `model` and `s.hdri` use them in a plate.
 - **Real people.** `film/people.py`: an anatomical body of any age, a recorded human walk, a tunic, trousers and sleeves simulated on top, scanned boots; `person()` puts it in a shot. Needs the Blender app.
-- Film A: `film/barish/` spec and storyboard. `docs/V16_MASTER_PLAN.md`: scores, gaps, renderer tests.
+- Fixed: a 3D plate vanished for a frame when the film's motion blur reached into the next plate frame.
+- Learned from 24 reference films and written into the guides: density per kind, sound on sixteenths, one hero drawn through every joint. `docs/V16_MASTER_PLAN.md`: scores, gaps, renderer tests (Cycles kept over EEVEE and Three.js).
+
+Known limits: the exam with fresh agents has not been run yet, and films B (phone story) and C (loop) exist only as look tests. People walk for 2.5 s at most, are seen from behind or above, and need the Blender app. Sound is measured, not heard. Tested on
+Windows 10 with a GTX 970; macOS and Linux were not run for this version.
 
 ## v15.0.0 (film engine)
 

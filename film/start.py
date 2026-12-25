@@ -2,6 +2,7 @@
 """start.py: get a machine and a film ready.
 
   python start.py doctor [--fix]     what is missing; --fix installs it (numpy, playwright-core, a browser, and Blender in its own Python)
+  python start.py machine [--again]  how much 3D this computer can carry: times a few real frames once, then remembers. Plan the film to its answer
   python start.py new <dir> [--bpm 80] [--dur 13.5] [--size 1080x1920] [--fps 30]
                                      a film folder that already renders: spec.md to fill in, film.mjs, plate_hero.py, cues.json
 """
@@ -36,6 +37,35 @@ def install_bpy():
     uv = [shutil.which("uv")] if shutil.which("uv") else [sys.executable, "-m", "uv"]      # uv brings Python 3.13 itself when the machine has none
     print(f"installing Blender ({BPY}, about 350 MB) with Python {BPY_PYTHON} in {BPY_ENV}", flush=True)
     subprocess.run([*uv, "venv", "--python", BPY_PYTHON, "--allow-existing", str(BPY_ENV)]) ; subprocess.run([*uv, "pip", "install", "--python", str(BPY_EXE), BPY], env={**os.environ, "UV_HTTP_TIMEOUT": "600"})
+
+BENCH = """import sys, time, json; sys.path.insert(0, r"{lib}")
+from plate import *
+s = Stage(r"{out}/plates/bench", start=0, end=1, size=(540, 960)); window_light(s); ground(bumpy(material("t", "#E9E1D3"), scale=1.6))
+lathe([(0, 0), (3, 0), (3.2, .3), (3.2, 5.7), (3, 6), (0, 6)], ceramic("#D9652B")); s.camera(lambda t: Orbit(target=(0, 0, 3), dist=42, elev=28, lens=58, fstop=.6)); s._bake(0, 6); T = []
+for f in range(6): t = time.time(); s.s.frame_set(f); s.s.render.filepath = r"{out}/b.jpg"; bpy.ops.render.render(write_still=True); T.append(time.time() - t)
+print("BENCH", json.dumps(dict(s=min(T[1:]), busy=max(T[2:]) > 1.7 * min(T[2:]), on=", ".join(d.name for d in bpy.context.preferences.addons["cycles"].preferences.devices if d.use) if s.s.cycles.device == "GPU" else "the CPU")))
+"""
+def verdict(sec):
+    """sec = seconds for one 1080x1920 frame of a single object; a street takes about five times that"""
+    if sec is None or sec > 12: return "2d", "make it all in 2D: vivid ground, real type, one strong hero. 3D would cost the user hours"
+    if sec > 1.5: return "mixed", "2D film with ONE 3D shot of 2-3 s, the one people would screenshot; everything else in 2D"
+    return "3d", "3D all the way if the story wants a place"
+def machine(again=False):
+    import json, tempfile, time
+    f = BPY_ENV.parent / "machine.json"
+    if f.exists() and not again and time.time() - f.stat().st_mtime < 60 * 86400: d = json.loads(f.read_text())
+    else:
+        d = {"s": None, "on": "no Blender"}
+        if blender():
+            print("timing a few 3D frames, up to a minute", flush=True)
+            with tempfile.TemporaryDirectory() as t:
+                q = Path(t) / "bench.py"; q.write_text(BENCH.format(lib=HERE, out=t), encoding="utf-8")
+                try: out = subprocess.run([sys.executable, str(q)], capture_output=True, text=True, timeout=150).stdout; m = re.search(r"BENCH (\{.*\})", out); d = json.loads(m[1]) if m else {**d, "on": "Blender failed"}
+                except subprocess.TimeoutExpired: d["on"] = "too slow to finish the test"
+        if d.pop("busy", False): print("the graphics card is busy with something else (another render, a game, a video): close it and run this again. Until then plan as MIXED"); return 1
+        if d["s"]: d["s"] = round(d["s"] * 6.5, 1)                                         # 4 times the pixels, and real shots carry more than this test: measured on finished plates
+        f.parent.mkdir(parents=True, exist_ok=True); f.write_text(json.dumps(d))
+    kind, say = verdict(d["s"]); print(f"3D on: {d['on']}" + (f"\none 1080x1920 frame: about {d['s']:g} s for an object, {d['s'] * 5:.0f} s for a street\n2.5 s of 3D: {75 * d['s'] / 60:.0f} to {75 * d['s'] * 5 / 60:.0f} minutes" if d["s"] else "") + f"\nplan: {kind.upper()}. {say}\n(the user's own wish wins; tell them the minutes first)"); return 0
 
 def doctor(fix):
     npm, npx = shutil.which("npm"), shutil.which("npx"); need = []; opt = []
@@ -119,5 +149,5 @@ def new(a):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); s = p.add_subparsers(dest="cmd", required=True); q = s.add_parser("doctor"); q.add_argument("--fix", action="store_true")
-    q = s.add_parser("new"); q.add_argument("dir"); q.add_argument("--bpm", type=float, default=80); q.add_argument("--dur", type=float, default=13.5); q.add_argument("--size", default="1080x1920"); q.add_argument("--fps", type=int, default=30); a = p.parse_args()
-    sys.exit(doctor(a.fix) if a.cmd == "doctor" else new(a))
+    q = s.add_parser("machine"); q.add_argument("--again", action="store_true"); q = s.add_parser("new"); q.add_argument("dir"); q.add_argument("--bpm", type=float, default=80); q.add_argument("--dur", type=float, default=13.5); q.add_argument("--size", default="1080x1920"); q.add_argument("--fps", type=int, default=30); a = p.parse_args()
+    sys.exit(doctor(a.fix) if a.cmd == "doctor" else machine(a.again) if a.cmd == "machine" else new(a))

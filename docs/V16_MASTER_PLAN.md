@@ -82,17 +82,25 @@ checked before any detail: camera at 160 cm against a 210 cm door. Today's skill
 3. The exam: two fresh agents in a row, given only the skill and one line, reach 7 on every line without help.
 4. The skill is not heavier: `SKILL.md` under 9 KB, and for every rule added one is deleted.
 
-## 6. The road to the release
-| Step | Done when |
-|---|---|
-| 1. Real assets: `film/assets.py`, `pbr`, `model`, `hdri`, logos | a plate names a surface and gets the photographed one, with its credit |
-| 2. Real people: body from MPFB, recorded walk, simulated cloth | the owner does not call the figure fake |
-| 3. Film A, live in the preview, then the owner's worst moment, then final | he would post it |
-| 4. Film B (phone, 2D), film C (loop) the same way; their look tests exist | same |
-| 5. The exam: a fresh agent with one line, twice in a row at 7 or more | no help given |
-| 6. `SKILL.md` and README rebuilt round the three films, tests, packed file under 200 files, changelog | the owner says yes to `main` and `v16.0.0` |
+## 6. The machine decides how much 3D (the owner's rule, 2026-12-25)
+| `start.py machine` says | One 1080x1920 frame of an object | The film |
+|---|---|---|
+| 3D | up to 1.5 s | 3D all the way, if the story wants a place |
+| MIXED | up to 12 s | 2D, with one 3D shot of 2-3 s that people would screenshot |
+| 2D | more, or no Blender | 2D only, with a stronger idea instead of more render time |
 
-## 7. Limits we accept
-- GTX 970, 4 GB: textures at 1-2K, and about 1 to 2 hours of rendering for 15 s of 3D (an estimate: only the cup has been timed, at 6-8 s a frame).
+The user's wish wins over the table, but they hear the minutes first.
+
+## 7. Where we are
+| Step | State |
+|---|---|
+| Real assets, real people, machine check | done |
+| Film A "Barish", rebuilt as a MIXED film of 12 s | built, the owner watches the preview |
+| `v16.0.0` on `main` | on the owner's word, with the open points below in the changelog |
+| Film B (phone story, 2D), film C (loop) | look tests exist |
+| The exam: a fresh agent with one line, twice in a row at 7 or more | not run |
+
+## 8. Limits we accept
+- GTX 970, 4 GB: textures at 1-2K, and 27 s for a full-size frame of street, 6 s for an object.
 - No faces in close-up. People are seen from behind, from above or from the knee down, and are real there.
 - Slow music (the owner's taste) with fast events: things land on eighths and sixteenths of a 70-85 BPM track.

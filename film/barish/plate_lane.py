@@ -4,7 +4,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from plate import *
 from plate import _obj
-s = Stage(Path(__file__).parent/"plates/lane", fps=30, start=0, end=2.3, size=(1080,1920), samples=24, exposure=.45)
+s = Stage(Path(__file__).parent/"plates/lane", fps=30, start=0, end=2.3, size=(1080,1920), samples=12, exposure=.45)
 R = random.Random(4)
 s.hdri("kloofendal_overcast_puresky", 1.15, turn=70); s.sun(1.3, "#FFF1DC", 14).rotation_euler = (math.radians(36), math.radians(18), 0)
 
@@ -80,17 +80,17 @@ for i in range(340):
     a=R.uniform(0,6.283); u=R.random()**.6; fr=(a/(2*math.pi)*RIB)%1; b_=math.sin(math.pi*fr); rr=52*u*(1-.085*b_*u*u); q=R.uniform(.10,.26)*(1+.6*u); o=ball(1,bead,(q,q,q*.55)); o.location=(rr*math.cos(a),rr*math.sin(a),25*math.cos(u*1.42)-25*math.cos(1.42)-2.6*b_*u*(1.15-u)*1.6+.05); o.rotation_euler=(-math.sin(a)*-.6*u,math.cos(a)*.9*u,0); beads.append(o)
 parts+=beads
 for o in parts: o.parent=umb
-who = person(Path(__file__).parent / "plates/mother", s, loc=(4, 10))
+who = person(Path(__file__).parent / "plates/mother", s, loc=(4, 10), tunic=pbr("rough_linen", 34, tint="#2A8489", relief=.8))
 def Y(t): return who.at("hips", t)[1]
 def umb_at(t): x, y, z = who.at("hips", t); return dict(loc=(x + 3, y - 20, z + 56), rot=(52 + 2 * math.sin(t * 5), -8 + 2 * math.sin(t * 6.1), 14 + 5 * math.sin(t * 1.3)))
 s.animate(umb, umb_at)
 
 # ---- rain: long drops that fall, plus the small crowns where they land
 drop=material("drop","#F6FAFF",rough=.05,trans=.75,ior=1.33); V,F=[],[]
-RN=[(R.uniform(-140,140),R.uniform(-90,900),R.uniform(0,700)) for _ in range(800)]
+RN=[(R.uniform(-140,140),R.uniform(-90,900),R.uniform(0,700)) for _ in range(1700)]
 def quad(x,y,z,L,w): i=len(V); V.extend([(x-w,y,z),(x+w,y,z),(x+w*.6,y,z+L),(x-w*.6,y,z+L)]); F.append((i,i+1,i+2,i+3))
 for x,y,z in RN: quad(x,y,z,13+R.uniform(0,9),.10+.00012*max(0,y))
-em=bpy.data.materials.new("rain"); em.use_nodes=True; nt=em.node_tree; nt.nodes.clear(); tr=nt.nodes.new("ShaderNodeBsdfTransparent"); e_=nt.nodes.new("ShaderNodeEmission"); e_.inputs[0].default_value=(1,1,1,1); e_.inputs[1].default_value=1.0; mx=nt.nodes.new("ShaderNodeMixShader"); mx.inputs[0].default_value=.26; nt.links.new(tr.outputs[0],mx.inputs[1]); nt.links.new(e_.outputs[0],mx.inputs[2]); nt.links.new(mx.outputs[0],nt.nodes.new("ShaderNodeOutputMaterial").inputs[0])
+em=bpy.data.materials.new("rain"); em.use_nodes=True; nt=em.node_tree; nt.nodes.clear(); tr=nt.nodes.new("ShaderNodeBsdfTransparent"); e_=nt.nodes.new("ShaderNodeEmission"); e_.inputs[0].default_value=(1,1,1,1); e_.inputs[1].default_value=1.0; mx=nt.nodes.new("ShaderNodeMixShader"); mx.inputs[0].default_value=.34; nt.links.new(tr.outputs[0],mx.inputs[1]); nt.links.new(e_.outputs[0],mx.inputs[2]); nt.links.new(mx.outputs[0],nt.nodes.new("ShaderNodeOutputMaterial").inputs[0])
 rain=_obj("rain",V,F,em,smooth=False); rain.visible_shadow=False
 def fall(t):
     co=[]
@@ -98,7 +98,7 @@ def fall(t):
     rain.data.vertices.foreach_set("co",co); rain.data.update()
 s.every_frame(fall)
 ripple=material("ripple","#FFFFFF",rough=.03,trans=1,ior=1.33); RP=[]                 # rings where drops land, each on its own clock
-for i in range(90):
+for i in range(150):
     o=lathe([(.95,0),(.98,.012),(1,.03),(1.02,.012),(1.05,0)],ripple,seg=40,name="ripple",subdiv=0); o.location=(R.uniform(-135,135),R.uniform(-230,520),.06); RP.append((o,R.random(),R.uniform(.5,.9),R.uniform(3,8)))
 def rings_(t):
     for o,ph,per,mx_ in RP: u=((t/per)+ph)%1; k=.4+mx_*u**.7; o.scale=(k,k,max(.02,7*(1-u)))
@@ -106,4 +106,4 @@ s.every_frame(rings_)
 moving={umb,rain,*parts,*who.parts}
 s.still(*[o for o in bpy.data.objects if o.type in("MESH","CURVE") and o not in moving])
 s.camera(lambda t: Orbit(target=(6,Y(t),104),dist=290-20*t/2,elev=-7,azim=-5+5*t/2,lens=32,fstop=.05,focus=(4,Y(t)-10,110)))
-s.run()
+s.track("umb", lambda t: umb_at(t)["loc"]); s.track("hips", lambda t: who.at("hips", t)); s.run()

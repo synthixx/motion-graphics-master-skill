@@ -24,17 +24,18 @@ First read the nearest `taste/verdicts.md` (project folder, then its parents, el
 past reactions beat every default here. Light ground unless the user or the story asks for dark. Reply in the user's language, briefly.
 
 ## The six steps
-0. **Ready the machine** once: `python S/film/start.py doctor --fix`, then `python S/film/start.py new <film>`.
-1. **Spec.** Read `references/film-spec.md` and the worked example `film/karak/spec.md`. Write `<film>/spec.md`: hero and its chain of states, tempo and
+0. **Ready the machine** once: `python S/film/start.py doctor --fix`, then `python S/film/start.py machine`. It times this computer and answers 2D, MIXED (2D with one 3D shot of 2-3 s) or 3D.
+   Plan the film to that answer and tell the user the minutes. Never spend their hours on 3D they did not ask for: 2D is not second best, it needs a stronger idea. Then `python S/film/start.py new <film>`.
+1. **Spec.** Read `references/film-spec.md` and the worked example `film/barish/spec.md`. Write `<film>/spec.md`: hero and its chain of states, tempo and
    where the music's drop lands, colours, shots with `From:`, `Picture:` in px, events on beats with curves and sounds.
    Gate: `python S/scripts/spec_check.py <film>/spec.md` = PASS.
 2. **Yes.** Show the user the story in one line, a rough sketch page with one panel per shot, and one short line for each. Build after they agree. If they said
    "do everything" or cannot answer, carry on and say which idea you took.
-3. **Hero shot.** Read `references/film-engine.md`. Build the one real 3D shot first (`film/plate.py`; see `film/karak/plate_cup.py`), judge it on 3-4 stills,
-   then render it in the background. Skip 3D only when the subject has no physical object at all.
+3. **Hero shot.** Read `references/film-engine.md`. Build the one real 3D shot first (`film/plate.py`; see `film/barish/plate_lane.py`), judge it on 3-4 stills,
+   then render it in the background. When the answer was 2D, the hero shot is a 2D one: a ground of your own, real type at real size, one object with one light. A strong 2D frame beats a weak 3D one.
 4. **Film.** `film.mjs` + `cues.json`, built from `film/parts.js` (phones, notifications, rows, chat, charts, icons, morphing hero) before drawing anything new. Look at `--sheet`, then at `--strip` for every handoff, then at three full-size `--still`s. Fix what you see.
 5. **Render once**, then check the mp4: `python S/scripts/smooth_check.py`, `mix_check.py`, `motion_check.py`, and a fresh contact sheet from the file itself.
-   On the user's own machine, show `--preview` and wait for their OK before this step; where they cannot open localhost, send the sheet and a
+   First show the film live with `--preview` and wait for their OK; many like to start the final render themselves, so give them the command; where they cannot open localhost, send the sheet and a
    `--scale 0.5` draft instead.
 6. **Deliver** the mp4, the corrected `spec.md` (it reproduces the film: check it with `--cues cues.json`), and `audio/CREDITS.md`. Say in one line what you would
    still improve. When the user reacts, add one line to `taste/verdicts.md`.
@@ -57,7 +58,7 @@ For each frame on the sheet say in one sentence what a stranger sees. Redo the s
 
 ## Files
 - `film/`: `start.py` (setup, new film), `film.js` (curves, springs, type, liquid, plates), `parts.js` (ready UI, icons, charts), `render.mjs` (sheet, strip, still, preview, film), `plate.py` (Blender Cycles shots: objects, materials, four light set-ups), `assets.py` (free real surfaces, props, skies by name), `people.py` (a real walking person), `mix.py`, `sounds.py`
-  (CC0 recorded effects, music with beat maps), `karak/` (complete example: spec, film, 3D scene, cues).
+  (CC0 recorded effects, music with beat maps), `barish/` (complete example: spec, film, 3D scene, cues).
 - `references/film-spec.md` (how to write the spec), `references/film-engine.md` (build order, API, what went wrong before), `references/motion-language.md` (how
   pro motion moves), `references/taste.md` (what reads as AI-made), `references/sound.md`, `references/style-profile.md` (learn a look from references).
 - `references/classic-pipeline.md`: the voice-led and footage pipeline with its storyboard, Remotion kit, Studio engine and all its gates.
@@ -67,5 +68,5 @@ For each frame on the sheet say in one sentence what a stranger sees. Redo the s
 |---|---|
 | Blender (`bpy`) will not install | an image or clip the user makes from your prompt (`references/ai-asset-sheets.md`), or a macro photo with a licence; say which |
 | image input (you cannot see frames) | build the sheet, tell the user the visual check was not done and what to look at |
-| network | the user's files; the example's sounds in `film/karak/audio` |
+| network | the user's files; the example's sounds in `film/barish/audio` |
 | time or a slow machine | shorten the 3D shot, never drop the looking |

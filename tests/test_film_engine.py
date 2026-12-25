@@ -57,6 +57,10 @@ class FilmEngine(unittest.TestCase):
             r = subprocess.run([sys.executable, str(f / "plate_hero.py"), "--track-only"], capture_output=True, text=True); self.assertEqual(r.returncode, 0, r.stdout + r.stderr); self.assertTrue((f / "plates/hero/track.json").is_file())
             self.assertNotEqual(subprocess.run([sys.executable, str(f / "plate_hero.py"), "--no-such-option"], capture_output=True).returncode, 0)      # a failure inside Blender reaches the caller
 
+    def test_machine_decides_how_much_3d(self):
+        sys.path.insert(0, str(ROOT / "film")); from start import verdict
+        self.assertEqual([verdict(x)[0] for x in (None, 40, 6, 1)], ["2d", "2d", "mixed", "3d"])
+
     def test_assets_refuse_damage_and_escapes(self):
         import hashlib, tempfile
         sys.path.insert(0, str(ROOT / "film")); import assets

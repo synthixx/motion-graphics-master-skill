@@ -1,0 +1,347 @@
+{
+ "dur": 12,
+ "music": {
+  "file": "audio/laundry-on-the-wire.mp3",
+  "from": 8.223,
+  "db": 0,
+  "fade_out": 1.1
+ },
+ "cues": [
+  {
+   "t": 0.19,
+   "file": "audio/100-CC0-SFX_plop_01.ogg",
+   "db": -15,
+   "why": "the warning lands"
+  },
+  {
+   "t": 0.75,
+   "file": "audio/100-CC0-SFX_plop_01.ogg",
+   "db": -18,
+   "why": "the school bell card",
+   "semi": 3,
+   "repeat": 1
+  },
+  {
+   "t": 0.94,
+   "file": "audio/tick_fs528561.ogg",
+   "db": -20,
+   "why": "5 becomes 4"
+  },
+  {
+   "t": 1.69,
+   "file": "audio/BB_Retail_Therapy_Sample_Pack_Course_Fabric_2.wav",
+   "db": -20,
+   "why": "the umbrella leaves its tile"
+  },
+  {
+   "t": 2.06,
+   "file": "audio/100-cc0-sfx-2_sfx100v2_wood_04.ogg",
+   "db": -14,
+   "why": "it snaps open"
+  },
+  {
+   "t": 2.62,
+   "file": "audio/100-CC0-SFX_plop_02.ogg",
+   "db": -19,
+   "why": "a drop on the cloth",
+   "semi": 4,
+   "repeat": 1
+  },
+  {
+   "t": 2.95,
+   "file": "audio/100-CC0-SFX_plop_02.ogg",
+   "db": -18,
+   "why": "a drop on the cloth",
+   "semi": 0,
+   "repeat": 1
+  },
+  {
+   "t": 3.2,
+   "file": "audio/100-CC0-SFX_plop_02.ogg",
+   "db": -17,
+   "why": "a drop on the cloth",
+   "semi": 7,
+   "repeat": 1
+  },
+  {
+   "t": 3.74,
+   "file": "audio/Micro_Pack_-_Organic_Wooshes_Swish_6.wav",
+   "db": -22,
+   "why": "the lane opens"
+  },
+  {
+   "t": 3.94,
+   "file": "audio/40-cc0-water-splash-slime-sfx_splash_10.ogg",
+   "db": -22,
+   "why": "a boot on wet stone",
+   "semi": -3,
+   "repeat": 1,
+   "hp": 200,
+   "pan": -0.15
+  },
+  {
+   "t": 4.3,
+   "file": "audio/30-cc0-sfx-loops_rain.ogg",
+   "db": -26,
+   "why": "rain",
+   "repeat": 1,
+   "hp": 300
+  },
+  {
+   "t": 4.5,
+   "file": "audio/40-cc0-water-splash-slime-sfx_splash_02.ogg",
+   "db": -22,
+   "why": "a boot on wet stone",
+   "semi": -1,
+   "repeat": 1,
+   "hp": 200,
+   "pan": 0.15
+  },
+  {
+   "t": 5.06,
+   "file": "audio/40-cc0-water-splash-slime-sfx_splash_10.ogg",
+   "db": -22,
+   "why": "a boot on wet stone",
+   "semi": -4,
+   "repeat": 1,
+   "hp": 200,
+   "pan": -0.15
+  },
+  {
+   "t": 5.62,
+   "file": "audio/40-cc0-water-splash-slime-sfx_splash_02.ogg",
+   "db": -22,
+   "why": "a boot on wet stone",
+   "semi": -2,
+   "repeat": 1,
+   "hp": 200,
+   "pan": 0.15
+  },
+  {
+   "t": 6,
+   "file": "audio/Micro_Pack_-_Organic_Wooshes_Swish_3.wav",
+   "db": -24,
+   "why": "up over the roofs"
+  },
+  {
+   "t": 6.56,
+   "file": "audio/BB_Retail_Therapy_Sample_Pack_Course_Fabric_5.wav",
+   "db": -24,
+   "why": "the umbrella turns"
+  },
+  {
+   "t": 7.12,
+   "file": "audio/100-CC0-SFX_switch_01.ogg",
+   "db": -17,
+   "why": "she reaches him"
+  },
+  {
+   "t": 7.2,
+   "file": "audio/BB_Retail_Therapy_Sample_Pack_Ceramic_Bowl_2.wav",
+   "db": -20,
+   "why": "under one roof"
+  },
+  {
+   "t": 7.3,
+   "file": "audio/30-cc0-sfx-loops_rain.ogg",
+   "db": -30,
+   "why": "rain",
+   "repeat": 1,
+   "hp": 300
+  },
+  {
+   "t": 8.63,
+   "file": "audio/Micro_Pack_-_Organic_Wooshes_Swish_3.wav",
+   "db": -25,
+   "why": "the page opens",
+   "semi": -3
+  },
+  {
+   "t": 8.81,
+   "file": "audio/100-CC0-SFX_plop_01.ogg",
+   "db": -16,
+   "why": "his message",
+   "semi": 5
+  },
+  {
+   "t": 8.97,
+   "file": "audio/tick_fs528561.ogg",
+   "db": -26,
+   "why": "key",
+   "semi": -2,
+   "repeat": 1
+  },
+  {
+   "t": 9.01,
+   "file": "audio/tick_fs721514.ogg",
+   "db": -26,
+   "why": "key",
+   "semi": 0,
+   "repeat": 1
+  },
+  {
+   "t": 9.041,
+   "file": "audio/tick_fs528561.ogg",
+   "db": -26,
+   "why": "key",
+   "semi": -1,
+   "repeat": 1
+  },
+  {
+   "t": 9.086,
+   "file": "audio/tick_fs721514.ogg",
+   "db": -26,
+   "why": "key",
+   "semi": 1,
+   "repeat": 1
+  },
+  {
+   "t": 9.127,
+   "file": "audio/tick_fs528561.ogg",
+   "db": -26,
+   "why": "key",
+   "semi": 2,
+   "repeat": 1
+  },
+  {
+   "t": 9.173,
+   "file": "audio/tick_fs721514.ogg",
+   "db": -26,
+   "why": "key",
+   "semi": -2,
+   "repeat": 1
+  },
+  {
+   "t": 9.265,
+   "file": "audio/tick_fs721514.ogg",
+   "db": -26,
+   "why": "key",
+   "semi": -1,
+   "repeat": 1
+  },
+  {
+   "t": 9.317,
+   "file": "audio/tick_fs528561.ogg",
+   "db": -26,
+   "why": "key",
+   "semi": 1,
+   "repeat": 1
+  },
+  {
+   "t": 9.403,
+   "file": "audio/tick_fs528561.ogg",
+   "db": -26,
+   "why": "key",
+   "semi": -2,
+   "repeat": 1
+  },
+  {
+   "t": 9.446,
+   "file": "audio/tick_fs721514.ogg",
+   "db": -26,
+   "why": "key",
+   "semi": 0,
+   "repeat": 1
+  },
+  {
+   "t": 9.504,
+   "file": "audio/tick_fs528561.ogg",
+   "db": -26,
+   "why": "key",
+   "semi": -1,
+   "repeat": 1
+  },
+  {
+   "t": 9.533,
+   "file": "audio/tick_fs721514.ogg",
+   "db": -26,
+   "why": "key",
+   "semi": 1,
+   "repeat": 1
+  },
+  {
+   "t": 9.561,
+   "file": "audio/tick_fs528561.ogg",
+   "db": -26,
+   "why": "key",
+   "semi": 2,
+   "repeat": 1
+  },
+  {
+   "t": 9.94,
+   "file": "audio/Micro_Pack_-_Organic_Wooshes_Swish_3.wav",
+   "db": -26,
+   "why": "it leaves",
+   "semi": 2
+  },
+  {
+   "t": 10.13,
+   "file": "audio/tick_fs528561.ogg",
+   "db": -26,
+   "why": "letter",
+   "semi": 0,
+   "repeat": 1
+  },
+  {
+   "t": 10.18,
+   "file": "audio/tick_fs721514.ogg",
+   "db": -26,
+   "why": "letter",
+   "semi": 1,
+   "repeat": 1
+  },
+  {
+   "t": 10.23,
+   "file": "audio/tick_fs528561.ogg",
+   "db": -26,
+   "why": "letter",
+   "semi": 2,
+   "repeat": 1
+  },
+  {
+   "t": 10.28,
+   "file": "audio/tick_fs721514.ogg",
+   "db": -26,
+   "why": "letter",
+   "semi": 3,
+   "repeat": 1
+  },
+  {
+   "t": 10.3,
+   "file": "audio/30-cc0-sfx-loops_rain.ogg",
+   "db": -26,
+   "why": "rain",
+   "repeat": 1,
+   "hp": 300
+  },
+  {
+   "t": 10.33,
+   "file": "audio/tick_fs528561.ogg",
+   "db": -26,
+   "why": "letter",
+   "semi": 4,
+   "repeat": 1
+  },
+  {
+   "t": 10.38,
+   "file": "audio/tick_fs721514.ogg",
+   "db": -26,
+   "why": "letter",
+   "semi": 5,
+   "repeat": 1
+  },
+  {
+   "t": 10.5,
+   "file": "audio/100-CC0-SFX_plop_02.ogg",
+   "db": -14,
+   "why": "the dot lands",
+   "semi": -2
+  },
+  {
+   "t": 11.44,
+   "file": "audio/40-cc0-water-splash-slime-sfx_bubble_02.ogg",
+   "db": -17,
+   "why": "one last drop"
+  }
+ ]
+}

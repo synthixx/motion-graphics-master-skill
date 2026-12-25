@@ -29,7 +29,14 @@ with measured quality gates so it never ships the flat "AI-made" look.
 
 <a href="docs/results/karak.mp4"><img src="docs/results/karak.gif" width="300" alt="AI motion graphics film made by the Motion Graphics Master skill: a drop of tea becomes an app icon, a timer dial, a photoreal cup in the sun and the full stop of the name Karak"></a>
 
-**Newest (V15): the film engine.** "Karak", 13.5 s, made from a one-page [spec](film/karak/spec.md): one drop of tea is the icon, the dial, a path-traced
+<img src="docs/results/barish.jpg" width="760" alt="Six frames of Barish, an AI motion graphics short: a rain warning on a phone, a yellow umbrella that opens, a photoreal wet lane with a walking woman, roofs from above, a chat bubble and the name">
+
+**Newest (V16): it looks at your computer first, then fetches the real things.** "Barish", 12 s: one yellow umbrella is the app icon, a real umbrella in a wet lane, a dot between
+the roofs and the dot of the name. One 3D shot of 2.3 s with a real walking figure and photographed walls, the rest 2D, because that is what a ten-year-old graphics card can carry.
+Build it: `python film/people.py film/barish/plates/mother --hold umbrella`, `python film/barish/plate_lane.py`, `python film/mix.py film/barish`, `node film/render.mjs film/barish`.
+[Spec](film/barish/spec.md). Barish is a made-up app. Music: "Laundry On The Wire" by HoliznaCC0 (CC0).
+
+**V15: the film engine.** "Karak", 13.5 s, made from a one-page [spec](film/karak/spec.md): one drop of tea is the icon, the dial, a path-traced
 cup in real sunlight and the full stop of the name. No cuts, true motion blur, recorded sounds on every contact, light theme.
 [Watch with sound (MP4)](docs/results/karak.mp4). Karak is a made-up app. Music: "Something In the Air" by HoliznaCC0 (CC0).
 
@@ -63,10 +70,11 @@ You review the film in Remotion Studio and render it.
 
 It works with **Claude Code, OpenAI Codex, Gemini CLI and Cursor**, and with any agent that can read a skill folder and run scripts.
 
-## How a film is made (V15)
+## How a film is made
 
+0. **Your computer**: `film/start.py machine` times it and picks the kind of film: all 2D, 2D with one 3D shot, or 3D.
 1. **Spec**: one hero object, its chain of states, every size, colour, beat, curve and sound written down first (`references/film-spec.md`, checked by `scripts/spec_check.py`).
-2. **Hero shot**: one photoreal 3D shot in Blender Cycles as a Python module (`film/plate.py`); it finds the GPU itself.
+2. **Hero shot**: a strong 2D frame, or one photoreal shot in Blender Cycles (`film/plate.py`) with real surfaces, props and skies fetched by name (`film/assets.py`, CC0) and real walking people (`film/people.py`).
 3. **Film**: a pure function of time, 1-16 sub-frames of true motion blur per frame (`film/render.mjs`).
 4. **Sound**: CC0 recordings and slow music with beat maps, each hit on its contact frame (`film/sounds.py`, `film/mix.py`).
 5. **Look, fix, render**: contact sheet, frame strips of every handoff, then the mp4.
