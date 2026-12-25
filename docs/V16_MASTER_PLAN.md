@@ -1,7 +1,7 @@
 # V16 master plan: from one good object to a place you travel through
 
 Status 2026-12-25. Phase 0 is done (Windows, GPU, Karak from source). Phase 1 is done: 12 of @themilesholden's films were studied frame by frame.
-Nothing of his is stored here. Not seen: his paid lessons, so how many rounds he does and how he repairs a draft is unknown to us.
+Nothing of his is stored here. Not seen: his paid lessons, so how he repairs a finished draft is still unknown to us.
 
 ## 1. The honest score
 Karak (v15) against his three best 3D films. 1 to 10, judged from frames. Sound was measured, not heard, so it has no score.
@@ -27,7 +27,7 @@ Some of his most lifelike films may use a paid video model on top of a 3D block-
 |---|---|---|---|
 | 1 | a **world**: rooms, streets, ground, props with real surfaces | 3D assets | `film/assets.py`: fetch a CC0 texture, model or sky from Poly Haven by name, write its credit. In `plate.py`: `pbr(name)`, `model(name)`, `sky(name)`, `scatter(obj, n)` |
 | 2 | a **camera that travels** | engine part | `path([(t, eye, look), …])`: one smoothed curve, never inside an object, that can pass through an opening |
-| 3 | **density** | instruction + check | spec rule: a new composition at least every 2 s. `spec_check.py` enforces it; the weaker "every two beats" rule goes |
+| 3 | **density** | instruction + check | spec rule: the travelling camera reveals something new at least every 2 s (revealed, not cut to: many jumps lose the viewer). `spec_check.py` enforces it; the weaker "every two beats" rule goes |
 | 4 | a **person's problem**, and an ending that answers frame 0 | idea | rewrite `film-spec.md` §1: story first (who, what goes wrong, by when), then the object that carries it, then the last frame |
 | 5 | **events with weight**: falling, scattering, water; words lying on real surfaces | engine part | rigid-body bake and a wet-ground material, added only by the film that needs them |
 
@@ -51,13 +51,17 @@ Some of his most lifelike films may use a paid video model on top of a 3D block-
 - **Real:** lathe-turned wood with lacquer rings, brass, twisted fibre, a sunlit floor. Every hit lands on the beat; the spin is the rhythm.
 - **Hardest still:** the top at full spin, sharp tip, lacquer rings blurred by true motion blur.
 
-## 4. How we will know it worked
+## 4. The order of work changes too
+Music first, then 4 or 5 long camera moves in a table, then 6 to 8 stills with final light, material and angle, seen at phone size, and only then motion. Real scale is
+checked before any detail: camera at 160 cm against a 210 cm door. Today's skill asks for one hero still; one still hides a wrong scale and a weak path.
+
+## 5. How we will know it worked
 1. Each film: 12 or more compositions in 15 s (C: 6 in 8 s), none held over 2 s, scored with the table above. Target 7 on every line.
 2. The owner watches the draft and names the worst moment; the film is finished when he would post it.
 3. The exam: two fresh agents in a row, given only the skill and one line, reach 7 on every line without help.
 4. The skill is not heavier: `SKILL.md` under 9 KB, and for every rule added one is deleted.
 
-## 5. Limits we accept
+## 6. Limits we accept
 - GTX 970, 4 GB: textures at 1-2K, and about 1 to 2 hours of rendering for 15 s of 3D (an estimate: only the cup has been timed, at 6-8 s a frame).
 - No faces and no hands in close-up; the stories are chosen so that none are needed.
 - Slow music (the owner's taste) with fast events: things land on eighths and sixteenths of a 70-85 BPM track.
