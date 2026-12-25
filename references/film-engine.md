@@ -80,3 +80,4 @@ Call `still(...)` on everything that does not move. A stopped render resumes.
 | the tea turns pink or metallic at a low angle | less coat, more roughness (.16), subsurface .45: a milky liquid does not mirror the sky |
 | two frames of the old world under the new one | end each layer on the exact frame the next begins; look at the strip |
 | small text on an empty card | the camera or the part grows until the focal thing is 45-90 % of the width |
+| a grey slab across a 3D shot (every check passed it) | a prop waiting for its cue was parked between the camera and the set: park it behind or far above the camera, and look at a strip of the shot, not one still |

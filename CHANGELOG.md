@@ -5,7 +5,7 @@ Notable user-facing changes are recorded here. Versions and dates are added only
 ## Unreleased
 
 - **The film engine runs on Windows and on a GPU.** 3D uses an installed Blender 5 app, or `start.py doctor --fix` puts Blender's Python module in its own Python 3.13; a plate script now works from any Python. The OptiX denoiser cuts a 720x1280 frame of Karak from 7.3 s to 1.1 s on a GTX 970. Default 12 samples, chosen by comparison with 512; Karak's 3D is now 1080x1920.
-- Fixed: a quote in a folder name broke sheets and films; `spec_check.py` crashed on an unfilled Hero line; the handle of Karak's cup did not touch the cup.
+- Fixed: a quote in a folder name broke sheets and films; `spec_check.py` crashed on an unfilled Hero line; in Karak the waiting sugar cubes hung in front of the lens at 3.0-3.9 s, and the cup's handle did not touch the cup.
 - `docs/V16_MASTER_PLAN.md`.
 
 ## v15.0.0 (film engine)

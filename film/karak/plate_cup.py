@@ -43,7 +43,7 @@ sugar = bumpy(material("sugar", "#F4EADB", rough=.62, sss=.5, sss_color="#FFF1DC
 G = 62.                                                     # cm/s2 on screen: real gravity is too quick to read at this scale
 def fall(x0, y0, t0, spin):
     def f(t):
-        a = t - t0; z = TEA_Z + (-(62 * a) - .5 * G * a * a if a < 0 else -9 * a); z = z if a > -.8 else 60
+        a = t - t0; z = TEA_Z + (-(62 * a) - .5 * G * a * a if a < 0 else -9 * a); z = z if a > -.8 else 200                       # waits above the camera (z 63), never between it and the cup
         return dict(loc=(x0, y0, max(z, 1.6)), rot=(20 + spin[0] * a, 35 + spin[1] * a, spin[2] * a))
     return f
 def crown(a, v, u, x0, y0, t0):                              # thrown up by the splash, gone once it falls back in
