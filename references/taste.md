@@ -20,6 +20,9 @@ The tell is not the motion. It's the colour, the light and the type.
 - One light source per scene: `LightSweep` or a glow on the hero, not both on everything.
 - Before QA: look at the middle frame in greyscale. If the only thing that makes it interesting is colour/glow, the design is weak.
 
+> With an approved `spec.md` (film engine), the spec decides: a floating word, a caret inside a product's input, a hole that opens into the next world or a
+> bracket that acts as a focus reticle are fine when the story needs them. The list below is about defaults nobody chose.
+
 ## Never ship (delete the element; don't justify it) — `scripts/film_lint.py` catches the mechanical ones
 1. **Page chrome / HUD**: a film or brand name in a corner, tracked-caps labels, counters ("01 / 04", "STEP 2"), timecodes, fps/resolution text, progress bars, corner brackets, scene labels over a shot.
 2. **Deck layouts**: a held left headline block with media on the right, a kicker above a headline, title-then-content, header/body/footer.

@@ -22,6 +22,9 @@ Use the kit's `musicBed(f, words, FPS, TOTAL)` as the volume: low under speech, 
 legal track, and how to record it: `media.md`. Check the real mix on a preview render with `scripts/mix_check.py`
 (13 of 13 studied reference reels sit at −14 to −17.5 LUFS; 12 at −14 ± 0.4).
 
+> Film engine (`film-engine.md`): one recorded sound per visible contact, and quiet air (-21 to -28 dB) only when the whole frame changes. The table and the
+> whoosh ban below are for voice-led films in the classic pipeline.
+
 ## 3. SFX: 4–10 per Short, only on visual events that matter
 | Visual event | Sound | Place |
 |---|---|---|

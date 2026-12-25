@@ -18,7 +18,7 @@ with measured quality gates so it never ships the flat "AI-made" look.
 [![60 fps](https://img.shields.io/badge/motion-60_fps-18A058)](#why-it-does-not-look-ai-made)
 [![QA gates](https://img.shields.io/badge/QA_gates-depth_%C2%B7_rhythm_%C2%B7_fill_%C2%B7_mix_%C2%B7_a11y-0B84F3)](#why-it-does-not-look-ai-made)
 [![Formats](https://img.shields.io/badge/9%3A16_%C2%B7_16%3A9-Shorts_%C2%B7_Reels_%C2%B7_TikTok_%C2%B7_YouTube-222)](#what-it-makes)
-[![Sound](https://img.shields.io/badge/SFX-CC0_UI_sounds,_no_whoosh-7A5AF8)](#features)
+[![Sound](https://img.shields.io/badge/SFX-CC0_recordings,_on_the_frame-7A5AF8)](#features)
 [![Release](https://img.shields.io/github/v/release/synthixx/motion-graphics-master-skill?color=D97757&label=release)](https://github.com/synthixx/motion-graphics-master-skill/releases)
 [![Last commit](https://img.shields.io/github/last-commit/synthixx/motion-graphics-master-skill?color=18A058)](https://github.com/synthixx/motion-graphics-master-skill/commits/main)
 [![License: MIT](https://img.shields.io/badge/License-MIT-red.svg)](LICENSE)
@@ -27,9 +27,15 @@ with measured quality gates so it never ships the flat "AI-made" look.
 [![Motion Graphics Master Skill on AI Agents Listing](https://aiagentslisting.com/motion-graphics-master-skill/badge.svg?claim=e03b0cbfff7efc57505d482fd08dbba1)](https://aiagentslisting.com/mcp/motion-graphics-master-skill)
 [![Motion Graphics Master score on AI Agents Listing](https://aiagentslisting.com/motion-graphics-master-skill/badge.svg?variant=score)](https://aiagentslisting.com/mcp/motion-graphics-master-skill)
 
+<a href="docs/results/karak.mp4"><img src="docs/results/karak.gif" width="300" alt="AI motion graphics film made by the Motion Graphics Master skill: a drop of tea becomes an app icon, a timer dial, a photoreal cup in the sun and the full stop of the name Karak"></a>
+
+**Newest (V15): the film engine.** "Karak", 13.5 s, made from a one-page [spec](film/karak/spec.md): one drop of tea is the icon, the dial, a path-traced
+cup in real sunlight and the full stop of the name. No cuts, true motion blur, recorded sounds on every contact, light theme.
+[Watch with sound (MP4)](docs/results/karak.mp4). Karak is a made-up app. Music: "Something In the Air" by HoliznaCC0 (CC0).
+
 <a href="docs/results/synthixx-studio-live.mp4"><img src="docs/results/synthixx-studio-live.gif" width="480" alt="Synthixx Studio, an open-source AI video editor: several AI agents connected over MCP move real cursors across the timeline, pick sounds, drag them onto the beat, claim lanes, and wait for your approval before anything renders"></a>
 
-**Newest (V14): Synthixx Studio, an open-source video editor your AI drives.** This 32 s film is a real 60 fps screen
+**V14: Synthixx Studio, an open-source video editor your AI drives.** This 32 s film is a real 60 fps screen
 recording of the Studio while four AI agents edit it over MCP: cursors cross the real timeline, drop 22 sounds on the beat,
 claim lanes and wait for your yes. Nothing is scripted. [Watch with sound (MP4)](docs/results/synthixx-studio-live.mp4).
 The Studio also lives in its own repo: [synthixx/synthixx-studio](https://github.com/synthixx/synthixx-studio).
@@ -56,6 +62,16 @@ job on its own: script, voice timing, storyboard, art direction, animation code,
 You review the film in Remotion Studio and render it.
 
 It works with **Claude Code, OpenAI Codex, Gemini CLI and Cursor**, and with any agent that can read a skill folder and run scripts.
+
+## How a film is made (V15)
+
+1. **Spec**: one hero object, its chain of states, every size, colour, beat, curve and sound written down first (`references/film-spec.md`, checked by `scripts/spec_check.py`).
+2. **Hero shot**: one photoreal 3D shot in Blender Cycles through `pip install bpy` (`film/plate.py`).
+3. **Film**: a pure function of time, 1-16 sub-frames of true motion blur per frame (`film/render.mjs`).
+4. **Sound**: CC0 recordings and slow music with beat maps, each hit on its contact frame (`film/sounds.py`, `film/mix.py`).
+5. **Look, fix, render**: contact sheet, frame strips of every handoff, then the mp4.
+
+Setup: `cd film && npm i`, `pip install numpy bpy`, ffmpeg, Chrome. Try it: `python film/karak/plate_cup.py`, `python film/mix.py film/karak`, `node film/render.mjs film/karak`.
 
 ## What it makes
 

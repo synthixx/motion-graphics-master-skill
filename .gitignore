@@ -8,3 +8,7 @@ gallery/previews/
 .superpowers/
 # the Synthixx Studio engine is its own repo; `python scripts/engine.py setup` clones it here
 engine/
+
+# film engine: rendered 3D frames and films are rebuilt from source
+film/*/plates/
+film/package-lock.json

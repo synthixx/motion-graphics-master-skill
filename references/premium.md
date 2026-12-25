@@ -45,7 +45,7 @@ All moves pooled: median **10 f**. 13 % are 2–3 f snaps, 12 % run over 1 s.
 
 Distance sets the length, not habit: `durFor(px, weight)` (kit) gives ~11 f for 100 px, ~16 f for 400 px, ~23 f across 1080 px; heavy things x1.35, light x0.7. Exits run ~0.65x their entrance.
 
-## Easing rules (measured)
+## Easing rules (measured; a `spec.md` may choose otherwise)
 - **Land decelerates, leave accelerates.** 58 % of landings ease out; 37 % of leavings ease in (scale exits 42 %, blur-outs 63 %). Don't ease-out exits by default.
 - **Entries spend two decaying channels** (offset, scale or blur); opacity is only a 4–6 f helper. 16 % of entries are a 1-frame hard cut: use that for UI rows and state changes.
 - **Overshoot is rare, late and small**: < 9 % of moves, peaking late (t ≈ 0.7, `M.popOver`); ~1 in 8 moves in hooks, 1 in 18 in proofs. **One visible spring per film** at most (`M.bounceHard`), on the payoff.

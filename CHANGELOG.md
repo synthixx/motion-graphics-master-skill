@@ -4,6 +4,18 @@ Notable user-facing changes are recorded here. Versions and dates are added only
 
 ## Unreleased
 
+## v15.0.0 (film engine)
+
+- **Film spec first.** `references/film-spec.md` + `scripts/spec_check.py`: a film is written down as one hero, a chain of states, sizes, colours, beats, curves and sounds before any code. The checker refuses mood words, fades, gaps, shots that grow out of nothing and events off the beat grid; with `--cues` it also matches the spec to the sound.
+- **New film engine** (`film/`): the film is a pure function of time; `render.mjs` averages 1-16 sub-frames per frame in linear light (true motion blur, chosen per frame), shows a contact sheet, frame strips, stills and a live preview, and resumes interrupted renders.
+- **Photoreal 3D** (`film/plate.py`): Blender Cycles through `pip install bpy`, with lathe/tube/liquid geometry, ceramic, metal, glass and textured materials, sun and window shadows, depth of field, and a camera matrix so the 2D layer can lock onto the shot.
+- **Ready parts** (`film/parts.js`): a morphing hero, phone, notification, rows, buttons, switch, chat, browser, 29 icons, charts, ring, reticle, orbit, word drum, right-to-left text. 3D: phone with a live screen, cards, coins, and four light set-ups (window, studio, overcast, dusk).
+- **`film/start.py`**: `doctor --fix` sets a machine up, `new` starts a film that already renders.
+- **Recorded sound** (`film/sounds.py`, `film/mix.py`): finds CC0 recordings and slow music with beat maps, puts each sound's loudest moment on the contact frame, dips the music under it and masters to -14 LUFS.
+- **Worked example** `film/karak/`: spec, film, 3D scene, cues. Film: `docs/results/karak.mp4`.
+- **SKILL.md rewritten**, 26 KB to 6 KB. The voice-led, footage, Remotion and Studio pipeline is unchanged and lives in `references/classic-pipeline.md`.
+- Rules that contradicted good reference films now apply to the classic pipeline only (whoosh ban, parts of "Never ship").
+
 ## v14.1.0 (2026-12-21)
 
 - **Studio split into its own repo** ([synthixx/synthixx-studio](https://github.com/synthixx/synthixx-studio), tag `v2.0.1`). `engine/` is no longer stored here: `python scripts/engine.py setup` clones the pinned Studio release into `engine/` (git-ignored); every other `engine.py` command says so if it is missing. `install_skill.py` no longer copies `engine/`. The five engine/Studio test files skip when the engine is not installed.

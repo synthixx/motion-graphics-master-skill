@@ -47,11 +47,16 @@ class SkillMdTest(unittest.TestCase):
         self.assertNotIn("overlay (takes precedence", self.text, "the stacked V2/V3/V4 overlays are merged into one flow")
 
     def test_no_tool_became_unreachable(self):
-        hop = self.text + "".join(p.read_text(encoding="utf-8") for p in linked_refs(self.text))
+        # V15: SKILL.md routes voice-led work to classic-pipeline.md, which names the rest
+        classic = (ROOT / "references" / "classic-pipeline.md").read_text(encoding="utf-8")
+        self.assertIn("classic-pipeline.md", self.text)
+        hop = self.text + "".join(p.read_text(encoding="utf-8") for p in linked_refs(self.text + classic))
         lost = [x for x in FROZEN if x not in hop]
         self.assertEqual(lost, [], "named by the old SKILL.md but no longer reachable from SKILL.md or a reference it names")
 
     def test_named_scripts_and_references_exist(self):
+        for f in set(re.findall(r"film/([a-z_]+\.(?:py|mjs|js))", self.text)):
+            self.assertTrue((ROOT / "film" / f).is_file(), f)
         for s in set(re.findall(r"S/scripts/([a-z_]+\.py)", self.text)):
             self.assertTrue((ROOT / "scripts" / s).is_file(), s)
         for r in set(re.findall(r"references/([A-Za-z0-9_/-]+\.md)", self.text)):

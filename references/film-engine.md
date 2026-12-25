@@ -1,0 +1,81 @@
+# The film engine (`film/`): how a spec becomes a video
+
+One folder per film: `spec.md`, `film.mjs`, `cues.json`, `audio/`, and `plate_*.py` with its `plates/` when there is 3D.
+Everything on screen is `draw(ctx, t)`: a pure function of time, no timers, no state, no `Math.random` (use `hash(n)`).
+Setup once: `python S/film/start.py doctor --fix` (Node, ffmpeg, Chrome, playwright-core, numpy, Blender as `bpy`); it says what it could not install and how.
+New film: `python S/film/start.py new <dir> --bpm 80 --dur 13.5` writes a spec to fill in, a `film.mjs` that already runs, `plate_hero.py` and `cues.json`.
+
+## Build order (each step is looked at before the next)
+1. **The hero shot in 3D first**: it takes longest and decides the light and the palette. `python plate_cup.py --frame 3.5 --frame 7 --half`.
+   Fix composition on these stills. Start the full plate in the background, then work on the 2D layer: missing frames show the nearest one.
+2. **All shots roughly**, with `marks: [...]` in `film.mjs` (one time per state). `node S/film/render.mjs <dir> --sheet`, open `out/sheet.jpg`.
+3. **Every handoff frame by frame**: `--strip 2.7-3.5`. Pops, a wrong layer for two frames and a jump in size only show here.
+4. **Sound**: `cues.json` from the spec's `sound:` lines → `python S/film/mix.py <dir>`.
+5. Fix, then the whole film once: `node S/film/render.mjs <dir>`. Then `smooth_check.py`, `mix_check.py`, `motion_check.py`, and look again at a sheet
+   taken from the finished mp4. Write what is wrong with frame times, fix, re-render only what changed. Two to four rounds is normal; none is not.
+
+## film.mjs
+```js
+import { grid, go, track, spring, disc, roll, fonts, Plate } from '/lib/film.js';
+const b = grid(80), cup = new Plate('/plates/cup');
+export default { w: 1080, h: 1920, fps: 30, dur: b(18), marks: [0, .8, 1.5], plates: [cup],
+  async load() { await fonts({ Geist: '/fonts/Geist-VF.ttf' }); await cup.load(); },   // fonts live in S/assets/fonts
+  prepare: (t) => cup.ready(t), subs: (t) => 0,                                       // subs: at least this many sub-frames here
+  draw(g, t) { /* back to front; every layer decides from t alone whether it exists */ } };
+```
+| Need | Use |
+|---|---|
+| a value over time | `track([[t, v], [t, v, 'drop']])`; zoom with `{ log: true }`; round a camera path with `smooth(fn, .12)` |
+| one move | `go(t, at, dur, 'start')` → 0..1; a body that opens: `spring(t - at, 2, .8)` |
+| words | `roll` (rises out of its own mask, leaves upward), `typed` + `keysOf` (inside a product's input), `wheels` (odometers, float digits) |
+| liquid | `liquid(g, [[x, y, r], …])` then fill: balls merge. Arms = a chain of balls thinner at the root; give beads their own highlight |
+| UI | `box` (squircle), `fillShadow` (contact + ambient), real words and numbers inside |
+| a hole into the next world | clip to `disc(g, x, y, R)` and draw the next world in it, centred on the same object at the same size |
+| graphics locked to 3D | `cup.project([x, y, z], t, W, H)` |
+
+### Ready parts (`import * as P from '/lib/parts.js'`; see them: `node S/film/render.mjs S/film/parts --sheet`)
+| For | Parts |
+|---|---|
+| the hero that changes shape | `morph([{ t, x, y, w, h, r, color }, …])` → `hero(t)`; each change is its own spring and the leading edge runs ahead. `inside(g, state, fn)` draws its content |
+| camera | `view(g, W, H, { x, y, zoom, rot }, fn)` |
+| phones and apps | `phone` (screen drawn in 393 x 852 points), `status`, `notice`, `row`, `button`, `toggle`, `bubble`, `browser`, `tile`, `cursor`, `finger` |
+| marks and data | `icon` (29 built in, or your own path data; strokes on with `u`), `badge`, `ring`, `bars`, `plot` (returns the pen's position), `reticle`, `orbit`, `drum` |
+| words, pictures, ground | `para` (wraps; `rtl: true` for Urdu), `photo` (cover-fit, slow zoom), `windowLight` |
+Parts are a start, not a look: change colour, size and content to the spec. If a part is on screen by itself for a second, the camera or the hero should be doing something with it.
+
+**Motion blur is automatic**: 1 to 16 sub-frames per frame depending on how much changes, averaged in linear light. Never fake it with a blur filter.
+
+## 3D plates (`film/plate.py`, Blender Cycles)
+`Stage(size, samples)`, `lathe` (cups, bottles, knobs), `tube`, `box`, `ball`, `Liquid` + `rings`, materials (`ceramic`, `brass`, `steel`, `glass`,
+`material(...)`, `bumpy`), `sun` + `sky` or `softbox`, `camera(lambda t: Orbit(...))`, `animate(obj, fn)`, `still(...)`, `track(name, fn)`.
+Objects: `phone3d(screen.png)`, `slab(..., face=image_material(png))` for cards, tablets, packs, `coin`. A picture for a face comes from a one-frame film (`--still 0`).
+Light in one call: `window_light(s, turn=…)` (sun, window bars, leaves), `studio(s)` (softboxes, seamless sweep, black flags: metal, glass, products),
+`overcast(s)` (streets, rain), `dusk(s)` (one lamp; 32+ samples). Match the 2D ground to it so the hole between the worlds is invisible.
+What made the cup look real, in order of effect:
+1. **Shadows from things outside the frame** (a window frame, leaves): `visible_camera = False`. Light with a shape is what a render lacks.
+2. **Real dimensions, a macro lens (50-65 mm) and a very open stop** (f/0.5-0.8 when 1 unit = 1 cm), focus on the nearest edge.
+3. **Micro relief and a slight tonal drift** on large surfaces (`bumpy(..., stain=…)`), rounded edges on everything.
+4. **Evidence of use**: froth at the wall, two spare cubes, a spoon half out of frame.
+5. **A cool weak sky against a warm strong sun**; exposure up until the table is light, not grey.
+Cost on 2 CPU cores: 720x1280, 3 samples + denoiser ≈ 6 s a frame, about 25 minutes for 8 s of film. A GPU is found and used by itself. Compare a crop at 3, 6 and 12 samples first: a light scene looked the same at 3; bright ones need 3-12
+samples; dark ones 64+. Call `still(...)` on everything that does not move. A stopped render resumes.
+
+## Sound (`cues.json`, `film/mix.py`, `film/sounds.py`)
+- Music first: `sounds.py music --bpm 70-90`, then `sounds.py grid <id> --at <second of the biggest change>` gives the `from` that puts the drop there.
+  A quiet intro under the first 3 s makes the drop land.
+- More choice: `python S/scripts/audio_assets.py --music` lists six slow CC0 beds (60-75 BPM) and `--find` searches 320 more effects.
+- One recorded sound per visible event, on its contact frame (`t` = its loudest moment). Match the material: china rings, wood knocks, tea plops.
+- Air (a swish) only when the whole frame changes, at -21 to -28 dB; none on small moves.
+- A rising `semi` on repeated ticks; never the same take twice within 2 s. Levels are in `mix.py --help`.
+- With a voice, put it under `"voice"`: the bed drops 14 dB while it speaks. Time the shots to its `words.json`.
+
+## What went wrong before, and its fix
+| Seen on the sheet | Do |
+|---|---|
+| a splash that looks like polka dots | connect the beads: 4-5 balls per arm, tips 34-54 px, roots thin; tiny loose drops only outside |
+| a digit wheel that smears to a grey block | over 1 digit a frame nothing is readable: turn the last wheel slower (it only has to leave and land on the right digit) and let carries take 3 frames |
+| `4:60` for a frame | tens of seconds are a wheel of six: `{ v, base: 6 }` |
+| a falling thing that seems to jump out of the ground | give it the speed it has at contact: `v = sqrt(2 g h)` for the height it left the frame |
+| the tea turns pink or metallic at a low angle | less coat, more roughness (.16), subsurface .45: a milky liquid does not mirror the sky |
+| two frames of the old world under the new one | end each layer on the exact frame the next begins; look at the strip |
+| small text on an empty card | the camera or the part grows until the focal thing is 45-90 % of the width |

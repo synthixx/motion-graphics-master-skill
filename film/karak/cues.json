@@ -1,0 +1,348 @@
+{
+ "dur": 13.5,
+ "music": {
+  "file": "audio/something-in-the-air.mp3",
+  "from": 8.983,
+  "db": 0,
+  "fade_out": 1.0
+ },
+ "cues": [
+  {
+   "t": 0.12,
+   "file": "audio/40-cc0-water-splash-slime-sfx_bubble_02.ogg",
+   "db": -22,
+   "why": "the drop pulls off the edge"
+  },
+  {
+   "t": 0.76,
+   "file": "audio/40-cc0-water-splash-slime-sfx_splash_10.ogg",
+   "db": -13,
+   "why": "the drop lands"
+  },
+  {
+   "t": 0.8,
+   "file": "audio/40-cc0-water-splash-slime-sfx_splash_02.ogg",
+   "db": -20,
+   "why": "the crown",
+   "semi": -2
+  },
+  {
+   "t": 1.27,
+   "file": "audio/100-CC0-SFX_plop_01.ogg",
+   "db": -19,
+   "why": "the tile pops out"
+  },
+  {
+   "t": 1.5,
+   "file": "audio/100-CC0-SFX_switch_01.ogg",
+   "db": -18,
+   "why": "the icon is pressed",
+   "hp": 200
+  },
+  {
+   "t": 1.62,
+   "file": "audio/Micro_Pack_-_Organic_Wooshes_Swish_3.wav",
+   "db": -25,
+   "why": "the card opens"
+  },
+  {
+   "t": 1.935,
+   "file": "audio/tick_fs528561.ogg",
+   "db": -21.0,
+   "why": "minute 1 on the dial",
+   "semi": 0.0,
+   "hp": 300
+  },
+  {
+   "t": 2.123,
+   "file": "audio/tick_fs528561.ogg",
+   "db": -20.3,
+   "why": "minute 2 on the dial",
+   "semi": 1.5,
+   "hp": 300
+  },
+  {
+   "t": 2.31,
+   "file": "audio/tick_fs528561.ogg",
+   "db": -19.6,
+   "why": "minute 3 on the dial",
+   "semi": 3.0,
+   "hp": 300
+  },
+  {
+   "t": 2.498,
+   "file": "audio/tick_fs528561.ogg",
+   "db": -18.9,
+   "why": "minute 4 on the dial",
+   "semi": 4.5,
+   "hp": 300
+  },
+  {
+   "t": 2.18,
+   "file": "audio/100-cc0-sfx-2_sfx100v2_wood_04.ogg",
+   "db": -24,
+   "why": "the Start button lands"
+  },
+  {
+   "t": 2.76,
+   "file": "audio/100-cc0-sfx-2_sfx100v2_switch_01.ogg",
+   "db": -16,
+   "why": "Start is tapped",
+   "hp": 200
+  },
+  {
+   "t": 3.04,
+   "file": "audio/Micro_Pack_-_Organic_Wooshes_Swish_6.wav",
+   "db": -21,
+   "why": "the hole opens onto the table"
+  },
+  {
+   "t": 4.5,
+   "file": "audio/tick_fs721514.ogg",
+   "db": -25.5,
+   "why": "the timer runs",
+   "semi": 0,
+   "pan": 0.25,
+   "hp": 250
+  },
+  {
+   "t": 4.875,
+   "file": "audio/tick_fs721514.ogg",
+   "db": -27,
+   "why": "the timer runs",
+   "semi": -2,
+   "pan": -0.25,
+   "hp": 250
+  },
+  {
+   "t": 5.25,
+   "file": "audio/tick_fs721514.ogg",
+   "db": -25.5,
+   "why": "the timer runs",
+   "semi": 0.5,
+   "pan": 0.25,
+   "hp": 250
+  },
+  {
+   "t": 5.625,
+   "file": "audio/tick_fs721514.ogg",
+   "db": -27,
+   "why": "the timer runs",
+   "semi": -1.5,
+   "pan": -0.25,
+   "hp": 250
+  },
+  {
+   "t": 6.0,
+   "file": "audio/tick_fs721514.ogg",
+   "db": -25.5,
+   "why": "the timer runs",
+   "semi": 1,
+   "pan": 0.25,
+   "hp": 250
+  },
+  {
+   "t": 6.375,
+   "file": "audio/tick_fs721514.ogg",
+   "db": -27,
+   "why": "the timer runs",
+   "semi": -2.5,
+   "pan": -0.25,
+   "hp": 250
+  },
+  {
+   "t": 6.75,
+   "file": "audio/tick_fs721514.ogg",
+   "db": -25.5,
+   "why": "the timer runs",
+   "semi": 0,
+   "pan": 0.25,
+   "hp": 250
+  },
+  {
+   "t": 7.125,
+   "file": "audio/tick_fs721514.ogg",
+   "db": -27,
+   "why": "the timer runs",
+   "semi": -2,
+   "pan": -0.25,
+   "hp": 250
+  },
+  {
+   "t": 7.5,
+   "file": "audio/tick_fs721514.ogg",
+   "db": -25.5,
+   "why": "the timer runs",
+   "semi": 0.5,
+   "pan": 0.25,
+   "hp": 250
+  },
+  {
+   "t": 7.875,
+   "file": "audio/tick_fs721514.ogg",
+   "db": -27,
+   "why": "the timer runs",
+   "semi": -1.5,
+   "pan": -0.25,
+   "hp": 250
+  },
+  {
+   "t": 8.25,
+   "file": "audio/tick_fs721514.ogg",
+   "db": -25.5,
+   "why": "the timer runs",
+   "semi": 1,
+   "pan": 0.25,
+   "hp": 250
+  },
+  {
+   "t": 8.625,
+   "file": "audio/tick_fs721514.ogg",
+   "db": -27,
+   "why": "the timer runs",
+   "semi": -2.5,
+   "pan": -0.25,
+   "hp": 250
+  },
+  {
+   "t": 6.01,
+   "file": "audio/100-CC0-SFX_plop_02.ogg",
+   "db": -14,
+   "why": "first sugar goes in",
+   "hp": 90
+  },
+  {
+   "t": 6.05,
+   "file": "audio/40-cc0-water-splash-slime-sfx_splash_10.ogg",
+   "db": -22,
+   "why": "its splash",
+   "semi": 3
+  },
+  {
+   "t": 6.76,
+   "file": "audio/40-cc0-water-splash-slime-sfx_splash_10.ogg",
+   "db": -15,
+   "why": "second sugar goes in",
+   "semi": 1.5
+  },
+  {
+   "t": 6.8,
+   "file": "audio/BB_Retail_Therapy_Sample_Pack_Ceramic_Bowl_2.wav",
+   "db": -27,
+   "why": "it touches the cup",
+   "semi": 2
+  },
+  {
+   "t": 9.0,
+   "file": "audio/BB_Retail_Therapy_Sample_Pack_Ceramic_Bowl_1.wav",
+   "db": -14,
+   "why": "zero: the cup rings",
+   "semi": 2,
+   "hp": 200
+  },
+  {
+   "t": 9.375,
+   "file": "audio/BB_Retail_Therapy_Sample_Pack_Ceramic_Bowl_1.wav",
+   "db": -19,
+   "why": "second ring",
+   "semi": 4,
+   "hp": 200,
+   "pan": -0.3
+  },
+  {
+   "t": 9.75,
+   "file": "audio/BB_Retail_Therapy_Sample_Pack_Ceramic_Bowl_1.wav",
+   "db": -22,
+   "why": "third ring",
+   "semi": 7,
+   "hp": 200,
+   "pan": 0.3
+  },
+  {
+   "t": 10.62,
+   "file": "audio/Micro_Pack_-_Organic_Wooshes_Swish_2.wav",
+   "db": -23,
+   "why": "the world closes into the cup"
+  },
+  {
+   "t": 11.16,
+   "file": "audio/tick_fs721514.ogg",
+   "db": -26,
+   "why": "a letter rises",
+   "semi": -3,
+   "hp": 300,
+   "repeat": true
+  },
+  {
+   "t": 11.205,
+   "file": "audio/tick_fs721514.ogg",
+   "db": -26,
+   "why": "a letter rises",
+   "semi": -2,
+   "hp": 300,
+   "repeat": true
+  },
+  {
+   "t": 11.25,
+   "file": "audio/tick_fs721514.ogg",
+   "db": -26,
+   "why": "a letter rises",
+   "semi": -1,
+   "hp": 300,
+   "repeat": true
+  },
+  {
+   "t": 11.295,
+   "file": "audio/tick_fs721514.ogg",
+   "db": -26,
+   "why": "a letter rises",
+   "semi": 0,
+   "hp": 300,
+   "repeat": true
+  },
+  {
+   "t": 11.34,
+   "file": "audio/tick_fs721514.ogg",
+   "db": -26,
+   "why": "a letter rises",
+   "semi": 1,
+   "hp": 300,
+   "repeat": true
+  },
+  {
+   "t": 11.55,
+   "file": "audio/Micro_Pack_-_Organic_Wooshes_Classic_Swish_1.wav",
+   "db": -28,
+   "why": "the dot flies over the word"
+  },
+  {
+   "t": 12.02,
+   "file": "audio/100-CC0-SFX_plop_01.ogg",
+   "db": -13,
+   "why": "the dot lands as the full stop",
+   "semi": -2,
+   "hp": 80
+  },
+  {
+   "t": 12.05,
+   "file": "audio/BB_Retail_Therapy_Sample_Pack_Ceramic_Bowl_7.wav",
+   "db": -22,
+   "why": "and rings a little",
+   "semi": 5
+  },
+  {
+   "t": 12.42,
+   "file": "audio/100-cc0-sfx-2_sfx100v2_wood_04.ogg",
+   "db": -27,
+   "why": "the line rises",
+   "semi": 2
+  },
+  {
+   "t": 13.22,
+   "file": "audio/100-cc0-sfx-2_sfx100v2_glass_01.ogg",
+   "db": -22,
+   "why": "the little dial closes",
+   "semi": -2
+  }
+ ]
+}

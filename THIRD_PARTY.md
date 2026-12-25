@@ -48,3 +48,10 @@ Studied in 2026-12; everything below is written in our own words and code unless
 | [GSAP](https://gsap.com) 3.12.5 | GreenSock standard licence | **not bundled**: `engine.py setup` installs it from npm into `engine/vendor/` (git-ignored) |
 | [Inter](https://rsms.me/inter/) | SIL OFL 1.1 | two weights in `engine/vendor/fonts/` |
 | FFmpeg, Playwright/Chromium, Kokoro, sherpa-onnx, three, sharp | their own licences | not bundled; installed by `engine.py setup` / the user's machine |
+
+## V15 sources
+- Sounds in `film/karak/audio`: CC0 / public domain recordings by rubberduck (OpenGameArt), Ben Burnes (abstractionmusic.com) and Freesound recordists, via
+  [Robj1925/free-sfx-library](https://github.com/Robj1925/free-sfx-library); per file in `film/karak/audio/CREDITS.md`.
+- Music: "Something In the Air" by HoliznaCC0, CC0, with its cue file from [seyedpouramir/alvana-audio](https://github.com/seyedpouramir/alvana-audio).
+- Blender (`bpy`, GPL) and playwright-core (Apache-2.0) are installed by the user, not included.
+- Method learned from six prompts the owner supplied and from the public catalogue of Miles Holden; no text, frame, asset or composition of his is included.
