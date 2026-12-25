@@ -37,7 +37,7 @@ and ask only about what you cannot read. Your own page: a small canvas or SVG, b
 - `From:` what in the last shot this grows out of (same object, same place, same size). It is the most important line in the spec.
 - `Picture:` sizes and places in px or % of the frame. The focal thing covers 45-90 % of the width.
 - events: `- 0.75 b1 what happens · \`curve\` duration · sound: what`. Something starts at least every two beats; big changes on bars,
-  small ones on eighths and sixteenths. A digit rolling, a shadow arriving and a ring passing all count; a drifting camera does not.
+  small ones on sixteenths. 2D: a new composition every 0.9-1.5 s. 3D: 4-5 long camera moves, each revealing something new within 2 s. A digit rolling, a shadow arriving and a ring passing all count; a drifting camera does not.
 
 ## 4. Curves (the names `film.js` knows)
 | Name | Feels like | Use | Length |

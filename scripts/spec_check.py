@@ -36,7 +36,7 @@ def check(text, cues=None):
         if n and not frm: err.append(f"{name}: no `- From:` (what in the last shot does this one grow out of?)")
         if hero not in s.lower(): err.append(f"{name}: the hero ({hero}) is not in it")
         if not pic: err.append(f"{name}: no `- Picture:`")
-        elif len(re.findall(r"\d", re.sub(r'"[^"]*"', "", pic[1])) and re.findall(r"[\d.]+(?=\s?(?:px|%|degrees|of the|x \d|cm|°))|y \d+|r \d+", pic[1])) < 3: err.append(f"{name}: Picture has fewer than 3 measures (px, %, y …): say how big and where")
+        elif len(re.findall(r"\d", re.sub(r'"[^"]*"', "", pic[1])) and re.findall(r"[\d.]+(?=\s?(?:px|%|degrees|of the|x \d|cm|°))|y \d+|r \d+", pic[1])) < 3: err.append(f"{name}: Picture has fewer than 3 measures (px, %, y 900): say how big and where")
         ev = [(float(t), l) for t, l in re.findall(r"^- ([\d.]+) (.+)$", s, re.M)]
         if not ev: err.append(f"{name}: nothing happens in it (no `- 0.75 b1 …` lines)")
         for t, l in ev:

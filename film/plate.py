@@ -20,7 +20,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 try:
-    import bpy
+    import bmesh, bpy
     from mathutils import Matrix, Vector
     from bpy_extras.object_utils import world_to_camera_view
 except ImportError:                                    # this Python has no Blender: run the same command inside the one start.py finds
@@ -97,17 +97,22 @@ def tube(points, radius, mat, name="tube", flat=1.0):
     o = bpy.data.objects.new(name, c); bpy.context.collection.objects.link(o); c.materials.append(mat)
     return o
 
+_shared = {}
+def _copy(name, key, mat, build):
+    """an object whose mesh is made once and shared by every equal one: a street of 2,000 parts builds in seconds and fits a small GPU"""
+    me = _shared.get(key)
+    if me is None:
+        bm = bmesh.new(); build(bm); me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free(); me.polygons.foreach_set("use_smooth", [True] * len(me.polygons)); me.materials.append(mat); _shared[key] = me
+    o = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(o); return o
+
 def box(size, mat, bevel=.08, name="box"):
-    x, y, z = (k / 2 for k in size)
-    o = _obj(name, [(a, b, c) for a in (-x, x) for b in (-y, y) for c in (-z, z)],
-             [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)], mat, smooth=True)
-    if bevel: m = o.modifiers.new("b", "BEVEL"); m.width = bevel; m.segments = 4
-    return o
+    def build(bm):
+        bmesh.ops.create_cube(bm, size=1); bmesh.ops.scale(bm, vec=size, verts=bm.verts)
+        if bevel: bmesh.ops.bevel(bm, geom=bm.edges[:], offset=min(bevel, min(size) * .45), segments=3, profile=.5, affect="EDGES")
+    return _copy(name, ("box", *size, bevel, mat.name), mat, build)
 
 def ball(radius, mat, scale=(1, 1, 1), name="ball"):
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=48, ring_count=24, radius=radius); o = bpy.context.object
-    o.name = name; o.scale = scale; bpy.ops.object.shade_smooth(); o.data.materials.append(mat)
-    return o
+    o = _copy(name, ("ball", radius, mat.name), mat, lambda bm: bmesh.ops.create_uvsphere(bm, u_segments=48, v_segments=24, radius=radius)); o.scale = scale; return o
 
 def ground(mat, size=400): 
     o = _obj("ground", [(-size, -size, 0), (size, -size, 0), (size, size, 0), (-size, size, 0)], [(0, 1, 2, 3)], mat, smooth=False)
@@ -170,8 +175,8 @@ def window_light(s, elev=38, azim=-40, turn=lambda t: 0, panes=(17, 27), leaves=
     """late-morning sun through a window that is never seen: bars and leaves lie across the table as shadow. turn(t) = degrees the sun has moved"""
     import random
     rnd = random.Random(seed); s.sky("#E4E8EE", .5); s.s.view_settings.exposure = .42; sun = s.sun(strength, "#FFD9A6", .9); dark = material("gobo", "#30302E", rough=1); root = bpy.data.objects.new("gobo", None); bpy.context.collection.objects.link(root); D = 110
-    for k in range(-3, 4):
-        for size, loc in (((1.5, 260, .4), (k * panes[0], 0, 0)), ((160, 1.5, .4), (0, k * panes[1], 0))): b = box(size, dark, bevel=0, name="bar"); b.location = loc; b.parent = root
+    for k in range(-3, 4):                                # bars sit half a pane off, so the hero at the origin stands in the sun
+        for size, loc in (((1.5, 260, .4), ((k + .5) * panes[0], 0, 0)), ((160, 1.5, .4), (0, (k + .5) * panes[1], 0))): b = box(size, dark, bevel=0, name="bar"); b.location = loc; b.parent = root
     for _ in range(leaves): L = rnd.uniform(5, 9); f = ball(1, dark, (L, L * .3, .05), name="leaf"); f.location = (rnd.uniform(14, 52), rnd.uniform(-46, 40), rnd.uniform(-6, 6)); f.rotation_euler = (rnd.uniform(-.6, .6), rnd.uniform(-.6, .6), rnd.uniform(0, 6.28)); f.parent = root
     s.still(*root.children)
     for o in root.children: o.visible_camera = o.visible_glossy = o.visible_diffuse = False
@@ -218,6 +223,7 @@ class Orbit:
 class Stage:
     def __init__(self, out, fps=30, start=0., end=1., size=(1080, 1920), samples=12, shutter=.5, exposure=0., look="AgX - Medium High Contrast", bounces=6):
         self.out, self.fps, self.t0, self.t1, self.size = Path(out), fps, start, end, size
+        _shared.clear()
         for coll in (bpy.data.objects, bpy.data.meshes, bpy.data.materials, bpy.data.lights, bpy.data.cameras):
             for x in list(coll): coll.remove(x)
         s = self.s = bpy.context.scene

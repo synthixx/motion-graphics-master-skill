@@ -58,8 +58,9 @@ What made the cup look real, in order of effect:
 4. **Evidence of use**: froth at the wall, two spare cubes, a spoon half out of frame.
 5. **A cool weak sky against a warm strong sun**; exposure up until the table is light, not grey.
 Cost: a 2014 GPU (GTX 970) renders 1080x1920 at the default 12 samples in 5.7 s a frame, 8 s of film in about 25 minutes. The first line it prints names the GPU it found.
-On a CPU pass `size=(720, 1280), samples=6`: 12 s a frame on 4 cores even at 3 samples, because the denoiser is the slow part. Compared on the cup: 3 samples tear thin edges, 12 look like 512; dark scenes need 64+.
-Call `still(...)` on everything that does not move. A stopped render resumes.
+On a CPU pass `size=(720, 1280), samples=6`: 12 s a frame on 4 cores even at 3 samples, because the denoiser is the slow part. 3 samples tear thin edges, 12 look like 512; dark scenes need 64+.
+Equal `box` and `ball` parts share one mesh, so build streets from many small parts: 2,000 of them take seconds. Render one plate at a time. Tested and rejected: EEVEE (slower, breaks on
+older GPUs) and Three.js (60 times faster, but flat). Call `still(...)` on everything that does not move. A stopped render resumes.
 
 ## Sound (`cues.json`, `film/mix.py`, `film/sounds.py`)
 - Music first: `sounds.py music --bpm 70-90`, then `sounds.py grid <id> --at <second of the biggest change>` gives the `from` that puts the drop there.
@@ -79,5 +80,7 @@ Call `still(...)` on everything that does not move. A stopped render resumes.
 | a falling thing that seems to jump out of the ground | give it the speed it has at contact: `v = sqrt(2 g h)` for the height it left the frame |
 | the tea turns pink or metallic at a low angle | less coat, more roughness (.16), subsurface .45: a milky liquid does not mirror the sky |
 | two frames of the old world under the new one | end each layer on the exact frame the next begins; look at the strip |
+| the hero is gone for a few frames in a handoff | draw it once, on top of both worlds, on one path from its old place to its new one; only a `--strip` shows this |
+| a person who looks like a ghost or a doll | let the hero cover head and hands (an umbrella over the shoulder, a door, a crop at the knee) and spend the work on cloth folds, shoes and a true step |
 | small text on an empty card | the camera or the part grows until the focal thing is 45-90 % of the width |
 | a grey slab across a 3D shot (every check passed it) | a prop waiting for its cue was parked between the camera and the set: park it behind or far above the camera, and look at a strip of the shot, not one still |

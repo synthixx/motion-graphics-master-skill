@@ -1,7 +1,7 @@
 # V16 master plan: from one good object to a place you travel through
 
 Status 2026-12-25. Phase 0 is done (Windows, GPU, Karak from source). Phase 1 is done: 12 of @themilesholden's films were studied frame by frame.
-Nothing of his is stored here. Not seen: his paid lessons, so how he repairs a finished draft is still unknown to us.
+Then 12 of his 2D films, sound measured (not heard), and his free prompt tool, three times. Nothing of his is stored here; his paid lessons were not opened.
 
 ## 1. The honest score
 Karak (v15) against his three best 3D films. 1 to 10, judged from frames. Sound was measured, not heard, so it has no score.
@@ -22,12 +22,33 @@ Karak (v15) against his three best 3D films. 1 to 10, judged from frames. Sound 
 At least one of his path-traced films uses the renderer we already have (Blender Cycles). The gap is what stands in front of the camera and how the camera moves.
 Some of his most lifelike films may use a paid video model on top of a 3D block-out. We do not chase those.
 
+### What the 2D films and the sound added
+- 2D and 3D are dense in different ways. **2D: a new composition every 0.9 to 1.5 s**, the ground flips between a vivid wallpaper and near-white, joints go through a shape of the
+  hero's colour. **3D: 4 or 5 long camera moves** that keep revealing things.
+- They open on a person's sentence, not on a product. Real type, real proportions and one good wallpaper make flat UI look expensive.
+- Sound: 112 to 122 BPM, 4 to 6 bright hits a second, on a sixteenth grid within 4 to 21 ms, full level from the first second. We keep a slow track and put the hits on its sixteenths.
+- Repair: list ten flaws with times, look at every joint, give frames and brief (never notes) to a fresh reviewer, fix, at most two rounds, freeze what is approved.
+
+### Decided by test on the owner's machine (GTX 970, 1080x1920)
+| Renderer | Seconds a frame | Picture | Use |
+|---|---|---|---|
+| Blender Cycles | 6 | soft shadows, light that bounces, real reflections | every 3D shot |
+| Blender EEVEE, ray tracing on | 30 | broken on this GPU | no |
+| Three.js | 0.1 | flat: no bounce light, hard shadows | no |
+| Three.js path tracer | none finished in 50 s | - | no |
+
+`arjun988/blender-skills` (MIT) was read where it touches places, light, camera and render (not all 90 skills): sound general advice for game assets over a live Blender link, nothing our engine
+lacks, and its 512-2048 samples would cost us hours. Not added. Its idea of a small modular street kit is used in film A.
+
+### New looks tried before the films
+Rain lane, glossy light UI, lacquered spinning top: all built from code, no downloads. Karak is retired as the test subject.
+
 ## 2. The five gaps, in the order a viewer notices them
 | # | We lack | Kind | The smallest thing that closes it |
 |---|---|---|---|
 | 1 | a **world**: rooms, streets, ground, props with real surfaces | 3D assets | `film/assets.py`: fetch a CC0 texture, model or sky from Poly Haven by name, write its credit. In `plate.py`: `pbr(name)`, `model(name)`, `sky(name)`, `scatter(obj, n)` |
 | 2 | a **camera that travels** | engine part | `path([(t, eye, look), …])`: one smoothed curve, never inside an object, that can pass through an opening |
-| 3 | **density** | instruction + check | spec rule: the travelling camera reveals something new at least every 2 s (revealed, not cut to: many jumps lose the viewer). `spec_check.py` enforces it; the weaker "every two beats" rule goes |
+| 3 | **density** | instruction | the spec guide says it per kind: 2D a new composition every 0.9-1.5 s, 3D something revealed at least every 2 s |
 | 4 | a **person's problem**, and an ending that answers frame 0 | idea | rewrite `film-spec.md` §1: story first (who, what goes wrong, by when), then the object that carries it, then the last frame |
 | 5 | **events with weight**: falling, scattering, water; words lying on real surfaces | engine part | rigid-body bake and a wet-ground material, added only by the film that needs them |
 

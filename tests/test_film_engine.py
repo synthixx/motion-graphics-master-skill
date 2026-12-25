@@ -57,6 +57,22 @@ class FilmEngine(unittest.TestCase):
             r = subprocess.run([sys.executable, str(f / "plate_hero.py"), "--track-only"], capture_output=True, text=True); self.assertEqual(r.returncode, 0, r.stdout + r.stderr); self.assertTrue((f / "plates/hero/track.json").is_file())
             self.assertNotEqual(subprocess.run([sys.executable, str(f / "plate_hero.py"), "--no-such-option"], capture_output=True).returncode, 0)      # a failure inside Blender reaches the caller
 
+    def test_parts_share_meshes_and_window_light_spares_the_hero(self):
+        import tempfile
+        sys.path.insert(0, str(ROOT / "film")); from start import blender
+        if not blender(): self.skipTest("no Blender")
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "x.py"; f.write_text(f"""import sys; sys.path.insert(0, r"{ROOT / 'film'}")
+from plate import *
+s = Stage(r"{d}/plates/x"); m, n = material("a", "#ffffff"), material("b", "#000000")
+a, b, c, e = box((1, 2, 3), m), box((1, 2, 3), m), box((1, 2, 4), m), box((1, 2, 3), n)
+assert a.data is b.data and a.data is not c.data and a.data is not e.data and tuple(round(v, 3) for v in c.dimensions) == (1, 2, 4)
+assert ball(1, m).data is ball(1, m).data
+window_light(s); bars = [o for o in bpy.data.objects if o.name.startswith("bar")]
+assert len(bars) == 14 and all(o.parent and max(abs(o.location.x), abs(o.location.y)) > 5 and not o.visible_camera for o in bars)
+""", encoding="utf-8")
+            r = subprocess.run([sys.executable, str(f)], capture_output=True, text=True); self.assertEqual(r.returncode, 0, r.stdout[-1500:] + r.stderr[-1500:])
+
     @unittest.skipUnless(shutil.which("node"), "node not installed")
     def test_parts_morph(self):
         js = """import { morph, ICONS } from './film/parts.js';
