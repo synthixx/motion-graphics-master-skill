@@ -3,7 +3,7 @@
 SKILL.md routes here for input 2-5 films that a narrator, a speaker or real footage leads, or when the user asks for Synthixx Studio or
 Remotion. Motion films (product, app, brand, promo, teaser, loop) use the film engine instead: `film-spec.md`, `film-engine.md`.
 A voice-led film may borrow the film engine for its hero shots: render the shot, use the mp4 as footage.
-S = the skill's folder. The history documents under `docs/` and the move gallery are on GitHub only, not in the copy packed for the Claude app.
+S = the skill's folder. The history documents under `docs/`, most JSON samples in `examples/` and the move gallery are on GitHub only, not in the copy packed for the Claude app.
 
 The user gives a **topic, script, voice-over or raw footage**. You direct and deliver it with the **Synthixx engine**
 first (`scripts/engine.py`; Remotion etc. only if asked), no editing questions. **The storyboard is the product**, user-approved: understand the

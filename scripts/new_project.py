@@ -93,10 +93,12 @@ export const Film: React.FC = () => (
 """
 
 
-def unpack(src: Path, dst: Path):
-    """copy a folder, or its .zip when the skill was packed for the Claude app (at most 200 files: install_skill.py --pack)"""
-    if src.is_dir(): shutil.copytree(src, dst)
-    else: shutil.unpack_archive(src.with_name(src.name + ".zip"), dst)
+def unpack(src: Path, dst: Path, only=None):
+    """copy a folder of source files, or write it out of `<folder>.json` in the copy packed for the Claude app (install_skill.py --pack)"""
+    files = {p.name: p.read_text(encoding="utf-8") for p in src.iterdir()} if src.is_dir() else json.loads(src.with_name(src.name + ".json").read_text(encoding="utf-8"))
+    dst.mkdir(parents=True, exist_ok=True)
+    for name in only or files:
+        (dst / name).write_text(files[name], encoding="utf-8")
 
 
 def music_words(beats: Path, length: float, bars_per_shot: int) -> dict:
@@ -141,8 +143,7 @@ def make(dst: Path, words: Path | None, audio: Path | None, size: str, fps: int,
     assert d.get("lines") and (beats or d.get("words")), "words.json needs 'words' and 'lines' (or use --music + --beats)"
     for sub in ("src", "public/audio", "public/sfx", "public/img", "public/fonts"):
         (dst / sub).mkdir(parents=True, exist_ok=True)
-    for f in ("tsconfig.json", "remotion.config.ts", "qa-stills.mjs", "qa-layout.mjs"):
-        shutil.copy(A / "template" / f, dst / f)
+    unpack(A / "template", dst, only=("tsconfig.json", "remotion.config.ts", "qa-stills.mjs", "qa-layout.mjs"))
     (dst / "package.json").write_text(json.dumps({"name": dst.name.lower(), **PKG}, indent=2), encoding="utf-8")
     for f in (A / "fonts").iterdir():
         shutil.copy(f, dst / "public" / "fonts" / f.name)
@@ -150,7 +151,7 @@ def make(dst: Path, words: Path | None, audio: Path | None, size: str, fps: int,
         if f.suffix in (".ts", ".tsx", ".json"):  # .json = themes.json (V6 look library)
             shutil.copy(f, dst / "src" / f.name)
     unpack(A / "kit" / "moves", dst / "src" / "moves")
-    unpack(A / "sfx" / "ui", dst / "public" / "sfx" / "ui")  # CC0 UI sounds, one per event (assets/sfx/ui/LICENSE.txt)
+    shutil.copytree(A / "sfx" / "ui", dst / "public" / "sfx" / "ui")  # CC0 UI sounds, one per event (assets/sfx/ui/LICENSE.txt)
     (dst / "public" / "audio" / "words.json").write_text(json.dumps(d, indent=1), encoding="utf-8")
     if music:
         (dst / "public" / "music").mkdir(parents=True, exist_ok=True)

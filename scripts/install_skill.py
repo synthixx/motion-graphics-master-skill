@@ -2,6 +2,7 @@
 """Install the root Motion Graphics Master skill into supported Agent Skills folders."""
 from __future__ import annotations
 import argparse
+import json
 import shutil
 import sys
 import tempfile
@@ -57,23 +58,24 @@ def copy_payload(source_root: Path, staged: Path) -> None:
             shutil.copy2(src, target)
 
 
-PACK_LIMIT = 200  # the Claude app refuses a skill with more files
+PACK_LIMIT = 200  # the Claude app refuses a skill with more files, or with a .zip inside
+PACK_LEAVES_OUT = ("gallery", "docs", "agents", "scripts/install_skill.py", "scripts/moves_catalog.py", "scripts/shot_find.py", "film/package-lock.json", "examples/beats.example.json",
+                   "examples/critic-report.example.json", "examples/reference-profile.example.json", "examples/studio-project.example.json")
+PACK_BUNDLES = ("assets/kit/moves", "assets/template")  # source text only; new_project.py writes the files back out
 
 
 def pack(source_root: Path, out: Path) -> int:
-    """one .skill file for the Claude app: SKILL.md at the top, history docs and the move gallery left on GitHub, two asset folders zipped"""
+    """one .skill file for the Claude app: SKILL.md at the top; history docs, format samples and the move gallery stay on GitHub"""
     with tempfile.TemporaryDirectory() as tmp:
         staged = Path(tmp) / SKILL_NAME
         copy_payload(source_root, staged)
-        for name in ("gallery", "scripts/install_skill.py", "scripts/moves_catalog.py", "film/package-lock.json"):
+        for name in PACK_LEAVES_OUT:
             target = staged / name
             shutil.rmtree(target) if target.is_dir() else target.unlink(missing_ok=True)
-        for doc in (staged / "docs").rglob("*.md"):
-            if doc.name != "V15_MASTER_PLAN.md":
-                doc.unlink()
-        for name in ("assets/kit/moves", "assets/sfx/ui"):
-            shutil.make_archive(str(staged / name), "zip", staged / name)
+        for name in PACK_BUNDLES:
+            files = {p.name: p.read_text(encoding="utf-8") for p in sorted((staged / name).iterdir())}
             shutil.rmtree(staged / name)
+            (staged / (name + ".json")).write_text(json.dumps(files, indent=0, ensure_ascii=False), encoding="utf-8")
         count = sum(1 for p in staged.rglob("*") if p.is_file())
         if count > PACK_LIMIT:
             raise ValueError(f"{count} files; the Claude app takes at most {PACK_LIMIT}")
