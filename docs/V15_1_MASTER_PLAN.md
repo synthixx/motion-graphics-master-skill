@@ -1,4 +1,4 @@
-# V16 master plan: from one good object to a place you travel through
+# V15.1 master plan: from one good object to a place you travel through
 
 Status 2026-12-25. Phase 0 is done (Windows, GPU, Karak from source). Phase 1 is done: 12 of @themilesholden's films were studied frame by frame.
 Then 12 of his 2D films, sound measured (not heard), and his free prompt tool, three times. Nothing of his is stored here; his paid lessons were not opened.
@@ -96,7 +96,7 @@ The user's wish wins over the table, but they hear the minutes first.
 |---|---|
 | Real assets, real people, machine check | done |
 | Film A "Barish", rebuilt as a MIXED film of 12 s | built, the owner watches the preview |
-| `v16.0.0` on `main` | on the owner's word, with the open points below in the changelog |
+| `v15.1.0` on `main` | on the owner's word, with the open points below in the changelog |
 | Film B (phone story, 2D), film C (loop) | look tests exist |
 | The exam: a fresh agent with one line, twice in a row at 7 or more | not run |
 

@@ -8,6 +8,8 @@
 It writes, storyboards, designs, animates, scores and checks a premium motion graphics video in Remotion,
 with measured quality gates so it never ships the flat "AI-made" look.
 
+<a href="https://www.skillsdirectory.com/skills/synthixx-motion-graphics-master"><img src="https://www.skillsdirectory.com/api/skills/synthixx-motion-graphics-master/badge" height="32" alt="Security: Grade A on Skills Directory"></a>
+
 [![Claude Code](https://img.shields.io/badge/Claude_Code-skill-D97757?style=for-the-badge&logo=claude&logoColor=white)](https://docs.claude.com/en/docs/claude-code/skills)
 [![Codex](https://img.shields.io/badge/Codex-ready-111111?style=for-the-badge)](docs/PLATFORM_COMPATIBILITY.md)
 [![Gemini CLI](https://img.shields.io/badge/Gemini_CLI-ready-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white)](docs/PLATFORM_COMPATIBILITY.md)
@@ -25,17 +27,15 @@ with measured quality gates so it never ships the flat "AI-made" look.
 [![Stars](https://img.shields.io/github/stars/synthixx/motion-graphics-master-skill?style=social)](https://github.com/synthixx/motion-graphics-master-skill/stargazers)
 
 [![Motion Graphics Master Skill on AI Agents Listing](https://aiagentslisting.com/motion-graphics-master-skill/badge.svg?claim=e03b0cbfff7efc57505d482fd08dbba1)](https://aiagentslisting.com/mcp/motion-graphics-master-skill)
-[![Motion Graphics Master score on AI Agents Listing](https://aiagentslisting.com/motion-graphics-master-skill/badge.svg?variant=score)](https://aiagentslisting.com/mcp/motion-graphics-master-skill)
-[![Security: A — Skills Directory](https://www.skillsdirectory.com/api/skills/synthixx-motion-graphics-master/badge)](https://www.skillsdirectory.com/skills/synthixx-motion-graphics-master)
-
-<a href="docs/results/karak.mp4"><img src="docs/results/karak.gif" width="300" alt="AI motion graphics film made by the Motion Graphics Master skill: a drop of tea becomes an app icon, a timer dial, a photoreal cup in the sun and the full stop of the name Karak"></a>
 
 <img src="docs/results/barish.jpg" width="760" alt="Six frames of Barish, an AI motion graphics short: a rain warning on a phone, a yellow umbrella that opens, a photoreal wet lane with a walking woman, roofs from above, a chat bubble and the name">
 
-**Newest (V16): it looks at your computer first, then fetches the real things.** "Barish", 12 s: one yellow umbrella is the app icon, a real umbrella in a wet lane, a dot between
+**Newest (V15.1): it looks at your computer first, then fetches the real things.** "Barish", 12 s: one yellow umbrella is the app icon, a real umbrella in a wet lane, a dot between
 the roofs and the dot of the name. One 3D shot of 2.3 s with a real walking figure and photographed walls, the rest 2D, because that is what a ten-year-old graphics card can carry.
 Build it: `python film/people.py film/barish/plates/mother --hold umbrella`, `python film/barish/plate_lane.py`, `python film/mix.py film/barish`, `node film/render.mjs film/barish`.
 [Spec](film/barish/spec.md). Barish is a made-up app. Music: "Laundry On The Wire" by HoliznaCC0 (CC0).
+
+<a href="docs/results/karak.mp4"><img src="docs/results/karak.gif" width="300" alt="AI motion graphics film made by the Motion Graphics Master skill: a drop of tea becomes an app icon, a timer dial, a photoreal cup in the sun and the full stop of the name Karak"></a>
 
 **V15: the film engine.** "Karak", 13.5 s, made from a one-page [spec](film/karak/spec.md): one drop of tea is the icon, the dial, a path-traced
 cup in real sunlight and the full stop of the name. No cuts, true motion blur, recorded sounds on every contact, light theme.
