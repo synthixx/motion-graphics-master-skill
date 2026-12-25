@@ -43,7 +43,6 @@ house(1,-300,120,600,"#E4E0D3",g3,"#376D74",1); house(1,126,540,700,"#F0D9AE",g2
 leaf=material("leafg","#6E9C4E",rough=.45,sss=.1); X_=1640                                                   # the lane ends in an arch with light behind it and a tree over the wall
 end=plaster("#F1E3C8"); [put(box((w_,50,h_),end,2),x_,X_,z_) for x_,w_,h_,z_ in ((-118,120,560,280),(118,120,560,280),(0,130,250,435))]
 for i in range(9): a=math.pi*i/8; put(box((16,54,26),stone,1.5),math.cos(a)*58,X_-3,252+math.sin(a)*56).rotation_euler=(0,math.pi/2-a,0)
-for _ in range(420): f=ball(1,leaf,(26,10,1.4)); f.location=(R.gauss(30,95),X_+R.uniform(30,220),R.gauss(640,70)); f.rotation_euler=(R.uniform(-.9,.9),R.uniform(-.9,.9),R.uniform(0,6.28))
 # tin roof with a striped cloth, wires, a tea cart, a bicycle, plants
 tin=pbr("corrugated_iron",120,wet=.5,puddle=0); 
 for i in range(17): t=tube([(152,300+i*11,252),(62,300+i*11,226)],3.2,tin)
@@ -76,27 +75,14 @@ def canopy(Rr=52,H=25):
 umb=bpy.data.objects.new("umb",None); bpy.context.collection.objects.link(umb); c=canopy(); parts=[c]
 for k in range(RIB): a=2*math.pi*k/RIB; parts.append(tube([(52*u*math.cos(a),52*u*math.sin(a),25*math.cos(u*1.42)-25*math.cos(1.42)-.6) for u in [i/8 for i in range(9)]],.32,st)); parts.append(ball(.9,wood("#8A5A30"))); parts[-1].location=(52.6*math.cos(a),52.6*math.sin(a),0)
 parts+= [tube([(0,0,28),(0,0,-62)],.8,st),tube([(0,0,-60),(0,0,-76),(3,0,-81),(7,0,-80),(8,0,-74)],[1.5]*5,wood("#9A6232")),tube([(0,0,20),(0,0,30)],[1.6,.5],wood("#8A5A30"))]
-bead=material("bead","#FFFFFF",rough=.02,trans=1,ior=1.33); beads=[]                # rain standing on the cloth, running to the rim between the ribs
+bead=material("bead","#F2B01E",rough=.03,coat=1); beads=[]                # rain standing on the cloth, running to the rim between the ribs
 for i in range(340):
-    a=R.uniform(0,6.283); u=R.random()**.6; fr=(a/(2*math.pi)*RIB)%1; b_=math.sin(math.pi*fr); rr=52*u*(1-.085*b_*u*u); q=R.uniform(.16,.46)*(1+.6*u); o=ball(1,bead,(q,q,q*.55)); o.location=(rr*math.cos(a),rr*math.sin(a),25*math.cos(u*1.42)-25*math.cos(1.42)-2.6*b_*u*(1.15-u)*1.6+.05); o.rotation_euler=(-math.sin(a)*-.6*u,math.cos(a)*.9*u,0); beads.append(o)
+    a=R.uniform(0,6.283); u=R.random()**.6; fr=(a/(2*math.pi)*RIB)%1; b_=math.sin(math.pi*fr); rr=52*u*(1-.085*b_*u*u); q=R.uniform(.10,.26)*(1+.6*u); o=ball(1,bead,(q,q,q*.55)); o.location=(rr*math.cos(a),rr*math.sin(a),25*math.cos(u*1.42)-25*math.cos(1.42)-2.6*b_*u*(1.15-u)*1.6+.05); o.rotation_euler=(-math.sin(a)*-.6*u,math.cos(a)*.9*u,0); beads.append(o)
 parts+=beads
 for o in parts: o.parent=umb
-import json
-FIG = Path(__file__).parent / "plates/figure"; J = json.loads((FIG / "figure.json").read_text()); bpy.ops.wm.alembic_import(filepath=str(FIG / "figure.abc"), as_background_job=False, set_frame_range=False); who = list(bpy.context.selected_objects)
-walk = bpy.data.objects.new("walk", None); bpy.context.collection.objects.link(walk); X0, Y0 = 4, 10
-walk.scale = (100,) * 3; walk.rotation_euler = (0, 0, math.pi); walk.location = (X0, Y0, 0)
-kurta = pbr("rough_linen", 34, tint="#2E7F86", rough=1.05, relief=.6); trouser = pbr("cotton_jersey", 26, tint="#EFE9DC", relief=.5); skin = material("skin", "#A9714E", rough=.5, sss=.25, sss_color="#C4603A")
-boot = bumpy(material("rubber", "#2F4A3A", rough=.28, coat=.4), scale=.5, strength=.1, dist=.1)
-for o in who:
-    if not o.parent: o.parent = walk
-    if o.type != "MESH": continue
-    k = (o.name + " " + (o.parent.name if o.parent else "")).lower(); mt = kurta if "kurta" in k or "sleeve" in k else boot if "boot" in k else trouser if "leg" in k else skin
-    o.data.materials.clear(); o.data.materials.append(mt); o.data.polygons.foreach_set("use_smooth", [True] * len(o.data.polygons))
-for c_ in bpy.data.cache_files: c_.frame_offset = -J["pre"]                       # film frame 0 = the first walking frame
-def at(k, t):
-    i = min(J["n"] - .001, max(0, t * 30)); a, b_ = J[k][int(i)], J[k][int(i) + 1]; u = i - int(i); x, y, z = (a[q] * (1 - u) + b_[q] * u for q in range(3)); return X0 - 100 * x, Y0 - 100 * y, 100 * z
-def Y(t): return at("hips", t)[1]
-def umb_at(t): x, y, z = at("hips", t); return dict(loc=(x + 3, y - 20, z + 56), rot=(52 + 2 * math.sin(t * 5), -8 + 2 * math.sin(t * 6.1), 14 + 5 * math.sin(t * 1.3)))
+who = person(Path(__file__).parent / "plates/mother", s, loc=(4, 10))
+def Y(t): return who.at("hips", t)[1]
+def umb_at(t): x, y, z = who.at("hips", t); return dict(loc=(x + 3, y - 20, z + 56), rot=(52 + 2 * math.sin(t * 5), -8 + 2 * math.sin(t * 6.1), 14 + 5 * math.sin(t * 1.3)))
 s.animate(umb, umb_at)
 
 # ---- rain: long drops that fall, plus the small crowns where they land
@@ -112,12 +98,12 @@ def fall(t):
     rain.data.vertices.foreach_set("co",co); rain.data.update()
 s.every_frame(fall)
 ripple=material("ripple","#FFFFFF",rough=.03,trans=1,ior=1.33); RP=[]                 # rings where drops land, each on its own clock
-for i in range(150):
-    o=lathe([(.93,0),(.97,.02),(1,.05),(1.03,.02),(1.07,0)],ripple,seg=40,name="ripple",subdiv=0); o.location=(R.uniform(-135,135),R.uniform(-230,520),.06); RP.append((o,R.random(),R.uniform(.5,.9),R.uniform(5,12)))
+for i in range(90):
+    o=lathe([(.95,0),(.98,.012),(1,.03),(1.02,.012),(1.05,0)],ripple,seg=40,name="ripple",subdiv=0); o.location=(R.uniform(-135,135),R.uniform(-230,520),.06); RP.append((o,R.random(),R.uniform(.5,.9),R.uniform(3,8)))
 def rings_(t):
     for o,ph,per,mx_ in RP: u=((t/per)+ph)%1; k=.4+mx_*u**.7; o.scale=(k,k,max(.02,7*(1-u)))
 s.every_frame(rings_)
-moving={umb,rain,*parts,*who}
+moving={umb,rain,*parts,*who.parts}
 s.still(*[o for o in bpy.data.objects if o.type in("MESH","CURVE") and o not in moving])
 s.camera(lambda t: Orbit(target=(6,Y(t),104),dist=290-20*t/2,elev=-7,azim=-5+5*t/2,lens=32,fstop=.05,focus=(4,Y(t)-10,110)))
 s.run()

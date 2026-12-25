@@ -15,3 +15,4 @@
 - rough_linen (texture), Poly Haven, CC0: https://polyhaven.com/a/rough_linen
 - wood_peeling_paint_weathered (texture), Poly Haven, CC0: https://polyhaven.com/a/wood_peeling_paint_weathered
 - weathered_brown_planks (texture), Poly Haven, CC0: https://polyhaven.com/a/weathered_brown_planks
+- rubber_boots (model), Poly Haven, CC0: https://polyhaven.com/a/rubber_boots

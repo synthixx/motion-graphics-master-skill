@@ -56,7 +56,7 @@ For each frame on the sheet say in one sentence what a stranger sees. Redo the s
 - Gates measure mechanics (loudness, freezes, blur). Only looking tells you if it is good.
 
 ## Files
-- `film/`: `start.py` (setup, new film), `film.js` (curves, springs, type, liquid, plates), `parts.js` (ready UI, icons, charts), `render.mjs` (sheet, strip, still, preview, film), `plate.py` (Blender Cycles shots: objects, materials, four light set-ups), `mix.py`, `sounds.py`
+- `film/`: `start.py` (setup, new film), `film.js` (curves, springs, type, liquid, plates), `parts.js` (ready UI, icons, charts), `render.mjs` (sheet, strip, still, preview, film), `plate.py` (Blender Cycles shots: objects, materials, four light set-ups), `assets.py` (free real surfaces, props, skies by name), `people.py` (a real walking person), `mix.py`, `sounds.py`
   (CC0 recorded effects, music with beat maps), `karak/` (complete example: spec, film, 3D scene, cues).
 - `references/film-spec.md` (how to write the spec), `references/film-engine.md` (build order, API, what went wrong before), `references/motion-language.md` (how
   pro motion moves), `references/taste.md` (what reads as AI-made), `references/sound.md`, `references/style-profile.md` (learn a look from references).

@@ -38,6 +38,7 @@ Read the script and list every object, surface, place and brand it names; fetch 
 | Named in the script | Get it |
 |---|---|
 | a wall, floor, cloth, wood; a prop; a sky | `python S/film/assets.py find "wet cobble"`, then in the plate `pbr(name, size, tint=, wet=)`, `model(name)`, `s.hdri(name)`. Poly Haven, CC0, credits written for you |
+| a person | `python S/film/people.py <film>/plates/mother --age 38 --hold umbrella`, then `who = person("plates/mother", s, loc=(x, y))`, `who.at("hips", t)`: real body, recorded walk, simulated clothes. Never model a person from tubes |
 | a brand, an app | `python S/scripts/logo.py <dir> whatsapp` → `image('/public/logos/whatsapp.svg')`: the true mark, only in its owner's work or to name it |
 | a sound, a track | `python S/film/sounds.py` |
 Photographed surfaces also render faster than noise materials. Tint them to the film's palette, and give each a true repeat size in cm.
@@ -90,6 +91,6 @@ older GPUs) and Three.js (60 times faster, but flat). Call `still(...)` on every
 | the tea turns pink or metallic at a low angle | less coat, more roughness (.16), subsurface .45: a milky liquid does not mirror the sky |
 | two frames of the old world under the new one | end each layer on the exact frame the next begins; look at the strip |
 | the hero is gone for a few frames in a handoff | draw it once, on top of both worlds, on one path from its old place to its new one; only a `--strip` shows this |
-| a person who looks like a ghost or a doll | let the hero cover head and hands (an umbrella over the shoulder, a door, a crop at the knee) and spend the work on cloth folds, shoes and a true step |
+| a person who looks like a ghost or a doll | `people.py`; and let the hero cover the head (an umbrella over the shoulder, a door, a crop at the knee) |
 | small text on an empty card | the camera or the part grows until the focal thing is 45-90 % of the width |
 | a grey slab across a 3D shot (every check passed it) | a prop waiting for its cue was parked between the camera and the set: park it behind or far above the camera, and look at a strip of the shot, not one still |

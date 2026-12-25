@@ -123,6 +123,22 @@ def model(name, res="1k", only=None, scale=1., keep=None):
         if not o.parent or o.parent not in have: o.parent = root
     return root
 
+def person(folder, s, loc=(0, 0), turn=180, tunic=None, trouser=None, skin=None, boots=None):
+    """a real walking person made by people.py. turn 180 = walks toward +y. who.at("hips" | "hand" | "head", t) says where that point is; who.parts are the meshes"""
+    d = Path(folder); J = json.loads((d / "person.json").read_text()); before = set(bpy.data.objects); files = set(bpy.data.cache_files); bpy.ops.wm.alembic_import(filepath=str(d / "person.abc"), as_background_job=False, set_frame_range=False); new = [o for o in bpy.data.objects if o not in before]
+    for c in set(bpy.data.cache_files) - files: c.frame_offset = s.t0 * s.fps - J["pre"]          # the plate's first frame = the first step
+    root = bpy.data.objects.new("person", None); bpy.context.collection.objects.link(root); root.scale = (100,) * 3; a = math.radians(turn); root.rotation_euler = (0, 0, a); root.location = (*loc, 0)
+    mats = {"tunic": tunic or pbr("rough_linen", 34, tint="#2E7F86", relief=.6), "trouser": trouser or pbr("cotton_jersey", 26, tint="#EFE9DC", relief=.5), "skin": skin or material("skin", "#9C6B4C", rough=.5, sss=.1, sss_color="#B5694A"), "boot": boots or bumpy(material("rubber", "#2F4A3A", rough=.28, coat=.4), scale=.5, strength=.1, dist=.1)}; mats["sleeve"] = mats["tunic"]
+    for o in new:
+        if o.parent not in new: o.parent = root
+        k = next((k for k in mats if k in (o.name + (o.parent.name if o.parent else "")).lower()), None)
+        if o.type == "MESH" and k: o.data.materials.clear(); o.data.materials.append(mats[k]); o.data.polygons.foreach_set("use_smooth", [True] * len(o.data.polygons))
+    class Who:
+        parts, obj = new, root
+        def at(_, name, t):
+            i = min(J["n"] - .001, max(0, (t - s.t0) * J["fps"])); p, q = J[name][int(i)], J[name][int(i) + 1]; x, y, z = (100 * (u + (v - u) * (i - int(i))) for u, v in zip(p, q)); return loc[0] + x * math.cos(a) - y * math.sin(a), loc[1] + x * math.sin(a) + y * math.cos(a), z
+    return Who()
+
 # ---------- geometry ----------
 def _obj(name, verts, faces, mat, smooth=True):
     me = bpy.data.meshes.new(name); me.from_pydata(verts, [], faces); me.update()
