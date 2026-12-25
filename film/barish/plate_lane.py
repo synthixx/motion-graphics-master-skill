@@ -76,6 +76,10 @@ def canopy(Rr=52,H=25):
 umb=bpy.data.objects.new("umb",None); bpy.context.collection.objects.link(umb); c=canopy(); parts=[c]
 for k in range(RIB): a=2*math.pi*k/RIB; parts.append(tube([(52*u*math.cos(a),52*u*math.sin(a),25*math.cos(u*1.42)-25*math.cos(1.42)-.6) for u in [i/8 for i in range(9)]],.32,st)); parts.append(ball(.9,wood("#8A5A30"))); parts[-1].location=(52.6*math.cos(a),52.6*math.sin(a),0)
 parts+= [tube([(0,0,28),(0,0,-62)],.8,st),tube([(0,0,-60),(0,0,-76),(3,0,-81),(7,0,-80),(8,0,-74)],[1.5]*5,wood("#9A6232")),tube([(0,0,20),(0,0,30)],[1.6,.5],wood("#8A5A30"))]
+bead=material("bead","#FFFFFF",rough=.02,trans=1,ior=1.33); beads=[]                # rain standing on the cloth, running to the rim between the ribs
+for i in range(340):
+    a=R.uniform(0,6.283); u=R.random()**.6; fr=(a/(2*math.pi)*RIB)%1; b_=math.sin(math.pi*fr); rr=52*u*(1-.085*b_*u*u); q=R.uniform(.16,.46)*(1+.6*u); o=ball(1,bead,(q,q,q*.55)); o.location=(rr*math.cos(a),rr*math.sin(a),25*math.cos(u*1.42)-25*math.cos(1.42)-2.6*b_*u*(1.15-u)*1.6+.05); o.rotation_euler=(-math.sin(a)*-.6*u,math.cos(a)*.9*u,0); beads.append(o)
+parts+=beads
 for o in parts: o.parent=umb
 import json
 FIG = Path(__file__).parent / "plates/figure"; J = json.loads((FIG / "figure.json").read_text()); bpy.ops.wm.alembic_import(filepath=str(FIG / "figure.abc"), as_background_job=False, set_frame_range=False); who = list(bpy.context.selected_objects)
@@ -107,6 +111,12 @@ def fall(t):
     for x,y,z in RN: zz=(z-820*t)%700; L=16; w=.10+.00012*max(0,y); co+=[x-w,y,zz,x+w,y,zz,x+w*.6,y,zz+L,x-w*.6,y,zz+L]
     rain.data.vertices.foreach_set("co",co); rain.data.update()
 s.every_frame(fall)
+ripple=material("ripple","#FFFFFF",rough=.03,trans=1,ior=1.33); RP=[]                 # rings where drops land, each on its own clock
+for i in range(150):
+    o=lathe([(.93,0),(.97,.02),(1,.05),(1.03,.02),(1.07,0)],ripple,seg=40,name="ripple",subdiv=0); o.location=(R.uniform(-135,135),R.uniform(-230,520),.06); RP.append((o,R.random(),R.uniform(.5,.9),R.uniform(5,12)))
+def rings_(t):
+    for o,ph,per,mx_ in RP: u=((t/per)+ph)%1; k=.4+mx_*u**.7; o.scale=(k,k,max(.02,7*(1-u)))
+s.every_frame(rings_)
 moving={umb,rain,*parts,*who}
 s.still(*[o for o in bpy.data.objects if o.type in("MESH","CURVE") and o not in moving])
 s.camera(lambda t: Orbit(target=(6,Y(t),104),dist=290-20*t/2,elev=-7,azim=-5+5*t/2,lens=32,fstop=.05,focus=(4,Y(t)-10,110)))
