@@ -33,6 +33,15 @@ export default { w: 1080, h: 1920, fps: 30, dur: b(18), marks: [0, .8, 1.5], pla
 | a hole into the next world | clip to `disc(g, x, y, R)` and draw the next world in it, centred on the same object at the same size |
 | graphics locked to 3D | `cup.project([x, y, z], t, W, H)` |
 
+### Real things, fetched by the script's own words
+Read the script and list every object, surface, place and brand it names; fetch those, build only what nobody gives away.
+| Named in the script | Get it |
+|---|---|
+| a wall, floor, cloth, wood; a prop; a sky | `python S/film/assets.py find "wet cobble"`, then in the plate `pbr(name, size, tint=, wet=)`, `model(name)`, `s.hdri(name)`. Poly Haven, CC0, credits written for you |
+| a brand, an app | `python S/scripts/logo.py <dir> whatsapp` → `image('/public/logos/whatsapp.svg')`: the true mark, only in its owner's work or to name it |
+| a sound, a track | `python S/film/sounds.py` |
+Photographed surfaces also render faster than noise materials. Tint them to the film's palette, and give each a true repeat size in cm.
+
 ### Ready parts (`import * as P from '/lib/parts.js'`; see them: `node S/film/render.mjs S/film/parts --sheet`)
 | For | Parts |
 |---|---|

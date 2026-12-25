@@ -82,7 +82,17 @@ checked before any detail: camera at 160 cm against a 210 cm door. Today's skill
 3. The exam: two fresh agents in a row, given only the skill and one line, reach 7 on every line without help.
 4. The skill is not heavier: `SKILL.md` under 9 KB, and for every rule added one is deleted.
 
-## 6. Limits we accept
+## 6. The road to the release
+| Step | Done when |
+|---|---|
+| 1. Real assets: `film/assets.py`, `pbr`, `model`, `hdri`, logos | a plate names a surface and gets the photographed one, with its credit |
+| 2. Real people: body from MPFB, recorded walk, simulated cloth | the owner does not call the figure fake |
+| 3. Film A, live in the preview, then the owner's worst moment, then final | he would post it |
+| 4. Film B (phone, 2D), film C (loop) the same way; their look tests exist | same |
+| 5. The exam: a fresh agent with one line, twice in a row at 7 or more | no help given |
+| 6. `SKILL.md` and README rebuilt round the three films, tests, packed file under 200 files, changelog | the owner says yes to `main` and `v16.0.0` |
+
+## 7. Limits we accept
 - GTX 970, 4 GB: textures at 1-2K, and about 1 to 2 hours of rendering for 15 s of 3D (an estimate: only the cup has been timed, at 6-8 s a frame).
-- No faces and no hands in close-up; the stories are chosen so that none are needed.
+- No faces in close-up. People are seen from behind, from above or from the knee down, and are real there.
 - Slow music (the owner's taste) with fast events: things land on eighths and sixteenths of a 70-85 BPM track.

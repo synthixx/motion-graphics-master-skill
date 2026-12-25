@@ -67,6 +67,62 @@ def bumpy(m, scale=6., strength=.12, dist=.05, detail=8., stain=None, stain_scal
         l.new(s.outputs[0], r.inputs[0]); l.new(r.outputs[0], b.inputs["Base Color"])
     return m
 
+# ---------- real surfaces, props and skies (Poly Haven, CC0; see assets.py) ----------
+def _mean(path):
+    """average linear colour of a picture, so a tint can say what colour the surface IS, not what is multiplied in"""
+    import numpy as np
+    i = bpy.data.images.load(str(path)); i.scale(32, 32); a = np.array(i.pixels[:]).reshape(-1, 4)[:, :3]; bpy.data.images.remove(i); a = np.where(a <= .04045, a / 12.92, ((a + .055) / 1.055) ** 2.4); return a.mean(0)
+
+used = set()                                              # what this plate took; run() writes the film's CREDITS.md from it
+def _img(path, data=False):
+    i = bpy.data.images.load(str(path), check_existing=True)
+    if data: i.colorspace_settings.name = "Non-Color"
+    return i
+
+def pbr(name, size=100., res="1k", tint=None, rough=1., relief=1., turn=0., up=False, wet=None, puddle=.5):
+    """a photographed surface, laid on from three sides so nothing needs UVs. `size` = how many units one repeat covers. tint = the colour the surface should have on average.
+    up = turn the picture so boards run upright on walls and doors. wet = 0..1: darker, glossier, and flat mirrors where a slow noise is above `puddle` (0 = no puddles). Faster to render than noise materials, and real"""
+    import assets
+    f = assets.fetch("tex", name, res); used.add(("tex", name)); m = bpy.data.materials.new(name); m.use_nodes = True; n, l = m.node_tree.nodes, m.node_tree.links; b = n["Principled BSDF"]
+    co = n.new("ShaderNodeTexCoord"); mp = n.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (1 / size,) * 3; mp.inputs["Rotation"].default_value = (math.pi / 2 if up else 0, 0, math.radians(turn)); l.new(co.outputs["Object"], mp.inputs[0])
+    def tex(k):
+        t = n.new("ShaderNodeTexImage"); t.image = _img(f[k], k != "color"); t.projection = "BOX"; t.projection_blend = .25; l.new(mp.outputs[0], t.inputs[0]); return t.outputs[0]
+    def math_(op, a, c):
+        q = n.new("ShaderNodeMath"); q.operation = op; q.use_clamp = op != "MULTIPLY"
+        for i, v in enumerate((a, c)):
+            if hasattr(v, "links"): l.new(v, q.inputs[i])
+            else: q.inputs[i].default_value = v
+        return q.outputs[0]
+    def mul(c, k):
+        q = n.new("ShaderNodeMix"); q.data_type = "RGBA"; q.blend_type = "MULTIPLY"; q.inputs[0].default_value = 1; l.new(c, q.inputs[6]); q.inputs[7].default_value = k; return q.outputs[2]
+    def paint(c):                                         # keep the photo's light and dark, take most of its own hue out, then lay the colour on
+        g = n.new("ShaderNodeRGBToBW"); l.new(c, g.inputs[0]); q = n.new("ShaderNodeMix"); q.data_type = "RGBA"; q.inputs[0].default_value = .7; l.new(c, q.inputs[6]); l.new(g.outputs[0], q.inputs[7]); lum = max(.03, float(_mean(f["color"]) @ (.2126, .7152, .0722)))
+        return mul(q.outputs[2], tuple(min(4., v / lum) for v in srgb(tint)[:3]) + (1,))
+    col = tex("color"); col = paint(col) if tint else col; ro = math_("MULTIPLY", tex("rough"), rough) if "rough" in f else None; h = tex("height") if "height" in f else None; flat = None
+    if wet:
+        col = mul(col, (1 - .45 * wet,) * 3 + (1,)); ro = math_("MULTIPLY", ro if ro is not None else .6, 1 - .72 * wet)
+        if puddle:
+            t = n.new("ShaderNodeTexNoise"); t.inputs["Scale"].default_value = .9 / size; t.inputs["Detail"].default_value = 3; l.new(co.outputs["Object"], t.inputs["Vector"]); g = n.new("ShaderNodeMapRange"); g.interpolation_type = "SMOOTHSTEP"
+            g.inputs[1].default_value, g.inputs[2].default_value = puddle - .06, puddle + .06; l.new(t.outputs[0], g.inputs[0]); flat = g.outputs[0]; dry = math_("SUBTRACT", 1, flat); ro = math_("ADD", math_("MULTIPLY", ro, dry), .025); h = math_("MULTIPLY", h, dry) if h is not None else None
+    l.new(col, b.inputs["Base Color"])
+    if ro is not None: l.new(ro, b.inputs["Roughness"])
+    if "metal" in f: l.new(tex("metal"), b.inputs["Metallic"])
+    if h is not None: k = n.new("ShaderNodeBump"); k.inputs["Strength"].default_value = min(1, .6 * relief); k.inputs["Distance"].default_value = size * .012 * relief; l.new(h, k.inputs["Height"]); l.new(k.outputs[0], b.inputs["Normal"])
+    return m
+
+def model(name, res="1k", only=None, scale=1., keep=None):
+    """a scanned or hand-made prop in real size (1 unit = 1 cm). Returns an empty: move, turn or animate that. only = "l_LOD0" keeps the parts whose name has it"""
+    import assets
+    path = assets.fetch("model", name, res); used.add(("model", name))
+    with bpy.data.libraries.load(str(path)) as (a, b): b.objects = [o for o in a.objects if not only or only in o]
+    root = bpy.data.objects.new(name, None); bpy.context.collection.objects.link(root); root.scale = (100 * scale,) * 3; have = [o for o in b.objects if o and o.type in ("MESH", "CURVE", "EMPTY")]
+    lod = [o for o in have if "LOD" in o.name]; best = min((o.name[o.name.index("LOD"):][:4] for o in lod), default=None)
+    for o in have:
+        if best and "LOD" in o.name and best not in o.name: continue      # one level of detail, the finest
+        bpy.context.collection.objects.link(o)
+        if not o.parent or o.parent not in have: o.parent = root
+    return root
+
 # ---------- geometry ----------
 def _obj(name, verts, faces, mat, smooth=True):
     me = bpy.data.meshes.new(name); me.from_pydata(verts, [], faces); me.update()
@@ -223,7 +279,7 @@ class Orbit:
 class Stage:
     def __init__(self, out, fps=30, start=0., end=1., size=(1080, 1920), samples=12, shutter=.5, exposure=0., look="AgX - Medium High Contrast", bounces=6):
         self.out, self.fps, self.t0, self.t1, self.size = Path(out), fps, start, end, size
-        _shared.clear()
+        _shared.clear(); used.clear()
         for coll in (bpy.data.objects, bpy.data.meshes, bpy.data.materials, bpy.data.lights, bpy.data.cameras):
             for x in list(coll): coll.remove(x)
         s = self.s = bpy.context.scene
@@ -254,6 +310,13 @@ class Stage:
     def sky(self, color="#DCE6F2", strength=.7):
         w = bpy.data.worlds.new("w"); self.s.world = w; w.use_nodes = True
         b = w.node_tree.nodes["Background"]; b.inputs[0].default_value = srgb(color); b.inputs[1].default_value = strength
+    def hdri(self, name, strength=1., turn=0., res="2k", tint=None):
+        """a photographed sky: light, reflections and what is seen behind the set all agree"""
+        import assets
+        p = assets.fetch("sky", name, res); used.add(("sky", name)); self.sky(strength=strength); t = self.s.world.node_tree; n, l = t.nodes, t.links; e = n.new("ShaderNodeTexEnvironment"); e.image = _img(p); m = n.new("ShaderNodeMapping"); m.inputs["Rotation"].default_value[2] = math.radians(turn); c = n.new("ShaderNodeTexCoord")
+        l.new(c.outputs["Generated"], m.inputs[0]); l.new(m.outputs[0], e.inputs[0]); out = e.outputs[0]
+        if tint: q = n.new("ShaderNodeMix"); q.data_type = "RGBA"; q.blend_type = "MULTIPLY"; q.inputs[0].default_value = 1; l.new(out, q.inputs[6]); q.inputs[7].default_value = srgb(tint); out = q.outputs[2]
+        l.new(out, n["Background"].inputs[0])
     def sun(self, strength=4., color="#FFE2B8", angle=1.2):
         l = bpy.data.lights.new("sun", "SUN"); l.energy = strength; l.color = srgb(color)[:3]; l.angle = math.radians(angle)
         o = bpy.data.objects.new("sun", l); bpy.context.collection.objects.link(o); return o
@@ -302,6 +365,7 @@ class Stage:
         a.add_argument("--half", action="store_true"); a.add_argument("--scale", type=int); a.add_argument("--samples", type=int); a.add_argument("--track-only", action="store_true")
         a.add_argument("--force", action="store_true"); a = a.parse_args(argv)
         s = self.s; self.out.mkdir(parents=True, exist_ok=True)
+        if used: import assets; assets.credit(self.out.parent.parent, used)
         t0, t1 = map(float, a.range.split("-")) if a.range else (self.t0, self.t1)
         frames = [round(t * self.fps) for t in a.frame] if a.frame else list(range(round(t0 * self.fps), round(t1 * self.fps) + 1))
         if a.half: s.render.resolution_percentage = 50

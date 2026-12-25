@@ -57,6 +57,21 @@ class FilmEngine(unittest.TestCase):
             r = subprocess.run([sys.executable, str(f / "plate_hero.py"), "--track-only"], capture_output=True, text=True); self.assertEqual(r.returncode, 0, r.stdout + r.stderr); self.assertTrue((f / "plates/hero/track.json").is_file())
             self.assertNotEqual(subprocess.run([sys.executable, str(f / "plate_hero.py"), "--no-such-option"], capture_output=True).returncode, 0)      # a failure inside Blender reaches the caller
 
+    def test_assets_refuse_damage_and_escapes(self):
+        import hashlib, tempfile
+        sys.path.insert(0, str(ROOT / "film")); import assets
+        with tempfile.TemporaryDirectory() as d:
+            good = b"wood"; meta = {"url": "u", "size": 4, "md5": hashlib.md5(good).hexdigest()}; evil = {"blend": {"1k": {"blend": {**meta, "include": {"../../../evil.txt": meta}}}}}
+            old = assets.CACHE, assets.web
+            try:
+                assets.CACHE = Path(d) / "cache"; assets.web = lambda url, tries=3: json.dumps(evil).encode() if "/files/" in url else good
+                with self.assertRaises(SystemExit): assets.fetch("model", "crate")
+                with self.assertRaises(SystemExit): assets.fetch("tex", "../crate")
+                self.assertEqual(assets.save(Path(d) / "a/b.jpg", meta).read_bytes(), good)
+                with self.assertRaises(SystemExit): assets.save(Path(d) / "c.jpg", {**meta, "md5": "0"})
+                assets.credit(d, {("tex", "oak")}); assets.credit(d, {("tex", "oak")}); self.assertEqual((Path(d) / "CREDITS.md").read_text(encoding="utf-8").count("oak (texture)"), 1)
+            finally: assets.CACHE, assets.web = old
+
     def test_parts_share_meshes_and_window_light_spares_the_hero(self):
         import tempfile
         sys.path.insert(0, str(ROOT / "film")); from start import blender
