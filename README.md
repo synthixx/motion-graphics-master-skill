@@ -2,6 +2,11 @@
 
 # Motion Graphics Master
 
+<a href="docs/results/intro.mp4"><img src="docs/results/intro.webp" width="360" alt="One line in, a film out: a typed line becomes a dial that times the computer, a pencil that sketches the storyboard, a timeline, a finished film and the Synthixx mark"></a>
+
+**One line in. A film out.** 20 seconds, made with this skill as a 2D film: the line you type times the computer, sketches, waits for your yes, builds, and closes into the mark.
+[Watch with sound (MP4)](docs/results/intro.mp4). Music: "Vintage" by HoliznaCC0 (CC0).
+
 ### The autonomous AI motion graphics skill and open-source AI video editor (Synthixx Studio) for Claude Code, Codex, Gemini CLI and Cursor
 
 **One line in, a finished video out.** Give your AI agent a topic, a script, a voice-over or raw footage.
@@ -30,35 +35,12 @@ with measured quality gates so it never ships the flat "AI-made" look.
 
 <img src="docs/results/barish.jpg" width="760" alt="Six frames of Barish, an AI motion graphics short: a rain warning on a phone, a yellow umbrella that opens, a photoreal wet lane with a walking woman, roofs from above, a chat bubble and the name">
 
-**Newest (V15.1): it looks at your computer first, then fetches the real things.** "Barish", 12 s: one yellow umbrella is the app icon, a real umbrella in a wet lane, a dot between
+**It looks at your computer first, then fetches the real things.** "Barish", 12 s: one yellow umbrella is the app icon, a real umbrella in a wet lane, a dot between
 the roofs and the dot of the name. One 3D shot of 2.3 s with a real walking figure and photographed walls, the rest 2D, because that is what a ten-year-old graphics card can carry.
 Build it: `python film/people.py film/barish/plates/mother --hold umbrella`, `python film/barish/plate_lane.py`, `python film/mix.py film/barish`, `node film/render.mjs film/barish`.
 [Spec](film/barish/spec.md). Barish is a made-up app. Music: "Laundry On The Wire" by HoliznaCC0 (CC0).
 
-<a href="docs/results/karak.mp4"><img src="docs/results/karak.gif" width="300" alt="AI motion graphics film made by the Motion Graphics Master skill: a drop of tea becomes an app icon, a timer dial, a photoreal cup in the sun and the full stop of the name Karak"></a>
-
-**V15: the film engine.** "Karak", 13.5 s, made from a one-page [spec](film/karak/spec.md): one drop of tea is the icon, the dial, a path-traced
-cup in real sunlight and the full stop of the name. No cuts, true motion blur, recorded sounds on every contact, light theme.
-[Watch with sound (MP4)](docs/results/karak.mp4). Karak is a made-up app. Music: "Something In the Air" by HoliznaCC0 (CC0).
-
-<a href="docs/results/synthixx-studio-live.mp4"><img src="docs/results/synthixx-studio-live.gif" width="480" alt="Synthixx Studio, an open-source AI video editor: several AI agents connected over MCP move real cursors across the timeline, pick sounds, drag them onto the beat, claim lanes, and wait for your approval before anything renders"></a>
-
-**V14: Synthixx Studio, an open-source video editor your AI drives.** This 32 s film is a real 60 fps screen
-recording of the Studio while four AI agents edit it over MCP: cursors cross the real timeline, drop 22 sounds on the beat,
-claim lanes and wait for your yes. Nothing is scripted. [Watch with sound (MP4)](docs/results/synthixx-studio-live.mp4).
-The Studio also lives in its own repo: [synthixx/synthixx-studio](https://github.com/synthixx/synthixx-studio).
-
-<a href="docs/results/jarvis-white.mp4"><img src="docs/results/jarvis-white.gif" width="300" alt="AI motion graphics film made by the Motion Graphics Master skill: a white UI world where one blue dot becomes a chat box, a flight booking, a real OpenAI card, a to-do list, a dark-mode toggle, a GitHub repo card and a permission dialog, with the camera moving in every direction"></a>
-
-**V13: "Is AI becoming Tony Stark's JARVIS?"**, a 32 s 9:16 explainer on a clean white UI. One blue dot is
-carried from scene to scene, the cursor shows only when the AI acts, real logos, no captions, 60 fps.
-[Watch with sound (MP4)](docs/results/jarvis-white.mp4). Music: "Super Power Pop Rock" by Kara Square, CC BY 3.0.
-
-<a href="docs/results/tally-glass.mp4"><img src="docs/results/tally-glass.gif" width="300" alt="AI motion graphics app promo made by the Motion Graphics Master skill: a typed headline on frosted glass, a notification that becomes a shopping list, a custom cursor ticks items, a split-the-bill menu opens, and the app icon lands"></a>
-
-**Made with this skill from a one-paragraph brief:** a 15 s app promo for "Tally", a made-up shared shopping list.
-Glass over a defocused wallpaper, one object that keeps changing shape, a custom cursor, a sound on every UI event,
-60 fps. [Watch with sound (MP4)](docs/results/tally-glass.mp4)
+Synthixx Studio, the open-source editor your AI drives, lives in its own repo: [synthixx/synthixx-studio](https://github.com/synthixx/synthixx-studio).
 
 </div>
 
@@ -80,13 +62,14 @@ It works with **Claude Code, OpenAI Codex, Gemini CLI and Cursor**, and with any
 4. **Sound**: CC0 recordings and slow music with beat maps, each hit on its contact frame (`film/sounds.py`, `film/mix.py`).
 5. **Look, fix, render**: contact sheet, frame strips of every handoff, then the mp4.
 
-Needs Node 18+, Python 3.10+, ffmpeg and Chrome, on Windows, macOS or Linux. The first line installs the rest, Blender included (about 350 MB, in its own Python). Then rebuild Karak from source:
+Needs Node 18+, Python 3.10+, ffmpeg and Chrome, on Windows, macOS or Linux. The first line installs the rest, Blender included (about 350 MB, in its own Python). Then build Barish from source:
 
 ```bash
 python film/start.py doctor --fix
-python film/karak/plate_cup.py        # the 3D frames; stop and start as you like, it resumes
-python film/mix.py film/karak         # the sound
-node film/render.mjs film/karak       # film/karak/out/film.mp4
+python film/people.py film/barish/plates/mother --hold umbrella   # the walking figure, about 4 minutes
+python film/barish/plate_lane.py      # the 3D frames; stop and start as you like, it resumes
+python film/mix.py film/barish        # the sound
+node film/render.mjs film/barish      # film/barish/out/film.mp4
 ```
 
 ## What it makes
@@ -256,11 +239,7 @@ lines it writes for your description.
 ## Gallery
 
 <details>
-<summary>More films made with this skill</summary>
-
-| AI agent loop | Flamingo story | The skill's own promo (16:9) |
-|---|---|---|
-| [![AI agent loop motion graphic video](docs/results/ai-agent-loop.jpg)](docs/results/ai-agent-loop.mp4) | [![Flamingo story motion graphic video](docs/results/flamingo-v5.jpg)](docs/results/flamingo-v5.mp4) | [![Motion Graphics Master promo: a 3D camera over a designer's cutting mat](docs/results/promo-v11.jpg)](docs/results/promo-v11.mp4) |
+<summary>Storymotion reels</summary>
 
 Also in this repo: [`storymotion/`](storymotion/), a second skill for calm one-phrase-per-card voice reels.
 

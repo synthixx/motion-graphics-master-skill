@@ -4,6 +4,8 @@ Notable user-facing changes are recorded here. Versions and dates are added only
 
 ## Unreleased
 
+- The README opens with the skill's own 20 s film (`docs/results/intro.mp4`). Older example videos are gone from the repo; they stay in its history.
+
 ## v15.1.0 (it looks at your computer, then fetches the real things)
 
 - **2D, mixed or 3D, decided by the machine.** `film/start.py machine` times real frames in about 15 s and says how many minutes 3D would cost; the skill plans the film to that and never spends the user's hours unasked.
@@ -28,7 +30,7 @@ Windows 10 with a GTX 970; macOS and Linux were not run for this version.
 - **Ready parts** (`film/parts.js`): a morphing hero, phone, notification, rows, buttons, switch, chat, browser, 29 icons, charts, ring, reticle, orbit, word drum, right-to-left text. 3D: phone with a live screen, cards, coins, and four light set-ups (window, studio, overcast, dusk).
 - **`film/start.py`**: `doctor --fix` sets a machine up, `new` starts a film that already renders.
 - **Recorded sound** (`film/sounds.py`, `film/mix.py`): finds CC0 recordings and slow music with beat maps, puts each sound's loudest moment on the contact frame, dips the music under it and masters to -14 LUFS.
-- **Worked example** `film/karak/`: spec, film, 3D scene, cues. Film: `docs/results/karak.mp4`.
+- **Worked example** `film/karak/`: spec, film, 3D scene, cues. Film: attached to the v15.0.0 release.
 - **SKILL.md rewritten**, 26 KB to 6 KB. The voice-led, footage, Remotion and Studio pipeline is unchanged and lives in `references/classic-pipeline.md`.
 - Rules that contradicted good reference films now apply to the classic pipeline only (whoosh ban, parts of "Never ship").
 
@@ -39,7 +41,7 @@ Windows 10 with a GTX 970; macOS and Linux were not run for this version.
 ## v14.0.0 (2026-12-21)
 
 - **Synthixx Studio v2 release.** Outside AIs drive the Studio over MCP (`plan`, `claim`, `say`, `act`, `presence`; no approve tool), cursors v2, multi-colour aurora theme, resizable panels, real Synthixx logo in the header. The Studio is also published as its own repo, `synthixx/synthixx-studio`.
-- **Showcase film** `docs/results/synthixx-studio-live.mp4`: a 32 s, 60 fps recording of the real Studio edited live by four agents (22 sounds dropped on the beat), shot full-bleed with a camera path, ends where the voice ends. Rendered only after the storyboard and the live preview were approved with the Studio buttons.
+- **Showcase film** (now in the Studio repo): a 32 s, 60 fps recording of the real Studio edited live by four agents (22 sounds dropped on the beat), shot full-bleed with a camera path, ends where the voice ends. Rendered only after the storyboard and the live preview were approved with the Studio buttons.
 - Engine: `window.seek` waits for queued footage frames, so frame-by-frame capture of image-sequence footage is exact.
 - SEO: README, repo description and topics now lead with the open-source AI video editor.
 
@@ -70,7 +72,7 @@ Windows 10 with a GTX 970; macOS and Linux were not run for this version.
 
 ## v11.0.0 (2026-12-18)
 
-- V11 M7 Depth: `depth_check.py` fails a promo whose camera never travels or whose layers never part (camera ≥ 35 %, parallax ≥ 60 % of samples; 12 reference reels measured 42–78 % / 69–94 %, the two flat round-1 promos 17–19 % / 36–46 %); runs in `release_gate --profile ui-promo` and CI; `taste.md` world recipe; the skill's own promo `docs/results/promo-v11.mp4`. Tagged on the owner's instruction after round 1 of the blind benchmark (not the full 4 rounds; see `docs/V11_RELEASE_NOTES.md`).
+- V11 M7 Depth: `depth_check.py` fails a promo whose camera never travels or whose layers never part (camera ≥ 35 %, parallax ≥ 60 % of samples; 12 reference reels measured 42–78 % / 69–94 %, the two flat round-1 promos 17–19 % / 36–46 %); runs in `release_gate --profile ui-promo` and CI; `taste.md` world recipe; the skill's own promo (since removed). Tagged on the owner's instruction after round 1 of the blind benchmark (not the full 4 rounds; see `docs/V11_RELEASE_NOTES.md`).
 - V11 M1: `continuity.tsx` one-take kit (`SharedElement` morph chain, `focusKey` push camera, `Orbit` collapse, `Ripple`) and `TypeOn` grapheme-safe caret headline; `morphBox` colours interpolate.
 - V11 M2: `rhythm_check.py` measures still %, longest hold, cold vs motion-masked cuts and fps against the `ui-promo` profile (calibrated on 12 reference reels).
 - V11 M6 Release: `new_project --formats 16x9,1x1` registers re-composed formats and `format_check.py` fails a centre crop; `a11y_check.py` (WCAG 2.3.1 flash approximation, captions on voiced films, theme contrast); `locale_check.py` (Urdu/Arabic-script: rtl, a font with the glyphs, no per-letter split); kit `Captions` turn rtl for Urdu words (no tracking or caps) and break on ۔ ، ؟; `release_gate` always runs accessibility + localisation; benchmark briefs `04-kinetic-type` + `05-data`, the V11 blind protocol and `blind_review --need 3`; `docs/V11_RELEASE_NOTES.md` (not tagged until the owner's benchmark is won).

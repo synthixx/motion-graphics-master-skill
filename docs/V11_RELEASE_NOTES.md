@@ -37,7 +37,7 @@ the blind rounds. So V11 is not proven better than v6 in a blind test; this file
     parallax 69–94 %; the two round-1 promos camera 17–19 %, parallax 36–46 %. `ui-promo` gate: camera ≥ 35 %,
     parallax ≥ 60 %. Runs in `release_gate --profile ui-promo` and CI.
   - `taste.md` world recipe (textured ground, one-side light, travelling `Stage3D` camera, three planes).
-  - The skill's own 30 s promo (`docs/results/promo-v11.mp4`) was built with this recipe and passes the gates.
+  - The skill's own 30 s promo (since removed) was built with this recipe and passes the gates.
 
 ## Evidence (measured, local)
 - Python unit tests and every script `--selfcheck` pass. The kit selfchecks run in Node, and the fixture passes `tsc`.
