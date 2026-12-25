@@ -23,7 +23,8 @@ def check(text, cues=None):
     if not L or not re.search(r"\d{3,4}x\d{3,4}", head["Length"]) or "fps" not in head["Length"]: err.append("Length needs seconds, WxH and fps")
     if not beat: err.append("Grid needs a tempo: `80 BPM (beat 0.75 s, …)`")
     if len(set(re.findall(r"#[0-9A-Fa-f]{6}", head["Look"]))) < 3: err.append("Look needs at least 3 hex colours, each with its job")
-    hero = re.match(r"([\w' -]+)", head["Hero"])[1].strip().lower().split(" (")[0]
+    hero = re.match(r"([\w' -]+)", head["Hero"]); hero = hero[1].strip().lower() if hero else ""
+    if not hero: err.append("Hero starts with its short name: `tea (the drop, the dial, the cup)`")
     shots = re.split(r"^### ", text, flags=re.M)[1:]; prev = 0.; events = []
     if not shots: err.append("no shots: `### 0.00-1.50 · Name`")
     for n, s in enumerate(shots):
@@ -82,7 +83,7 @@ def selfcheck():
     assert check(GOOD) == ([], []), check(GOOD)
     for bad, want in [(GOOD.replace("- From: the dot opens\n", ""), "From"), (GOOD.replace("### 1.50-", "### 1.70-"), "starts at"), (GOOD.replace("`drop` 0.5 s · sound: tap", "falls"), "no curve"),
                       (GOOD.replace("the dot drops", "the dot fades in"), "fade"), (GOOD.replace("- 1.00 b2 it splits · `spread` 0.4 s\n", ""), "nothing new"), (GOOD.replace("it splits", "a premium split"), "mood"),
-                      (GOOD.replace("the dot is 200 px wide at y 900, 20 % from the left", "the dot, big"), "measures"), (GOOD.replace("- Never: fades\n", ""), "Never")]:
+                      (GOOD.replace("the dot is 200 px wide at y 900, 20 % from the left", "the dot, big"), "measures"), (GOOD.replace("- Never: fades\n", ""), "Never"), (GOOD.replace("- Hero: ", "- Hero: <"), "short name")]:
         assert any(want in e for e in check(bad)[0]), (want, check(bad))
     assert any("no cue" in e for e in check(GOOD, {"cues": [{"t": 2.}]})[0]); print("PASS spec_check.py selfcheck")
 

@@ -2,7 +2,7 @@
 
 One folder per film: `spec.md`, `film.mjs`, `cues.json`, `audio/`, and `plate_*.py` with its `plates/` when there is 3D.
 Everything on screen is `draw(ctx, t)`: a pure function of time, no timers, no state, no `Math.random` (use `hash(n)`).
-Setup once: `python S/film/start.py doctor --fix` (Node, ffmpeg, Chrome, playwright-core, numpy, Blender as `bpy`); it says what it could not install and how.
+Setup once: `python S/film/start.py doctor --fix` (Node, ffmpeg, Chrome, playwright-core, numpy, Blender: the installed app, or its Python module); it says what it could not install and how.
 New film: `python S/film/start.py new <dir> --bpm 80 --dur 13.5` writes a spec to fill in, a `film.mjs` that already runs, `plate_hero.py` and `cues.json`.
 
 ## Build order (each step is looked at before the next)
@@ -57,8 +57,9 @@ What made the cup look real, in order of effect:
 3. **Micro relief and a slight tonal drift** on large surfaces (`bumpy(..., stain=…)`), rounded edges on everything.
 4. **Evidence of use**: froth at the wall, two spare cubes, a spoon half out of frame.
 5. **A cool weak sky against a warm strong sun**; exposure up until the table is light, not grey.
-Cost on 2 CPU cores: 720x1280, 3 samples + denoiser ≈ 6 s a frame, about 25 minutes for 8 s of film. A GPU is found and used by itself. Compare a crop at 3, 6 and 12 samples first: a light scene looked the same at 3; bright ones need 3-12
-samples; dark ones 64+. Call `still(...)` on everything that does not move. A stopped render resumes.
+Cost: a 2014 GPU (GTX 970) renders 1080x1920 at the default 12 samples in 5.7 s a frame, 8 s of film in about 25 minutes. The first line it prints names the GPU it found.
+On a CPU pass `size=(720, 1280), samples=6`: 12 s a frame on 4 cores even at 3 samples, because the denoiser is the slow part. Compared on the cup: 3 samples tear thin edges, 12 look like 512; dark scenes need 64+.
+Call `still(...)` on everything that does not move. A stopped render resumes.
 
 ## Sound (`cues.json`, `film/mix.py`, `film/sounds.py`)
 - Music first: `sounds.py music --bpm 70-90`, then `sounds.py grid <id> --at <second of the biggest change>` gives the `from` that puts the drop there.

@@ -2,7 +2,7 @@
 name: motion-graphics-master
 description: Use when someone gives a topic, a script, a voice-over or raw footage and wants a finished video - motion-graphics explainer, documentary or history story, product promo, story Short/Reel, talking-head or interview edit (9:16 or 16:9) - or asks for "motion graphic video", "animated explainer", "scene plan", "storyboard", "B-roll", "make it look like this reference", or complains a video looks flat, boring, generic, AI-made, not smooth or not premium. Also for a before/after "raw vs edited" showcase for an editing service, and for building a reusable style profile from reference videos.
 license: MIT
-compatibility: Agent Skills standard (Claude Code, Codex, Gemini CLI, Cursor…). Needs a shell, Node 18+, Python 3.10+, ffmpeg and Chrome; Blender as a Python module (pip install bpy) for 3D shots. Image input recommended for QA. No paid API required.
+compatibility: Agent Skills standard (Claude Code, Codex, Gemini CLI, Cursor…). Needs a shell, Node 18+, Python 3.10+, ffmpeg and Chrome; Blender for 3D shots, which start.py installs. Image input recommended for QA. No paid API required.
 ---
 
 # Motion graphics master
@@ -65,7 +65,7 @@ For each frame on the sheet say in one sentence what a stranger sees. Redo the s
 ## When something is missing
 | Missing | Do instead |
 |---|---|
-| `bpy` will not install | an image or clip the user makes from your prompt (`references/ai-asset-sheets.md`), or a macro photo with a licence; say which |
+| Blender (`bpy`) will not install | an image or clip the user makes from your prompt (`references/ai-asset-sheets.md`), or a macro photo with a licence; say which |
 | image input (you cannot see frames) | build the sheet, tell the user the visual check was not done and what to look at |
 | network | the user's files; the example's sounds in `film/karak/audio` |
 | time or a slow machine | shorten the 3D shot, never drop the looking |

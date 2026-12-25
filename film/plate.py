@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""plate.py: photoreal 3D shots for a film, path-traced with Blender Cycles (pip install bpy; no Blender app needed).
+"""plate.py: photoreal 3D shots for a film, path-traced with Blender Cycles (`start.py doctor --fix` installs it; no Blender app needed).
 
 A film's 2D layer (film.js) draws UI, type and liquid. When a shot needs a REAL object (a cup, a key, a phone, a room),
 write a small scene file that imports this module, and it renders numbered JPEGs plus `track.json`: where named 3D
 points land in the frame, so the 2D layer can lock graphics to them and match-cut into the shot.
 
     from plate import *
-    s = Stage(out="plates/cup", fps=30, start=3.0, end=12.0, size=(720, 1280), samples=32)
+    s = Stage(out="plates/cup", fps=30, start=3.0, end=12.0, size=(1080, 1920))
     cup = lathe([(0,0),(2,0),(3.4,4)...], ceramic())
     s.camera(lambda t: Orbit(target=(0,0,3), dist=30, elev=90, azim=0, lens=60, fstop=2.8))   # function of film time
     s.animate(cube, lambda t: dict(loc=(0,0,20-...)))
@@ -15,7 +15,7 @@ points land in the frame, so the 2D layer can lock graphics to them and match-cu
 
 Real motion blur and depth of field come from the renderer. Finished frames are kept, so a stopped render resumes.
 """
-import argparse, json, math, os, sys, time
+import argparse, json, math, os, subprocess, sys, time
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -23,8 +23,11 @@ try:
     import bpy
     from mathutils import Matrix, Vector
     from bpy_extras.object_utils import world_to_camera_view
-except ImportError:
-    sys.exit("plate.py needs Blender as a module: pip install bpy   (use the Python version that wheel supports)")
+except ImportError:                                    # this Python has no Blender: run the same command inside the one start.py finds
+    from start import blender
+    cmd = blender() or sys.exit(f"Blender is not installed: python {Path(__file__).with_name('start.py')} doctor --fix")
+    sys.exit(subprocess.run([*cmd, sys.argv[0], *(["--"] if "--python" in cmd else []), *sys.argv[1:]]).returncode)
+if bpy.app.background and "--" in sys.argv: sys.argv = [sys.argv[sys.argv.index("--python") + 1], *sys.argv[sys.argv.index("--") + 1:]]      # inside the Blender app
 
 # ---------- colour and materials ----------
 def srgb(h, a=1.0):
@@ -213,7 +216,7 @@ class Orbit:
         return Matrix.Translation(Vector(self.target) + back * self.dist) @ R.to_4x4()
 
 class Stage:
-    def __init__(self, out, fps=30, start=0., end=1., size=(1080, 1920), samples=48, shutter=.5, exposure=0., look="AgX - Medium High Contrast", bounces=6):
+    def __init__(self, out, fps=30, start=0., end=1., size=(1080, 1920), samples=12, shutter=.5, exposure=0., look="AgX - Medium High Contrast", bounces=6):
         self.out, self.fps, self.t0, self.t1, self.size = Path(out), fps, start, end, size
         for coll in (bpy.data.objects, bpy.data.meshes, bpy.data.materials, bpy.data.lights, bpy.data.cameras):
             for x in list(coll): coll.remove(x)
@@ -223,13 +226,16 @@ class Stage:
         c = s.cycles; c.samples = samples; c.use_adaptive_sampling = True; c.adaptive_threshold = .03; c.use_denoising = True
         c.max_bounces = bounces; c.diffuse_bounces = min(3, bounces); c.glossy_bounces = 3; c.use_light_tree = False; c.transmission_bounces = bounces; c.caustics_reflective = c.caustics_refractive = False
         c.sample_clamp_indirect = 6; c.seed = 0; s.render.use_persistent_data = True
-        for kind in ("OPTIX", "CUDA", "METAL", "HIP", "ONEAPI"):     # a GPU if there is one
+        for kind in os.environ.get("CYCLES_DEVICE", "OPTIX CUDA METAL HIP ONEAPI").split():     # a GPU if there is one; CYCLES_DEVICE=CPU turns it off
             try:
                 p = bpy.context.preferences.addons["cycles"].preferences; p.compute_device_type = kind; p.get_devices()
                 if any(d.type == kind for d in p.devices):
                     for d in p.devices: d.use = d.type == kind
-                    c.device = "GPU"; break
+                    c.device = "GPU"
+                    if kind == "OPTIX": c.denoiser = "OPTIX"          # on the GPU: 1 s a frame where the default denoiser takes 7
+                    break
             except Exception: continue
+        print("rendering on", ", ".join(f"{d.name} ({d.type})" for d in p.devices if d.use) if c.device == "GPU" else "the CPU: no GPU that Cycles can use was found", flush=True)
         s.render.use_motion_blur = True; s.render.motion_blur_shutter = shutter
         s.view_settings.view_transform = "AgX"; s.view_settings.exposure = exposure
         try: s.view_settings.look = look

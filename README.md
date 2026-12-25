@@ -66,12 +66,19 @@ It works with **Claude Code, OpenAI Codex, Gemini CLI and Cursor**, and with any
 ## How a film is made (V15)
 
 1. **Spec**: one hero object, its chain of states, every size, colour, beat, curve and sound written down first (`references/film-spec.md`, checked by `scripts/spec_check.py`).
-2. **Hero shot**: one photoreal 3D shot in Blender Cycles through `pip install bpy` (`film/plate.py`).
+2. **Hero shot**: one photoreal 3D shot in Blender Cycles as a Python module (`film/plate.py`); it finds the GPU itself.
 3. **Film**: a pure function of time, 1-16 sub-frames of true motion blur per frame (`film/render.mjs`).
 4. **Sound**: CC0 recordings and slow music with beat maps, each hit on its contact frame (`film/sounds.py`, `film/mix.py`).
 5. **Look, fix, render**: contact sheet, frame strips of every handoff, then the mp4.
 
-Setup: `cd film && npm i`, `pip install numpy bpy`, ffmpeg, Chrome. Try it: `python film/karak/plate_cup.py`, `python film/mix.py film/karak`, `node film/render.mjs film/karak`.
+Needs Node 18+, Python 3.10+, ffmpeg and Chrome, on Windows, macOS or Linux. The first line installs the rest, Blender included (about 350 MB, in its own Python). Then rebuild Karak from source:
+
+```bash
+python film/start.py doctor --fix
+python film/karak/plate_cup.py        # the 3D frames; stop and start as you like, it resumes
+python film/mix.py film/karak         # the sound
+node film/render.mjs film/karak       # film/karak/out/film.mp4
+```
 
 ## What it makes
 

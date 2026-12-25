@@ -40,6 +40,23 @@ class FilmEngine(unittest.TestCase):
             # an unfilled spec must not pass
             self.assertNotEqual(subprocess.run([sys.executable, str(ROOT / "scripts/spec_check.py"), str(f / "spec.md")], capture_output=True).returncode, 0)
 
+    @unittest.skipUnless(shutil.which("ffmpeg") and (ROOT / "film/node_modules/playwright-core").exists(), "run film/start.py doctor --fix first")
+    def test_sheet_and_film_in_an_awkward_folder(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "O'Brien my film"; subprocess.run([sys.executable, str(ROOT / "film/start.py"), "new", str(f)], check=True, capture_output=True)
+            for args, out in ((["--sheet"], "sheet.jpg"), (["--scale", "0.1", "--range", "0-0.2"], "film.mp4")):
+                r = subprocess.run(["node", str(ROOT / "film/render.mjs"), str(f), *args], capture_output=True, text=True); self.assertEqual(r.returncode, 0, r.stderr); self.assertTrue((f / "out" / out).is_file())
+
+    def test_plate_script_finds_blender_from_any_python(self):
+        import tempfile
+        sys.path.insert(0, str(ROOT / "film")); from start import blender
+        if not blender(): self.skipTest("no Blender")
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "O'Brien my film"; subprocess.run([sys.executable, str(ROOT / "film/start.py"), "new", str(f)], check=True, capture_output=True)
+            r = subprocess.run([sys.executable, str(f / "plate_hero.py"), "--track-only"], capture_output=True, text=True); self.assertEqual(r.returncode, 0, r.stdout + r.stderr); self.assertTrue((f / "plates/hero/track.json").is_file())
+            self.assertNotEqual(subprocess.run([sys.executable, str(f / "plate_hero.py"), "--no-such-option"], capture_output=True).returncode, 0)      # a failure inside Blender reaches the caller
+
     @unittest.skipUnless(shutil.which("node"), "node not installed")
     def test_parts_morph(self):
         js = """import { morph, ICONS } from './film/parts.js';

@@ -5,7 +5,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from plate import *
 
 B = .75                                                     # one beat (80 BPM)
-s = Stage(Path(__file__).parent / "plates/cup", fps=30, start=3.0, end=11.0, size=(720, 1280), samples=3, exposure=.42)
+s = Stage(Path(__file__).parent / "plates/cup", fps=30, start=3.0, end=11.0, size=(1080, 1920), exposure=.42)
 s.sky("#E4E8EE", .5)
 sun = s.sun(5.4, "#FFD9A6", .9)
 
@@ -19,7 +19,7 @@ saucer = lathe([(0, .28), (3.2, .28), (3.5, .2), (3.7, .28), (5.2, .62), (6.9, 1
 Z = .55
 cup = lathe([(0, Z + .1), (1.9, Z + .1), (2.0, Z), (2.25, Z), (2.35, Z + .2), (3.1, Z + .75), (4.0, Z + 2.1), (4.45, Z + 3.7), (4.62, Z + 5.2), (4.66, Z + 5.42),
              (4.55, Z + 5.52), (4.42, Z + 5.42), (4.28, Z + 5.1), (4.12, Z + 3.7), (3.68, Z + 2.2), (2.85, Z + 1.05), (1.9, Z + .6), (0, Z + .5)], glaze, name="cup")
-handle = tube([(4.5, 0, Z + 4.55), (5.4, 0, Z + 5.0), (6.5, 0, Z + 4.4), (6.45, 0, Z + 3.0), (5.3, 0, Z + 1.95), (4.0, 0, Z + 1.95)], [.36, .36, .33, .33, .36, .45], glaze)
+handle = tube([(4.5, 0, Z + 4.55), (5.4, 0, Z + 5.0), (6.5, 0, Z + 4.4), (6.45, 0, Z + 3.0), (5.3, 0, Z + 1.95), (4.1, 0, Z + 1.9), (3.3, 0, Z + 1.9)], [.36, .36, .33, .33, .36, .42, .45], glaze)
 handle.rotation_euler[2] = math.radians(-38)
 
 TEA_Z = Z + 4.55
