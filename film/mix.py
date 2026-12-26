@@ -63,8 +63,14 @@ def main(d):
     for q in cues:
         if sum(abs(x["t"] - q["t"] - .125) <= .125 for x in cues) > 8: notes.append(f"more than 8 sounds in a quarter second at {q['t']}"); break
     mix = music * dip[:, None] + fx + voice; target = c.get("lufs", -14)
-    for _ in range(3): I, _ = loud(mix); mix = limit(mix * 10 ** ((target - I) / 20))
-    I, P = loud(mix); (d / "out").mkdir(exist_ok=True); out = d / "out/mix.wav"
+    raw, ceil = mix, .82
+    for _ in range(4):   # a track with hard drums can still peak BETWEEN two samples: then limit again from the start under a lower ceiling
+        mix = raw
+        for _ in range(3): I, _ = loud(mix); mix = limit(mix * 10 ** ((target - I) / 20), ceil)
+        I, P = loud(mix)
+        if P <= -1: break
+        ceil *= 10 ** ((-1.2 - P) / 20)
+    (d / "out").mkdir(exist_ok=True); out = d / "out/mix.wav"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", "-", "-c:a", "pcm_s24le", str(out)], input=mix.astype(np.float32).tobytes(), check=True)
     fi = loud(fx)[0] if cues else float("nan"); print(f"{out}  {I:.1f} LUFS, true peak {P:.1f} dBTP, {len(cues)} cues, effects alone {fi:.1f} LUFS")
     for n in notes: print("note:", n)
