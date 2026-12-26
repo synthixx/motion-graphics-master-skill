@@ -2,6 +2,8 @@ cff-version: 1.2.0
 title: Motion Graphics Master
 message: "If you write about this skill, please cite it like this."
 type: software
+abstract: "The autonomous motion graphics skill for Claude Code, Codex, Gemini CLI and Cursor: one line, a script or raw footage in, a finished 60 fps film out."
+keywords: [motion graphics, autonomous agent, agent skill, claude code, explainer video, promo video]
 authors:
   - given-names: Jawad
     family-names: Zaheer Kyani

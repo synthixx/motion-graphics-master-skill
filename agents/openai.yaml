@@ -1,6 +1,6 @@
 interface:
   display_name: "Motion Graphics Master"
-  short_description: "Create story-driven motion graphics videos"
+  short_description: "Autonomous motion graphics, from one line to a finished film"
   default_prompt: "Use $motion-graphics-master to turn my topic, script, voice-over or footage into a directed, quality-checked video."
 policy:
   allow_implicit_invocation: true

@@ -6,7 +6,7 @@
 
 ### One line in. A finished film out, made in front of you.
 
-A free AI motion graphics skill for **Claude Code, Codex, Gemini CLI and Cursor**, with **Synthixx Studio**, the video editor your AI drives while you watch.
+The **autonomous motion graphics skill** for **Claude Code, Codex, Gemini CLI and Cursor**. It asks once, then plans, animates, adds the sound and checks the film by itself, in **Synthixx Studio**, the video editor your AI drives while you watch. Free to use.
 [Watch with sound (MP4)](docs/results/intro.mp4). Music: "Vintage" by HoliznaCC0 (CC0).
 
 [![Release](https://img.shields.io/github/v/release/synthixx/motion-graphics-master-skill?color=D97757&label=release)](https://github.com/synthixx/motion-graphics-master-skill/releases)
@@ -122,6 +122,8 @@ No paid API key is needed.
 ## FAQ
 
 **Is it free?** Yes, also for paid work, and the films are yours. The code itself is not free to take: see [License](#license).
+
+**What does autonomous mean here?** You answer one message of questions. Motion Graphics Master then writes the film, fetches real screens, logos, music and sounds, animates, mixes, looks at its own frames and fixes what is weak. You watch, change what you like, and say OK before the final render.
 
 **Which AI agents does it work with?** Claude Code, OpenAI Codex, Gemini CLI and Cursor: `SKILL.md` follows the open Agent Skills format. Films with Synthixx Studio were tested from Claude Code on Windows.
 
