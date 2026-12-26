@@ -58,10 +58,10 @@ Made by [Jawad Zaheer Kyani](https://www.synthixx.com/founder), founder of [Synt
 7. **You say OK**, then the final file is rendered once, with true motion blur and sound at -14 LUFS.
 
 ### Synthixx Studio
-Your AI edits a real timeline in your browser, with its own named cursor, and you can take over at any moment. The skill asks before it installs it (free, about 115 MB, runs only on your computer).
+Your AI edits a real timeline in your browser, with its own named cursor, and you can take over at any moment. The skill asks before it installs it (free, about 115 MB, runs only on your computer) and connects it to your AI through MCP.
 
 ```bash
-python scripts/engine.py setup          # once
+python scripts/engine.py setup --for claude    # once; or codex, gemini, cursor
 python scripts/engine.py open film/barish
 python scripts/engine.py stop
 ```

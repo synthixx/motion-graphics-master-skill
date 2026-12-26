@@ -3,12 +3,14 @@
 a film being made, plays it, and moves things by hand. It lives in the home cache, one folder per version, and is only
 downloaded by `setup`: ask the user once first (about 115 MB, free, runs on this computer only).
 
-  engine.py setup [--models]     install it. --models also downloads the narration voices (~300 MB, only for the classic pipeline)
+  engine.py setup --for <agent>  install it and connect it to the agent through MCP (claude, codex, gemini or cursor: the one that runs this).
+                                 --models also downloads the narration voices (~300 MB, only for the classic pipeline)
   engine.py open <film> [--no-browser] [--mix]
                                  put a film folder (spec.md, film.mjs, cues.json) in the Studio, or bring it up to date: one clip per
                                  shot, one per sound, and start or show the Studio. What the user moved by hand stays theirs.
                                  --mix = out/mix.wav as one sound clip instead
-  engine.py call <tool> [json|-] one Studio tool without a registered MCP server (look, say, plan, timeline_ops...); no tool = the list
+  engine.py call <tool> [json|-] one tool of the same MCP server from the shell, until the agent has restarted and shows its own
+                                 synthixx tools (look, say, plan, timeline_ops...); no tool = the list
   engine.py stop                 close the Studio that `open` started
   engine.py doctor               what is missing on this machine
   engine.py studio [--port N]    run the Studio in this window
@@ -17,7 +19,7 @@ downloaded by `setup`: ask the user once first (about 115 MB, free, runs on this
   engine.py preview <project>    build the live preview (encodes nothing) and print its URL
   engine.py approve <project> storyboard|preview --said "<the user's words>"
   engine.py status <project>     which approvals exist
-  engine.py mcp                  register the Studio's tools with Claude Code (again after an update: the path changes)
+  engine.py mcp <agent>          only connect it (setup does this too). Once is enough: updates keep the same path
   engine.py render <project> [--draft]   encodes the mp4; refused until both approvals exist
 
 A classic video is built only from a storyboard the user approved, and encoded only after they watched the preview and said OK.
@@ -66,8 +68,8 @@ NODE = os.environ.get("SYNTHIXX_NODE", "node")
 CHROMES = (r"C:\Program Files\Google\Chrome\Application\chrome.exe", r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
            r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
 ASK = f"""Synthixx Studio {ENGINE_REF} is not installed yet. Ask the user once, in their language:
-  "Shall I install Synthixx Studio? It is free, about 115 MB, runs only on this computer, and you can watch the film being made in it."
-yes -> python {Path(__file__).resolve()} setup      no -> node {SKILL / 'film/render.mjs'} <film> --preview"""
+  "Shall I install Synthixx Studio? It is free, about 115 MB, runs only on this computer, and you can watch the film being made in it. I will connect it to myself through MCP."
+yes -> python {Path(__file__).resolve()} setup --for <claude|codex|gemini|cursor: you>      no -> node {SKILL / 'film/render.mjs'} <film> --preview"""
 KOKORO = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0"
 ALIGN = "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-streaming-zipformer-en-20M-2023-02-17.tar.bz2"
 
@@ -89,7 +91,36 @@ def installed():
     return (ENGINE / "package.json").exists() and (ENGINE / "node_modules").exists() and (ENGINE / "vendor/gsap.min.js").exists()
 
 
-def setup(models=False):
+def connect(agent):
+    """register the Studio's MCP server with the agent that asked. It gets one small file whose path never changes: that file starts the installed version"""
+    HOME.mkdir(parents=True, exist_ok=True)
+    door = HOME / "studio-mcp.mjs"
+    door.write_text(f"// written by engine.py: starts the MCP server of the Synthixx Studio that is installed\nawait import({json.dumps((ENGINE / 'mcp/server.mjs').as_uri())});\n", encoding="utf-8")
+    entry = {"command": NODE, "args": [str(door)]}
+    exe = shutil.which(agent or "")
+    if agent == "cursor":
+        f = Path.home() / ".cursor/mcp.json"
+        try:
+            d = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+            d.setdefault("mcpServers", {})["synthixx"] = entry
+        except (ValueError, AttributeError, TypeError):
+            print(f"{f} is not plain JSON, so it was left alone. Add this to it:")
+        else:
+            f.parent.mkdir(exist_ok=True)
+            f.write_text(json.dumps(d, indent=2, ensure_ascii=False), encoding="utf-8")
+            print(f"Synthixx Studio is connected to Cursor ({f})")
+            return 0
+    elif exe and agent in ("claude", "codex", "gemini"):
+        scope = [] if agent == "codex" else ["--scope", "user"]
+        subprocess.run([exe, "mcp", "remove", *scope, "synthixx"], capture_output=True)  # an older version's path
+        if subprocess.call([exe, "mcp", "add", *scope, "synthixx", *([] if agent == "gemini" else ["--"]), NODE, str(door)]) == 0:
+            print(f"Synthixx Studio is connected to {agent}: its synthixx tools show up after a restart. Until then: engine.py call <tool>")
+            return 0
+    print("Add this MCP server to your agent's settings:\n" + json.dumps({"mcpServers": {"synthixx": entry}}, indent=2))
+    return 0 if not agent else 1
+
+
+def setup(models=False, agent=None):
     npm = shutil.which("npm") or "npm"
     if not installed():
         if not (ENGINE / "package.json").exists():
@@ -121,7 +152,8 @@ def setup(models=False):
             print("downloading alignment model")
             urllib.request.urlretrieve(ALIGN, tar)
             subprocess.check_call(["tar", "xjf", str(tar), "--strip-components=1", "-C", str(md)])
-    return node(ENGINE / "cinema/doctor.mjs")
+    code = node(ENGINE / "cinema/doctor.mjs")
+    return connect(agent) or code
 
 
 # ---------- a film of the film engine, inside the Studio ----------
@@ -391,7 +423,7 @@ def open_film(arg, browser=True, whole_mix=False):
 
 
 def call(tool=None, args="{}"):
-    """one tool of the Studio's MCP server, for agents that have not registered it"""
+    """one tool of the Studio's MCP server from the shell: the same server, the same cursor on the user's screen"""
     env = {**os.environ, "SYNTHIXX_STUDIO_URL": running(), "SYNTHIXX_NO_OPEN": "1", "SYNTHIXX_PROJECTS": str(PROJECTS)}
     body = {"method": "tools/call", "params": {"name": tool, "arguments": json.loads(sys.stdin.read() if args == "-" else args)}} if tool else {"method": "tools/list"}
     p = subprocess.Popen([NODE, str(ENGINE / "mcp/server.mjs")], stdin=subprocess.PIPE, stdout=subprocess.PIPE, encoding="utf-8", env=env)
@@ -432,19 +464,13 @@ def main(argv):
     opt = lambda k, d=None: rest[rest.index("--" + k) + 1] if "--" + k in rest else d
     pos = [a for i, a in enumerate(rest) if not a.startswith("--") and (i == 0 or not rest[i - 1].startswith("--") or rest[i - 1] in ("--draft", "--models", "--no-browser", "--mix"))]
     if cmd == "setup":
-        return setup(flag("models"))
+        return setup(flag("models"), opt("for"))
     if cmd == "call":
         return call(*rest[:2])
     if cmd == "doctor":
         return node(ENGINE / "cinema/doctor.mjs")
     if cmd == "mcp":
-        server = ENGINE / "mcp/server.mjs"
-        claude = shutil.which("claude")
-        if not claude:
-            print(json.dumps({"mcpServers": {"synthixx": {"command": "node", "args": [str(server)]}}}, indent=2))
-            return 0
-        subprocess.run([claude, "mcp", "remove", "--scope", "user", "synthixx"], capture_output=True)  # an older version's path
-        return subprocess.call([claude, "mcp", "add", "--scope", "user", "synthixx", "--", NODE, str(server)])
+        return connect(pos[0] if pos else None)
     if cmd == "studio":
         env = {**os.environ, "SYNTHIXX_PROJECTS": str(PROJECTS), "PORT": opt("port", "5050")}
         print(f"Synthixx Studio: http://localhost:{opt('port', '5050')}")

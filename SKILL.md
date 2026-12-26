@@ -31,14 +31,15 @@ past reactions beat every default here. Light ground unless the user or the stor
 0. **Ready the machine** once: `python S/film/start.py doctor --fix` (small tools only), then `python S/film/start.py machine`: it answers 2D, MIXED (2D with one 3D shot of 2-3 s) or 3D, with the minutes.
    Never spend the user's hours on 3D they did not ask for: 2D is not second best, it needs a stronger idea. Blender (350 MB) only when they want a 3D shot: ask, then `doctor --fix --3d`.
    **Synthixx Studio** lets the user watch the film being made and move things by hand. If `python S/scripts/engine.py open` says it is not installed, put that one question (free, about 115 MB,
-   stays on this computer) into the message of step 1. Yes → `engine.py setup`. No, or no screen (cloud, SSH) → `node S/film/render.mjs <film> --preview`, or a sheet and a draft.
+   stays on this computer) into the message of step 1. Yes → `engine.py setup --for <claude|codex|gemini|cursor>` (which one you are): it also connects the Studio to you **through MCP**. No, or no screen (cloud, SSH) → `node S/film/render.mjs <film> --preview`, or a sheet and a draft.
 1. **Ask, once.** Read `references/film-spec.md` §0: one message with the open questions (for whom and which problem, **2D / 3D / mix, format, length, style, real screens and logo, voice or text,
    language, mood**), each with your guess filled in, so "yes" answers all. Skip what they already told you.
 2. **Spec.** `python S/film/start.py new <film>`, then write `<film>/spec.md`: person, pressure, turn; the thread; the world (six choices, unlike their last films: `scripts/ideas.py`, `scripts/memory.py`);
    12-18 pictures; events on beats with curves, camera moves and sounds. Gate: `python S/scripts/spec_check.py <film>/spec.md` = PASS. Worked example: `film/barish/spec.md`.
    Show the story in one line, a rough sketch page and one short line per shot. Build after they agree. If they said "do everything" or cannot answer, carry on and say which idea you took.
 3. **Open it and build.** Read `references/film-engine.md`. `python S/scripts/engine.py open <film>` as soon as the first shot draws, and again after every round: the Studio shows the same film with one clip per
-   shot and one per sound, and what the user moved by hand stays. Real things first: the user's own screens (`film/capture.mjs`), real apps (`film/apps.js`), logos (`scripts/logo.py`), then the strongest shot, then the
+   shot and one per sound, and what the user moved by hand stays. **Work in the Studio only through its MCP tools** (`synthixx`: `plan`, `say`, `look`, `timeline_ops`…; `editor_guide` first), so the user sees your
+   cursor do it. Not in your tool list yet? `engine.py call <tool>` speaks to the same MCP server until your next session. Real things first: the user's own screens (`film/capture.mjs`), real apps (`film/apps.js`), logos (`scripts/logo.py`), then the strongest shot, then the
    rest from `film/parts.js`. Look at `--sheet`, at `--strip` for every handoff, then at three full-size `--still`s. Fix what you see.
 4. **Is it alive?** `node S/film/render.mjs <film> --scale 0.1 --subs 1`, then `python S/scripts/rhythm_check.py <film>/out/film.mp4 --pace` (20 s). It names the seconds that drag. SLOW and not planned as calm = add pictures there.
 5. **Their OK, then render once.** Sound: `film/mix.py`. Let them watch it in the Studio (or the preview) and change what they say. Then the final file: `node S/film/render.mjs <film>`; many like to start it themselves, so give
@@ -68,7 +69,7 @@ For each frame on the sheet say in one sentence what a stranger sees. Redo the s
 - `film/`: `start.py` (setup, machine, new film), `film.js` (curves, springs, camera moves, type, liquid, plates), `parts.js` (phones, windows, glass, keyboard, chat, charts, icons), `apps.js` (real app interfaces), `capture.mjs`
   (the user's page or screenshot cut into moving parts), `render.mjs` (sheet, strip, still, preview, film), `plate.py` (Blender Cycles shots), `assets.py` (free real surfaces, props, skies), `people.py` (a real walking person),
   `mix.py`, `sounds.py` (CC0 recorded effects, music with beat maps), `barish/` (complete example).
-- `scripts/engine.py`: Synthixx Studio (`setup`, `open`, `call`, `stop`).
+- `scripts/engine.py`: Synthixx Studio (`setup`, `mcp`, `open`, `call`, `stop`).
 - `references/film-spec.md` (questions, spec, pace, curves, camera), `film-engine.md` (build order, API, what went wrong before), `saas-video.md` (software films), `design-styles.md` (worlds), `motion-language.md` (how
   pro motion moves), `taste.md` (what reads as AI-made), `sound.md`, `style-profile.md` (learn a look from references).
 - `references/classic-pipeline.md`: the voice-led and footage pipeline with its storyboard, Remotion kit, Studio engine and all its gates.

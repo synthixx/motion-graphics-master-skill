@@ -47,6 +47,23 @@ class Plain(unittest.TestCase):
 
 @unittest.skipUnless(engine.installed(), "Studio not installed: python scripts/engine.py setup")
 class Live(unittest.TestCase):
+    def test_setup_connects_the_agent_through_mcp(self):
+        home = Path(tempfile.mkdtemp())
+        env = {**os.environ, "SYNTHIXX_ENGINE": str(engine.ENGINE), "HOME": str(home), "USERPROFILE": str(home), "SYNTHIXX_NO_OPEN": "1", "PYTHONIOENCODING": "utf-8"}
+        go = lambda: subprocess.run([sys.executable, str(ROOT / "scripts/engine.py"), "mcp", "cursor"], env=env, capture_output=True, text=True, encoding="utf-8")
+        f = home / ".cursor/mcp.json"
+        f.parent.mkdir()
+        f.write_text('{"mcpServers": {"other": {"command": "x"}}, "keep": 1}')
+        self.assertEqual(go().returncode, 0)
+        d = json.loads(f.read_text(encoding="utf-8"))
+        self.assertEqual((d["keep"], d["mcpServers"]["other"]), (1, {"command": "x"}))
+        door = d["mcpServers"]["synthixx"]
+        r = subprocess.run([door["command"], *door["args"]], env=env, input='{"jsonrpc":"2.0","id":1,"method":"tools/list"}\n', capture_output=True, text=True, encoding="utf-8", timeout=30)
+        self.assertIn("timeline_ops", [t["name"] for t in json.loads(r.stdout.splitlines()[0])["result"]["tools"]])
+        f.write_text("{ // mine")
+        self.assertEqual(go().returncode, 1)
+        self.assertEqual(f.read_text(), "{ // mine")
+
     def test_open_update_and_keep_hand_edits(self):
         with socket.socket() as s:
             s.bind(("127.0.0.1", 0))
