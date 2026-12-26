@@ -11,8 +11,10 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-APPROVALS = ROOT / "engine/cinema/lib/approvals.mjs"
-MAKE = ROOT / "engine/cinema/make.mjs"
+sys.path.insert(0, str(ROOT / "scripts"))
+from engine import ENGINE, installed  # noqa: E402  the Studio wherever setup put it
+APPROVALS = ENGINE / "cinema/lib/approvals.mjs"
+MAKE = ENGINE / "cinema/make.mjs"
 ENGINE_PY = ROOT / "scripts/engine.py"
 
 STORYBOARD = "# Storyboard\n\n" + "\n\n".join(
@@ -41,7 +43,7 @@ def status(d):
     return json.loads(node(APPROVALS, "status", d)[1])
 
 
-@unittest.skipUnless((ROOT / "engine/package.json").exists(), "engine not installed: python scripts/engine.py setup")
+@unittest.skipUnless(installed(), "engine not installed: python scripts/engine.py setup")
 class ApprovalTest(unittest.TestCase):
     def test_fresh_project_has_no_approvals(self):
         s = status(project())
@@ -121,7 +123,7 @@ class ApprovalTest(unittest.TestCase):
             self.assertNotEqual(node(MAKE, d, flag)[0], 3)
 
 
-@unittest.skipUnless((ROOT / "engine/package.json").exists(), "engine not installed: python scripts/engine.py setup")
+@unittest.skipUnless(installed(), "engine not installed: python scripts/engine.py setup")
 class EnginePyTest(unittest.TestCase):
     def test_render_command_is_gated_too(self):
         d = project()

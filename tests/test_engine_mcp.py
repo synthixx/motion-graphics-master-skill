@@ -3,6 +3,7 @@ import json
 import os
 import socket
 import subprocess
+import sys
 import tempfile
 import time
 import unittest
@@ -10,6 +11,8 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+from engine import ENGINE, installed  # noqa: E402  the Studio wherever setup put it
 
 
 def free_port():
@@ -20,14 +23,14 @@ def free_port():
     return p
 
 
-@unittest.skipUnless((ROOT / "engine/package.json").exists(), "engine not installed: python scripts/engine.py setup")
+@unittest.skipUnless(installed(), "engine not installed: python scripts/engine.py setup")
 class McpTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.projects = tempfile.mkdtemp()
         cls.port = free_port()
         cls.env = {**os.environ, "SYNTHIXX_PROJECTS": cls.projects, "PORT": str(cls.port), "SYNTHIXX_STUDIO_URL": f"http://127.0.0.1:{cls.port}"}
-        cls.studio = subprocess.Popen(["node", str(ROOT / "engine/desktop/local.mjs")], env=cls.env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        cls.studio = subprocess.Popen(["node", str(ENGINE / "desktop/local.mjs")], env=cls.env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         for _ in range(50):
             try:
                 cls.http("GET", "/api/projects")
@@ -35,7 +38,7 @@ class McpTest(unittest.TestCase):
             except Exception:
                 time.sleep(0.1)
         cls.http("POST", "/api/new", {"name": "m"})
-        cls.mcp = subprocess.Popen(["node", str(ROOT / "engine/mcp/server.mjs")], env=cls.env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+        cls.mcp = subprocess.Popen(["node", str(ENGINE / "mcp/server.mjs")], env=cls.env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
         cls.n = 0
 
     @classmethod

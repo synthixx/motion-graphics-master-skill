@@ -3,6 +3,7 @@ import json
 import os
 import socket
 import subprocess
+import sys
 import tempfile
 import time
 import unittest
@@ -11,9 +12,11 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+from engine import ENGINE, installed  # noqa: E402  the Studio wherever setup put it
 
 
-@unittest.skipUnless((ROOT / "engine/package.json").exists(), "engine not installed: python scripts/engine.py setup")
+@unittest.skipUnless(installed(), "engine not installed: python scripts/engine.py setup")
 class StudioActTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -22,7 +25,7 @@ class StudioActTest(unittest.TestCase):
         cls.port = s.getsockname()[1]
         s.close()
         env = {**os.environ, "SYNTHIXX_PROJECTS": tempfile.mkdtemp(), "PORT": str(cls.port)}
-        cls.proc = subprocess.Popen(["node", str(ROOT / "engine/desktop/local.mjs")], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        cls.proc = subprocess.Popen(["node", str(ENGINE / "desktop/local.mjs")], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         for _ in range(50):
             try:
                 cls.call("GET", "/api/projects")

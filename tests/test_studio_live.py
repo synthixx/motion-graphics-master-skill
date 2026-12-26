@@ -3,6 +3,7 @@ import json
 import os
 import socket
 import subprocess
+import sys
 import tempfile
 import time
 import unittest
@@ -11,6 +12,8 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+from engine import ENGINE, installed  # noqa: E402  the Studio wherever setup put it
 
 
 def free_port():
@@ -21,14 +24,14 @@ def free_port():
     return port
 
 
-@unittest.skipUnless((ROOT / "engine/package.json").exists(), "engine not installed: python scripts/engine.py setup")
+@unittest.skipUnless(installed(), "engine not installed: python scripts/engine.py setup")
 class StudioLiveTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.projects = tempfile.mkdtemp()
         cls.port = free_port()
         env = {**os.environ, "SYNTHIXX_PROJECTS": cls.projects, "PORT": str(cls.port)}
-        cls.proc = subprocess.Popen(["node", str(ROOT / "engine/desktop/local.mjs")], env=env,
+        cls.proc = subprocess.Popen(["node", str(ENGINE / "desktop/local.mjs")], env=env,
                                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         for _ in range(50):
             try:
@@ -44,8 +47,8 @@ class StudioLiveTest(unittest.TestCase):
         cls.proc.wait(5)
 
     @classmethod
-    def call(cls, method, path, body=None):
-        req = urllib.request.Request(f"http://127.0.0.1:{cls.port}{path}", method=method,
+    def call(cls, method, path, body=None, user=False):  # user = a click in the Studio page; agents have no Origin
+        req = urllib.request.Request(f"http://127.0.0.1:{cls.port}{path}", method=method, headers={"origin": f"http://127.0.0.1:{cls.port}"} if user else {},
                                      data=json.dumps(body).encode() if body is not None else None)
         try:
             return json.loads(urllib.request.urlopen(req, timeout=5).read() or b"{}")
@@ -74,6 +77,8 @@ class StudioLiveTest(unittest.TestCase):
         good = {"op": "add_clip", "track": "F2", "start": 0, "dur": 2, "kind": "grade", "label": "warm", "params": {"lut": "warm"}}
         g = self.call("POST", "/api/timeline/demo/ghost", {"by": "Color", "label": "warm grade", "ops": [good]})
         r = self.call("POST", f"/api/timeline/demo/ghost/{g['id']}/accept", {})
+        self.assertEqual(r["_status"], 403, "an agent must not accept its own proposal")
+        r = self.call("POST", f"/api/timeline/demo/ghost/{g['id']}/accept", {}, user=True)
         self.assertTrue(r["results"][0]["ok"], r)
         clips = self.call("GET", "/api/timeline/demo")["state"]["clips"]
         self.assertEqual([c["by"] for c in clips if c["label"] == "warm"], ["Color"])
@@ -83,7 +88,7 @@ class StudioLiveTest(unittest.TestCase):
         before = len(self.call("GET", "/api/timeline/demo")["state"]["clips"])
         g = self.call("POST", "/api/timeline/demo/ghost", {"by": "Layout", "label": "x",
                       "ops": [{"op": "add_clip", "track": "F2", "start": 5, "dur": 1, "kind": "grade", "label": "nope", "params": {}}]})
-        self.call("POST", f"/api/timeline/demo/ghost/{g['id']}/reject", {})
+        self.call("POST", f"/api/timeline/demo/ghost/{g['id']}/reject", {}, user=True)
         self.assertNotIn(g["id"], [x["id"] for x in self.live()["ghosts"]])
         self.assertEqual(len(self.call("GET", "/api/timeline/demo")["state"]["clips"]), before)
 
