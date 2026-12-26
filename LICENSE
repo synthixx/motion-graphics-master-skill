@@ -1,23 +1,63 @@
-MIT License
+Synthixx Use License 1.0
 
-Copyright (c) 2026 Synthixx
+Copyright (c) 2026 Jawad Zaheer Kyani, Synthixx (https://www.synthixx.com).
+All rights reserved, except those given below.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+In short: anyone may use this skill, free, also for paid work, and the films
+you make with it are yours. The code and the texts in it are not free to take.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+1. Words
+"The Work" is everything in this repository that we wrote: code, instructions,
+templates, example films and documents. "You" is the person or organisation
+using it, together with the AI agents working for you.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+2. What you may do, free of charge, for any purpose including commercial work
+a) Install the Work on your computers, with any installer or by hand, keep
+   backups, and update it.
+b) Run it, and let AI agents read, follow and run it for you.
+c) Set it up for yourself with the settings, project files, style notes and
+   memory files it is made to keep.
+d) Own what you make with it. Videos, pictures, sound mixes, scripts and specs
+   are yours: publish them, sell them, deliver them to clients. No credit to
+   us is needed.
+e) Keep the parts that the Work places in a film project so that this film can
+   run (for example film.js, parts.js, apps.js and the project template),
+   change them inside that project, and hand them over with that film.
+f) Link to the repository, quote short passages, and list the Work unchanged,
+   with its name, author and this license, in a directory of skills.
 
-The fonts in assets/fonts/ are NOT covered by this license; see assets/fonts/OFL.txt.
+3. What you may not do without our written permission
+a) Copy the code or the texts of the Work, whole or in part, into another
+   skill, plugin, product, service, template, course or repository.
+b) Change the Work and share the changed version, or share, mirror, sell,
+   rent, sublicense or host the Work for others, whether free or paid.
+c) Remove or change our name, this license or the notices of others, or
+   present the Work as your own.
+
+4. GitHub, and contributions
+GitHub's own terms let its users view and fork public repositories on GitHub.
+Such a fork is for looking and for sending changes back to us; it gives no
+further rights. By sending us a change you confirm that it is yours and allow
+us to use, change and publish it, for ever, as part of the Work and under any
+terms.
+
+5. Work of others
+Fonts, sounds, music, icons, libraries and other third-party parts keep their
+own licenses, listed in THIRD_PARTY.md and in the folders where they lie.
+Nothing here limits the rights those licenses give you. Names and logos of
+companies belong to their owners.
+
+6. Earlier versions
+Versions up to and including v15.1.0 were published under the MIT License.
+Copies received under that license keep it. This license covers later versions.
+
+7. Ending
+These permissions end if you break section 3 and do not put it right within 30
+days of being told. Films you have already made stay yours.
+
+8. No warranty
+The Work is given as it is, without warranty of any kind. As far as the law
+allows, we are not liable for any damage from using it or from not being able
+to use it.
+
+For any other use, ask: https://www.synthixx.com/contact

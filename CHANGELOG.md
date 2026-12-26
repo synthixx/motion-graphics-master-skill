@@ -2,8 +2,13 @@
 
 Notable user-facing changes are recorded here. Versions and dates are added only when a release is actually cut.
 
-## Unreleased
+## v15.6.0 (made in front of you)
 
+- **Synthixx Studio opens by itself.** After one yes, `scripts/engine.py open <film>` installs the editor and shows the film in it: one clip per shot, one per sound. What you move by hand stays where you put it.
+- **It asks first.** One message with guesses filled in: 2D or 3D, format, length, style, real things, voice, mood, ending (`references/film-spec.md`).
+- **Faster motion.** Camera moves with depth and rests, a thread instead of one hero, a livelier starter film, and `rhythm_check.py --pace`, which names the seconds that drag.
+- Blender is no longer installed unless you ask for 3D (`doctor --fix --3d`).
+- **New licence.** Free to install and use, also commercially, and your films are yours; the code may not be copied into other work, changed and shared, or resold. Versions up to v15.1.0 stay MIT for those who have them.
 - The README opens with the skill's own 20 s film (`docs/results/intro.mp4`). Older example videos are gone from the repo; they stay in its history.
 
 ## v15.1.0 (it looks at your computer, then fetches the real things)

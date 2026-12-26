@@ -2,14 +2,15 @@
 
 One folder per film: `spec.md`, `film.mjs`, `cues.json`, `audio/`, and `plate_*.py` with its `plates/` when there is 3D.
 Everything on screen is `draw(ctx, t)`: a pure function of time, no timers, no state, no `Math.random` (use `hash(n)`).
-Setup once: `python S/film/start.py doctor --fix` (Node, ffmpeg, Chrome, playwright-core, numpy, Blender: the installed app, or its Python module); it says what it could not install and how.
+Setup once: `python S/film/start.py doctor --fix` (Node, ffmpeg, Chrome, playwright-core, numpy); `--3d` adds Blender (350 MB, after the user's yes). It says what it could not install and how.
 New film: `python S/film/start.py new <dir> --bpm 80 --dur 13.5` writes a spec to fill in, a `film.mjs` that already runs, `plate_hero.py` and `cues.json`.
 
 ## Build order (each step is looked at before the next)
-1. **The hero shot in 3D first**: it takes longest and decides the light and the palette. `python plate_cup.py --frame 3.5 --frame 7 --half`.
+1. **The strongest shot first**; if it is 3D it takes longest and decides the light and the palette. `python plate_cup.py --frame 3.5 --frame 7 --half`.
    Fix composition on these stills. Start the full plate in the background, then work on the 2D layer: missing frames show the nearest one.
 2. **All shots roughly**, with `marks: [...]` in `film.mjs` (one time per state). `node S/film/render.mjs <dir> --sheet`, open `out/sheet.jpg`.
 3. **Every handoff frame by frame**: `--strip 2.7-3.5`. Pops, a wrong layer for two frames and a jump in size only show here.
+   Then the speed: `node S/film/render.mjs <dir> --scale 0.1 --subs 1` (15 s of work) and `python S/scripts/rhythm_check.py <dir>/out/film.mp4 --pace`. It names the seconds where one picture stays too long.
 4. **Sound**: `cues.json` from the spec's `sound:` lines → `python S/film/mix.py <dir>`.
 5. Fix, then the whole film once: `node S/film/render.mjs <dir>`. Then `smooth_check.py`, `mix_check.py`, `motion_check.py`, and look again at a sheet
    taken from the finished mp4. Write what is wrong with frame times, fix, re-render only what changed. Two to four rounds is normal; none is not.
@@ -27,6 +28,10 @@ export default { w: 1080, h: 1920, fps: 30, dur: b(18), marks: [0, .8, 1.5], pla
 |---|---|
 | a value over time | `track([[t, v], [t, v, 'drop']])`; zoom with `{ log: true }`; round a camera path with `smooth(fn, .12)` |
 | one move | `go(t, at, dur, 'start')` → 0..1; a body that opens: `spring(t - at, 2, .8)` |
+| the camera | `camera([[0, { x, y, zoom }], [b(3), fit(card, W, H, .8), 'punch'], [b(5), { zoom: 1 }, 'glide']])` → `cam(t)`: each move ARRIVES at its time and rests until the next; `punch`, `crash`, `whip`, `glide`, `push` |
+| depth | `layer(g, W, H, cam(t), depth, () => …)` for each layer, far to near: .3 wall, 1 subject, 1.6 near the lens. Grounds that must fill the frame stay outside |
+| run after a pointer; join two scenes; a hit | `follow(t => [px, py])` · `join(t, T, W, H, { how: 'whip' or 'zoom' })` → `{ a, b }`, a camera for each scene or null · `shake(t, at)` |
+| stop motion | `onTwos(t)` instead of `t`: 12 poses a second, no blur |
 | words | `roll` (rises out of its own mask, leaves upward), `typed` + `keysOf` (inside a product's input), `wheels` (odometers, float digits) |
 | liquid | `liquid(g, [[x, y, r], …])` then fill: balls merge. Arms = a chain of balls thinner at the root; give beads their own highlight |
 | UI | `box` (squircle), `fillShadow` (contact + ambient), real words and numbers inside |

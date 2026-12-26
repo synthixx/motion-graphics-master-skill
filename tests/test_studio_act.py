@@ -85,7 +85,7 @@ class StudioActTest(unittest.TestCase):
         self.wait_for(lambda: {c["start"] for c in self.call("GET", "/api/timeline/demo")["state"]["clips"] if c["track"] == "F1"} >= {4.0, 6.0})
 
     def test_bad_steps_are_refused(self):
-        for bad in ([], "x", [{"ms": 10}] * 40, [{"target": "x" * 300}]):
+        for bad in ([], "x", [{"ms": 10}] * 1001, [{"target": "x" * 300}]):
             self.assertEqual(self.call("POST", "/api/timeline/demo/act", {"by": "Sound", "steps": bad}).get("_status"), 400, bad)
 
     def test_failed_drop_is_reported_and_does_not_stop_the_agent(self):

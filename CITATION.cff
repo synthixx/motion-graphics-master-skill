@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+title: Motion Graphics Master
+message: "If you write about this skill, please cite it like this."
+type: software
+authors:
+  - given-names: Jawad
+    family-names: Zaheer Kyani
+    affiliation: Synthixx
+    website: https://www.synthixx.com/founder
+repository-code: https://github.com/synthixx/motion-graphics-master-skill
+url: https://www.synthixx.com
+version: 15.6.0

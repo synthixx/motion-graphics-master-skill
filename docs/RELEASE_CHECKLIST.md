@@ -4,7 +4,7 @@ Use this before tagging a public release. A checkbox is complete only when evide
 
 ## Package and installation
 - [ ] Root `SKILL.md` metadata is valid and the folder name matches the skill name.
-- [ ] MIT `LICENSE` and `THIRD_PARTY.md` are present.
+- [ ] `LICENSE` (Synthixx Use License) and `THIRD_PARTY.md` are present.
 - [ ] Skills CLI can discover the repository root skill.
 - [ ] The 50-entry creative blueprint catalog validates, every component hint resolves, and example scenes carry valid pattern IDs plus rationale.
 - [ ] The 11-stage production ledger enforces order, evidence, approval blocks, safe resume and downstream invalidation with history.
