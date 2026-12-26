@@ -44,7 +44,7 @@ SKILL = Path(__file__).resolve().parents[1]
 HOME = Path.home() / ".cache/motion-graphics-master"
 ENGINE_REPO = os.environ.get("SYNTHIXX_STUDIO_REPO", "https://github.com/synthixx/synthixx-studio")
 ENGINE_REF = "3.13.0"  # the Studio release this skill is tested against, and its exact commit: a tag can be moved, a commit cannot
-ENGINE_COMMIT = "0000000000000000000000000000000000000000"
+ENGINE_COMMIT = "c23cbda5cb1b18d0a0b7b1734e08a56eb3e6d27d"
 
 
 def version_of(folder):
@@ -162,7 +162,7 @@ def setup(models=False, agent=None):
 
 # ---------- a film of the film engine, inside the Studio ----------
 PAGE = r"""<!doctype html><meta charset="utf-8"><title>film</title><style>html,body{margin:0;background:transparent;overflow:hidden}canvas{position:absolute;inset:0;width:100%;height:100%}</style>
-<script type="importmap">{"imports":{"/lib/":"./lib/"}}</script><canvas id="c"></canvas>
+<script type="importmap">{"imports":{"/":"./","./":"./"}}</script><canvas id="c"></canvas>
 <script>
 /* made by the motion-graphics-master skill (engine.py open): plays film.mjs on the Studio's clock. Edit film.mjs, not this page.
    film.mjs asks for /fonts, /plates, /public from the root; here the film lives beside this page */
@@ -174,7 +174,7 @@ const noise = (() => { const n = new Float32Array(65536); let s = 1234567; const
 window.ready = import("./film.mjs").then(async m => { film = m.default; await film.load?.(); c.width = film.w; c.height = film.h; g = c.getContext("2d", { willReadFrequently: EXPORT, alpha: false }); pg = new OffscreenCanvas(90, 160).getContext("2d", { willReadFrequently: true }); });
 const one = t => { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = "source-over"; g.filter = "none"; film.draw(g, t); }, small = () => { pg.drawImage(c, 0, 0, 90, 160); return pg.getImageData(0, 0, 90, 160).data; };
 /* watching: one drawing at the exact time. Exporting: the same frames, blur and grain as film/render.mjs */
-window.seek = async t => { if (!EXPORT) { await film.prepare?.(t); return one(t); }
+window.seek = async t => { await window.ready; /* a film that did not load says why */ if (!EXPORT) { await film.prepare?.(t); return one(t); }
   const f = Math.floor(t * film.fps + 1e-3); if (f === last) return; last = f; t = f / film.fps; await film.prepare?.(t);
   const W = c.width, H = c.height, sh = (film.shutter ?? .5) / film.fps; one(t); const a = small(); one(t + sh); const b = small(); let d = 0, m = 0; for (let i = 0; i < a.length; i += 4) { const e = Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]); d += e; if (e > m) m = e; } d /= a.length / 4;
   let n = m < 2 ? 1 : d < .12 ? 4 : d < .7 ? 8 : MAX; n = Math.max(n, Math.min(MAX, film.subs?.(t) || 1)); acc ||= new Float32Array(W * H * 3); acc.fill(0);

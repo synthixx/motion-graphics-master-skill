@@ -89,7 +89,8 @@ class Live(unittest.TestCase):
         (film / "spec.md").write_text(SPEC, encoding="utf-8")
         (film / "assets").mkdir()
         subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "color=c=0xff0000:s=16x16", "-frames:v", "1", str(film / "assets/card.png")], check=True)
-        (film / "film.mjs").write_text("import { image } from '/lib/film.js';\nimport { phone } from '/lib/apps.js';\nlet card;\nexport default { w: 1080, h: 1920, fps: 30, dur: 3, async load() { card = await image('/assets/card.png'); }, draw(g, t) { g.fillStyle = '#00ff00'; g.fillRect(0, 0, 1080, 1920); if (t < 1) g.drawImage(card, 0, 0, 1080, 1920); } };\n", encoding="utf-8")
+        (film / "film.mjs").write_text("import { image } from '/lib/film.js';\nimport { green } from '/colours.js';\nimport { phone } from '/lib/apps.js';\nlet card;\nexport default { w: 1080, h: 1920, fps: 30, dur: 3, async load() { card = await image('/assets/card.png'); }, draw(g, t) { g.fillStyle = green; g.fillRect(0, 0, 1080, 1920); if (t < 1) g.drawImage(card, 0, 0, 1080, 1920); } };\n", encoding="utf-8")
+        (film / "colours.js").write_text("export const green = '#00ff00';\n")
         cue = {"t": 1, "file": "audio/tick.ogg", "why": "tick"}
         (film / "cues.json").write_text(json.dumps({"dur": 3, "cues": [cue, {**cue, "t": 2, "why": "tock"}]}))
         run = lambda *a: subprocess.run([sys.executable, str(ROOT / "scripts/engine.py"), *a], env=env, capture_output=True, text=True, encoding="utf-8", timeout=110)
