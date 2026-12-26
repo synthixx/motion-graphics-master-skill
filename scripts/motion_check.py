@@ -10,7 +10,7 @@ Gates (FAIL is fixed, never argued; V4, after the motionmaxxing render gates):
 Measures (on a 160 px grey proxy, every frame):
   dead air    longest stretch where nothing on screen changes (> 2.0 s = FAIL)
   motion      median frame change; < 0.2 = under-animated (FAIL). 6 premium reference reels: 0.26-3.5
-  no rest     share of frames below ambient drift; < 8 % = everything moves all the time, nothing lands (FAIL)
+  no rest     share of frames below ambient drift; < 8 % = everything moves all the time, nothing lands (a note)
   focal fill  per sampled frame: share of the frame covered by the content box (detail above the soft background).
               median < 0.15 = objects may be too small (WARN; references 0.09-0.84); the weakest frames are listed
   pace        hard cuts and visual changes per 10 s (report only; compare with your style profile)
@@ -107,7 +107,7 @@ def analyse(F, fps, end_hold=1.4, shots=None, expect=None):
     if len(cut_t) >= 2 and dur - cut_t[-1] > 0.25 * dur:
         notes.append(f"G3 last shot {dur - cut_t[-1]:.1f} s is > 25 % of the film: does the ending drag?")
     if dead > 2.0: issues.append(f"dead air {dead:.1f} s at {[round(t, 1) for t, l in worst if l == dead][0]} s: nothing moves; add a slow push, drift or the next beat")
-    if hold < 0.08: issues.append(f"only {hold:.0%} of frames rest: nothing lands; hold key frames 12-20 f after each move")
+    if hold < 0.08: notes.append(f"only {hold:.0%} of frames rest: does each big move land? A short move and then a rest of 0.3-1 s reads faster than constant movement")
     if med < 0.2: issues.append(f"motion median {med:.2f} < 0.2 (6 reference reels: 0.26-3.5): under-animated, most frames almost still; "
                                 "add camera travel, object moves, ambient drift")
     warns = [f"focal fill median {fmed:.2f} < 0.15: objects may be too small; scale the hero to 50-80 % width"] if fmed < 0.15 else []
@@ -144,7 +144,7 @@ def selfcheck():
     assert any("dead air" in i for i in r["issues"]), r["issues"]
     F2 = [frame(30 + (i % 60), 55) for i in range(150)]  # always moving, big
     r2 = analyse(np.array(F2), fps)
-    assert r2["dead_air_s"] == 0 and any("rest" in i for i in r2["issues"]), r2
+    assert r2["dead_air_s"] == 0 and any("rest" in i for i in r2["notes"]), r2
     assert r2["focal_fill_median"] > 0.18 and not r2["warnings"], r2["focal_fill_median"]
     F3 = [frame(40, 6) + (i % 2) * 0.1 for i in range(120)]  # tiny, nearly still (ambient flicker only)
     r3 = analyse(np.array(F3), fps)

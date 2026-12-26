@@ -21,7 +21,7 @@ def main():
     if a.seconds > 2.5: sys.exit("the recorded walk is 2.6 s long: --seconds 2.5 at most (use two shots, or cover the join)")
     from start import blender
     import assets
-    cmd = blender() or sys.exit(f"Blender is not installed: python {HERE / 'start.py'} doctor --fix")
+    cmd = blender() or sys.exit(f"Blender is not installed: python {HERE / 'start.py'} doctor --fix --3d")
     if "--python" not in cmd: sys.exit("people need the Blender app (blender.org), not only the bpy module")
     env = {**os.environ, "BLENDER_USER_RESOURCES": str(HOME / "blender")}; dl = HOME / "dl"; dl.mkdir(parents=True, exist_ok=True); (HOME / "blender").mkdir(exist_ok=True)
     if not (HOME / "blender/extensions/user_default/mpfb").exists():

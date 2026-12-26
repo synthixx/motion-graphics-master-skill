@@ -4,18 +4,20 @@
   python spec_check.py spec.md [--cues cues.json]      exit 0 = PASS
   python spec_check.py --selfcheck
 
-FAIL: a missing header line, a gap or overlap between shots, a shot with no `From:`, a shot the hero is not in, no event for longer
-than two beats (or 1.5 s), fewer than two thirds of the events on the beat grid, an event with no curve or cause, a Picture with
+FAIL: a missing header line, a gap or overlap between shots, a shot with neither `From:` nor `Cut:`, a shot the thread is not in (unless a
+`Cut:` line says what carries across), no event for longer than two beats (or 1.5 s), fewer than two thirds of the events on the beat grid, an event with no curve or cause, a Picture with
 fewer than three measures, mood words instead of measures, a fade. With --cues: an event that names a sound but has no cue near it.
+NOTE only: no `World:` or `Pace:` line, few shots with no reason given. `Thread:` and the older `Hero:` mean the same.
 """
 import argparse, json, re, sys
 from pathlib import Path
-HEAD = ("Length", "Story", "Hero", "Grid", "Look", "Never")
+HEAD = ("Length", "Story", "Thread", "Grid", "Look", "Never")
 MOOD = r"\b(premium|beautiful|stunning|cinematic|dynamic|modern|sleek|elegant|amazing|eye-catching|professional|high[- ]quality|smooth(?:ly)?|nice(?:ly)?|cool)\b"
 MOTION = r"`[a-z]+`|\bspring\b|\bgravity\b|\bquintic\b|\blinear\b|\bbezier\b|\bwheel\b|\bcut\b|\bwith the\b|\bin time with\b"
 
 def check(text, cues=None):
     err, warn = [], []; head = {m[1]: m[2] for m in re.finditer(r"^- (\w+): (.+)$", text.split("\n## ")[0], re.M)}
+    if "Hero" in head: head.setdefault("Thread", head["Hero"])
     for k in HEAD:
         if k not in head: err.append(f"header: `- {k}:` is missing")
     if err: return err, warn
@@ -23,8 +25,8 @@ def check(text, cues=None):
     if not L or not re.search(r"\d{3,4}x\d{3,4}", head["Length"]) or "fps" not in head["Length"]: err.append("Length needs seconds, WxH and fps")
     if not beat: err.append("Grid needs a tempo: `80 BPM (beat 0.75 s, …)`")
     if len(set(re.findall(r"#[0-9A-Fa-f]{6}", head["Look"]))) < 3: err.append("Look needs at least 3 hex colours, each with its job")
-    hero = re.match(r"([\w' -]+)", head["Hero"]); hero = hero[1].strip().lower() if hero else ""
-    if not hero: err.append("Hero starts with its short name: `tea (the drop, the dial, the cup)`")
+    hero = re.match(r"([\w' -]+)", head["Thread"]); hero = hero[1].strip().lower() if hero else ""
+    if not hero: err.append("Thread starts with its short name: `tea (the drop, the dial, the cup)`")
     shots = re.split(r"^### ", text, flags=re.M)[1:]; prev = 0.; events = []
     if not shots: err.append("no shots: `### 0.00-1.50 · Name`")
     for n, s in enumerate(shots):
@@ -33,8 +35,9 @@ def check(text, cues=None):
         a, b, name = float(m[1]), float(m[2]), m[3].strip()
         if abs(a - prev) > .011: err.append(f"{name}: starts at {a} but the last shot ended at {prev}")
         prev = b; frm = re.search(r"^- From: (.+)$", s, re.M); pic = re.search(r"^- Picture: (.+)$", s, re.M)
-        if n and not frm: err.append(f"{name}: no `- From:` (what in the last shot does this one grow out of?)")
-        if hero not in s.lower(): err.append(f"{name}: the hero ({hero}) is not in it")
+        cut = re.search(r"^- Cut: (.+)$", s, re.M)
+        if n and not frm and not cut: err.append(f"{name}: no `- From:` (what in the last shot does this one grow out of?) and no `- Cut:` (what carries across it: a sound, a colour, a word, a direction?)")
+        if hero not in s.lower() and not cut: err.append(f"{name}: the thread ({hero}) is not in it")
         if not pic: err.append(f"{name}: no `- Picture:`")
         elif len(re.findall(r"\d", re.sub(r'"[^"]*"', "", pic[1])) and re.findall(r"[\d.]+(?=\s?(?:px|%|degrees|of the|x \d|cm|°))|y \d+|r \d+", pic[1])) < 3: err.append(f"{name}: Picture has fewer than 3 measures (px, %, y 900): say how big and where")
         ev = [(float(t), l) for t, l in re.findall(r"^- ([\d.]+) (.+)$", s, re.M)]
@@ -59,13 +62,17 @@ def check(text, cues=None):
             if "sound:" in l and not any(abs(q - t) <= .16 for q in c): err.append(f"no cue in cues.json within 0.16 s of {t}: {l[:60]}")
         for q in c:
             if not any(q - t >= -.1 and q - t <= .7 for t in ts): warn.append(f"the cue at {q} belongs to no event in the spec")
+    if "World" not in head: warn.append("no `- World:` line: ground, material, type, camera, law of motion, sound family. Compare the six with the last three films")
+    if "Pace" not in head: warn.append(f"no `- Pace:` line: say how many new pictures (14-20 per 15 s is lively), or `calm because ...`" + (f". {len(shots)} shots in {L:g} s will feel slow unless each one changes its picture inside" if shots and L / len(shots) > 1.8 else ""))
     if not re.search(r"sound:", text): warn.append("no event names a sound")
     return err, warn
 
 GOOD = """# Film: Dot
 - Length: 3 s · 1080x1920 · 30 fps
 - Story: a dot
-- Hero: dot
+- Thread: dot
+- World: paper, ink, Geist, still, springs, wood
+- Pace: calm because it is a test
 - Grid: 120 BPM (beat 0.5 s)
 - Look: #FFFFFF paper, #111111 ink, #E05A2A dot
 - Never: fades
@@ -83,8 +90,10 @@ def selfcheck():
     assert check(GOOD) == ([], []), check(GOOD)
     for bad, want in [(GOOD.replace("- From: the dot opens\n", ""), "From"), (GOOD.replace("### 1.50-", "### 1.70-"), "starts at"), (GOOD.replace("`drop` 0.5 s · sound: tap", "falls"), "no curve"),
                       (GOOD.replace("the dot drops", "the dot fades in"), "fade"), (GOOD.replace("- 1.00 b2 it splits · `spread` 0.4 s\n", ""), "nothing new"), (GOOD.replace("it splits", "a premium split"), "mood"),
-                      (GOOD.replace("the dot is 200 px wide at y 900, 20 % from the left", "the dot, big"), "measures"), (GOOD.replace("- Never: fades\n", ""), "Never"), (GOOD.replace("- Hero: ", "- Hero: <"), "short name")]:
+                      (GOOD.replace("the dot is 200 px wide at y 900, 20 % from the left", "the dot, big"), "measures"), (GOOD.replace("- Never: fades\n", ""), "Never"), (GOOD.replace("- Thread: ", "- Thread: <"), "short name")]:
         assert any(want in e for e in check(bad)[0]), (want, check(bad))
+    assert check(GOOD.replace("- Thread:", "- Hero:")) == ([], []) and check(GOOD.replace("- From: the dot opens", "- Cut: the tap sounds again").replace("ring closes", "a bell rings")) == ([], [])
+    assert not check(GOOD.replace("- Pace: calm because it is a test\n", ""))[0] and "Pace" in check(GOOD.replace("- Pace: calm because it is a test\n", ""))[1][0]
     assert any("no cue" in e for e in check(GOOD, {"cues": [{"t": 2.}]})[0]); print("PASS spec_check.py selfcheck")
 
 if __name__ == "__main__":

@@ -2,6 +2,7 @@
 hard cuts, fps) and judge it against a genre profile.
 
 usage: python rhythm_check.py <video.mp4> [--crop w:h:x:y] [--profile ui-promo] [--json]
+       python rhythm_check.py <draft.mp4> --pace     is it fast enough? A note, never a failure
        python rhythm_check.py --selfcheck
 How: per-frame mean absolute grey difference on a small downscale (0-255). still = difference < 0.3. A hold or move
 run must be longer than 2 frames. A cut is one frame whose difference is > 25 and > 10x the median of its +-6
@@ -9,6 +10,10 @@ neighbours; it is COLD when the 4 frames before it are calm (median < 3), MOTION
 (the pro way to hide a cut at peak speed; profiles limit only cold cuts). `--crop` measures only part of the frame (reference reels with side panels).
 Profile ui-promo comes from 11 measured 15 s UI promo reels (docs/V11_MASTER_PLAN.md section 3): still 6-32 %,
 longest hold ~0.3 s typical, cold cuts 0-1, 60 fps. This is a rhythm gate, never a judgement of design quality.
+--pace counts new pictures per 15 s, hits per second and how long a hit takes to settle, and names the seconds where one
+picture stays longest. Run it on a cheap draft before the user sees the film: `node film/render.mjs <dir> --scale 0.1 --subs 1`.
+Its numbers come from 12 measured UI reels at 60 fps (median 17 pictures, 1.0 hits, settle 167 ms); a 30 fps film settles
+10-30 ms slower on paper, and a travelling 3D camera counts as new pictures, so judge 3D by eye.
 Needs ffmpeg/ffprobe and numpy.
 """
 import argparse
@@ -91,7 +96,49 @@ def verdict(m: dict, profile: str) -> list[str]:
     return bad
 
 
+def pace(path: str, crop: str | None = None) -> dict:
+    """new pictures, hits and the slowest stretches of a film, whatever its size"""
+    import numpy as np
+    vf = (f"crop={crop}," if crop else "") + "fps=60,scale=108:192,format=gray"
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-vf", vf, "-f", "rawvideo", "-"], capture_output=True, check=True).stdout
+    return pace_of(np.frombuffer(raw, np.uint8).reshape(-1, 192, 108).astype(np.float32))
+
+
+def pace_of(f) -> dict:
+    import numpy as np
+    d = np.convolve(np.abs(np.diff(f, axis=0)).mean((1, 2)), [.25, .5, .25], "same")
+    n, sec = len(d), len(d) / 60
+    hits = [i for i in range(3, n - 3) if d[i] == d[max(0, i - 9):i + 10].max() and d[i] > 1.6 and d[i] > 1.8 * np.median(d[max(0, i - 30):i + 31])]
+
+    def settle(i: int) -> float:
+        j = i
+        while j < n - 1 and d[j] > .25 * d[i]:
+            j += 1
+        return (j - i) / 60 * 1000
+    small = f.reshape(len(f), 16, 12, 9, 12).mean((2, 4))
+    at = [0]
+    for i in range(1, len(small)):  # a new picture: far from the last one, and at least 0.4 s after it
+        if i - at[-1] >= 24 and np.abs(small[i] - small[at[-1]]).mean() > 18:
+            at.append(i)
+    gaps = sorted(((b - a) / 60, a / 60) for a, b in zip(at, at[1:] + [n]))[::-1]
+    return {"pictures_per_15s": round(len(at) / sec * 15, 1), "hits_per_s": round(len(hits) / sec, 2),
+            "settle_ms": round(float(np.median([settle(i) for i in hits]))) if hits else 0,
+            "slowest": [f"{t:.1f}-{t + g:.1f} s" for g, t in gaps[:3] if g > 1.5]}
+
+
+def pace_note(p: dict) -> str:
+    slow = p["pictures_per_15s"] < 14 and p["hits_per_s"] < .9
+    return (f"{p['pictures_per_15s']} new pictures per 15 s (lively: 14-20), {p['hits_per_s']} hits a second (lively: 0.9+), a hit settles in {p['settle_ms']} ms\n"
+            + ("one picture stays longest at " + ", ".join(p["slowest"]) + "\n" if p["slowest"] else "")
+            + ("note: SLOW. Add new pictures in those seconds; faster curves alone do not help. Fine if the spec's Pace line says calm" if slow else "note: the pace is lively"))
+
+
 def selfcheck() -> None:
+    import numpy as np
+    slow = np.zeros((900, 192, 108), np.float32)
+    fast = np.repeat(np.where(np.arange(20) % 2, 200, 20).astype(np.float32), 45)[:, None, None] * np.ones((1, 192, 108), np.float32)
+    assert "SLOW" in pace_note(pace_of(slow)) and pace_of(slow)["slowest"] == ["0.0-15.0 s"]
+    assert pace_of(fast)["pictures_per_15s"] >= 19 and "lively" in pace_note(pace_of(fast)).splitlines()[-1]
     assert measure([0.0] * 100, 60.0)["still_pct"] == 100
     moving = measure([3.0] * 100, 60.0)
     assert moving["moves"] == 1 and moving["longest_hold_s"] == 0 and moving["cuts"] == 0
@@ -107,6 +154,7 @@ def main() -> int:
     ap.add_argument("--crop")
     ap.add_argument("--profile", choices=sorted(PROFILES), default="ui-promo")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--pace", action="store_true")
     ap.add_argument("--selfcheck", action="store_true")
     a = ap.parse_args()
     if a.selfcheck:
@@ -114,6 +162,10 @@ def main() -> int:
         return 0
     if not a.video:
         ap.error("video required")
+    if a.pace:
+        p = pace(a.video, a.crop)
+        print(json.dumps(p) if a.json else pace_note(p))
+        return 0
     d, fps = energy(a.video, a.crop)
     m = measure(d, fps)
     bad = verdict(m, a.profile)

@@ -32,6 +32,27 @@ class FilmEngine(unittest.TestCase):
           if (Math.abs(smooth((t) => t, .1)(1) - 1) > 1e-9) throw new Error('smoothing moves a straight path');"""
         r = subprocess.run(["node", "--input-type=module", "-e", js], cwd=ROOT, capture_output=True, text=True); self.assertEqual(r.returncode, 0, r.stderr)
 
+    @unittest.skipUnless(shutil.which("node"), "node not installed")
+    def test_camera_moves_rest_between_moves_and_join_at_speed(self):
+        js = """import { camera, layer, fit, follow, join, shake, onTwos, MOVES, curve } from './film/film.js';
+          const c = camera([[0,{x:500,y:900,zoom:1}],[2,{zoom:4},'crash'],[3,{x:900},'whip']]);
+          const ok=(v,m)=>{if(!v)throw new Error(m)};
+          ok(c(1.74).zoom===1 && c(1.76).zoom>1 && c(2).zoom===4 && c(2.6).zoom===4 && c(2.6).x===500 && c(3).x===900 && c(9).x===900,'rests between moves');
+          ok(Math.abs(c(1.875).zoom-2)<1.2,'log zoom');
+          for(const [n,[s,e]] of Object.entries(MOVES)){const f=typeof e==='string'?curve[e]:e;ok(Math.abs(f(0))<1e-6&&Math.abs(f(1)-1)<1e-6,n);let p=0;for(let i=1;i<=99;i++){const v=f(i/99);ok(v>=p-1e-9,n+' goes back');p=v}}
+          const f=follow((t)=>t<1?0:100,2);ok(f(1)===0&&f(1.1)>0&&f(1.1)<60&&f(2.5)>99,'follow '+[f(1),f(1.1),f(2.5)]);
+          ok(Math.abs(follow((t)=>[7,8])(3)[1]-8)<1e-9,'follow vec');
+          let j=join(5,5,1080,1920,{how:'zoom'});ok(!j.a&&Math.abs(j.b.zoom-1/3)<1e-6,'zoom swap');j=join(4.9999,5,1080,1920,{how:'zoom'});ok(Math.abs(j.a.zoom-3)<.01,'zoom out');j=join(5,5,1080,1920);ok(j.a.x-j.b.x===1080,'whip '+JSON.stringify(j));j=join(6,5,1080,1920);ok(!j.a&&j.b.x===540&&j.b.zoom===1,'whip end');j=join(1,5,1080,1920,{how:'zoom'});ok(j.a.zoom===1&&j.a.x===540,'z start');
+          ok(shake(.9,1)[0]===0&&shake(2,1)[0]===0&&onTwos(.09)===1/12,'misc'); ok(fit({x:1,y:2,w:108,h:100},1080,1920).zoom===19.2,'fit');"""
+        r = subprocess.run(["node", "--input-type=module", "-e", js], cwd=ROOT, capture_output=True, text=True); self.assertEqual(r.returncode, 0, r.stderr)
+
+    @unittest.skipUnless(shutil.which("ffmpeg") and (ROOT / "film/node_modules/playwright-core").exists(), "run film/start.py doctor --fix first")
+    def test_starter_film_is_lively_before_anyone_touches_it(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            subprocess.run([sys.executable, str(ROOT / "film/start.py"), "new", d + "/f"], check=True, capture_output=True); subprocess.run(["node", str(ROOT / "film/render.mjs"), d + "/f", "--scale", "0.1", "--subs", "1"], check=True, capture_output=True)
+            r = subprocess.run([sys.executable, str(ROOT / "scripts/rhythm_check.py"), d + "/f/out/film.mp4", "--pace"], capture_output=True, text=True); self.assertIn("lively", r.stdout.splitlines()[-1])
+
     def test_new_film_scaffold(self):
         import tempfile
         with tempfile.TemporaryDirectory() as d:

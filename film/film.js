@@ -46,6 +46,31 @@ export const smooth = (fn, sigma = .12, n = 6) => { const w = []; let sum = 0; f
 const mul = (v, k) => Array.isArray(v) ? v.map((x) => x * k) : v * k, add = (a, b) => Array.isArray(a) ? a.map((x, i) => x + b[i]) : a + b;
 export const grid = (bpm, offset = 0) => (n) => offset + n * 60 / bpm;  // const b = grid(80); b(4) = the fourth beat in seconds
 
+/* ---------- camera ----------
+   A camera is { x, y, zoom, rot }: the world point in the middle of the frame. Fast = a SHORT move and then a real rest, never everything moving faster. */
+const cruise = (u) => { u = clamp(u); const a = .2, k = 1 - a; return u < a ? u * u / (2 * a * k) : u > k ? 1 - (1 - u) ** 2 / (2 * a * k) : (u - a / 2) / k; };   // one speed with soft ends
+export const MOVES = { crash: [.25, bezier(.7, 0, .15, 1)], whip: [.3, bezier(.7, 0, .2, 1)], punch: [.45, bezier(.5, 0, .15, 1)], glide: [.7, 'move'], push: [5, cruise] };   // seconds, curve
+/** [[t, { x, y, zoom, rot }], [t, {…}, 'punch', seconds?], …]: each move ARRIVES at t and starts only as long before it as its name allows, so the camera rests in between.
+ *  What a key leaves out stays as it was */
+export const camera = (keys) => { let c = { x: 540, y: 960, zoom: 1, rot: 0 }; const K = keys.map(([t, to, how = 'glide', len]) => { const from = c; c = { ...c, ...to }; return { t, from, to: c, ease: MOVES[how][1], len: len ?? MOVES[how][0] }; });
+  return (t) => { let i = 0; while (i < K.length - 1 && t > K[i].t) i++; const k = K[i]; if (!i || t >= k.t) return k.to;
+    const a = Math.max(K[i - 1].t, k.t - k.len), u = go(t, a, k.t - a, k.ease), f = k.from; return { x: mix(f.x, k.to.x, u), y: mix(f.y, k.to.y, u), zoom: logmix(f.zoom, k.to.zoom, u), rot: mix(f.rot, k.to.rot, u) }; }; };
+/** draw one layer at its own depth: 1 = the subject, .2 = far wall, 1.6 = something close to the lens. Near layers travel and grow more; the same scale for all is a flat zoom */
+export const layer = (g, W, H, { x = W / 2, y = H / 2, zoom = 1, rot = 0 }, depth, fn) => at(g, W / 2, H / 2, zoom ** depth, rot, () => { g.translate(-(W / 2 + (x - W / 2) * depth), -(H / 2 + (y - H / 2) * depth)); fn(); });
+/** the camera that makes a box { x, y, w, h } (centre, size) fill the frame; fill .8 leaves air round it */
+export const fit = (b, W, H, fill = 1) => ({ x: b.x, y: b.y, zoom: (fill < 1 ? Math.min(W / b.w, H / b.h) : Math.max(W / b.w, H / b.h)) * fill });
+/** run after a moving point like a hand-held camera: late, never ahead. fn(t) gives a number or [x, y] */
+export const follow = (fn, hz = 1.4) => { const n = 24, w = hz * TAU, S = 7 / w, k = Array.from({ length: n }, (_, i) => { const s = (i + .5) / n * S; return [s, s * Math.exp(-w * s)]; }), sum = k.reduce((a, b) => a + b[1], 0);
+  return (t) => k.reduce((o, [s, v]) => { const p = mul(fn(t - s), v / sum); return o === null ? p : add(o, p); }, null); };
+/** join two scenes at top speed. whip: both are drawn, the second stands one frame further on. zoom: swap at `T`; keep the ground outside the camera */
+export const join = (t, T, W, H, { how = 'whip', dir = [1, 0], len, k = 3, x = W / 2, y = H / 2 } = {}) => { len ??= how === 'whip' ? .34 : .5; const e = go(t, T - len / 2, len, how === 'whip' ? MOVES.whip[1] : (u) => u < .5 ? 4 * clamp(u) ** 3 : 1 - 4 * (1 - clamp(u)) ** 3);
+  if (how === 'whip') { const c = (n) => ({ x: W / 2 + dir[0] * W * (e - n), y: H / 2 + dir[1] * H * (e - n), zoom: 1, rot: 0 }); return { a: e < 1 ? c(0) : null, b: e > 0 ? c(1) : null }; }
+  const z = k ** (2 * e), p = (q) => ({ x: mix(W / 2, x, q), y: mix(H / 2, y, q), zoom: 1, rot: 0 }); return t < T ? { a: { ...p(Math.min(1, 2 * e)), zoom: z }, b: null } : { a: null, b: { ...p(0), zoom: z / (k * k) } }; };
+/** a hit you feel: [dx, dy, rot] to add to the camera; over in a third of a second */
+export const shake = (t, at, px = 14) => { const q = t - at; if (q < 0 || q > .5) return [0, 0, 0]; const k = px * Math.exp(-q * 11); return [k * Math.sin(q * 95), k * Math.cos(q * 78), k * .0006 * Math.sin(q * 70)]; };
+/** stop motion: hold every pose for 1/n s (12 = "on twos"). Give the result to your drawing instead of t, */
+export const onTwos = (t, n = 12) => Math.floor(t * n + 1e-6) / n;
+
 /* ---------- drawing ---------- */
 export const at = (g, x, y, s, r, fn) => { g.save(); g.translate(x, y); if (r) g.rotate(r); if (s !== 1) Array.isArray(s) ? g.scale(...s) : g.scale(s, s); fn(); g.restore(); };
 export const disc = (g, x, y, r) => { g.beginPath(); g.arc(x, y, Math.max(0, r), 0, TAU); };
@@ -87,9 +112,9 @@ export const font = (g, { size, family = 'Geist', weight = 600, track = -.03, co
 const lay = (g, s, o) => { font(g, { ...o, align: 'left' }); const ch = [...s], xs = ch.map((_, i) => g.measureText(ch.slice(0, i).join('')).width), w = g.measureText(s).width; return { ch, xs, w, x0: o.align === 'center' ? -w / 2 : o.align === 'right' ? -w : 0 }; };
 export const text = (g, s, x, y, o) => { font(g, o); g.fillText(s, x, y); };
 export const width = (g, s, o) => { font(g, o); return g.measureText(s).width; };
-/** a line that rises letter by letter out of its own mask at `t0`, and leaves upward at `t1`. No fades */
+/** a line that rises letter by letter out of its own mask at `t0`, and leaves upward at `t1`. No fades. A long line does not wait for its letters: all have started within .18 s */
 export const roll = (g, s, x, y, o, t, t0, t1 = 1e9, { gap = .022, dur = .42, ease = curve.start, out = .26 } = {}) => {
-  if (t < t0 || t > t1 + out + s.length * gap * .5) return; const L = lay(g, s, o), H = o.size;
+  gap = Math.min(gap, .18 / Math.max(1, s.length - 1)); if (t < t0 || t > t1 + out + s.length * gap * .5) return; const L = lay(g, s, o), H = o.size;
   g.save(); g.beginPath(); g.rect(x + L.x0 - H * .3, y - H * .98, L.w + H * .6, H * 1.26); g.clip();
   L.ch.forEach((c, i) => { const a = ease((t - t0 - i * gap) / dur), b = curve.leave((t - t1 - i * gap * .5) / out); if (a > 0 && b < 1) g.fillText(c, x + L.x0 + L.xs[i], y + H * 1.25 * (1 - a) - H * 1.25 * b); }); g.restore();
 };

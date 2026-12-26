@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """start.py: get a machine and a film ready.
 
-  python start.py doctor [--fix]     what is missing; --fix installs it (numpy, playwright-core, a browser, and Blender in its own Python)
+  python start.py doctor [--fix]     what is missing; --fix installs the small things (numpy, playwright-core, a browser). Blender, about 350 MB,
+                                     only with --3d: ask the user first, and only when the film has a 3D shot
   python start.py machine [--again]  how much 3D this computer can carry: times a few real frames once, then remembers. Plan the film to its answer
   python start.py new <dir> [--bpm 80] [--dur 13.5] [--size 1080x1920] [--fps 30]
                                      a film folder that already renders: spec.md to fill in, film.mjs, plate_hero.py, cues.json
@@ -64,15 +65,17 @@ def machine(again=False):
                 except subprocess.TimeoutExpired: d["on"] = "too slow to finish the test"
         if d.pop("busy", False): print("the graphics card is busy with something else (another render, a game, a video): close it and run this again. Until then plan as MIXED"); return 1
         if d["s"]: d["s"] = round(d["s"] * 6.5, 1)                                         # 4 times the pixels, and real shots carry more than this test: measured on finished plates
-        f.parent.mkdir(parents=True, exist_ok=True); f.write_text(json.dumps(d))
-    kind, say = verdict(d["s"]); print(f"3D on: {d['on']}" + (f"\none 1080x1920 frame: about {d['s']:g} s for an object, {d['s'] * 5:.0f} s for a street\n2.5 s of 3D: {75 * d['s'] / 60:.0f} to {75 * d['s'] * 5 / 60:.0f} minutes" if d["s"] else "") + f"\nplan: {kind.upper()}. {say}\n(the user's own wish wins; tell them the minutes first)"); return 0
+        f.parent.mkdir(parents=True, exist_ok=True); d["on"] == "no Blender" or f.write_text(json.dumps(d))        # Blender may come later: do not remember its absence
+    kind, say = verdict(d["s"])
+    if d["on"] == "no Blender": say = "Blender is not installed, and a 2D film does not need it. Only if the user wants a 3D shot: ask them (350 MB), then start.py doctor --fix --3d and run this again"
+    print(f"3D on: {d['on']}" + (f"\none 1080x1920 frame: about {d['s']:g} s for an object, {d['s'] * 5:.0f} s for a street\n2.5 s of 3D: {75 * d['s'] / 60:.0f} to {75 * d['s'] * 5 / 60:.0f} minutes" if d["s"] else "") + f"\nplan: {kind.upper()}. {say}\n(the user's own wish wins; tell them the minutes first)"); return 0
 
-def doctor(fix):
+def doctor(fix, want3d=False):
     npm, npx = shutil.which("npm"), shutil.which("npx"); need = []; opt = []
     def pw(): return (HERE / "node_modules/playwright-core").exists() or bool(shutil.which("node")) and run("node", "-e", "require.resolve('playwright-core')", cwd=HERE).returncode == 0
     if fix:
         if not importlib.util.find_spec("numpy"): print("installing numpy"); subprocess.run([sys.executable, "-m", "pip", "install", "numpy", *(["--break-system-packages"] if os.name != "nt" and sys.prefix == sys.base_prefix else [])])
-        if not blender(): install_bpy()
+        if want3d and not blender(): install_bpy()
         if npm and not pw(): print("installing playwright-core"); subprocess.run([npm, "install", "--no-audit", "--no-fund"], cwd=HERE)
         if npx and not browser(): print("installing a browser"); subprocess.run([npx, "playwright-core", "install", "chromium"], cwd=HERE)
         importlib.invalidate_caches()
@@ -81,15 +84,17 @@ def doctor(fix):
     v = run("node", "-v").stdout.strip() if shutil.which("node") else ""
     line(bool(v) and int(re.match(r"v(\d+)", v)[1]) >= 18, f"Node 18+ {v}", "nodejs.org"); line(bool(shutil.which("ffmpeg")), "ffmpeg", "Windows: winget install ffmpeg · Mac: brew install ffmpeg · Linux: apt install ffmpeg")
     line(pw(), "playwright-core", f"cd {HERE} && npm install"); line(bool(browser()), "Chrome or Chromium", "install Chrome, or: npx playwright-core install chromium"); line(bool(importlib.util.find_spec("numpy")), "numpy", "pip install numpy")
-    bl = blender(); line(bool(bl), f"Blender for the 3D shot {bl[0] if bl else ''}", "blender.org (5.0 or newer), or: python start.py doctor --fix", required=False)
-    print("\nready" if not need else f"\nnot ready: {', '.join(need)}", "" if not opt else "(3D shots will not work yet)"); return bool(need)
+    bl = blender(); line(bool(bl), f"Blender for the 3D shot {bl[0] if bl else ''}", "only for 3D: blender.org (5.0 or newer), or after the user's yes (350 MB): python start.py doctor --fix --3d", required=want3d)
+    print("\nready" if not need else f"\nnot ready: {', '.join(need)}", "" if not opt else "(2D films work; 3D shots will not work yet)"); return bool(need)
 
 SPEC = '''# Film: {name}
 
 - Length: {dur} s · {size} · {fps} fps
 - Story: <one sentence: a person, an object, a pressure, the way out>
-- Hero: <short name> (<every state it takes, in order>)
+- Thread: <short name> (<what runs through every shot: an object and its states, a person, a place, a sentence, a sound>)
 - Grid: {bpm} BPM (beat {beat:g} s, b1 = {beat:g}). <track, its `from`, which second its drop lands on>
+- World: <ground, material, type, camera, law of motion, sound family: six choices, at least four different from the last film>
+- Pace: <about {pics} new pictures, or `calm because ...`>
 - Look: <ground #…, hero #…, ink #…, one light and its side, font and weights>
 - Real: <what is 3D or photographed, with real sizes>
 - Never: <the defaults you feel coming>
@@ -101,18 +106,17 @@ SPEC = '''# Film: {name}
 - 0.00 b0 <what is already moving> · `drop` 0.50 s · sound: <what>
 '''
 FILM = '''// {name}: {dur} s, {size}, {bpm} BPM. Replace the drawing below shot by shot; look with: node render.mjs <dir> --sheet
-import {{ clamp, mix, curve, spring, go, track, smooth, grid, at, disc, box, fillShadow, liquid, text, roll, wheels, typed, keysOf, fonts, image, Plate }} from '/lib/film.js';
+import {{ clamp, mix, curve, spring, go, track, camera, layer, grid, at, disc, box, fillShadow, liquid, text, roll, wheels, typed, keysOf, fonts, image, Plate }} from '/lib/film.js';
 import * as P from '/lib/parts.js';
 const W = {w}, H = {h}, CX = W / 2, CY = H / 2, b = grid({bpm}), INK = '#1B1712', HERO = '#D9652B';
 let ground;                                   // const hero = new Plate('/plates/hero');   when plate_hero.py has rendered
 
-/* the hero: ONE shape whose states are the film; add a state per shot instead of a new object */
-const hero = P.morph([
-  {{ t: 0, x: CX, y: CY, w: 120, h: 120, r: 60, color: HERO }},
-  {{ t: b(2), x: CX, y: CY, w: 420, h: 420, r: 100, color: HERO }},
-  {{ t: b(4), x: CX, y: CY, w: 900, h: 260, r: 130, color: INK }},
-  {{ t: {dur} - b(3), x: CX, y: CY, w: 64, h: 64, r: 32, color: HERO }},
-]);
+/* PLACEHOLDER: one shape through twelve pictures. Replace shapes and words with the spec's; keep the pace: a new picture every beat or beat and a half, a short move, then a rest */
+const N = 12, T = (i) => b(Math.round(i * {dur} / b(1) / N * 2) / 2), S = Math.min(W, H);
+const SHAPES = [[.16, .16, .08], [.5, .5, .12], [.86, .3, .15], [.86, .9, .06], [.3, .3, .15], [.9, .9, .45], [.62, .92, .1], [.9, .24, .12], [.4, .4, .2], [.86, .7, .05], [.9, .4, .2], [.34, .34, .09]];
+const hero = P.morph(SHAPES.map(([w, h, r], i) => ({{ t: T(i), x: CX, y: CY, w: S * w, h: S * h, r: S * r, color: i % 3 === 2 ? '#FFFFFF' : i % 3 ? INK : HERO }})), {{ hz: 3.8 }});
+const cam = camera(SHAPES.map((_, i) => [T(i) + .2, {{ x: CX + (i % 2 ? -.05 : .05) * W, y: CY, zoom: i % 4 === 3 ? 1.16 : 1 }}, 'punch']));
+const WORDS = ['Your', 'words', 'land', 'here,', 'one', 'at', 'a', 'time,', 'on', 'the', 'beat', '.'];
 
 export default {{
   w: W, h: H, fps: {fps}, dur: {dur}, plates: [],
@@ -120,9 +124,11 @@ export default {{
   async load() {{ await fonts({{ Geist: '/fonts/Geist-VF.ttf' }}); ground = P.windowLight(W, H); }},
   prepare: (t) => null,                       // hero3d.ready(t)
   draw(g, t) {{
-    g.drawImage(ground, -120 + 60 * Math.sin(t * .2), -120 - t * 6);
-    const s = hero(t); box(g, s.x, s.y, s.w, s.h, s.r); fillShadow(g, s.color);
-    roll(g, 'Your hook.', CX, H * .27, {{ size: 130, weight: 700, color: INK, align: 'center', track: -.045 }}, t, b(1), b(4));
+    let i = 0; while (i < N - 1 && t >= T(i + 1)) i++; const c = cam(t), s = hero(t), size = S * .17;
+    g.drawImage(ground, -120, -120, W + 240, H + 240);
+    if (i) {{ const R = Math.hypot(W, H) * .52 * go(t, T(i), .4), G = (n) => ['#F1ECE3', '#BFE0CC', '#CFE0F2', '#FBD75B'][n % 4]; g.fillStyle = G(i - 1); g.fillRect(0, 0, W, H); g.fillStyle = G(i); disc(g, CX, CY, R); g.fill(); }}      // the next ground opens from behind the shape
+    layer(g, W, H, c, 1, () => {{ box(g, s.x, s.y, s.w, s.h, s.r); fillShadow(g, s.color); }});                                                              // the subject
+    layer(g, W, H, c, 1.5, () => roll(g, WORDS[i], CX, H * .2, {{ size, weight: 700, color: INK, align: 'center', track: -.045 }}, t, T(i) + .05, T(i + 1) - .18, {{ out: .16 }}));   // nearer: it travels more
   }},
 }};
 '''
@@ -141,13 +147,13 @@ s.track("top", lambda t: (0, 0, 6))
 s.run()
 '''
 def new(a):
-    d = Path(a.dir).resolve(); w, h = map(int, a.size.split("x")); d.mkdir(parents=True, exist_ok=True); beat = 60 / a.bpm; k = dict(name=d.name.replace("-", " ").title(), dur=a.dur, size=a.size, fps=a.fps, bpm=a.bpm, beat=round(beat, 4), b2=2 * beat, w=w, h=h, a=round(4 * beat, 3), z=round(a.dur - 4 * beat, 3), lib=str(HERE))
+    d = Path(a.dir).resolve(); w, h = map(int, a.size.split("x")); d.mkdir(parents=True, exist_ok=True); beat = 60 / a.bpm; k = dict(name=d.name.replace("-", " ").title(), dur=a.dur, size=a.size, fps=a.fps, bpm=a.bpm, beat=round(beat, 4), b2=2 * beat, pics=round(a.dur * 1.1), w=w, h=h, a=round(4 * beat, 3), z=round(a.dur - 4 * beat, 3), lib=str(HERE))
     for f, t in (("spec.md", SPEC.format(**k)), ("film.mjs", FILM.format(**k)), ("plate_hero.py", PLATE.format(**k)), ("cues.json", '{"dur": %g, "cues": []}\n' % a.dur)):
         if (d / f).exists(): print("kept   ", d / f); continue
         (d / f).write_text(t, encoding="utf-8"); print("created", d / f)
     print(f"\nlook: node {HERE / 'render.mjs'} {d} --sheet")
 
 if __name__ == "__main__":
-    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); s = p.add_subparsers(dest="cmd", required=True); q = s.add_parser("doctor"); q.add_argument("--fix", action="store_true")
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); s = p.add_subparsers(dest="cmd", required=True); q = s.add_parser("doctor"); q.add_argument("--fix", action="store_true"); q.add_argument("--3d", dest="d3", action="store_true")
     q = s.add_parser("machine"); q.add_argument("--again", action="store_true"); q = s.add_parser("new"); q.add_argument("dir"); q.add_argument("--bpm", type=float, default=80); q.add_argument("--dur", type=float, default=13.5); q.add_argument("--size", default="1080x1920"); q.add_argument("--fps", type=int, default=30); a = p.parse_args()
-    sys.exit(doctor(a.fix) if a.cmd == "doctor" else machine(a.again) if a.cmd == "machine" else new(a))
+    sys.exit(doctor(a.fix, a.d3) if a.cmd == "doctor" else machine(a.again) if a.cmd == "machine" else new(a))

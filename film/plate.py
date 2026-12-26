@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""plate.py: photoreal 3D shots for a film, path-traced with Blender Cycles (`start.py doctor --fix` installs it; no Blender app needed).
+"""plate.py: photoreal 3D shots for a film, path-traced with Blender Cycles (`start.py doctor --fix --3d` installs it; no Blender app needed).
 
 A film's 2D layer (film.js) draws UI, type and liquid. When a shot needs a REAL object (a cup, a key, a phone, a room),
 write a small scene file that imports this module, and it renders numbered JPEGs plus `track.json`: where named 3D
@@ -25,7 +25,7 @@ try:
     from bpy_extras.object_utils import world_to_camera_view
 except ImportError:                                    # this Python has no Blender: run the same command inside the one start.py finds
     from start import blender
-    cmd = blender() or sys.exit(f"Blender is not installed: python {Path(__file__).with_name('start.py')} doctor --fix")
+    cmd = blender() or sys.exit(f"Blender is not installed: python {Path(__file__).with_name('start.py')} doctor --fix --3d")
     sys.exit(subprocess.run([*cmd, sys.argv[0], *(["--"] if "--python" in cmd else []), *sys.argv[1:]]).returncode)
 if bpy.app.background and "--" in sys.argv: sys.argv = [sys.argv[sys.argv.index("--python") + 1], *sys.argv[sys.argv.index("--") + 1:]]      # inside the Blender app
 
