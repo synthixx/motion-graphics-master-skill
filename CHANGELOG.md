@@ -8,6 +8,9 @@ Notable user-facing changes are recorded here. Versions and dates are added only
 - **Always connected through MCP.** `setup --for claude|codex|gemini|cursor` registers the Studio with your agent once; updates keep the same path, and it finds its Studio when port 5050 is taken.
 - **It asks first.** One message with guesses filled in: 2D or 3D, format, length, style, real things, voice, mood, ending (`references/film-spec.md`).
 - **Faster motion.** Camera moves with depth and rests, a thread instead of one hero, a livelier starter film, and `rhythm_check.py --pace`, which names the seconds that drag.
+- **Your real screen, moving.** `film/capture.mjs` cuts your page or screenshot into sharp named pieces; `film/parts.js` gains windows, glass, keyboards (English and Urdu), menus, drag and drop, reactions. `morph` is faster by default (`hz` 3.4, was 2).
+- **True coloured logos** from SVGL, then Simple Icons; tiny bitmaps are refused.
+- Fixed: a film kept old frames after a change in `parts.js`, a helper script or a picture. The mixer now also counts peaks between two samples.
 - Blender is no longer installed unless you ask for 3D (`doctor --fix --3d`).
 - **New licence.** Free to install and use, also commercially, and your films are yours; the code may not be copied into other work, changed and shared, or resold. Versions up to v15.1.0 stay MIT for those who have them.
 - The README opens with the skill's own 20 s film (`docs/results/intro.mp4`). Older example videos are gone from the repo; they stay in its history.

@@ -44,7 +44,9 @@ Read the script and list every object, surface, place and brand it names; fetch 
 |---|---|
 | a wall, floor, cloth, wood; a prop; a sky | `python S/film/assets.py find "wet cobble"`, then in the plate `pbr(name, size, tint=, wet=)`, `model(name)`, `s.hdri(name)`. Poly Haven, CC0, credits written for you |
 | a person | `python S/film/people.py <film>/plates/mother --age 38 --hold umbrella`, then `who = person("plates/mother", s, loc=(x, y))`, `who.at("hips", t)`: real body, recorded walk, simulated clothes. Never model a person from tubes |
-| a brand, an app | `python S/scripts/logo.py <dir> whatsapp` → `image('/public/logos/whatsapp.svg')`: the true mark, only in its owner's work or to name it |
+| the user's own app or site | `node S/film/capture.mjs https://their.site <film>` (`--desktop`, `--full`), or their screenshot: `capture.mjs shot.png <film> --box x,y,w,h,radius=card`. It cuts the screen into sharp, named, movable pieces; look at `index.jpg`. It never signs in (exit 3): ask for their own screenshot, private data covered |
+| a well-known app (Claude, ChatGPT, Codex, Google…) | `film/apps.js`, see *Real apps* below |
+| a logo | `python S/scripts/logo.py <dir> slack "google calendar"` → `/public/logos/slack.svg`: the true coloured mark (the user's file, SVGL, Simple Icons, then `--site`). Exact names only; for a MISS ask for the press-kit file, never draw it. Only in its owner's work or to name it |
 | a sound, a track | `python S/film/sounds.py` |
 Photographed surfaces also render faster than noise materials. Tint them to the film's palette, and give each a true repeat size in cm.
 
@@ -54,6 +56,9 @@ Photographed surfaces also render faster than noise materials. Tint them to the 
 | the hero that changes shape | `morph([{ t, x, y, w, h, r, color }, …])` → `hero(t)`; each change is its own spring and the leading edge runs ahead. `inside(g, state, fn)` draws its content |
 | camera | `view(g, W, H, { x, y, zoom, rot }, fn)` |
 | phones and apps | `phone` (screen drawn in 393 x 852 points), `status`, `notice`, `row`, `button`, `toggle`, `bubble`, `browser`, `tile`, `cursor`, `finger` |
+| a captured screen | `C = await P.captured('/assets/<name>')`, then `P.pieces(g, C, (name, i) => ({ dy, lift, a }))` builds the page from its parts, `P.cut(g, C.parts.card, { lift, zoom, hole: true })` lifts one out |
+| windows and hands | `win` (opens out of its icon), `keys` (phone keyboard, English or `rtl` Urdu, same times as `typed`), `island`, `menu`, `carry` (drag one row to a new place), `glass` (blurs what is behind it; slow, one or two at a time) |
+| small life | `swap` (one word changes, the line closes up), `typing`, `reaction`, `tag` (a number riding on `plot`) |
 | marks and data | `icon` (29 built in, or your own path data; strokes on with `u`), `badge`, `ring`, `bars`, `plot` (returns the pen's position), `reticle`, `orbit`, `drum` |
 | words, pictures, ground | `para` (wraps; `rtl: true` for Urdu), `photo` (cover-fit, slow zoom), `windowLight` |
 Parts are a start, not a look: change colour, size and content to the spec. If a part is on screen by itself for a second, the camera or the hero should be doing something with it.

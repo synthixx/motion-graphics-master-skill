@@ -11,7 +11,7 @@ import http from 'node:http'; import fs from 'node:fs'; import path from 'node:p
 const LIB = path.dirname(fileURLToPath(import.meta.url)), FONTS = path.join(LIB, '../assets/fonts'), argv = process.argv.slice(2), flags = {}, rest = [];
 for (let i = 0; i < argv.length; i++) argv[i].startsWith('--') ? (flags[argv[i].slice(2)] ??= []).push(argv[i + 1] && !argv[i + 1].startsWith('--') ? argv[++i] : true) : rest.push(argv[i]);
 const opt = (k, d) => flags[k] ? flags[k].at(-1) : d; if (!rest[0]) { console.log(fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 11).map((l) => l.slice(3)).join('\n')); process.exit(1); }
-const DIR = path.resolve(rest[0]), OUT = path.join(DIR, 'out'), TYPES = { '.mjs': 'text/javascript', '.js': 'text/javascript', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.ttf': 'font/ttf', '.woff2': 'font/woff2', '.wav': 'audio/wav', '.html': 'text/html' };
+const DIR = path.resolve(rest[0]), OUT = path.join(DIR, 'out'), TYPES = { '.mjs': 'text/javascript', '.js': 'text/javascript', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.ico': 'image/x-icon', '.svg': 'image/svg+xml', '.ttf': 'font/ttf', '.woff2': 'font/woff2', '.wav': 'audio/wav', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.html': 'text/html' };
 fs.mkdirSync(OUT, { recursive: true });
 
 const PAGE = `<!doctype html><meta charset=utf8><title>film</title><style>html,body{margin:0;background:#e9e6e1;font:14px system-ui}canvas{display:block}</style><canvas id=c></canvas><script type=module>
@@ -66,7 +66,7 @@ async function main() {
     if (I.missing.length) { console.error(`not rendered yet: ${I.missing.join(', ')}. Run the film's plate_*.py first (looks and strips work without it)`); process.exitCode = 1; return; }
     const [ra, rb] = (opt('range') || `0-${I.dur}`).split('-').map(Number), A = f0(ra), Z = Math.min(last, f0(rb) - (flags.range ? 0 : 1)), CH = 45;
     // parts are named by the film's own content, so an interrupted render resumes and an edited film never reuses old frames
-    const src = createHash('sha1').update(fs.readFileSync(path.join(DIR, 'film.mjs'))).update(fs.readFileSync(path.join(LIB, 'film.js'))).update(`${K}|${SUBS}|${plates(DIR)}`).digest('hex').slice(0, 10), PD = path.join(OUT, `parts_${src}`); fs.mkdirSync(PD, { recursive: true });
+    const src = createHash('sha1').update([DIR, LIB].flatMap((d) => fs.readdirSync(d).filter((f) => /\.(mjs|js)$/.test(f)).sort().map((f) => fs.readFileSync(path.join(d, f), 'utf8'))).join('')).update(`${K}|${SUBS}|${plates(DIR)}|${pictures(DIR)}`).digest('hex').slice(0, 10), PD = path.join(OUT, `parts_${src}`); fs.mkdirSync(PD, { recursive: true });
     const jobs = []; for (let a = A; a <= Z; a += CH) jobs.push([a, Math.min(Z, a + CH - 1)]); const began = Date.now(); let done = 0, subs = 0;
     await pool(b, jobs, N, async (p, [a, z]) => { const file = path.join(PD, `${String(a).padStart(6, '0')}_${z}.mp4`); if (fs.existsSync(file)) { done += z - a + 1; return; } const tmp = file.replace('.mp4', '.tmp.mp4');
       const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', String(I.fps), '-i', '-', '-vf', 'scale=in_range=full:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p', '-c:v', 'libx264', '-crf', String(opt('crf', 15)), '-preset', 'medium', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', tmp], { stdio: ['pipe', 'inherit', 'inherit'] }), end = new Promise((ok, no) => ff.on('close', (c) => c ? no(new Error('ffmpeg failed')) : ok()));
@@ -76,4 +76,6 @@ async function main() {
     console.log(`${out}  ${Z - A + 1} frames, ${(subs / Math.max(1, done)).toFixed(1)} sub-frames on average, ${snd ? 'with sound' : 'SILENT: run mix.py first'}`);
   } finally { await b.close(); }
 }
+/* a changed picture or logo must not leave old frames in the film */
+function pictures(d) { return ['assets', 'public'].map((n) => path.join(d, n)).filter((p) => fs.existsSync(p)).flatMap((p) => fs.readdirSync(p, { recursive: true }).sort().map((f) => { const s = fs.statSync(path.join(p, f)); return s.isFile() ? `${f}:${s.size}:${Math.round(s.mtimeMs)}` : ''; })).join(); }
 function plates(d) { const p = path.join(d, 'plates'); if (!fs.existsSync(p)) return ''; return fs.readdirSync(p).map((n) => { const q = path.join(p, n); return fs.statSync(q).isDirectory() ? n + fs.readdirSync(q).length + fs.readdirSync(q).filter((f) => /^\d+\.jpg$/.test(f)).reduce((m, f) => Math.max(m, fs.statSync(path.join(q, f)).mtimeMs), 0) : n; }).join(); }
