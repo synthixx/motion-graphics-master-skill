@@ -82,7 +82,7 @@ Three ready looks + kit: `assets/template/looks/` (Ink One-Take, Paper Line, Stu
    T3 characters: prompt cue "cinematic hyper-detailed 3D character, black chrome armour, copper and red accents, dramatic rim light, standing on soft clouds,
    isolated on flat chroma green #00B140, no text" (references/templates/T3-editorial-king.md). The owner's sheet → `python scripts/split_sheet.py <sheet> rm/<slug>/public/img --names <plan order>`
    → look at index.jpg (whole items, no halo, right names). Anything missing, or the owner says "skip": the owner's
-   own asset pack if there is one, then `engine/asset_hunter.py search|icon|icon3d`
+   pack `D:\jawad zaheer\video assets` (vibe-cutter cut-outs), then `engine/asset_hunter.py search|icon|icon3d`
    (references/assets.md), every image through `scripts/prep_cut.py` (`--hard` for sticker/halftone heroes).
    Log credits.json (AI sheet items: `"source": "AI asset sheet (<generator>)"`; realistic people → AI disclosure).
 4. **Scaffold:** `python scripts/new_story.py rm/<yyyy-mm-slug> --words .../words.json --audio .../vo.wav --music <bed.mp3>

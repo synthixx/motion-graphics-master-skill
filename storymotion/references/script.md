@@ -1,8 +1,10 @@
 # Topic + script (step 0, only when the owner gives no script)
 
 ## Pick the topic
-1. Ask which account it is for. If the user keeps a strategy file or a log of past videos, read it, so a topic is never repeated.
-2. Pick one niche from references/niche.md that fits that account.
+1. Find the account (Jawad Zaheer / Synthixx / Inventions / ...). Read ONLY its `channels/<account>/STRATEGY.md`,
+   especially the video log, so a topic is never repeated.
+2. Pick one niche from references/niche.md that fits the account (Jawad Zaheer: creators/editors, business psychology,
+   AI as an idea, founder stories; Synthixx: client-getting for US businesses).
 3. A good topic is ONE idea with a twist, and its nouns can be drawn as objects:
    "Clients don't buy edits, they buy attention" (eye, clock, phone). Weak: "5 tips for editing" (lists, no objects).
 4. Write the topic + script yourself. Do not offer a menu. Show it to the owner together with the asset prompt
@@ -28,7 +30,9 @@ Rules:
   ("basically", "you know"), no hashtags spoken.
 - At most one list, max 3 items (it becomes the Arc chips card).
 - One dark "problem / twist" card is allowed (noir look); mark it in the plan.
-- Language and voice come from the account and its owner. Ask once, then keep to it.
+- Language and voice come from the account: Jawad Zaheer = Roman Hindi in his cloned voice by default, English only
+  when he asks (`Jawad Zaheer/MASTER_WORKFLOW.md`, `SCRIPTWRITING.md`); every JZ script ends "comment KEYWORD" and
+  publish.md carries the DM guide.
 - Facts must be true; founder stories need one checkable source in plan.md. Money topics are ideas, not advice.
 
 ## Self-check before moving on
