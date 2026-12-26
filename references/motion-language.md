@@ -44,9 +44,10 @@ best films use it once (the opening click) or never; the carrier object guides t
 Gate: `layout_check` FAILs a cursor visible in > 50 % of the sampled frames.
 
 ## 7. Real brands, real marks
-Every product or company the voice names shows its real mark: `logo.py <project> <slug>` (Simple Icons), else
-`logo.py <project> --site <domain>` (the brand's own site icon), else ask the user for the press-kit file. Never a typed
-text badge in place of a logo, never an invented product UI labelled with a real name.
+Every product or company the voice names shows its real mark: `logo.py <project> <name>` (the user's own file, then the coloured SVGL mark,
+then Simple Icons), else `logo.py <project> --site <domain>` (refused when it is a tiny bitmap), else ask the user for the press-kit file.
+Never a typed text badge in place of a logo, never an invented product UI labelled with a real name: a known app comes from `film/apps.js`,
+the user's own from `film/capture.mjs` or their screenshot.
 Gate: `plan_check` FAILs an Assets line that shows a said brand as text.
 
 ## 8. Captions are off by default

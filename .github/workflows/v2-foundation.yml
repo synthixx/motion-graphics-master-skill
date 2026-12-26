@@ -40,6 +40,9 @@ jobs:
           python scripts/ideas.py --selfcheck
           python scripts/spec_check.py --selfcheck
           python scripts/spec_check.py film/karak/spec.md --cues film/karak/cues.json
+          python scripts/spec_check.py film/barish/spec.md --cues film/barish/cues.json
+          python scripts/logo.py --selfcheck
+          for f in film/*.mjs film/*.js; do node --check "$f"; done
           python scripts/pipeline_state.py check examples/studio-project.example.json
           python -m unittest discover -s tests -p 'test_*.py' -v
       - name: Selfcheck router and beat map
