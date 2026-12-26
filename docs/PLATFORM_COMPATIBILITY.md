@@ -12,7 +12,7 @@ From the project where you want the skill available:
 npx skills add synthixx/motion-graphics-master-skill
 ```
 
-Select `motion-graphics-master` and the agents you use. Add `-g` for user-wide installation. Update CLI-managed
+Select the agents you use when it asks. Add `-g` for user-wide installation. Update CLI-managed
 installs with `npx skills update`.
 
 Gemini CLI also supports its native installer:
