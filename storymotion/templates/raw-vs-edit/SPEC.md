@@ -27,7 +27,7 @@ light-grey page; small white 'Raw' card with a mic icon on the left, a big white
 - connector: Playfair Display Medium Italic tiny ('no', 'but with') on the key's shoulder
 - handle: Pinyon Script at the bottom
 
-## Motion + cuts (measured on the reference, `D:\VideoArchive\refs\storymotion\DNA.md`)
+## Motion + cuts (measured on the reference)
 - Between cards: hard cuts inside the card (4 f settle), full yellow flash for one-word beats
 - World push: none (frame is fixed; content moves)
 - Entries settle in 4 f, then keep drifting; an event every ~2 s (8.2 per 10 s); longest still 0.60 s

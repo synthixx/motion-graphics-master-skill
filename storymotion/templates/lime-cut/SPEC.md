@@ -26,7 +26,7 @@ LIGHT = flat grey with lime paper-cut layers (real soft drop shadows) waving in 
 - key: Montserrat ExtraBold (big only for numbers)
 - aside: Instrument Serif Italic
 
-## Motion + cuts (measured on the reference, `D:\VideoArchive\refs\storymotion\DNA.md`)
+## Motion + cuts (measured on the reference)
 - Between cards: HARD CUT on a sentence start (light <-> dark), pills that fill (grey placeholder first), 3D floating hero
 - World push: 3.5 %/s
 - Entries settle in 6 f, then keep drifting; an event every ~2 s (4.3 per 10 s); longest still 0.20 s

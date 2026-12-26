@@ -2,7 +2,7 @@
 // timeline, a marker per voice line, keyframed animation (eased, visible in the Graph Editor), audio on the main comp.
 // Run as: words.js + lib.jsx + scenes.jsx + "step(N);"  (0 = main comp + audio + markers, 1..11 = scenes).
 var FPS = 30, MAIN = "The First Virus";
-var DIR = "D:/Desktop/videostudio/projects/2026-12-inventions-first-virus/ec/assets/";
+var DIR = DIR || "assets/"; // set the full path of the film's assets/ in words.js: var DIR = "C:/films/my-film/assets/";
 function hex(h) { return [parseInt(h.substr(1, 2), 16) / 255, parseInt(h.substr(3, 2), 16) / 255, parseInt(h.substr(5, 2), 16) / 255]; }
 var PAPER = hex("#F6E7D7"), INK = hex("#1D1A17"), CLAY = hex("#E8501C"), GOOD = hex("#1E9E57"), DCLAY = hex("#0E5A31"), GOLD = hex("#D98B1F"), RED = hex("#C8372D"), DARK = hex("#14181A"), WHITE = [1, 1, 1], GREY = hex("#7A736A");
 var F_SMALL = "Poppins-Medium", F_BOLD = "Poppins-Bold", F_NUM = "Sora-Bold", F_KEY = "Poppins-ExtraBold";

@@ -25,7 +25,7 @@ lavender radial vignette that never changes; duotone navy cut-outs on an invisib
 - key: Oswald SemiBold navy, typed letter by letter (1.3-1.6 f / letter, 5 f blur tail)
 - connector: Instrument Serif Italic 30 px, fades in as spoken
 
-## Motion + cuts (measured on the reference, `D:\VideoArchive\refs\storymotion\DNA.md`)
+## Motion + cuts (measured on the reference)
 - Between cards: NO cuts: long cross-fades (18 f), satellites pop one by one
 - World push: 1.2-2.8 %/s
 - Entries settle in 8 f, then keep drifting; an event every ~2 s (5.4 per 10 s); longest still 0.13 s

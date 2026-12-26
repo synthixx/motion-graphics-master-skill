@@ -53,7 +53,7 @@ Owner 2026-12-11: "script likh kr ruk jao, mujhe image prompt do; jab main image
 - **Promo voice silent in Studio:** many sfx Sequences use up Remotion's 5 shared audio tags. Put the voice `<Audio>` FIRST in Promo.tsx and add `Config.setNumberOfSharedAudioTags(40)` to remotion.config.ts (restart Studio).
 
 ## Measured style rules v2 (owner 2026-12-12; overrides the voice/SFX/motion lines above where they differ)
-Source: deep reverse engineering of 14 reference reels, `D:\VideoArchive\refs\storymotion\DNA.md` (numbers),
+Source: deep reverse engineering of 14 reference reels (numbers),
 `TEMPLATES.md` (3 buildable templates), per-reel eye notes `<id>/deep/eye.md`. Test build: `rm/2026-12-synthixx-style-test`.
 - **Voice:** male Kokoro `am_liam` at speed 1.0 (owner's pick 2026-12-12; 3.5 w/s, melody spread 5.3 semitones vs af_bella 2.9;
   am_puck / am_fenrir are the backups). Never af_bella 0.76 again for this series. Loudnorm -13.5 LUFS.
@@ -64,4 +64,4 @@ Source: deep reverse engineering of 14 reference reels, `D:\VideoArchive\refs\st
 - **Type:** small setup 2.5-4 % of height + one accent 5-8 % in a second face (condensed, italic serif or colour). No giant bold.
 - **Ground:** clean light ground + soft contact shadows under every object; slow ornaments (stars ≤ 0.2°/f).
 - **Events:** ≥ 1 visual event every 2 s (satellite, chip, ring, number, word). Picture leads the voice by 1-3 frames.
-- Run `D:\VideoArchive\refs\storymotion\_scripts\deep.py` on the QA render and compare with the reference median row in DNA.md.
+- Run `scripts/deep.py` on the QA render and compare with the reference numbers above.

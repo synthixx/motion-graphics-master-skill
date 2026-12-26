@@ -26,7 +26,7 @@ pure white; very faint green ring outlines drifting at the edges; soft green rad
 - accent: Instrument Serif Italic, SAME size, green, directly under the setup (typed)
 - open: first word fills the screen blurred then pulls back
 
-## Motion + cuts (measured on the reference, `D:\VideoArchive\refs\storymotion\DNA.md`)
+## Motion + cuts (measured on the reference)
 - Between cards: whole-frame camera whip with directional blur (no fades), 18 f
 - World push: whip travel + slow rings
 - Entries settle in 10 f, then keep drifting; an event every ~2 s (4.2 per 10 s); longest still 1.20 s

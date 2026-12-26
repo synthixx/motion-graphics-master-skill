@@ -1,5 +1,5 @@
 # Proof recreations (2026-12-11): first 3 cards of each reference, substitute hero art, honest numbers
-Compared with `bar_check.py` (reference first), `smooth_check.py`, `mix_check.py` and a frame board (`D:\VideoArchive\refs\storymotion\_scripts\board.py`).
+Compared with `bar_check.py` (reference first), `smooth_check.py`, `mix_check.py` and a frame board.
 Projects: `rm/2026-12-storymotion-t3-proof`, `-t2-proof`, `-t4-proof` (boards in their `out/board_*.jpg`).
 
 | template | clip | smooth | mix | cuts/10 s | motion | fill | colourful |

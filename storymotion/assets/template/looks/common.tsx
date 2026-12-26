@@ -1,4 +1,4 @@
-// Shared parts for the 3 style tests. Rules from D:\VideoArchive\refs\storymotion\DNA.md (owner's 10 points):
+// Shared parts for the 3 style tests. The 10 rules:
 // smooth entries that flow into a drift that never stops, soft contact shadows, entry SFX only (none on exits,
 // no whoosh), slow ornaments, quiet music bed, small type + one accent word (no giant bold).
 import React from 'react';

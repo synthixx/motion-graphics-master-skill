@@ -28,7 +28,7 @@ a full-colour field per card (lime / grey sky + clouds + green field / deep red 
 - chips: Poppins Medium 36 px on yellow dashed chips
 - numbers: Oswald, rolling with blur
 
-## Motion + cuts (measured on the reference, `D:\VideoArchive\refs\storymotion\DNA.md`)
+## Motion + cuts (measured on the reference)
 - Between cards: hard cuts; thin red / white wireframe hexagons spin around the hero
 - World push: 6 %/s
 - Entries settle in 12 f, then keep drifting; an event every ~2 s (4.9 per 10 s); longest still 0.07 s

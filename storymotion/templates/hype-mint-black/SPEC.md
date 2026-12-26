@@ -29,7 +29,7 @@ two worlds alternate every 1-2 cards: LIGHT (white -> mint) with big black / red
 - connector: Pinyon Script tiny
 - setup: Poppins Medium 54 px
 
-## Motion + cuts (measured on the reference, `D:\VideoArchive\refs\storymotion\DNA.md`)
+## Motion + cuts (measured on the reference)
 - Between cards: hard cuts (or a fast 5 % push), whoosh on cuts
 - World push: 9 %/s (the fastest)
 - Entries settle in 8 f, then keep drifting; an event every ~2 s (5.9 per 10 s); longest still 0.40 s

@@ -24,7 +24,7 @@ white world with a pure BLACK silhouette hero (duotone black / black + soft grey
 - setup: Bodoni Moda Bold Italic (didone) small, black / white
 - key: Poppins ExtraBold RED, sits TOUCHING the didone line; arrives huge + stretched + blurred and snaps small
 
-## Motion + cuts (measured on the reference, `D:\VideoArchive\refs\storymotion\DNA.md`)
+## Motion + cuts (measured on the reference)
 - Between cards: hard cuts between worlds + the wipe
 - World push: 0.5 %/s (the stillest look: do not add motion, add micro pops)
 - Entries settle in 9 f, then keep drifting; an event every ~2 s (4.0 per 10 s); longest still 1.10 s

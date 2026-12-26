@@ -24,7 +24,7 @@ Built in EffectCraft 0.26 (software renderer) with `../../kit/ec_core.jsx`; proo
 - setup: Playfair Display Medium Italic 50 px, grey -> ink as spoken
 - key: Montserrat ExtraBold extended (or Poppins Medium tracked caps for the 'light' variant)
 
-## Motion + cuts (measured on the reference, `D:\VideoArchive\refs\storymotion\DNA.md`)
+## Motion + cuts (measured on the reference)
 - Between cards: NO cuts: cross-fade only, everything in one drifting frame
 - World push: 1.1 %/s
 - Entries settle in 10 f, then keep drifting; an event every ~2 s (4.3 per 10 s); longest still 0.07 s

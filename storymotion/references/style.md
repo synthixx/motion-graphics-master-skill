@@ -1,6 +1,6 @@
 # storymotion style reference (exact numbers)
 
-Measured from the 9 references (`D:\VideoArchive\refs\storymotion\`, STUDY.md has per-reel breakdowns). Canvas
+Measured from the 9 references (private study notes). Canvas
 1080x1920, 30 fps. All px below are at 1080 wide (references were 360-1080 wide; scaled).
 
 ## Type

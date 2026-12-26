@@ -26,7 +26,7 @@ flat cream page; black 2-3 px timeline stem at x 170 with ring dots + pills; cha
 - setup: Poppins Medium 3 % h, grey 40 % -> ink as spoken
 - numbers: Poppins ExtraBold, count up with blur over 26 f
 
-## Motion + cuts (measured on the reference, `D:\VideoArchive\refs\storymotion\DNA.md`)
+## Motion + cuts (measured on the reference)
 - Between cards: vertical glide with directional blur (30 f, soft-start soft-stop), constant 0.6 px/f scroll, 2 hard hits in the hook then sparse ticks
 - World push: camera travel
 - Entries settle in 10 f, then keep drifting; an event every ~2 s (4.4 per 10 s); longest still 2.60 s

@@ -5,8 +5,7 @@ description: Use when the owner types /storymotion, or gives a script and wants 
 
 # storymotion
 
-Turns a script into a 9:16 reel in exactly the style of the 9 reference reels studied on 2026-12-11
-(`D:\VideoArchive\refs\storymotion\STUDY.md`). Built on motion-graphics-master (its scaffold, eases, `bar_check.py`,
+Turns a script into a 9:16 reel in exactly the style of the 9 reference reels studied on 2026-12-11. Built on motion-graphics-master (its scaffold, eases, `bar_check.py`,
 `smooth_check.py`, `ref_study.py`); this skill adds the kit `assets/kit/sm.tsx`, the fonts and the card grammar.
 Load `ponytail` + `karpathy-guidelines` too. Owner speaks Roman Urdu; owner renders himself (never deliver a final render).
 
@@ -50,7 +49,7 @@ Build path for the 12 new looks: `kit/ec_core.jsx` (generic primitives) + `templ
    grid paper, barcode, crop marks. Dark cards: black + red bloom or a spotlight cone, neon glow keys.
 5. **One look per film, a DIFFERENT look from the previous film** (EffectCraft: 13 templates + rotation rule in `templates/INDEX.md`; Remotion `LOOKS` in sm.tsx: peach, navy, cream, mono, mint, noir, yellow; tweak the accent per story).
    ≤ 2 faces per card: setup face + key face, plus at most one script/blackletter word per film.
-6. **Owner handle on every card:** `tag(y)` in the template (e.g. `@jawadzaheer` for the Jawad Zaheer channel; the account's
+6. **Owner handle on every card:** `tag(y)` in the template (e.g. `@jawadzaheer`; the account's
    handle from its STRATEGY.md otherwise). Poppins 500, 34 px, ~30 % opacity, bottom centre (y 1660) by default; move it
    to the top (y 180) on cards whose hero fills the bottom; light version on dark cards. Never over a hero, key or chip.
 7. **Ending:** a punch card (crowd, spotlight, walking figure) then the CTA / comment keyword the account uses.
@@ -77,16 +76,16 @@ Three ready looks + kit: `assets/template/looks/` (Ink One-Take, Paper Line, Stu
    `projects/<slug>/sheet/prompt.md` and give it to the owner in a code block (with the script, if you wrote it).
    **This is the one pause.** Start the voice in the background meanwhile:
    `uv run engine/tts.py --file <script.txt> -o projects/<slug>/audio/vo.wav --voice <v> --max-pause 0.35`
-   (Jawad Zaheer channel: his cloned voice per `Jawad Zaheer/MASTER_WORKFLOW.md`). Gate: words.json has every word.
+   (or the owner's own voice). Gate: words.json has every word.
 3. **Assets.** Resolution gate: source width must be at least 1.3× the intended on-screen display width. Ask for the highest available output and size the grid to the actual resolution; complex grouped concepts need fewer cells or a separate sheet (references/asset-sheet.md). Never rely on aggressive upscaling to rescue a crowded, soft sheet.
    T3 characters: prompt cue "cinematic hyper-detailed 3D character, black chrome armour, copper and red accents, dramatic rim light, standing on soft clouds,
    isolated on flat chroma green #00B140, no text" (references/templates/T3-editorial-king.md). The owner's sheet → `python scripts/split_sheet.py <sheet> rm/<slug>/public/img --names <plan order>`
    → look at index.jpg (whole items, no halo, right names). Anything missing, or the owner says "skip": the owner's
-   pack `D:\jawad zaheer\video assets` (vibe-cutter cut-outs), then `engine/asset_hunter.py search|icon|icon3d`
+   own asset pack if there is one, then `engine/asset_hunter.py search|icon|icon3d`
    (references/assets.md), every image through `scripts/prep_cut.py` (`--hard` for sticker/halftone heroes).
    Log credits.json (AI sheet items: `"source": "AI asset sheet (<generator>)"`; realistic people → AI disclosure).
 4. **Scaffold:** `python scripts/new_story.py rm/<yyyy-mm-slug> --words .../words.json --audio .../vo.wav --music <bed.mp3>
-   --node-modules D:/Desktop/videostudio/rm/2026-12-twitter-odeo/node_modules` (shares node_modules by junction).
+   --node-modules <another film>/node_modules` (shares node_modules by junction).
 5. **Build** `src/Film.tsx` from `assets/template/Film.example.tsx`: copy its pattern card by card. Key everything with
    `say('phrase')` / `at('word')` (punctuation-proof), never hand frame numbers for type.
 6. **Check** (all must pass before Studio):
@@ -100,14 +99,14 @@ Three ready looks + kit: `assets/template/looks/` (Ink One-Take, Paper Line, Stu
    `preview_start`, give the owner the link. Update the account's video log. No final render.
 
 ## EffectCraft templates (owner 2026-12-13: one reference reel = one exact template, built in EffectCraft, owner watches live and renders)
-Plan + method: `D:\Desktop\videostudio\docs\TEMPLATE_MASTERY_PLAN.md`. When the owner works in EffectCraft (default since 2026-12-12) use THIS instead of Remotion:
+When the owner works in EffectCraft (default since 2026-12-12) use THIS instead of Remotion:
 1. Pick `templates/<id>/` by the ROTATION RULE above (13 built looks, `templates/INDEX.md`; never the same look as the last video). Read its `SPEC.md`, `script-contract.md`; write the script to the contract.
 2. Voice (Kokoro am_liam, untouched) -> `words.js`; asset sheet from `asset-sheet.prompt.md` -> `scripts/split_sheet.py` cut-outs (1-px erode + green despill).
 3. Build (cream) / for the other 12 looks use `kit/build_look.sh <project> <id>` (ec_core.jsx + look.jsx): concatenate `words.js` + `kit/ec_kit.jsx` + `kit/ec_finish.jsx` (3D camera, grain/vignette/sweep, font trick) + the template's `build.example.jsx` (copy it, change only text/heroes/timings) -> run `step(0..8)` through the CLI bridge
    (`effectcraft-cli script --bridge 9877 file.jsx`, project renderer = software). Kit = persistent motifs (gridPaper, barcode, labels, crops, hairlines, boxFrame, brackets),
    type (`line`, `keyLine`), heroes (`img`, `idle`, `moveTo`, `popCard`), camera (`scene` push-in + `punch`).
 4. Gates (all PASS before the owner sees it): stills of the first 3 s + every card (no overlap, nothing clipped, bottom 380 px empty), `motion-graphics-master/scripts/smooth_check.py`,
-   `scripts/loudness_stereo.py` (STEREO; mix_check reads mono = 3 dB low), measure vs the reference with `D:\VideoArchive\refs\storymotion\_scripts\deep.py` (`picture()` only works without librosa).
+   `scripts/loudness_stereo.py` (STEREO; mix_check reads mono = 3 dB low), measure vs the reference with `scripts/deep.py` (`picture()` only works without librosa).
 5. Lessons that cost us rounds: never process the voice (no EQ/compress/gate) without the owner's OK; no rings behind every object; no tiny stars/sparkles; sfx only where something lands;
    entries 8-12 f (16 f was wrong); a settled hero must keep moving (`idle`, drift) and a second object must move besides it; check the first 3 s hardest;
    keyLine width model = ExtraBold caps 0.74 em (else long caps words clip the frame); a scythe/tool must not share pixels with the text line.

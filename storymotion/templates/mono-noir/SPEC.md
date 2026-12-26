@@ -29,7 +29,7 @@ black cards and light-grey cards ALTERNATE; light = faint grid + barcode top-lef
 - key: Oswald Bold black or red
 - blackletter: UnifrakturMaguntia, ONE word per film
 
-## Motion + cuts (measured on the reference, `D:\VideoArchive\refs\storymotion\DNA.md`)
+## Motion + cuts (measured on the reference)
 - Between cards: hard cut + hit; framed photo on two wires that swings, iOS-style notification bubbles stack one by one then get a red badge, pink highlighter bar
 - World push: 5.4 %/s
 - Entries settle in 6 f, then keep drifting; an event every ~2 s (5.3 per 10 s); longest still 0.10 s

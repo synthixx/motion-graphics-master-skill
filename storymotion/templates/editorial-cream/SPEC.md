@@ -21,7 +21,7 @@ Setup is above, hero in the middle, nothing lives in the bottom 380 px except th
 0.0 s barcode + labels + ticks + grid already running; 0.0-0.4 setup words type on the first three words; 0.3 hero fades in blurred;
 0.5 transform box snaps in (112 % -> 100 %); 1.0 KEY slams (the word that names the topic); 1.4 hero slides aside + new words type beside it; 2.0 second object peeks.
 
-## Numbers (measured on the reference, see D:\VideoArchive\refs\storymotion\DNA.md)
+## Numbers (measured on the reference)
 entry settle 8-12 f (never 16), event every ~2 s (>= 4.8 per 10 s), push-in 2.8 %/s, no still > 0.5 s, cards overlap 12 f with a dissolve + 6 % drift,
 bed -21 dB under voice, one sound per arriving element, sfx only where a thing really lands; master -14 LUFS / TP < -1 (STEREO, `loudness_stereo.py`).
 

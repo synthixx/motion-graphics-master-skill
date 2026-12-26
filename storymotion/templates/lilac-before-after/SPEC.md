@@ -26,7 +26,7 @@ lilac ground; two big glossy purple 3D blobs cropped at opposite corners (slow d
 - setup: Poppins Medium tiny connector 2.8 % h
 - key: ONE accent word bold purple sans OR italic serif
 
-## Motion + cuts (measured on the reference, `D:\VideoArchive\refs\storymotion\DNA.md`)
+## Motion + cuts (measured on the reference)
 - Between cards: inside the card: dissolve + 3 % push; the frame itself never changes
 - World push: content moves inside the card
 - Entries settle in 8 f, then keep drifting; an event every ~2 s (6.1 per 10 s); longest still 0.13 s

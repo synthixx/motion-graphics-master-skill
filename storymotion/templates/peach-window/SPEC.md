@@ -26,7 +26,7 @@ peach radial paper, blurred window panes + palm-leaf shadow drifting; heroes sit
 - key: Marcellus caps terracotta 5-8 % h
 - aside: Playfair Display Medium Italic
 
-## Motion + cuts (measured on the reference, `D:\VideoArchive\refs\storymotion\DNA.md`)
+## Motion + cuts (measured on the reference)
 - Between cards: calm dissolve: 12 f fade + 6 % drift, cards overlap 14 f
 - World push: 3 %/s world push
 - Entries settle in 8 f, then keep drifting; an event every ~2 s (3.9 per 10 s); longest still 0.20 s
