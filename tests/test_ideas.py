@@ -1,4 +1,7 @@
+import json
+import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -39,6 +42,33 @@ class IdeaEngineTest(unittest.TestCase):
         text = ideas.markdown(ideas.deal(3, seed=9))
         self.assertIn("- Handoff:", text)
         self.assertIn("- Camera:", text)
+
+    def test_worlds_have_six_choices_and_cross(self):
+        self.assertEqual(len(ideas.WORLDS), 8)
+        self.assertTrue(all(tuple(w) == ideas.memory.SIX and all(w.values()) for w in ideas.WORLDS.values()))
+        for seed in range(50):
+            (a, first), (b, second) = ideas.deal_worlds(2, seed=seed, material="wool and chalk")
+            self.assertNotEqual(a, b.split(" x ")[0])
+            base, other = b.split(" x ")
+            self.assertEqual(first, {**ideas.WORLDS[a], "material": "wool and chalk"})
+            self.assertEqual((second["ground"], second["material"], second["motion"]),
+                             (ideas.WORLDS[base]["ground"], "wool and chalk", ideas.WORLDS[other]["motion"]))
+
+    def test_worlds_note_a_repeat_but_never_refuse(self):
+        cli = [sys.executable, str(Path(ideas.__file__)), "--worlds", "8", "--seed", "1"]
+        with tempfile.TemporaryDirectory() as t:
+            (Path(t) / "taste").mkdir()
+            (Path(t) / "next").mkdir()
+            old = [{"film": f"f{i}", "date": "2026-12-01", **w} for i, w in enumerate(ideas.WORLDS.values())]
+            (Path(t) / "taste/memory.json").write_text(json.dumps({"styles": old}), encoding="utf-8")
+            run = lambda *x: subprocess.run([*cli, "-p", str(Path(t) / "next"), *x], capture_output=True, text=True, encoding="utf-8")
+            r = run()
+            self.assertEqual((r.returncode, r.stdout.count("- World: ")), (0, 8))
+            self.assertIn("like your film 'f7'", r.stdout)
+            self.assertNotIn("'f4'", r.stdout)   # only the last three count
+            r = run("--look", "dark neon")
+            self.assertIn("dark neon", r.stdout)
+            self.assertNotIn("note", r.stdout)
 
 
 if __name__ == "__main__":

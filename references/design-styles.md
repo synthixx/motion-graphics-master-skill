@@ -6,6 +6,34 @@ film>`. Any look is open: glass, clay, paper cut-out, risograph, blueprint, chro
 brutalist type, a mix of two, or something new. The one thing that is not open is **flat**: every look must pass the
 bar below.
 
+## Pick or invent a world
+A world is six choices: **ground, material, type, camera, law of motion, sound**. The user's own look always wins; write its six from it.
+1. Start from what the subject is made of or touched by (flour, tin, thread, glass, paper), not from its category.
+2. Write three candidates of different kinds and drop the first one that came. `python S/scripts/ideas.py --worlds 3 --material "wool, chalk, brass pins" -p <film>` deals some.
+3. To invent, take the material from the subject and the law of motion from another world: an accounting app in tin toys, a bakery as moving type.
+4. Put the six in `spec.md`, split by `;` (`- World: ground; material; type; camera; law of motion; sound`). At least four differ from each of the last
+   three films, unless it is a series. After delivery `python S/scripts/memory.py style -p <film>` remembers them.
+
+Eight examples to bend or cross; a ninth, made for your subject, is welcome. All six choices of each are in `scripts/ideas.py`. Times are estimates
+for 15 s on a GTX 970 class card (about 6 s per 3D frame); "2D" needs no 3D render.
+
+| World | Fits | Cost | What you have to build |
+|---|---|---|---|
+| **Clay on twos** | food, toys, children, small shops | 3D, 180 frames, about 18 min | fingerprint clay, one swapped shape per pose, `onTwos` |
+| **Sign painter** | shops, food, transport, festivals; Urdu and Latin | 2D | tin and studs; the brush, letters that write themselves and patterns along a path are in `parts.js` |
+| **Paper workshop** | schools, stationery, how-to, stories | 2D | a torn edge, a fold that shades, contact shadows |
+| **Type machine** | a strong sentence, music, events, no pictures at hand | 2D, the cheapest | letters that change weight and width, clean strip masks |
+| **Drawing to real** | tools, products, engineering, building | one 2-3 s 3D shot, 6-9 min | the pencil line and the solid from the same model and camera |
+| **Photo cut-outs** | founders, restaurants, shops, people | 2D | the user's own photos cut out, tape, a marker line |
+| **Small model city** | delivery, property, travel, routes | one 3 s 3D shot, 9-40 min, then 2D from above | pieces that fall and settle, a smooth flight path |
+| **Living screen** | apps and sites | 2D | the real screen in pieces (`capture.mjs`), a press that causes the next thing |
+
+Learned from a 10 s sign painter film:
+- Lay a photo of real painted tin into every ground (soft light). Give strokes a swell without a corner in the middle, or petals look folded from card.
+- Uncover a letter along the path a hand would take. A straight wipe over finished type is not painting.
+- One thing per panel. The film got better when one of four panels and one of four lines on the end card went.
+- The thing the story hangs on comes towards the lens at its moment, throws a shadow and stays readable for half a second.
+
 ## The bar every look must pass (this is the only limit)
 - **A designed ground, never a flat swatch or a void:** out of focus, textured, lit or built (`taste.md`).
 - **Depth:** layers that part and a camera that travels (`depth_check.py`: camera ≥ 35 %, parallax ≥ 60 %).

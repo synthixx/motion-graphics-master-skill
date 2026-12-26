@@ -60,8 +60,39 @@ Photographed surfaces also render faster than noise materials. Tint them to the 
 | windows and hands | `win` (opens out of its icon), `keys` (phone keyboard, English or `rtl` Urdu, same times as `typed`), `island`, `menu`, `carry` (drag one row to a new place), `glass` (blurs what is behind it; slow, one or two at a time) |
 | small life | `swap` (one word changes, the line closes up), `typing`, `reaction`, `tag` (a number riding on `plot`) |
 | marks and data | `icon` (29 built in, or your own path data; strokes on with `u`), `badge`, `ring`, `bars`, `plot` (returns the pen's position), `reticle`, `orbit`, `drum` |
+| paint | `stroke(g, pts, color, { w, u, press })` lays one stroke, `brush` at `tip(pts, u)` is the tool, `under(g, pts, { w, u, extra }, fn)` lets letters write themselves (use the path a hand takes; dots go in `extra`; draw the word whole once it is done), `along(g, frame(x, y, w, h, r), gap, fn, { closed: true })` repeats an ornament round a frame |
 | words, pictures, ground | `para` (wraps; `rtl: true` for Urdu), `photo` (cover-fit, slow zoom), `windowLight` |
 Parts are a start, not a look: change colour, size and content to the spec. If a part is on screen by itself for a second, the camera or the hero should be doing something with it.
+
+### Real apps (`import * as A from '/lib/apps.js'`; in `load()`: `await A.load()`)
+Claude, ChatGPT, Codex, Claude Code and Codex in a terminal, Google, WhatsApp, YouTube, Instagram, X, Gmail, Slack, Notion, a store page and a code editor, as they looked in December 2026, light and `dark: true`. Look at the app again before a big film. English, left to right.
+```js
+A.desktop(g, 540, 960, 980, (s, w, h) => APP, { W: 600, H: 760, url: 'claude.ai' });   // W 560-700 keeps words readable in a tall film
+A.phone(g, 540, 960, 800, (s) => APP);                                                 // 393 x 852 points
+const say = A.talk({ q: 'Plan a film', a: '1. **Open** on the oven.', at: .5 });       // typing, sending, thinking, streaming on one clock
+A.chat(s, { app: 'claude', w, h, t, logo, ...say(t) });                                // or 'chatgpt'; phone: no w, h, but kb: { u, s: q, times: say.times }
+A.codex(s, { w, h, t, title, projects: [['my-app', ['Fix it']]], q, a, u, files: [['src/a.ts', 3, 1]], rows });
+A.terminal(s, { app: 'claude', w, h, t, log: [['you', '…'], ['say', '…'], ['run', 'Read(a.ts)'], ['out', '…'], ['del', '…'], ['add', '…']], rows });
+A.google(s, { t, word, logo, q, n, suggest: [], open, results: [{ site, url, title, text, color }] });   // web page: add w, h
+A.whatsapp(s, { t, name, msgs: [{ me, s, time, on, ticks }], writing, draft, n, press, kb });
+A.youtube(s, { view: 'watch', video: { title, channel, img, len }, more: [], play, like });    // or view: 'list'
+A.instagram(s, { view: 'post', word, who, img, caption, like, stories });                      // or 'story'; one line of caption
+A.xpost(s, { who: { name, handle }, s: '…', n, img, like, replies });     A.gmail(s, { view: 'list', mails, mail });
+A.slack(s, { t, channel, msgs, draft, n });     A.notion(s, { title, cover, blocks: ['# Head', '[x] done', '- item'], rows, checks });
+A.store(s, { name, dev, icon, shots, u });      A.editor(s, { w, h, t, tree, tabs, file, code, n, marks: { 5: 'add' }, chat: { q, a, u } });
+```
+- Every call returns its places (`input`, `send`, `first`… with x, y, w, h). In `load()` draw once on an `OffscreenCanvas` at the moment you need, keep the place, and aim the camera and `P.cursor` at it.
+- Film it like a product: start close on the field while the words are typed, pull back on send, never hold a whole window for more than 2 s.
+- Logos: chat needs `claude` or `openai`, Google needs `google` (`scripts/logo.py`). Google and Instagram also need the wordmark file from the brand's press page. A missing one is a grey block and a message.
+
+**An app that is not in the list.** Steps 2 to 5 are yours alone; ask the user only for step 1, or when it is behind a login.
+1. The user's own screenshot or recording, cut with `film/capture.mjs --box`. Often enough, and the most faithful.
+2. Else `capture.mjs` on the public page, signed out. Stop at a login, a bot check or a paywall.
+3. Else official pictures: store listing, help centre, press kit. Compare two or three; note link and date in `spec.md`.
+4. Measure (window size in points, margins, radius, type size, colours by pixel) and write one function in the film's folder in the same shape: it draws what is passed in and returns its places.
+5. Put reference and drawing side by side at full size, and fix until they match at film speed (three rounds at most).
+
+**Honest use.** Show only what the app really does, with the user's own words. No invented results, numbers, reviews or ranks, no login, payment or password screen, no hint that the brand endorses the film. A concept is labelled as one.
 
 **Motion blur is automatic**: 1 to 16 sub-frames per frame depending on how much changes, averaged in linear light. Never fake it with a blur filter.
 

@@ -1,7 +1,8 @@
 """memory.py: the studio's failure + brand memory, kept next to taste/verdicts.md as taste/memory.json.
 
 A failure the owner rejected once becomes a guard (a regex on plan.md or on the film's own src code) that stops the
-next film before it is built. Brands keep their colours, fonts, logo file and `never` guards.
+next film before it is built. Brands keep their colours, fonts, logo file and `never` guards. A finished film leaves its
+six style choices, so ideas.py can say when the next one starts to look like the last three.
 
 usage (-p = project dir, default .):
   python memory.py recall [-p DIR] [--brand acme]        # stage A: what to avoid, what the brand is
@@ -10,10 +11,12 @@ usage (-p = project dir, default .):
   python memory.py brand -p DIR acme --color "#e4002b" --font Inter --logo public/brand/acme.svg \
                        --never code "<Logo[^>]*rotate" "the mark never spins"
   python memory.py check [-p DIR] [--brand acme]         # FAIL (exit 1) when a remembered failure is back
+  python memory.py style -p <film> [name] [--six GROUND MATERIAL TYPE CAMERA MOTION SOUND]
+                                                         # after delivery; without --six it reads `- World: a; b; c; d; e; f` in <film>/spec.md
   python memory.py propose [-p DIR]                      # verified lessons → taste/proposals/<date>.diff for the owner
   python memory.py --selfcheck
 Lookup: the nearest taste/memory.json in the project or its parents (a studio keeps one above all its films).
-New memory goes to <project>/taste/memory.json. Guards match line by line. Never writes into the skill itself.
+New memory goes to <project>/taste/memory.json; a style goes to the one ABOVE the film, where the next film finds it. Guards match line by line. Never writes into the skill itself.
 """
 import argparse, difflib, json, re, sys, tempfile
 from datetime import date
@@ -22,6 +25,7 @@ from pathlib import Path
 SKILL = Path(__file__).resolve().parent.parent
 KIT = SKILL / "assets" / "kit"
 WHERE = ("plan", "code")
+SIX = ("ground", "material", "type", "camera", "motion", "sound")
 
 
 def find(project: Path):
@@ -33,7 +37,7 @@ def find(project: Path):
 
 def load(path) -> dict:
     mem = json.loads(Path(path).read_text(encoding="utf-8")) if path and Path(path).is_file() else {}
-    return {"failures": mem.get("failures", []), "brands": mem.get("brands", {})}
+    return {"failures": mem.get("failures", []), "brands": mem.get("brands", {}), "styles": mem.get("styles", [])}
 
 
 def save(path: Path, mem: dict):
@@ -79,6 +83,45 @@ def set_brand(mem, name, colors=(), fonts=(), logo="", never=()):
     return b
 
 
+def six_of(spec: str) -> dict:
+    """the six choices in a spec's `- World:` line: split at `;`, else at ` · `, else at commas"""
+    m = re.search(r"^- World: (.+)$", spec, re.M)
+    for sep in (";", " · ", ","):
+        six = [x.strip() for x in m[1].split(sep) if x.strip()] if m else []
+        if len(six) == 6:
+            return dict(zip(SIX, six))
+    raise ValueError("no `- World:` line with six choices: `- World: ground; material; type; camera; law of motion; sound`")
+
+
+def log_style(mem, film, six, day=None):
+    """one line per finished film; the same film again replaces its line and becomes the newest"""
+    if not all(six.get(k) for k in SIX):
+        raise ValueError("a style is six choices: " + ", ".join(SIX))
+    mem["styles"] = [s for s in mem["styles"] if s["film"] != film] + [{"film": film, "date": day or str(date.today()), **six}]
+
+
+def styles(project: Path) -> list:
+    """the finished films' styles, from the nearest memory that has any (a film's own taste/ folder must not hide the studio's)"""
+    for d in [Path(project).resolve(), *Path(project).resolve().parents]:
+        if s := load(d / "taste" / "memory.json")["styles"]:
+            return s
+    return []
+
+
+def _words(choice):
+    return set(re.findall(r"\w{3,}", choice.lower())) - {"and", "the", "with", "from", "into", "one", "its"}
+
+
+def alike(films, six, last=3) -> list:
+    """[(film, [choices that are the same])] for the last films that share more than two of the six; same = half the words of the shorter one"""
+    out = []
+    for s in films[-last:]:
+        same = [k for k in SIX if len(_words(s[k]) & _words(six[k])) * 2 >= max(1, min(len(_words(s[k])), len(_words(six[k]))))]
+        if len(same) > 2:
+            out.append((s["film"], same))
+    return out
+
+
 def sources(project: Path):
     """(where, display path, text) for plan.md and the film's own code (kit and move copies skipped)"""
     p = Path(project)
@@ -112,7 +155,7 @@ def recall(mem, brand=None) -> list:
         if brand in (None, name):
             out.append(f"- brand {name}: colours {', '.join(b['colors']) or '-'} · fonts {', '.join(b['fonts']) or '-'} · "
                        f"logo {b['logo'] or '-'} (unaltered) · never: {'; '.join(g['why'] for g in b['never']) or '-'}")
-    return out
+    return out + [f"- made {s['date']} {s['film']}: " + "; ".join(s[k] for k in SIX) for s in mem["styles"][-3:]]
 
 
 LEARNED = "## Learned (owner-approved)"
@@ -157,6 +200,10 @@ def selfcheck():
             raise AssertionError("bad regex stored")
         except ValueError:
             pass
+        six = six_of("- World: cream enamel; brush paint; Urdu; truck; strokes; tin\n")
+        log_style(m, "a", six); log_style(m, "a", six)
+        assert len(m["styles"]) == 1 and alike(m["styles"], six) == [("a", list(SIX))]
+        assert not alike(m["styles"], {**six, "ground": "steel", "type": "serif", "camera": "macro", "sound": "wood"})
         try:
             save(SKILL / "taste" / "memory.json", m)
             raise AssertionError("wrote into the skill")
@@ -170,8 +217,9 @@ if __name__ == "__main__":
     if "--selfcheck" in sys.argv:
         selfcheck(); sys.exit()
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["recall", "log", "brand", "check", "propose"])
-    ap.add_argument("name", nargs="?", help="brand: the brand's name")
+    ap.add_argument("cmd", choices=["recall", "log", "brand", "check", "style", "propose"])
+    ap.add_argument("name", nargs="?", help="brand: the brand's name; style: the film's name")
+    ap.add_argument("--six", nargs=6, metavar=tuple(x.upper() for x in SIX))
     ap.add_argument("-p", "--project", default=".")
     ap.add_argument("--brand")
     ap.add_argument("--film", default=""); ap.add_argument("--what"); ap.add_argument("--where", choices=WHERE)
@@ -186,7 +234,7 @@ if __name__ == "__main__":
     target = path or proj / "taste" / "memory.json"
     try:
         if a.cmd == "recall":
-            print("\n".join(recall(mem, a.brand)) or "(no memory yet)")
+            print("\n".join(recall({**mem, "styles": styles(proj)}, a.brand)) or "(no memory yet)")
         elif a.cmd == "log":
             if not (a.what and a.where and a.pattern):
                 sys.exit("log needs --what, --where plan|code and --pattern")
@@ -205,6 +253,17 @@ if __name__ == "__main__":
                 print("FAIL ", h)
             print("PASS" if not hits else f"FAIL ({len(hits)}): a remembered failure is back", f"[{path or 'no memory'}]")
             sys.exit(1 if hits else 0)
+        elif a.cmd == "style":
+            film = proj.resolve()
+            target, spec, name = find(film.parent) or film.parent / "taste" / "memory.json", film / "spec.md", a.name or film.name
+            mem = load(target)
+            six = dict(zip(SIX, a.six)) if a.six else six_of(spec.read_text(encoding="utf-8") if spec.is_file() else "")
+            near = alike([s for s in mem["styles"] if s["film"] != name], six)
+            log_style(mem, name, six, a.date)
+            save(target, mem)
+            print(f"style of {name} → {target}")
+            for f, same in near:
+                print(f"note: like {f} in {', '.join(same)}")
         else:
             d = proposal(mem)
             if not d:

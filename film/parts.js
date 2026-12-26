@@ -1,6 +1,6 @@
 // parts.js: ready pieces for film.mjs, all pure functions of what you pass in. (x, y) is always the CENTRE unless a comment says so; u, on, press are 0..1.
 // See them all: node render.mjs parts --sheet
-import { clamp, mix, curve, spring, at, box, disc, fillShadow, font, text, width, image, TAU } from './film.js';
+import { clamp, mix, hash, curve, spring, at, box, disc, fillShadow, font, text, width, image, TAU } from './film.js';
 
 /* ---------- camera and shape-shifting ---------- */
 /** a 2D camera: puts world point (x, y) in the middle of the frame at `zoom`; key zoom with track(..., { log: true }) */
@@ -135,3 +135,41 @@ export const reticle = (g, x, y, w, h, u, { color = '#E8702A', lw = 8, len = .22
 export const orbit = (n, x, y, rx, ry, turn, draw, collapse = 0) => { const L = Array.from({ length: n }, (_, i) => { const a = (i / n + turn) * TAU; return [i, x + Math.cos(a) * rx * (1 - collapse), y + Math.sin(a) * ry * (1 - collapse), Math.sin(a)]; }); L.sort((a, b) => a[3] - b[3]).forEach((q) => draw(...q)); };
 /** soft window light with muntin shadows, made once in load(): const c = windowLight(1080, 1920); then g.drawImage(c, dx - 120, dy - 120) and drift dx, dy a few px a second */
 export const windowLight = (W, H, { from = '#F5F0E8', to = '#E2D7C8', shade = 'rgba(116,98,84,.15)', tilt = -.5, soft = 26 } = {}) => { const c = new OffscreenCanvas(W + 240, H + 240), g = c.getContext('2d'), f = g.createRadialGradient(W * .52, H * .4, 100, W * .6, H * .56, H * .8); f.addColorStop(0, from); f.addColorStop(1, to); g.fillStyle = f; g.fillRect(0, 0, c.width, c.height); g.filter = `blur(${soft}px)`; g.strokeStyle = shade; g.lineWidth = 62; g.translate(W * .6, H * .56); g.rotate(tilt); for (let i = -4; i <= 4; i++) { g.beginPath(); g.moveTo(i * 620, -H * 1.4); g.lineTo(i * 620, H * 1.4); g.moveTo(-H * 1.4, i * 860 + 160); g.lineTo(H * 1.4, i * 860 + 160); g.stroke(); } return c; };
+
+/* ---------- a sign painter's brush ---------- */
+/* points are [x, y] or [x, y, k]: k is the pressure there (1 = full width). Keep each list in a const: its geometry is computed once and cached by identity */
+const cache = new WeakMap(), kept = (pts, key, fn) => { let m = cache.get(pts); if (!m) cache.set(pts, m = new Map()); if (!m.has(key)) m.set(key, fn()); return m.get(key); };
+/** the smooth line through the points, resampled at equal steps: { P: [[x, y, k, nx, ny], …], len } */
+export const line = (pts, { step = 7, closed = false } = {}) => kept(pts, `l${step}${closed}`, () => {
+  const n = pts.length, q = (i) => pts[closed ? (i + n) % n : clamp(i, 0, n - 1)], raw = [];
+  for (let i = 0; i < (closed ? n : n - 1); i++) { const [a, b, c, d] = [q(i - 1), q(i), q(i + 1), q(i + 2)]; for (let j = 0; j < 24; j++) { const u = j / 24, f = (e) => .5 * (2 * b[e] + (c[e] - a[e]) * u + (2 * a[e] - 5 * b[e] + 4 * c[e] - d[e]) * u * u + (3 * b[e] - a[e] - 3 * c[e] + d[e]) * u ** 3); raw.push([f(0), f(1), mix(b[2] ?? 1, c[2] ?? 1, curve.sine(u))]); } }
+  const e = q(closed ? 0 : n - 1); raw.push([e[0], e[1], e[2] ?? 1]); const S = [0]; for (let i = 1; i < raw.length; i++) S.push(S[i - 1] + Math.hypot(raw[i][0] - raw[i - 1][0], raw[i][1] - raw[i - 1][1]));
+  const len = S.at(-1), m = Math.max(2, Math.ceil(len / Math.min(step, len / 30))), P = []; let k = 0; for (let i = 0; i <= m; i++) { const s = i / m * len; while (k < S.length - 2 && S[k + 1] < s) k++; P.push(mix(raw[k], raw[k + 1], clamp((s - S[k]) / (S[k + 1] - S[k] || 1)))); }
+  P.forEach((p, i) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(m, i + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; p.push(-(b[1] - a[1]) / L, (b[0] - a[0]) / L); }); return { P, len }; });
+/** where the brush is at u: { x, y, angle, k } */
+export const tip = (pts, u, o) => { const { P } = line(pts, o), f = clamp(u) * (P.length - 1), i = Math.min(P.length - 2, Math.floor(f)), p = mix(P[i], P[i + 1], f - i); return { x: p[0], y: p[1], k: p[2], angle: Math.atan2(-p[3], p[4]) }; };
+
+/* the paint is `hairs` ribbons side by side: each starts and stops a little apart, so both ends split like real bristles. press = the share of the length spent swelling and thinning */
+const ribbons = (pts, { w, u, press: [a, b], dry, hairs, seed, thin }) => { const { P, len } = line(pts), n = P.length - 1, cap = Math.min(.5, w * .3 / len), out = [new Path2D(), new Path2D(), new Path2D()];
+  const half = (s) => { const swell = (q) => mix(thin, 1, Math.sin(clamp(q) * Math.PI / 2)), i = swell(s / a), o = swell((1 - s) / b), c = u < 1 ? Math.sqrt(clamp((u - s) / cap, .12)) : 1; return w / 2 * i * o * c; };
+  for (let j = 0; j < hairs; j++) { const q = hairs > 1 ? (j + .5) / hairs * 2 - 1 : 0, r = hash(seed * 31 + j), s0 = r * .05 * dry, s1 = Math.min(u, 1 - hash(seed * 17 + j * 3) * dry); if (s1 <= s0) continue;
+    const L = [], R = [], i0 = Math.ceil(s0 * n), i1 = Math.floor(s1 * n); for (let i = i0; i <= i1; i++) { const p = P[i], h = half(i / n) * p[2], e = 1 + .05 * Math.sin(i * .21 + r * 9) * (Math.abs(q) > .7 ? 1 : 0), c = q * h * e, d = h / hairs * 1.45 * Math.min(1, (i1 - i + .6) / 3); L.push([p[0] + p[3] * (c - d), p[1] + p[4] * (c - d)]); R.push([p[0] + p[3] * (c + d), p[1] + p[4] * (c + d)]); }
+    if (L.length < 2) continue; for (const o of [out[0], ...(r < .3 ? [out[1]] : r > .72 ? [out[2]] : [])]) { L.forEach((p, i) => i ? o.lineTo(...p) : o.moveTo(...p)); for (let i = R.length - 1; i >= 0; i--) o.lineTo(...R[i]); o.closePath(); } }
+  return out; };
+/** one stroke of paint along the points: swells, thins, splits at its dry end, keeps its bristle marks. u lays it down */
+export const stroke = (g, pts, color, { w = 60, u = 1, press = [.12, .35], dry = .12, hairs = clamp(Math.round(w / 7), 3, 15), seed = 1, thin = .1, light = .16, dark = .13 } = {}) => { if (u <= 0) return; const o = { w, u: Math.min(1, u), press, dry, hairs, seed, thin }, p = u >= 1 ? kept(pts, JSON.stringify(o), () => ribbons(pts, o)) : ribbons(pts, o);
+  g.fillStyle = color; g.fill(p[0]); g.fillStyle = `rgba(255,248,225,${light})`; g.fill(p[1]); g.fillStyle = `rgba(50,10,0,${dark})`; g.fill(p[2]); };
+/** draw fn only where the brush has been: letters that write themselves. extra = [[x, y, r], …] discs that are open too (the dots, dabbed later) */
+export const under = (g, pts, { w = 160, u = 1, extra = [], seed = 1, dry = .05 } = {}, fn) => { if (u <= 0 && !extra.length) return; const p = new Path2D(); if (u > 0) p.addPath(ribbons(pts, { w, u: Math.min(1, u), press: [.02, .02], dry, hairs: 9, seed, thin: .7 })[0]); for (const [x, y, r] of extra) { p.moveTo(x + r, y); p.arc(x, y, Math.max(0, r), 0, 7); } g.save(); g.clip(p); fn(); g.restore(); };
+/** a pattern repeated along a path: fn(i, n) draws one piece at the origin, turned with the path. The gap is adjusted so the pieces close up; u uncovers them, shift slides them (chasing lights, a pulled chain) */
+export const along = (g, pts, gap, fn, { u = 1, shift = 0, closed = false } = {}) => { const { len } = line(pts, { closed }), n = Math.max(1, Math.round(len / gap)); for (let i = 0; i < n; i++) { const s = (((i + (closed ? 0 : .5)) / n + shift) % 1 + 1) % 1; if ((i + .5) / n > u) continue; const p = tip(pts, s, { closed }); at(g, p.x, p.y, 1, p.angle, () => fn(i, n)); } };
+/** the points of a rounded frame, for along(…, { closed: true }) */
+export const frame = (x, y, w, h, r = 40) => { const out = [], c = [[x + w / 2 - r, y - h / 2 + r, -1], [x + w / 2 - r, y + h / 2 - r, 0], [x - w / 2 + r, y + h / 2 - r, 1], [x - w / 2 + r, y - h / 2 + r, 2]]; c.forEach(([a, b, q], i) => { for (let k = 0; k <= 4; k++) { const f = (q + k / 4) * Math.PI / 2; out.push([a + r * Math.cos(f), b + r * Math.sin(f)]); } const [a2, b2, q2] = c[(i + 1) % 4], f1 = (q + 1) * Math.PI / 2, f2 = q2 * Math.PI / 2, A = [a + r * Math.cos(f1), b + r * Math.sin(f1)], Z = [a2 + r * Math.cos(f2), b2 + r * Math.sin(f2)]; for (const u of [.03, .25, .5, .75, .97]) out.push(mix(A, Z, u)); }); return out; };
+/** the tool itself, its hairs touching (x, y); lean = where the handle points, press 0..1 spreads the hairs */
+export const brush = (g, x, y, color, { size = 1, lean = .75, press = 1, lift = 0 } = {}) => at(g, x + lift * 60, y - lift * 90, size, lean, () => { const s = Math.abs(g.getTransform().a) || .5, hw = 34 + 14 * press;
+  g.save(); g.shadowColor = 'rgba(60,25,10,.34)'; g.shadowBlur = (26 + 40 * lift) * s; g.shadowOffsetX = (34 + 60 * lift) * s; g.shadowOffsetY = (42 + 80 * lift) * s;
+  const wood = g.createLinearGradient(-30, 0, 30, 0); for (const [p, c] of [[0, '#8E2A17'], [.3, '#E4573A'], [.45, '#FFB79B'], [.6, '#C43E25'], [1, '#6E1C0F']]) wood.addColorStop(p, c); g.fillStyle = wood; g.beginPath(); g.moveTo(-27, -250); g.bezierCurveTo(-34, -420, -15, -560, -11, -1150); g.lineTo(11, -1150); g.bezierCurveTo(15, -560, 34, -420, 27, -250); g.fill();
+  const tin = g.createLinearGradient(-36, 0, 36, 0); for (const [p, c] of [[0, '#6F7276'], [.25, '#F4F5F3'], [.45, '#A9ADB0'], [.7, '#DADCDA'], [1, '#5C5F63']]) tin.addColorStop(p, c); g.fillStyle = tin; g.beginPath(); g.moveTo(-30, -255); g.lineTo(30, -255); g.lineTo(37, -125); g.lineTo(-37, -125); g.fill(); g.restore();
+  g.fillStyle = 'rgba(40,40,45,.35)'; for (const q of [-235, -218, -150]) g.fillRect(-36, q, 72, 4);
+  const hair = g.createLinearGradient(0, -130, 0, 0); hair.addColorStop(0, '#5A3A22'); hair.addColorStop(.3, '#8A5B35'); hair.addColorStop(.46, color); hair.addColorStop(1, color); g.fillStyle = hair; g.beginPath(); g.moveTo(-36, -128); g.bezierCurveTo(-hw - 6, -70, -hw * .8, -20, -10, 4); g.quadraticCurveTo(2, 10, 14, 2); g.bezierCurveTo(hw * .8, -24, hw + 4, -74, 36, -128); g.fill();
+  g.strokeStyle = 'rgba(40,15,5,.25)'; g.lineWidth = 2; for (let i = -3; i <= 3; i++) { g.beginPath(); g.moveTo(i * 9, -126); g.quadraticCurveTo(i * hw * .3, -60, i * 5, -10); g.stroke(); } g.fillStyle = 'rgba(255,255,255,.4)'; g.beginPath(); g.ellipse(-hw * .42, -46, 5, 24, .15, 0, 7); g.fill(); });

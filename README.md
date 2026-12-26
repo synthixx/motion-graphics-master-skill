@@ -116,7 +116,7 @@ On Windows use `py -3 scripts/install_skill.py --agent all --scope user`. Add `-
 
 ### Requirements
 
-Node.js 18+, Python 3.10+, FFmpeg and Chrome, on Windows, macOS or Linux. `python film/start.py doctor --fix` installs the small missing pieces. Blender (about 350 MB) only for 3D shots, only when you say yes.
+Node.js 18+, Python 3.10+, Git, FFmpeg and Chrome, on Windows, macOS or Linux. `python film/start.py doctor --fix` installs the small missing pieces. Blender (about 350 MB) only for 3D shots, only when you say yes.
 No paid API key is needed.
 
 ## FAQ

@@ -102,7 +102,8 @@ def connect(agent):
         f = Path.home() / ".cursor/mcp.json"
         try:
             d = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
-            d.setdefault("mcpServers", {})["synthixx"] = entry
+            all_servers = d.setdefault("mcpServers", {})
+            all_servers["synthixx"] = {**all_servers.get("synthixx", {}), **entry}  # the user's own env stays
         except (ValueError, AttributeError, TypeError):
             print(f"{f} is not plain JSON, so it was left alone. Add this to it:")
         else:
@@ -121,8 +122,11 @@ def connect(agent):
 
 
 def setup(models=False, agent=None):
-    npm = shutil.which("npm") or "npm"
     if not installed():
+        for tool, page in (("git", "https://git-scm.com"), (NODE, "https://nodejs.org"), ("npm", "https://nodejs.org")):
+            if not shutil.which(tool):
+                sys.exit(f"the Studio needs {tool}, which is not on this computer: install it from {page}, then run this again")
+        npm = shutil.which("npm")
         if not (ENGINE / "package.json").exists():
             print(f"downloading Synthixx Studio {ENGINE_REF} to {ENGINE}", flush=True)
             ENGINE.mkdir(parents=True, exist_ok=True)
@@ -180,7 +184,7 @@ window.seek = async t => { if (!EXPORT) { await film.prepare?.(t); return one(t)
 </script>
 """
 BY = "Claude"  # the name the user sees on the cursor
-LEAVE = {"out", "spec.md", "cues.json", "node_modules", "__pycache__", "assets", "film.html", ".git"}
+LEAVE = {"out", "spec.md", "cues.json", "node_modules", "__pycache__", "film.html", ".git"}
 
 
 def http(method, url, body=None, timeout=60):
@@ -198,6 +202,7 @@ def http(method, url, body=None, timeout=60):
 
 def health(port):
     try:
+        socket.create_connection(("127.0.0.1", port), .3).close()  # Windows needs 2 s to say that a port is closed, and we ask ten
         h = http("GET", f"http://127.0.0.1:{port}/api/health", timeout=3)
         return h if h.get("engine") else {}  # something else answers on this port
     except (OSError, ValueError):
@@ -214,6 +219,7 @@ def running(start=True):
             return f"http://localhost:{port}"
         if h is None and free is None:
             with socket.socket() as s:
+                s.settimeout(.3)
                 free = port if s.connect_ex(("127.0.0.1", port)) else None
     if not start:
         return None
@@ -295,9 +301,19 @@ def sound_clips(film, cues):
     return [c for c in out if c["dur"] > .02]
 
 
+def beside(shot, taken):
+    """a shot without the time that is taken by clips the user changed by hand: the picture has no hole and no overlap"""
+    parts = [(shot["start"], shot["start"] + shot["dur"])]
+    for a, b in taken:
+        parts = [(s, e) for x, y in parts for s, e in ((x, min(y, a)), (max(x, b), y)) if e - s > .02]
+    return [{**shot, "id": shot["id"] + (f"-{i + 1}" if i else ""), "start": round(s, 3), "dur": round(e - s, 3), "params": {"in": round(s, 3)} if s else {}} for i, (s, e) in enumerate(parts)]
+
+
 def changes(have, want, touched):
     """the edits that bring our clips up to date. A clip the user touched stays as they left it; one they removed does not come back"""
     now, off, on, kept = {c["id"]: c for c in have}, [], [], []
+    taken = [(c["start"], c["start"] + c["dur"]) for c in have if c["track"] == "V1" and (c["id"] in touched or not c["id"].startswith("film-"))]
+    want = [x for c in want for x in (beside(c, taken) if c["track"] == "V1" and c["id"] not in touched else [c])]
     near = lambda a, b: abs(a - b) < .002 if isinstance(a, (int, float)) and isinstance(b, (int, float)) else a == b
     for c in want:
         old = now.get(c["id"])
@@ -326,9 +342,11 @@ def bring_files(film, assets):
             shutil.copy2(a, b)
         return 1
     n = 0
-    for f in ("film.js", "parts.js"):
-        n += bring(SKILL / "film" / f, assets / "lib" / f)
+    lib = [SKILL / "film" / f for f in ("film.js", "parts.js", "apps.js")]
+    for p in lib:
+        n += bring(p, assets / "lib" / p.name)
     code = "".join(p.read_text(encoding="utf-8", errors="replace") for p in film.glob("*.*js"))
+    code += "".join(p.read_text(encoding="utf-8") for p in lib if "/lib/" + p.name in code)  # the fonts they load by themselves
     for name in set(re.findall(r"/fonts/([\w.-]+)", code)):
         if (SKILL / "assets/fonts" / name).exists() and not (film / "fonts" / name).exists():
             n += bring(SKILL / "assets/fonts" / name, assets / "fonts" / name)
@@ -338,7 +356,7 @@ def bring_files(film, assets):
     late = []
     for p in sorted(film.rglob("*")):
         r = p.relative_to(film)
-        if p.is_dir() or r.parts[0] in LEAVE | {"plates"} or p.suffix in (".py", ".pyc", ".mp4") or any(x.startswith(".") for x in r.parts):
+        if p.is_dir() or r.parts[0] in LEAVE | {"plates"} or p.suffix in (".py", ".pyc", ".mp4") or p.name.startswith("film.from-studio") or any(x.startswith(".") for x in r.parts):
             continue
         late.append((p, assets / r)) if p.suffix in (".mjs", ".js") else None
         n += 0 if p.suffix in (".mjs", ".js") else bring(p, assets / r)
@@ -380,15 +398,20 @@ def open_film(arg, browser=True, whole_mix=False):
         time.sleep(2)  # let the page be there before the work starts
     typed = proj / "assets/film.mjs"
     if typed.exists() and seen.get("code") and hashlib.sha1(typed.read_bytes()).hexdigest() != seen["code"]:
-        shutil.copy2(typed, film / "film.from-studio.mjs.txt")
-        print(f"note: film.mjs was edited in the Studio. That version is saved as {film / 'film.from-studio.mjs.txt'}: bring its changes into film.mjs")
+        saved = film / f"film.from-studio-{time.strftime('%Y%m%d-%H%M%S')}.mjs.txt"
+        shutil.copy2(typed, saved)
+        print(f"note: film.mjs was edited in the Studio. That version is saved as {saved}: bring its changes into film.mjs")
     http("POST", f"{api}/timeline/{name}/presence", {"by": BY, "target": "panel:media", "note": "bringing the film in", "role": "Motion"})
     brought = bring_files(film, proj / "assets")
     video = json.loads((proj / "video.json").read_text(encoding="utf-8"))
     video.update(fps=fps, lufs=-14, dur=dur)
     if (proj / "video.json").read_text(encoding="utf-8") != (text := json.dumps(video, indent=1)):
         (proj / "video.json").write_text(text, encoding="utf-8")
-    want = [dict(id=f"film-shot{i + 1}", track="V1", kind="code", src="assets/film.html", start=a, dur=round(b - a, 3), label=n[:60], params={"in": a} if a else {}) for i, (a, b, n) in enumerate(shots(spec, dur))]
+    want, names = [], []
+    for a, b, n in shots(spec, dur):  # the id comes from the name, so a shot put in before it does not hand a hand edit to its neighbour
+        names.append(n)
+        sid = hashlib.sha1(f"{n}|{names.count(n)}".encode()).hexdigest()[:10]
+        want.append(dict(id="film-v" + sid, track="V1", kind="code", src="assets/film.html", start=a, dur=round(b - a, 3), label=n[:60], params={"in": a} if a else {}))
     cues = json.loads((film / "cues.json").read_text(encoding="utf-8")) if (film / "cues.json").exists() else {}
     cues.setdefault("dur", dur)
     if cues.get("voice") or whole_mix:  # a voice pushes the music down: that is in the finished mix, not in single clips
@@ -398,7 +421,9 @@ def open_film(arg, browser=True, whole_mix=False):
         else:
             print(f"note: no sound yet: python {SKILL / 'film/mix.py'} {film}, then open again")
     elif cues.get("music") or cues.get("cues"):
-        key = hashlib.sha1(json.dumps(cues, sort_keys=True).encode()).hexdigest()
+        used = {q["file"] for q in [*cues.get("cues", []), *([cues["music"]] if cues.get("music") else [])]}
+        stamp = [(f, (film / f).stat().st_size, (film / f).stat().st_mtime) for f in sorted(used) if (film / f).exists()]  # a new sound under the same name is measured again
+        key = hashlib.sha1(json.dumps([cues, stamp], sort_keys=True).encode()).hexdigest()
         if (seen.get("sound") or {}).get("key") != key:
             seen["sound"] = {"key": key, "clips": sound_clips(film, cues)}
             mark.write_text(json.dumps(seen), encoding="utf-8")
@@ -503,4 +528,6 @@ def main(argv):
 
 
 if __name__ == "__main__":
+    for stream in (sys.stdin, sys.stdout, sys.stderr):
+        stream.reconfigure(encoding="utf-8", errors="replace")  # Urdu and Arabic, also when Windows pipes the output
     sys.exit(main(sys.argv[1:]))

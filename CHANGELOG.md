@@ -4,9 +4,12 @@ Notable user-facing changes are recorded here. Versions and dates are added only
 
 ## v15.6.0 (made in front of you)
 
-- **Synthixx Studio opens by itself.** After one yes, `scripts/engine.py open <film>` installs the editor and shows the film in it: one clip per shot, one per sound. What you move by hand stays where you put it.
+- **Synthixx Studio opens by itself.** After one yes, `scripts/engine.py setup --for <agent>` installs the editor, and `engine.py open <film>` shows the film in it: one clip per shot, one per sound. What you move by hand stays where you put it.
 - **Always connected through MCP.** `setup --for claude|codex|gemini|cursor` registers the Studio with your agent once; updates keep the same path, and it finds its Studio when port 5050 is taken.
 - **It asks first.** One message with guesses filled in: 2D or 3D, format, length, style, real things, voice, mood, ending (`references/film-spec.md`).
+- **Real apps.** `film/apps.js` draws Claude, ChatGPT, Codex, terminals, Google, WhatsApp, YouTube, Instagram, X, Gmail, Slack, Notion, a store page and a code editor, and moves them: typing, sending, streaming answers. For any other app there is a method (`references/film-engine.md`).
+- **Another style every time.** `ideas.py --worlds 3` deals whole style worlds, `memory.py style` remembers the last films' looks and says when a new one is too close; `references/design-styles.md` opens with eight worlds. New in `parts.js`: a sign painter's brush whose letters write themselves.
+- **Software films.** `references/saas-video.md`: how 22 public SaaS films spend their seconds, how to film an interface, what goes wrong.
 - **Faster motion.** Camera moves with depth and rests, a thread instead of one hero, a livelier starter film, and `rhythm_check.py --pace`, which names the seconds that drag.
 - **Your real screen, moving.** `film/capture.mjs` cuts your page or screenshot into sharp named pieces; `film/parts.js` gains windows, glass, keyboards (English and Urdu), menus, drag and drop, reactions. `morph` is faster by default (`hz` 3.4, was 2).
 - **True coloured logos** from SVGL, then Simple Icons; tiny bitmaps are refused.

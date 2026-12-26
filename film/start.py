@@ -93,7 +93,7 @@ SPEC = '''# Film: {name}
 - Story: <one sentence: a person, an object, a pressure, the way out>
 - Thread: <short name> (<what runs through every shot: an object and its states, a person, a place, a sentence, a sound>)
 - Grid: {bpm} BPM (beat {beat:g} s, b1 = {beat:g}). <track, its `from`, which second its drop lands on>
-- World: <ground, material, type, camera, law of motion, sound family: six choices, at least four different from the last film>
+- World: <ground; material; type; camera; law of motion; sound family: six choices with `;` between, at least four different from the last film>
 - Pace: <about {pics} new pictures, or `calm because ...`>
 - Look: <ground #…, hero #…, ink #…, one light and its side, font and weights>
 - Real: <what is 3D or photographed, with real sizes>

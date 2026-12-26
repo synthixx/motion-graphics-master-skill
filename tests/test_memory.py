@@ -166,6 +166,23 @@ class Memory(unittest.TestCase):
         self.assertEqual(len(diffs), 1)
         self.assertIn("git apply", r.stdout)
 
+    def test_style_is_stored_above_the_film(self):
+        cli = [sys.executable, str(ROOT / "scripts/memory.py")]
+        run = lambda *x: subprocess.run(cli + list(x), capture_output=True, text=True, encoding="utf-8")
+        a, b = self.project("a"), self.project("b")
+        (a / "spec.md").write_text("# Film\n- World: cream enamel; brush paint; fat Urdu; along the truck; strokes; tin\n", encoding="utf-8")
+        memory.save(a / "taste/memory.json", memory.load(None))  # its own taste/ folder must not swallow the style
+        self.assertEqual(run("style", "-p", str(a)).returncode, 0)
+        r = run("style", "-p", str(b), "--six", "mustard enamel", "brush paint", "fat Latin", "macro", "springs", "wood")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("note: like a in ground, material, type", r.stdout)
+        run("style", "-p", str(a))  # again: replaced, not doubled
+        self.assertEqual([s["film"] for s in memory.styles(a)], ["b", "a"])
+        self.assertIn("fat Urdu", run("recall", "-p", str(a)).stdout)
+        r = run("style", "-p", str(self.project("c")))
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("- World:", r.stderr)
+
     def test_selfcheck(self):
         r = subprocess.run([sys.executable, str(ROOT / "scripts/memory.py"), "--selfcheck"], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
