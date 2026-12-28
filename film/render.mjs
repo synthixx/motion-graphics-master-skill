@@ -6,12 +6,14 @@
 //   node render.mjs <dir> --strip 2.9-3.6         every frame of a move, tiled → out/strip.jpg  (handoffs hide between stills)
 //   node render.mjs <dir> [--out out/film.mp4]    the film: true motion blur, sound from out/mix.wav if mix.py made one
 // options: --range 3-6  --scale 0.5  --subs 16 (most sub-frames per frame; 1 = no blur)  --workers 2  --port 4173
+// a film with a brief.md: the full film waits for the yes on its stills (scripts/greenlight.py); looks, ranges and drafts never wait
 // needs: ffmpeg, and Chrome (or npm i playwright-core && npx playwright install chromium)
-import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'; import { spawn, execFileSync } from 'node:child_process'; import { createHash } from 'node:crypto'; import { fileURLToPath, pathToFileURL } from 'node:url'; import { createRequire } from 'node:module';
+import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'; import { spawn, spawnSync, execFileSync } from 'node:child_process'; import { createHash } from 'node:crypto'; import { fileURLToPath, pathToFileURL } from 'node:url'; import { createRequire } from 'node:module';
 const LIB = path.dirname(fileURLToPath(import.meta.url)), FONTS = path.join(LIB, '../assets/fonts'), argv = process.argv.slice(2), flags = {}, rest = [];
 for (let i = 0; i < argv.length; i++) argv[i].startsWith('--') ? (flags[argv[i].slice(2)] ??= []).push(argv[i + 1] && !argv[i + 1].startsWith('--') ? argv[++i] : true) : rest.push(argv[i]);
 const said = new Set(), opt = (k, d) => flags[k] ? flags[k].at(-1) : d; if (!rest[0]) { console.log(fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 11).map((l) => l.slice(3)).join('\n')); process.exit(1); }
 const DIR = path.resolve(rest[0]), OUT = path.join(DIR, 'out'), TYPES = { '.mjs': 'text/javascript', '.js': 'text/javascript', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.ico': 'image/x-icon', '.svg': 'image/svg+xml', '.ttf': 'font/ttf', '.woff2': 'font/woff2', '.wav': 'audio/wav', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.html': 'text/html' };
+if (fs.existsSync(path.join(DIR, 'brief.md')) && !['preview', 'sheet', 'strip', 'still', 'range'].some((k) => flags[k]) && !(+opt('scale', 1) < 1)) gate();
 fs.mkdirSync(OUT, { recursive: true });
 
 const PAGE = `<!doctype html><meta charset=utf8><title>film</title><style>html,body{margin:0;background:#e9e6e1;font:14px system-ui}canvas{display:block}</style><canvas id=c></canvas><script type=module>
@@ -79,3 +81,9 @@ async function main() {
 /* a changed picture or logo must not leave old frames in the film */
 function pictures(d) { return ['assets', 'public'].map((n) => path.join(d, n)).filter((p) => fs.existsSync(p)).flatMap((p) => fs.readdirSync(p, { recursive: true }).sort().map((f) => { const s = fs.statSync(path.join(p, f)); return s.isFile() ? `${f}:${s.size}:${Math.round(s.mtimeMs)}` : ''; })).join(); }
 function plates(d) { const p = path.join(d, 'plates'); if (!fs.existsSync(p)) return ''; return fs.readdirSync(p).map((n) => { const q = path.join(p, n); return fs.statSync(q).isDirectory() ? n + fs.readdirSync(q).length + fs.readdirSync(q).filter((f) => /^\d+\.jpg$/.test(f)).reduce((m, f) => Math.max(m, fs.statSync(path.join(q, f)).mtimeMs), 0) : n; }).join(); }
+/* greenlight.py alone knows when a gate is open: a second copy of that rule here would drift. Without a working Python nobody can say yes, so it stays closed */
+function gate() {
+  let why = 'python was not found, so the gate cannot be read: install Python 3.11 or newer';
+  for (const py of ['python', 'python3', 'py']) { const r = spawnSync(py, [path.join(LIB, '../scripts/greenlight.py'), 'check', DIR, '--gate', 'stills'], { encoding: 'utf8' }); if (r.status === 0) return; if (r.status === 3) { why = r.stdout.trim(); break; } if (r.stderr?.includes('Traceback')) why = r.stderr.trim(); }
+  console.error(`the full film waits for the yes on its stills.\n${why}\na draft needs no yes: --scale 0.5`); process.exit(3);
+}
