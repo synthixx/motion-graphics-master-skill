@@ -1,6 +1,7 @@
 """memory.py: the studio's failure + brand memory, kept next to taste/verdicts.md as taste/memory.json.
 
-A failure the owner rejected once becomes a guard (a regex on plan.md or on the film's own src code) that stops the
+A failure the owner rejected once becomes a guard (a regex on the film's plan or its own code: plan.md
+and src/, or the pages and film.mjs of a canvas film) that stops the
 next film before it is built. Brands keep their colours, fonts, logo file and `never` guards. A finished film leaves its
 six style choices, so ideas.py can say when the next one starts to look like the last three.
 
@@ -21,6 +22,8 @@ New memory goes to <project>/taste/memory.json; a style goes to the one ABOVE th
 import argparse, difflib, json, re, sys, tempfile
 from datetime import date
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import spec_check
 
 SKILL = Path(__file__).resolve().parent.parent
 KIT = SKILL / "assets" / "kit"
@@ -123,7 +126,7 @@ def alike(films, six, last=3) -> list:
 
 
 def sources(project: Path):
-    """(where, display path, text) for plan.md and the film's own code (kit and move copies skipped)"""
+    """(where, display path, text) for plan.md and the film's own code (kit and move copies skipped); a folder with film.mjs is a canvas film: its pages and cues too"""
     p = Path(project)
     if (p / "plan.md").is_file():
         yield "plan", "plan.md", (p / "plan.md").read_text(encoding="utf-8")
@@ -132,6 +135,14 @@ def sources(project: Path):
         rel = f.relative_to(src)
         if f.suffix in (".ts", ".tsx") and not (KIT / rel).exists():
             yield "code", f.relative_to(p).as_posix(), f.read_text(encoding="utf-8")
+    if (p / "film.mjs").is_file():
+        for where, names in (("plan", ("spec.md", "brief.md", "script.txt")), ("code", ("film.mjs", "cues.json"))):
+            for n in names:
+                if (p / n).is_file():
+                    text = spec_check.read(p / n)
+                    if n == "spec.md":  # `- Never: neon` keeps the rule, it does not break it; blank lines keep the line numbers
+                        text = re.sub(rf"^- Never:{spec_check.VALUE}", lambda m: "\n" * m[0].count("\n"), text, flags=re.M | re.I)
+                    yield where, n, text
 
 
 def check(project: Path, mem: dict, brand=None) -> list:

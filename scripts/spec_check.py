@@ -21,12 +21,22 @@ CAMERAS = ("punch", "crash", "whip", "glide", "push", "follow", "still")
 FIELDS = {"Says": "the script lines this shot shows, word for word, or `none`", "Means": "what the viewer should understand, not the sentence again", "Frame": "one of " + ", ".join(FRAMES),
           "Moves": "`lead the pen writes (0.36 s) -> follow its shadow 3 f later -> rest 0.6 s`", "Camera": "one of " + ", ".join(CAMERAS)}
 VALUE = r"(.*(?:\n(?!- |#|[^\S\n]*$).+)*)"      # a value may run on to the next lines
+KEYS = "|".join((*HEAD, "Hero", "World", "Pace", "From", "Cut", "Picture", *FIELDS))
 UNFILLED = r"<[^<>]+>|\btbd\b|^\W*(?:none|n/?a|todo)?\W*$"
 LETTERS = str.maketrans("يىكهةۀۂ", "ییکہہہہ")      # the same Urdu letter from an Arabic keyboard
 STOP = set("""a an the and or but so if of to in on at by for from with as is are was were be been am do does did has have had will would can could not no it its he she they we you i his her their our your my
 him them us me this that these those there here now then than when while who what how very just too also up out into over every all
 ka ki ke ko se ne mein main hai hain tha thi aur par ye yeh wo woh bhi kar raha rahi rahe jo ek apna apne apni us is ho gaya gayi chuki chuka hua hui
 کا کی کے کو سے نے میں ہے ہیں تھا تھی تھے اور پر یہ وہ بھی کر رہا رہی رہے جو ایک اپنا اپنے اپنی اس ان ہو گیا گئی گئے چکی چکا چکے ہوا ہوئی ہوئے اب نہیں تو""".split())
+
+def read(path):
+    """a text file, UTF-8 or UTF-16 with its byte order mark; a ValueError says in one sentence why it cannot be read"""
+    p = Path(path)
+    try:
+        with p.open("rb") as f: bom = f.read(2)
+        return p.read_text(encoding="utf-16" if bom in (b"\xff\xfe", b"\xfe\xff") else "utf-8-sig")
+    except UnicodeError: raise ValueError(f"{p} is not UTF-8 text: save it again as UTF-8") from None
+    except OSError as e: raise ValueError(f"{p} is a folder: give the file in it, such as spec.md" if p.is_dir() else f"{p} is missing: check the path" if isinstance(e, FileNotFoundError) else f"{p} cannot be opened: {e.strerror}") from None
 
 def words(s):
     s = re.sub("['’‘ʼ`]|[\u0610-\u061a\u0640\u064b-\u065f\u0670\u06d6-\u06ed]", "", unicodedata.normalize("NFKC", s).casefold().translate(LETTERS)); k = [(c, unicodedata.category(c)) for c in s]
@@ -69,7 +79,7 @@ def strict_check(shots, length, pace, script):
         if f["Moves"]:
             for k, how in (("lead", "lead the pen writes a line (0.36 s)"), ("follow", "follow the lamp dims 5 f later"), ("rest", "rest 0.6 s")):
                 if not part[k]: err.append(f"{name}: Moves has no `{k}`. Write `{how}`; put `->` between the parts")
-        for p in part["rest"] if cam != "still" and not re.match("calm", pace, re.I) else ():
+        for p in part["rest"] if cam != "still" and not re.match("`?calm", pace, re.I) else ():
             q = re.search(r"(\d*\.?\d+) ?s(ec\w*)?\b", p)
             if not q: err.append(f"{name}: how long is the rest? Write `rest 0.6 s`")
             elif not .3 <= float(q[1]) <= 1.2: err.append(f"{name}: a rest of {q[1]} s; it must be 0.3 to 1.2 s (longer only with `- Pace: calm because ...` or `- Camera: still`)")
@@ -86,6 +96,7 @@ def strict_check(shots, length, pace, script):
     return err
 
 def check(text, cues=None, strict=False, script=None):
+    text = re.sub(rf"^- ({KEYS}):", lambda m: f"- {m[1].capitalize()}:", text, flags=re.M | re.I)      # `- says:` is `- Says:`
     blocks = re.split(r"^### ", text, flags=re.M)[1:]; text = re.sub(rf"^- (Says|Means):{VALUE}\n?", "", text, flags=re.M)      # the script's own words are not the builder's: no mood words there, and saying the thread is not showing it
     err, warn = [], []; shown = []; head = {m[1]: m[2] for m in re.finditer(r"^- (\w+): (.+)$", text.split("\n## ")[0], re.M)}
     if "Hero" in head: head.setdefault("Thread", head["Hero"])
@@ -183,7 +194,9 @@ if __name__ == "__main__":
     if not a.spec: sys.exit(__doc__)
     if a.strict not in (None, "on", "auto"): sys.exit(f"--strict {a.strict}: write --strict or --strict auto")
     d = Path(a.spec).parent; strict = a.strict == "on" or a.strict == "auto" and (d / "brief.md").is_file(); script = d / "script.txt"
-    e, w = check(Path(a.spec).read_text(encoding="utf-8"), json.loads(Path(a.cues).read_text(encoding="utf-8")) if a.cues else None, strict, script.read_text(encoding="utf-8") if strict and script.is_file() else None)
+    try: spec, cues, said = read(a.spec), read(a.cues) if a.cues else None, read(script) if strict and script.is_file() else None
+    except ValueError as x: print("FAIL", x); sys.exit(1)
+    e, w = check(spec, json.loads(cues) if a.cues else None, strict, said)
     if a.strict and not strict: w.append("strict: off (no brief.md beside the spec)")
     for x in e: print("FAIL", x)
     for x in w: print("note", x)

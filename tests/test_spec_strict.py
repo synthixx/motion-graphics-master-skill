@@ -81,6 +81,11 @@ class StrictSpec(unittest.TestCase):
         self.assertEqual(strict(film((1, "Moves", "lead the pen writes\n  -> follow the lamp 3 f later\n  -> rest 0.6 s"))), [])
         self.assertEqual(strict(film((1, "Says", SAYS[0] + "\n  A beautiful night fades.")), "\n".join([SAYS[0], "A beautiful night fades.", *SAYS[1:]])), [])
 
+    def test_field_names_in_any_case(self):
+        for t in (film(), film((1, "Says", "none"))):                                   # good stays good, wrong stays wrong
+            for change in (str.lower, str.upper): self.assertEqual(strict(re.sub(r"^- [A-Z]\w+:", lambda m: change(m[0]), t, flags=re.M)), strict(t))
+        self.one(strict(film((1, "Camera", "push\n- camera: punch"))), "Ledger", "2 times")
+
     # ---- script line -> Says
     def test_a_missing_line_is_quoted(self):
         self.one(strict(film(), "\n".join([*SAYS, "Try it tonight."])), "line 5", "Try it tonight.")
@@ -179,6 +184,10 @@ class StrictSpec(unittest.TestCase):
             self.assertEqual(strict(t.replace("- Pace: about 9 new pictures", "- Pace: calm because he is alone")), [])
             self.assertEqual(strict(t.replace("- Camera: push", "- Camera: still")), [])
 
+    def test_calm_in_backticks(self):
+        t = film((1, "Moves", "lead the pen -> follow the lamp -> rest 2 s"))
+        self.assertEqual(strict(t.replace("- Pace: about 9 new pictures", "- Pace: `calm because he is alone`")), [])
+
     # ---- Camera
     def test_camera_names(self):
         self.one(strict(film((1, "Camera", "drone"))), "Ledger", '"drone"', *S.CAMERAS)
@@ -213,6 +222,18 @@ class StrictSpec(unittest.TestCase):
             for a in ((f / "spec.md", "--strict", "auto"), ("--strict", f / "spec.md"), (f / "spec.md", "--strict")): c, out = cli(*a); self.assertEqual(c, 1, out); self.assertIn(SAYS[2], out)
             self.assertEqual(cli(f / "spec.md")[0], 0)
             (f / "script.txt").unlink(); c, out = cli(f / "spec.md", "--strict"); self.assertEqual(c, 1); self.assertIn("script.txt", out)
+
+    def test_a_file_that_cannot_be_read_is_one_plain_sentence(self):
+        with tempfile.TemporaryDirectory(prefix="نئی فلم ") as d:
+            f = Path(d); (f / "bad.md").write_bytes(b"\xe9\xe8 not utf-8")
+            for p, word in ((f / "spec.md", "missing"), (f, "folder"), (f / "bad.md", "UTF-8")):
+                c, out = cli(p, "--strict"); self.assertEqual((c, len(out.splitlines())), (1, 1), out); self.assertIn(word, out); self.assertNotIn("Traceback", out)
+
+    def test_a_script_in_utf16(self):
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d); (f / "spec.md").write_text(film(), encoding="utf-8")
+            for enc, bom in (("utf-16-le", b"\xff\xfe"), ("utf-16-be", b"\xfe\xff")):
+                (f / "script.txt").write_bytes(bom + "\r\n".join(SAYS).encode(enc)); c, out = cli(f / "spec.md", "--strict"); self.assertEqual(c, 0, out)
 
     def test_cues_without_a_named_sound_are_not_run(self):
         with tempfile.TemporaryDirectory() as d:

@@ -75,6 +75,39 @@ class Memory(unittest.TestCase):
         (p / "src/Hero.tsx").write_text("const s = { WebkitBackgroundClip: 'text' };\n", encoding="utf-8")
         self.assertIn("src/Hero.tsx:1", memory.check(p, m)[0])
 
+    def canvas(self, **files):
+        p = self.t / "canvas"
+        p.mkdir()
+        for name, text in files.items():
+            (p / name.replace("_", ".")).write_text(text, encoding="utf-8")
+        return p
+
+    def test_canvas_film_is_read(self):
+        p = self.canvas(film_mjs="const INK = '#111';\nconst HOT = '#FF00FF';\n", cues_json='{"cues": [\n{"file": "audio/boom.wav"}]}',
+                        spec_md="# Film\n- World: neon grid; b; c; d; e; f\n", brief_md="- Look: neon street\n", script_txt="Go.\nBuy the neon.\n")
+        m = memory.load(None)
+        for where, pattern in (("plan", "neon"), ("code", "#FF00FF"), ("code", r"boom\.wav")):
+            memory.log_failure(m, "f", pattern, where, pattern, "no", "2026-12-01")
+        places = {h.split(" at ")[1].split(" → ")[0] for h in memory.check(p, m)}
+        self.assertEqual(places, {"spec.md:2", "brief.md:1", "script.txt:2", "film.mjs:2", "cues.json:2"})
+        (p / "film.mjs").unlink()  # an older folder: only plan.md and src/ count, as before
+        self.assertEqual(memory.check(p, m), [])
+
+    def test_canvas_film_may_say_what_it_never_does(self):
+        p = self.canvas(film_mjs="", spec_md="# Film\n- Never: a fade,\n  neon\n- Look: neon ink\n")
+        m = memory.load(None)
+        memory.log_failure(m, "f", "neon", "plan", "neon", "ink", "2026-12-01")
+        hits = memory.check(p, m)
+        self.assertEqual(len(hits), 1, hits)
+        self.assertIn("spec.md:4", hits[0])
+
+    def test_canvas_script_in_utf16(self):
+        p = self.canvas(film_mjs="")
+        (p / "script.txt").write_text("neon", encoding="utf-16")
+        m = memory.load(None)
+        memory.log_failure(m, "f", "neon", "plan", "neon", "ink", "2026-12-01")
+        self.assertIn("script.txt:1", "".join(memory.check(p, m)))
+
     def test_brand_never_guard(self):
         p = self.project(film="<Logo style={{ transform: `rotate(${f}deg)` }} />\n")
         m = memory.load(None)
