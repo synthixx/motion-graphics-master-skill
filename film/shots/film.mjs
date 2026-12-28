@@ -30,7 +30,7 @@ const roll = (g, s, { color }) => { box(g, 0, 0, s * .98, s * .36, s * .05); g.f
 
 export const LIST = [
   { shot: 'one-of-many', dur: 2.7, text: 'This one is yours', item: button, world: { ground: 'cloth', ink: '#1F2D27', accent: '#D8432B', paper: '#FBF6EA', family: 'Fraunces', weight: 500 } },
-  { shot: 'pile', dur: 3, items: ['Maths', 'Urdu', 'Science', 'History', 'English', 'Drawing'], under: bag, world: { ground: 'daylight', ink: '#22283F', accent: '#3E6BD6', paper: '#FFF9EC', family: 'Unbounded', weight: 600, track: -.04 } },
+  { shot: 'pile', dur: 3, items: ['Maths', 'Urdu', 'Science', 'History', 'English', 'Drawing', 'Homework'], under: bag, seat: .19, world: { ground: 'daylight', ink: '#22283F', accent: '#3E6BD6', paper: '#FFF9EC', family: 'Unbounded', weight: 600, track: -.04 } },
   { shot: 'touch', dur: 2.3, text: 'Pay the bill', answer: 'Paid', world: { ground: 'paper', ink: '#1B2A22', accent: '#1F8A5B', paper: '#FFFFFF', family: 'Instrument Sans', weight: 600 } },
   { shot: 'pullback', dur: 3.2, thing: parcel('#F3D9A4', true), others: [parcel('#B98847', false, '#D9AE73'), parcel('#8E6231', true, '#CF9E60'), roll, parcel('#F1E2C4', false, '#C08F52')], text: 'Every box is going home', world: { ground: 'board', ink: '#33231A', accent: '#1E8A94', paper: '#F3E3C6', family: 'Bebas', weight: 400, track: 0 } },
 ];

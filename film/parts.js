@@ -16,7 +16,7 @@ export const morph = (states, { hz = 3.4, damp = .8, stretch = .35 } = {}) => {
       if (b.color && a.color) color = blend(i > 1 ? color : a.color, b.color, clamp(m)); }
     return { x: (v.L + v.R) / 2, y: (v.T + v.B) / 2, w: Math.max(0, v.R - v.L), h: Math.max(0, v.B - v.T), r: v.r, color }; };
 };
-const rgb = (c) => c.startsWith('#') ? [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)) : c.match(/[\d.]+/g).slice(0, 3).map(Number);
+const rgb = (c) => { let m; if (/^#[\da-f]{3}$/i.test(c)) c = c.replace(/[\da-f]/gi, '$&$&'); if (/^#[\da-f]{6}/i.test(c)) return [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)); if ((m = /^rgba?\(/.test(c) && c.match(/[\d.]+/g)) && m.length > 2) return m.slice(0, 3).map(Number); throw new Error(`colour "${c}": write it as #rrggbb`); };
 export const blend = (a, b, u) => { const p = rgb(a), q = rgb(b); return `rgb(${p.map((v, i) => Math.round(Math.sqrt(mix(v * v, q[i] * q[i], u)))).join()})`; };
 /** what is inside a morphing container: drawn only within it */
 export const inside = (g, b, fn) => { if (b.w < 2 || b.h < 2) return; g.save(); box(g, b.x, b.y, b.w, b.h, b.r); g.clip(); fn(); g.restore(); };
