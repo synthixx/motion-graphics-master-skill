@@ -5,6 +5,10 @@ is a creator-style edited Reel/Short, optionally shown as a **Before/After** sho
 editing service. Everything below was measured from 7 successful before/after reels (1 fps sheets, 10 fps motion
 strips, scene-cut detection, loudness and onset analysis); numbers are medians, not guesses.
 
+**A new edit starts with `python S/film/start.py next <film>`** (the clip lies in the film's folder; cards in `steps.md`): brief, story, shots, stills and film each get their yes there. This page is the toolbox
+for steps 4 to 7: how to cut, caption, zoom, mix and check. Leave `out/still_*.jpg`, `out/draft.mp4` and `out/film.mp4` in the film's folder, whichever tool made them. Below, `plan.md` is the page of a classic
+project; on the road its lines go into `spec.md`. A clip in which nobody speaks (music, a place, a product) needs no transcript: skip steps 2 and 4 and cut on what happens in the picture.
+
 `S` = this skill's folder (`motion-graphics-master`). One project folder per video; the Reel and its before/after
 showcase are two compositions in the SAME Remotion project on the same `edit/` cut list.
 

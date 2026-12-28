@@ -46,6 +46,21 @@ class SkillMdTest(unittest.TestCase):
         self.assertLessEqual(n, 140, f"SKILL.md has {n} lines")
         self.assertNotIn("overlay (takes precedence", self.text, "the stacked V2/V3/V4 overlays are merged into one flow")
 
+    def test_small_enough_to_read_every_time(self):
+        self.assertLessEqual(len(SKILL.read_bytes().replace(b"\r\n", b"\n")), 9000)
+
+    def test_the_first_command_is_next(self):
+        body = self.text.split("\n---\n", 1)[1]
+        self.assertTrue(re.findall(r"python S/[\w/.-]+(?: \w+)?", body)[0].endswith("start.py next"), "a small model does the first command it sees")
+        for step in ("Brief", "Story", "Script", "Shots", "Stills", "Motion and sound", "Finish"):
+            self.assertRegex(body, rf"(?m)^\d\. \*\*{step}\*\*", step)
+        for must in ("three times", "Mode: auto", "Never answer for", "through its MCP tools", "preview", "render", "start the full render themselves", "greenlight.py"):
+            self.assertIn(must, body)
+
+    def test_the_card_of_a_step_lives_in_one_place(self):
+        for only_in_the_cards in ("grid-of-many", "Dinner test", "- Viewer:", "2-5 frames later"):
+            self.assertNotIn(only_in_the_cards, self.text)
+
     def test_no_tool_became_unreachable(self):
         # V15: SKILL.md routes voice-led work to classic-pipeline.md, which names the rest
         classic = (ROOT / "references" / "classic-pipeline.md").read_text(encoding="utf-8")

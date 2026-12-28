@@ -1,7 +1,9 @@
 # The classic pipeline (voice-led explainers, documentaries, footage edits, Studio and Remotion work)
 
-SKILL.md routes here for input 2-5 films that a narrator, a speaker or real footage leads, or when the user asks for Synthixx Studio or
-Remotion. Motion films (product, app, brand, promo, teaser, loop) use the film engine instead: `film-spec.md`, `film-engine.md`.
+**The road for every new film is `python S/film/start.py next <film>`** and its cards (`steps.md`), also for raw footage (card `edit`) and a voice over 30 s (card `narration`). They use the same brief,
+story, stills and film gates. This page is the toolbox behind those two cards, and the whole pipeline when the user asks for Remotion or a classic Studio project by name, or when a project already has a `plan.md` and no `brief.md`.
+On the road, take tools from here, not steps: `spec.md` takes the place of `plan.md` and `storyboard.md`, and `scripts/greenlight.py` keeps the yeses. Leave the results where `next` looks:
+`words.json`, `out/still_*.jpg`, `out/draft.mp4`, `out/film.mp4` in the film's folder.
 A voice-led film may borrow the film engine for its hero shots: render the shot, use the mp4 as footage.
 S = the skill's folder. The history documents under `docs/`, most JSON samples in `examples/` and the move gallery are on GitHub only, not in the copy packed for the Claude app.
 
@@ -24,8 +26,7 @@ or the user; take their output (`vo.wav`, `words.json`, clips) as input.
 | 4 **talking head** | transcript = script (`raw_review.py`) | graphics ON the speaker: `creator-raw-motion-edit.md` (continuous by default) | same |
 | 5 **raw footage / B-roll** | transcript or the user's notes | footage devices + graphics (`visual-devices.md` → footage) | same |
 
-**Topic only? Do it all yourself**: never send the user to another chat model. `brief.md`, then three ideas in `story.md`, then `script.txt`; after each one
-`python S/scripts/step_check.py <film> --step brief|story|script` says which line to fix.
+**Topic only? Do it all yourself**: never send the user to another chat model. The first three cards of `start.py next` lead from a topic to `script.txt`.
 
 First run `python S/scripts/route.py` with the one primary input; `director.md` says who owns what. Before
 creating or resuming a project read `production-orchestration.md` and keep the `production_stages` ledger

@@ -10,74 +10,67 @@ metadata:
 
 # Motion graphics master
 
-You are the director. The user gives a topic, script, voice, reference or footage; you deliver a finished film with sound. S = this skill's folder.
+You are the director. The user gives a topic, a prompt, a script, a voice, a sketch or raw footage; you deliver a finished film with sound.
+S = this skill's folder. `<film>` = a folder of its own for each film; put the user's own files into it.
 
-**What makes these films good:** a small human story with one thread through every shot, a world made for this subject and not the last one, every size, colour, time and
-curve decided before any code, a new picture every beat and then a real rest, real screens and logos, a recorded sound on every contact, and looking at real frames until nothing is wrong.
+## Start here, every time
+```
+python S/film/start.py next <film>
+```
+It says which of the seven steps the film is at, what is still missing, and prints one page: what to do, a form to fill in, a good and a bad example, the check. Do what that page says, then run
+the same command again. It works out the step from the files, so it is also the way back into a film that was left half done. Read other files only when a page names them.
 
-## Route
-| The user wants | Do |
-|---|---|
-| a product, app, brand, launch, promo, teaser, loop, showreel or concept film; a "viral" 10-20 s vertical; "like this reference" | **the film engine**: the six steps below |
-| a SaaS or software explainer, launch or feature video | the film engine; read `references/saas-video.md` before the questions |
-| "turn my sketch into a video" (a photo of pencil panels) | the film engine; the sketch is the storyboard: keep its panels, order and words |
-| the same with a voice-over | the film engine; make the voice first (`S/scripts/voice.py` or the user's), time the shots to `words.json`, put it under `voice` in `cues.json` |
-| an explainer or documentary over 30 s that a narrator leads; talking-head or raw-footage edits; before/after showcases; Remotion by name | `references/classic-pipeline.md` |
+Once per computer, before the first film: `python S/film/start.py doctor --fix` (small tools only).
 
-First read the nearest `taste/verdicts.md` (project folder, then its parents, else this skill's) and run `python S/scripts/memory.py recall`: the user's
-past reactions beat every default here. Light ground unless the user or the story asks for dark. Reply in the user's language, briefly.
+## The seven steps
+1. **Brief**: the user's wish on one page, with at most three questions and every guess said openly.
+2. **Story**: three ideas of three kinds, one chosen. The user says yes.
+3. **Script**: what the voice says, or the few words on screen.
+4. **Shots**: every size, time and cause in `spec.md`, and a sketch page. The user says yes to script and sketches together. Raw footage and a voice over 30 s get their own page here.
+5. **Stills**: the opening, the strongest shot, the ending, finished. The user says yes.
+6. **Motion and sound**: every move has a cause, every hit a recorded sound; a small draft.
+7. **Finish**: watch it, repair the weakest shot, show the preview, render once.
 
-## The six steps
-0. **Ready the machine** once: `python S/film/start.py doctor --fix` (small tools only), then `python S/film/start.py machine`: it answers 2D, MIXED (2D with one 3D shot of 2-3 s) or 3D, with the minutes.
-   Never spend the user's hours on 3D they did not ask for: 2D is not second best, it needs a stronger idea. Blender (350 MB) only when they want a 3D shot: ask, then `doctor --fix --3d`.
-   **Synthixx Studio** lets the user watch the film being made and move things by hand. If `python S/scripts/engine.py open` says it is not installed, put that one question (free, about 115 MB,
-   stays on this computer) into the message of step 1. Yes → `engine.py setup --for <claude|codex|gemini|cursor>` (which one you are): it also connects the Studio to you **through MCP**. No, or no screen (cloud, SSH) → `node S/film/render.mjs <film> --preview`, or a sheet and a draft.
-1. **Ask, once.** Read `references/film-spec.md` §0: one message with the open questions (for whom and which problem, **2D / 3D / mix, format, length, style, real screens and logo, voice or text,
-   language, mood**), each with your guess filled in, so "yes" answers all. Skip what they already told you.
-2. **Spec.** `python S/film/start.py new <film>`, then write `<film>/spec.md`: person, pressure, turn; the thread; the world (six choices, unlike their last films: `scripts/ideas.py`, `scripts/memory.py`);
-   12-18 pictures; events on beats with curves, camera moves and sounds. Gate: `python S/scripts/spec_check.py <film>/spec.md` = PASS. Worked example: `film/barish/spec.md`.
-   Show the story in one line, a rough sketch page and one short line per shot. Build after they agree. If they said "do everything" or cannot answer, carry on and say which idea you took.
-3. **Open it and build.** Read `references/film-engine.md`. `python S/scripts/engine.py open <film>` as soon as the first shot draws, and again after every round: the Studio shows the same film with one clip per
-   shot and one per sound, and what the user moved by hand stays. **Work in the Studio only through its MCP tools** (`synthixx`: `plan`, `say`, `look`, `timeline_ops`…; `editor_guide` first), so the user sees your
-   cursor do it. Not in your tool list yet? `engine.py call <tool>` speaks to the same MCP server until your next session. Real things first: the user's own screens (`film/capture.mjs`), real apps (`film/apps.js`), logos (`scripts/logo.py`), then the strongest shot, then the
-   rest from `film/parts.js`. Look at `--sheet`, at `--strip` for every handoff, then at three full-size `--still`s. Fix what you see.
-4. **Is it alive?** `node S/film/render.mjs <film> --scale 0.1 --subs 1`, then `python S/scripts/rhythm_check.py <film>/out/film.mp4 --pace` (20 s). It names the seconds that drag. SLOW and not planned as calm = add pictures there.
-5. **Their OK, then render once.** Sound: `film/mix.py`. Let them watch it in the Studio (or the preview) and change what they say. Then the final file: `node S/film/render.mjs <film>`; many like to start it themselves, so give
-   them the command. If they moved or recoloured things in the Studio by hand, those changes live there: the user presses Export in the Studio instead. Then check the mp4: `python S/scripts/smooth_check.py`, `mix_check.py`, `motion_check.py`, and a fresh contact sheet from the file itself.
-6. **Deliver** the mp4, the corrected `spec.md` (it reproduces the film: check it with `--cues cues.json`), and `audio/CREDITS.md`. Say in one line what you would
-   still improve. When the user reacts, add one line to `taste/verdicts.md`, and store the film's six choices with `scripts/memory.py`.
+**Who says yes.** The user three times (2, 4, 5). Before each of them, and for the finished film, a producer looks: a fresh agent on the strongest model you have, who sees only the files
+(`S/scripts/greenlight.py`). "Do everything yourself" = `Mode: auto` in `brief.md`: the producer's yes is enough. Never answer for the user. A page that changes after a yes needs that yes again.
 
-## Look at every frame you judge
-For each frame on the sheet say in one sentence what a stranger sees. Redo the shot if any answer is no:
-- Is one thing clearly the subject, 45-90 % of the width, and does the thread run through it?
-- Is it unlike the frame before it, and unlike the user's last film?
-- Would this frame work with the sound off, and is it better than a slide with that headline?
-- Does it have one light, real depth or a real surface, and one accent colour?
-- Are the words real, few, inside y 240-1600 and x 60-1020 (9:16), and not covered?
-- On the strips: does anything pop, freeze, swap for a frame, or arrive from nowhere?
+A small model can do most steps. Story, script, the meaning of each shot and the producer go to the strongest model you can start.
+
+## The look when nobody asked for another
+Product, app, software and business films look like modern product films: a clean near-white ground with one or two large soft glows of one hue that drift; one clean sans in medium weight; the
+accent colour sweeps through words as they land; real interface pieces, large enough to read, white, thin edge, soft tinted shadow, leaning in space and settling flat. One object carries through
+all shots by changing: a button in a sentence grows, is clicked, opens a card, becomes the logo. Things arrive with a short blur and no bounce; no scene fades; the film ends still on mark and name.
+Another world (paper, clay, photo cut-outs, a real place) when the user or the story asks for it: `references/design-styles.md`. Light ground unless they want dark.
+
+## Studio, preview, render
+- **Synthixx Studio** lets the user watch the film being made and move things by hand. `python S/scripts/engine.py open <film>` puts a film in it, and again after every round; what they moved
+  stays. Work in it **only through its MCP tools** (`synthixx`: `editor_guide` first, then `plan`, `say`, `look`, `timeline_ops`); not in your tool list yet: `engine.py call <tool>`.
+- Not installed: offer it once, with the questions of step 1 (free, about 115 MB, stays on this computer). Yes: `engine.py setup --for <claude|codex|gemini|cursor>`. No, or no screen: `node S/film/render.mjs <film> --preview`.
+- **The preview comes before any full render.** Many users start the full render themselves: give them the command `node S/film/render.mjs <film>`. What they moved by hand in the Studio lives
+  there: then they press Export in the Studio.
+- **2D is the default.** Only for a 3D shot: `python S/film/start.py machine` says how many minutes it costs here; Blender (350 MB) only after their yes: `doctor --fix --3d`.
 
 ## Rules
-- **Real things are real.** Products, screens, logos, people and places come from the user, `film/capture.mjs`, `film/apps.js`, `scripts/logo.py`, licensed files or a proper 3D model. Never a
-  lookalike from memory, invented numbers, reviews or results, or a claim without a source. Client work uses a brand's marks only with that client's right to them.
-- **Other people's apps** appear only for what they really do, unaltered, with the user's own words inside; never as a partner or a fan of the product, never their login, payment or security screens.
-- **The user's words and picture win** over every default. Never rewrite a supplied script or re-voice their audio.
-- **Honest checks.** A gate that did not run is NOT RUN. Fix the picture, never the threshold. After three rounds, stop and say what is still weak.
-- **Original.** Learn a reference's grammar; never copy its composition, copy, characters or a paid prompt.
-- Gates measure mechanics (loudness, freezes, blur). Only looking tells you if it is good.
+- **The user wins.** The nearest `taste/verdicts.md` (the film's folder, then its parents, else this skill's) and `python S/scripts/memory.py recall` hold what they said before: read both
+  before step 1. Never rewrite their script or re-voice their audio. Reply in their language, briefly.
+- **Real things are real.** Screens, logos, people and places come from the user, `film/capture.mjs`, `film/apps.js`, `scripts/logo.py` or licensed files. No lookalike from memory, no invented
+  number, review or result. A brand's marks only with the right to them; never a login, payment or security screen; never a hint that a brand takes part.
+- **Look at every frame you judge**, at full size: say what a stranger sees. Checks measure loudness, jumps and blur; only looking tells whether it is good.
+- **Honest checks.** A check that did not run is NOT RUN. Repair the film, never the limit. After three rounds stop and say what is weak.
+- **Original.** Learn how a reference works; never copy its pictures, words, characters or a paid prompt.
 
-## Files
-- `film/`: `start.py` (setup, machine, new film), `film.js` (curves, springs, camera moves, type, liquid, plates), `parts.js` (phones, windows, glass, keyboard, chat, charts, icons), `apps.js` (real app interfaces), `capture.mjs`
-  (the user's page or screenshot cut into moving parts), `render.mjs` (sheet, strip, still, preview, film), `plate.py` (Blender Cycles shots), `assets.py` (free real surfaces, props, skies), `people.py` (a real walking person),
-  `mix.py`, `sounds.py` (CC0 recorded effects, music with beat maps), `barish/` (complete example).
-- `scripts/engine.py`: Synthixx Studio (`setup`, `mcp`, `open`, `call`, `stop`).
-- `references/film-spec.md` (questions, spec, pace, curves, camera), `film-engine.md` (build order, API, what went wrong before), `saas-video.md` (software films), `design-styles.md` (worlds), `motion-language.md` (how
-  pro motion moves), `taste.md` (what reads as AI-made), `sound.md`, `style-profile.md` (learn a look from references).
-- `references/classic-pipeline.md`: the voice-led and footage pipeline with its storyboard, Remotion kit, Studio engine and all its gates.
+## Other roads
+- A film folder without `brief.md` is an older film: it works as before, without steps. Its format: `references/film-spec.md`.
+- Remotion by name, a classic Studio project, a before/after showcase: `references/classic-pipeline.md`, also the toolbox for voices, footage, media and all other checks.
+
+## More, when a page is not enough
+`references/film-engine.md` (how to draw and move: API, parts, whole shots, real apps, 3D, repairs) · `saas-video.md` (software films) · `script.md` · `motion-language.md` · `sound.md` ·
+`taste.md` (what looks AI-made) · `style-profile.md` (learn a look from references). Complete example: `film/barish/`.
 
 ## When something is missing
 | Missing | Do instead |
 |---|---|
-| Blender is not wanted or will not install | an image or clip the user makes from your prompt (`references/ai-asset-sheets.md`), or a macro photo with a licence; say which |
-| image input (you cannot see frames) | build the sheet, tell the user the visual check was not done and what to look at |
-| network | the user's files; the example's sounds in `film/barish/audio` |
-| time or a slow machine | shorten the 3D shot, never drop the looking |
+| other agents | open only the files the producer may see, then judge as if you had not made them |
+| image input | make the sheet, tell the user you could not look, and what they should check |
+| network | the user's files; the sounds in `film/barish/audio` |
+| time, or a slow computer | a simpler or shorter shot, never less looking |
