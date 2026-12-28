@@ -24,7 +24,8 @@ or the user; take their output (`vo.wav`, `words.json`, clips) as input.
 | 4 **talking head** | transcript = script (`raw_review.py`) | graphics ON the speaker: `creator-raw-motion-edit.md` (continuous by default) | same |
 | 5 **raw footage / B-roll** | transcript or the user's notes | footage devices + graphics (`visual-devices.md` → footage) | same |
 
-**Topic only? Offer the two ways first** (`script-prompt.md`): A = the user has ChatGPT write the script + visuals with the ready prompt and pastes them back (route 3, better result); B = you do everything. No answer means B.
+**Topic only? Do it all yourself**: never send the user to another chat model. `brief.md`, then three ideas in `story.md`, then `script.txt`; after each one
+`python S/scripts/step_check.py <film> --step brief|story|script` says which line to fix.
 
 First run `python S/scripts/route.py` with the one primary input; `director.md` says who owns what. Before
 creating or resuming a project read `production-orchestration.md` and keep the `production_stages` ledger
