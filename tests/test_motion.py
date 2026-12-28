@@ -1,6 +1,8 @@
 """Choreography helpers (V16): order, weight, arcs and anticipation keep their promises."""
 import shutil
+import statistics
 import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -29,6 +31,29 @@ class Choreography(unittest.TestCase):
           ok(a(.9) === 0 && Math.abs(low + .05) < .006 && a(1.5) === 1, 'gathers, then arrives');
           ok(WEIGHT.light[0] < WEIGHT.card[0] && WEIGHT.card[0] < WEIGHT.heavy[0] && Object.values(WEIGHT).every(([, e]) => curve[e]), 'heavier is slower');""")
         self.assertEqual(r.returncode, 0, r.stderr)
+
+
+@unittest.skipUnless(shutil.which("ffmpeg") and (ROOT / "film/node_modules/playwright-core").exists(), "run film/start.py doctor --fix first")
+class Grounds(unittest.TestCase):
+    def test_light_textured_and_all_different(self):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "film.mjs").write_text("""import { GROUNDS, ground, PAD } from '/lib/grounds.js'; const N = Object.keys(GROUNDS), G = [];
+              if (N.join() !== 'paper,cloth,tin,plaster,board,daylight') throw new Error('six grounds, by these names');
+              export default { w: 1080, h: 1920, fps: 30, dur: 6, grain: 0, load() { N.forEach((n) => G.push(ground(n, 1080, 1920))); }, draw(g, t) { g.drawImage(G[Math.min(5, Math.floor(t))], -PAD, -PAD); } };""", encoding="utf-8")
+            r = subprocess.run(["node", str(ROOT / "film/render.mjs"), d, "--scale", "0.25", *[a for i in range(6) for a in ("--still", str(i))]], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            means = []
+            for i in range(6):
+                raw = subprocess.run(["ffmpeg", "-v", "error", "-i", f"{d}/out/still_{i}.00.jpg", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True).stdout
+                R, G, B = raw[0::3], raw[1::3], raw[2::3]
+                light = [.299 * a + .587 * b + .114 * c for a, b, c in zip(R, G, B)]
+                with self.subTest(ground=i):
+                    self.assertGreaterEqual(statistics.fmean(light), 190); dev = statistics.pstdev(light)
+                    self.assertGreaterEqual(dev, 2, "flat"); self.assertLessEqual(dev, 22, "busy")
+                means.append([statistics.fmean(c) for c in (R, G, B)])
+            for i in range(6):
+                for j in range(i):
+                    self.assertGreater(max(abs(a - b) for a, b in zip(means[i], means[j])), 6, f"{i} and {j} look alike")
 
 
 if __name__ == "__main__":

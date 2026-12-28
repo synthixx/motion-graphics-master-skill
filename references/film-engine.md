@@ -35,6 +35,7 @@ export default { w: 1080, h: 1920, fps: 30, dur: b(18), marks: [0, .8, 1.5], pla
 | followers | `cascade(n, at)`: start times, uneven on purpose. One thing leads, the rest come 2-5 frames later |
 | travel over 300 px | `arc(t, at, dur, from, to)` → `[x, y]` on a curve, never a ruler line |
 | a heavy thing that sets off | `anticipate(t, at, dur)`: gathers 5 % the other way first |
+| something to stand on | `import { ground, PAD } from '/lib/grounds.js'`; in `load()`: `G = ground('cloth', W, H)`; in `draw`: `g.drawImage(G, -PAD, -PAD)`. `paper` (unfolded sheet), `cloth` (linen with folds), `tin` (brushed, riveted), `plaster`, `board` (pale planks), `daylight` (window sun with leaves). `tint` changes the colour |
 | stop motion | `onTwos(t)` instead of `t`: 12 poses a second, no blur |
 | words | `roll` (rises out of its own mask, leaves upward), `typed` + `keysOf` (inside a product's input), `wheels` (odometers, float digits) |
 | liquid | `liquid(g, [[x, y, r], …])` then fill: balls merge. Arms = a chain of balls thinner at the root; give beads their own highlight |
