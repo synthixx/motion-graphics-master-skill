@@ -20,6 +20,13 @@ def norm(s):
     return re.sub(r"[^\w]+", "", str(s).lower(), flags=re.UNICODE)
 
 
+def number_tokens(vocab, lines):
+    """tokens that write "$4,000": forbidden when the script spells its numbers out ("four thousand"), so both match"""
+    if not lines or re.search(r"\d", " ".join(lines)):
+        return []
+    return sorted(i for t, i in vocab.items() if not t.startswith("<|") and re.search(r"[0-9$%£€]", t))
+
+
 def script_tokens(lines):
     tokens = []
     for line_index, line in enumerate(lines):
@@ -133,6 +140,9 @@ def main():
 
     if a.selfcheck:
         assert norm("Synthixx,") == "synthixx"
+        vocab = {"four": 5, "Ġ4": 6, "$": 7, "<|0.00|>": 8}
+        assert number_tokens(vocab, ["Four thousand."]) == [6, 7]
+        assert number_tokens(vocab, ["In 1914."]) == [] and number_tokens(vocab, []) == []
         exact, exact_lines, exact_report = align_script(
             [{"text": "hello", "start": 0.1, "end": 0.3},
              {"text": "there", "start": 0.4, "end": 0.6},
@@ -174,7 +184,8 @@ def main():
     )
     model = WhisperModel(a.model, device="cpu", compute_type="int8")
     segments, _ = model.transcribe(
-        str(audio), language=a.language, word_timestamps=True, vad_filter=False
+        str(audio), language=a.language, word_timestamps=True, vad_filter=False,
+        suppress_tokens=[-1, *number_tokens(model.hf_tokenizer.get_vocab(), script_lines)]
     )
     words = []
     segment_lines = []
