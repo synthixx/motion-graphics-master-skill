@@ -10,7 +10,7 @@ New film: `python S/film/start.py new <dir> --bpm 80 --dur 13.5` writes a spec t
    Fix composition on these stills. Start the full plate in the background, then work on the 2D layer: missing frames show the nearest one.
 2. **All shots roughly**, with `marks: [...]` in `film.mjs` (one time per state). `node S/film/render.mjs <dir> --sheet`, open `out/sheet.jpg`.
 3. **Every handoff frame by frame**: `--strip 2.7-3.5`. Pops, a wrong layer for two frames and a jump in size only show here.
-   Then the speed: `node S/film/render.mjs <dir> --scale 0.1 --subs 1` (15 s of work) and `python S/scripts/rhythm_check.py <dir>/out/film.mp4 --pace`. It names the seconds where one picture stays too long.
+   Then the speed: `node S/film/render.mjs <dir> --scale 0.1 --subs 1` (15 s of work) and `python S/scripts/rhythm_check.py <dir>/out/film.mp4 --pace` (and `variety_check.py <dir>/out/film.mp4`: does one layout fill most of it?). It names the seconds where one picture stays too long.
 4. **Sound**: `cues.json` from the spec's `sound:` lines → `python S/film/mix.py <dir>`.
 5. Fix, then the whole film once: `node S/film/render.mjs <dir>`. Then `smooth_check.py`, `mix_check.py`, `motion_check.py`, and look again at a sheet
    taken from the finished mp4. Write what is wrong with frame times, fix, re-render only what changed. Two to four rounds is normal; none is not.

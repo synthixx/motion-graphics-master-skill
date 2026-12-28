@@ -65,6 +65,7 @@ jobs:
           python scripts/reference_lab.py --selfcheck
           python scripts/sound_check.py --selfcheck
           python scripts/release_gate.py --selfcheck
+          python scripts/variety_check.py --selfcheck
           python -m json.tool schemas/critic-report.schema.json > /dev/null
           python -m json.tool schemas/reference-grammar.schema.json > /dev/null
           python -m json.tool examples/reference-profile.example.json > /dev/null
