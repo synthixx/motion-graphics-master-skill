@@ -63,15 +63,33 @@ storyboard: keep its panels, order and words, and ask only about what you cannot
 | `Never` | this film's bans: name the defaults you feel coming |
 
 ## 3. The shots
-`### start-end · Name`, no gaps. Each has:
+`### start-end · Name`, no gaps. One shot per sentence, or per few sentences that belong together; one new picture per sentence, all equally long, is a slideshow.
+```
+### 1.50-3.00 · The ledger
+- Says: The shopkeeper writes his accounts by hand every night.
+- Means: his day ends hours after the shop does
+- Frame: top-down
+- Picture: ledger 980 px wide at y 1000; pen 420 px; lamp pool 700 px, upper left
+- Moves: lead the pen writes a line (0.36 s) -> follow a shutter's shadow drops 3 f later, the lamp dims 5 f later -> rest 0.6 s
+- Camera: push
+- From: the lamp of the last shot, same place, same size
+- 2.25 b3 the shadow lands · `drop` 0.36 s · sound: shutter
+```
+The weak version, "a man writing in a register, cinematic, premium", repeats the sentence and has no frame, no cause and no reason to exist.
+- `Says:` its lines of `script.txt` (the voice, or the words on screen), word for word and in order. A long sentence may run on into the next shot. `none` when nothing is said.
+- `Means:` what the viewer should understand. Here weak films fail: if it is the sentence in other words, think again.
+- `Frame:` the kind of picture, never the same twice running, none over 35 % of the film: `macro` one detail, 80 %+ of the width · `full-bleed` a place, edge to edge · `off-centre` the subject at a third,
+  real space beside it · `top-down` things on a surface · `split` two halves, one event in both · `grid-of-many` 20+ of the same · `small-in-wide` a small subject in a big world · `through` something near the lens,
+  the subject behind · `path` a route that leaves the frame · `in-hand` held or used · `type-only` words that act out their meaning · `headline-over-object` once per film at most.
+- `Moves:` one thing leads and has a cause; followers start 2-5 frames later, unevenly; then a rest of 0.3-1.2 s.
+- `Camera:` a name from section 4, chosen by feeling, never the same three times running.
+- `Picture:` sizes and places in px or % of the frame. The subject covers 45-90 % of the width, unless the `Frame:` wants it small.
 - `From:` what in the last shot this grows out of (same thing, same place, same size), or `Cut:` what carries across (a sound, a colour, a direction, a word).
-- `Picture:` sizes and places in px or % of the frame. The focal thing covers 45-90 % of the width.
 - events: `- 0.75 b1 what happens · \`curve\` duration · sound: what`.
 
 **Pace, on slow music.** The music may be slow; the picture is not. Small landings sit on sixteenths, a new picture comes every beat or beat and a half, the ground or the place changes on a bar.
 2D and UI: 14-20 new pictures in 15 s, about one clear hit a second, no picture longer than 2 s unless it is a chosen rest. 3D: 4-5 long travelling moves, something new every 1-1.5 s. Measured on 12 short UI films.
-**Fast = a short move, then a real rest.** Not everything moving faster. A move is over in a quarter to half a second, then the thing stands still long enough to be read (0.3-1 s) while something else
-begins. Start the next move when the last is about two thirds there. A digit rolling or a shadow arriving counts as an event; a drifting camera does not.
+**Fast = a short move, then a real rest,** not everything moving faster. A move is over in a quarter to half a second, then the thing rests while something else begins. Start the next move when the last is about two thirds there. A digit rolling or a shadow arriving counts as an event; a drifting camera does not.
 
 ## 4. Curves and camera (the names `film.js` knows)
 | Name | Feels like | Use | Length |
@@ -86,15 +104,17 @@ begins. Start the next move when the last is about two thirds there. A digit rol
 | `spring(hz, damp)` | a body with mass: cards and windows 3.2-4.5 Hz, small parts 5-6 Hz, damp .75-.85; heavy or calm things 1.7-2.6 Hz | UI that opens | - |
 | gravity | `y0 + ½gt²`, one small rebound | everything that falls | - |
 
-Choose the camera by what the viewer should FEEL, then write move, end frame (what fills it, how big) and what stays still:
+Choose the camera by what the viewer should FEEL. `Camera:` starts with one of `punch crash whip glide push follow still`, then the end frame (what fills it, how big):
 | Feeling | Camera (`camera`, `layer`, `follow`, `join` in `film.js`) |
 |---|---|
 | look here, now | `punch` 0.45 s to `fit(element)`, then rest |
 | shock, a joke, a deadline | `crash` 0.25 s, then at least 0.5 s of rest, `shake` if something hits |
 | "meanwhile", another place | `whip` or `join(how: 'whip')`: both scenes run the same way at the same speed |
-| into the thing | dive: zoom until the element fills the frame, the next scene is already inside it; or `join(how: 'zoom')` |
+| into the thing | `punch` until the element fills the frame, the next scene is already inside it; or `join(how: 'zoom')` |
+| on to the next thing, no fuss | `glide` 0.7 s |
 | using it, being guided | `follow(pointer)`: the frame runs after the cursor, closes in when it presses |
 | thought, tenderness, awe | `push` 5 s, almost nothing else moves |
+| let the picture act alone | `still` |
 | depth in any of these | draw far, middle and near with `layer(…, depth)`: .3, 1, 1.6. One scale for all is a flat zoom |
 
 ## 5. When there is a reference video
@@ -104,7 +124,7 @@ times. Then keep its grammar (rhythm, how states hand over, how close the camera
 composition. A spec someone sells or shares under their name stays out of public repos: learn how it is written, write your own.
 
 ## 6. Check, show, build
-`python S/scripts/spec_check.py spec.md` must PASS; read its notes. It proves the spec is complete and exact, not that the idea is good: read it once
+`python S/scripts/spec_check.py spec.md --strict` must PASS (it reads `script.txt` beside the spec); read its notes. It proves the spec is complete and exact, not that the idea is good: read it once
 as a viewer and ask whether you would watch it twice. Then show the user the story, the sketch and the shot list in their
 language, in a few lines, and wait for their yes. After it, the spec wins over every default in this skill.
 

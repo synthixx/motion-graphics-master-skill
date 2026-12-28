@@ -1,0 +1,226 @@
+"""The strict spec (V16): every sentence has its shot, every shot has a meaning, a kind of frame, a choreography and a camera."""
+import json
+import re
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+import spec_check as S  # noqa: E402
+
+HEAD = """# Film: Night accounts
+- Length: 9 s · 1080x1920 · 30 fps
+- Story: a shopkeeper gets his evening back
+- Thread: lamp (on the desk, in the window, in his hand)
+- World: paper; ink; Geist; push; springs; wood
+- Pace: about 9 new pictures
+- Grid: 80 BPM (beat 0.75 s)
+- Look: #F4EFE6 paper, #1B1712 ink, #D9652B lamp
+- Never: neon
+## Beats
+"""
+SAYS = ["The shopkeeper writes his accounts by hand every night.", "His children are asleep when he comes home.", "دکان بند ہو چکی ہے۔", "Now the phone app counts, اور وہ گھر جاتا ہے۔"]
+SHOTS = [dict(Name="Ledger", Says=SAYS[0], Means="his day ends hours after the shop does", Frame="top-down", Moves="lead the pen writes a line (0.36 s) -> follow a shutter's shadow drops 3 f later -> rest 0.6 s", Camera="push"),
+         dict(Name="Home", Says=SAYS[1], Means="the work costs him his family", Frame="small-in-wide", Moves="lead the door opens -> follow light runs over the floor 3 f later -> rest 0.8 s", Camera="glide"),
+         dict(Name="Shutter", Says=SAYS[2], Means="اب کوئی گاہک نہیں آئے گا", Frame="macro", Moves="lead the shutter drops -> follow dust lifts 2 f later -> rest 0.5 s", Camera="crash"),
+         dict(Name="Phone", Says=SAYS[3], Means="the evening belongs to him again", Frame="in-hand", Moves="lead the thumb presses -> follow the total rolls 4 f later -> rest 1 s", Camera="punch")]
+
+
+def film(*changes, head=HEAD, n=4):
+    """changes: (shot number from 1, field, new value or None to leave the line out)"""
+    shots = [dict(s) for s in SHOTS[:n]]; d = 9 / n; out = head
+    for i, k, v in changes: shots[i - 1][k] = v
+    for i, s in enumerate(shots):
+        a, b = i * d, (i + 1) * d
+        out += f"### {a:.2f}-{b:.2f} · {s['Name']}\n" + "".join(f"- {k}: {v}\n" for k, v in s.items() if k != "Name" and v is not None)
+        out += "- From: the lamp stays where it was\n- Picture: the lamp 700 px wide at y 900, ledger 980 px\n"
+        out += "".join(f"- {a + j * .75:.2f} the lamp moves · `drop` 0.36 s\n" for j in range(round(d / .75)))
+    return out
+
+
+def strict(text, script=None): return S.check(text, strict=True, script="\n".join(SAYS) if script is None else script)[0]
+
+
+def cli(*a):
+    r = subprocess.run([sys.executable, str(ROOT / "scripts/spec_check.py"), *map(str, a)], capture_output=True, text=True, encoding="utf-8"); return r.returncode, r.stdout + r.stderr
+
+
+class StrictSpec(unittest.TestCase):
+    def one(self, errors, *words):
+        self.assertEqual(len(errors), 1, errors)
+        for w in words: self.assertIn(w, errors[0])
+
+    def test_a_good_film_passes(self):
+        self.assertEqual(strict(film()), [])
+
+    def test_without_strict_nothing_new_is_asked(self):
+        bare = film(*((i, k, None) for i in (1, 2, 3, 4) for k in ("Says", "Means", "Frame", "Moves", "Camera")))
+        self.assertEqual(S.check(bare)[0], [])
+        self.assertEqual(S.check(film((1, "Frame", "nonsense"), (2, "Camera", "drone")))[0], [])
+
+    def test_every_field_is_asked_for_by_name(self):
+        for k in ("Says", "Means", "Frame", "Moves", "Camera"):
+            for v in (None, "<fill this in>"):
+                e = strict(film((2, k, v))); self.assertTrue(any("Home" in x and f"`- {k}:`" in x for x in e), (k, v, e))
+
+    def test_a_placeholder_is_not_an_answer(self):
+        for v in ("N/A", "tbd", "TODO", "...", "-", "none", "?", "the viewer sees <what>"): self.one(strict(film((1, "Means", v))), "Ledger", "`- Means:`", "not filled in")
+        for v in ("lead <what> -> follow <what> -> rest 0.6 s", "lead tbd -> follow the lamp -> rest 0.6 s"): self.one(strict(film((1, "Moves", v))), "Ledger", "`- Moves:`", "not filled in")
+        self.assertEqual(strict(film((1, "Means", "none of this can wait"), (1, "Moves", "lead the todo card drops -> follow the lamp -> rest 0.6 s"))), [])
+
+    def test_two_answers_to_one_field(self):
+        for k, a, b in (("Camera", "push", "punch"), ("Frame", "top-down", "macro"), ("Moves", "lead the pen", "follow the lamp"), ("Means", "he is late", "he is tired")):
+            self.one(strict(film((1, k, f"{a}\n- {k}: {b}"))), "Ledger", f"`- {k}:`", "2 times", "one")
+
+    def test_a_field_may_run_on_to_the_next_line(self):
+        two = dict(zip("ab", SAYS))
+        for says in ("{a}\n  {b}", "\n  - {a}\n  - {b}", "{a}\n{b}"): self.assertEqual(strict(film((1, "Says", says.format(**two)), (2, "Says", "none"))), [], says)
+        self.assertEqual(strict(film((1, "Moves", "lead the pen writes\n  -> follow the lamp 3 f later\n  -> rest 0.6 s"))), [])
+        self.assertEqual(strict(film((1, "Says", SAYS[0] + "\n  A beautiful night fades.")), "\n".join([SAYS[0], "A beautiful night fades.", *SAYS[1:]])), [])
+
+    # ---- script line -> Says
+    def test_a_missing_line_is_quoted(self):
+        self.one(strict(film(), "\n".join([*SAYS, "Try it tonight."])), "line 5", "Try it tonight.")
+        self.one(strict(film((3, "Says", "none"))), "line 3", SAYS[2])
+
+    def test_a_changed_word_is_a_missing_line(self):
+        self.one(strict(film((1, "Says", "The shopkeeper writes his books by hand every night."))), "line 1", SAYS[0])
+
+    def test_blank_lines_and_a_bom_do_not_count(self):
+        self.assertEqual(strict(film(), "\ufeff" + "\n\n".join(SAYS) + "\n"), [])
+
+    def test_several_sentences_in_one_shot(self):
+        self.assertEqual(strict(film((1, "Says", SAYS[0] + " " + SAYS[1]), (2, "Says", "none"))), [])
+        self.assertEqual(strict(film((1, "Says", SAYS[0] + "\n- Says: " + SAYS[1]), (2, "Says", "none"))), [])
+
+    def test_one_sentence_over_two_shots(self):
+        self.assertEqual(strict(film((1, "Says", "The shopkeeper writes his accounts"), (2, "Says", "by hand every night. " + SAYS[1]))), [])
+        self.assertEqual(strict(film((2, "Says", SAYS[0] + " " + SAYS[1]))), [])           # or said again in the second shot
+
+    def test_quotes_dashes_and_urdu_letters_from_another_keyboard(self):
+        lines = ["“It’s late” — he says, don’t wait.", *SAYS[1:]]
+        self.assertEqual(strict(film((1, "Says", '"It\'s late" - he says, don\'t wait')), "\n".join(lines)), [])
+        self.assertEqual(strict(film((3, "Says", "دكان بند هو چكي هے")), "\n".join(SAYS)), [])         # Arabic kaf, heh and yeh
+        self.assertEqual(strict(film((3, "Says", "دُکان بند ہو چکی ہے"))), [])                               # with a vowel mark
+
+    def test_wrong_order_says_so(self):
+        e = strict(film((1, "Says", SAYS[1]), (2, "Says", SAYS[0]))); self.one(e, "order")
+
+    def test_a_short_line_does_not_hide_behind_a_later_word(self):
+        e = strict(film(), "\n".join([SAYS[0], "Home.", *SAYS[1:]])); self.one(e, "line 2", "Home.")
+
+        self.assertIn("in no `Says:`", e[0])                                            # it is part of line 3, not out of order
+
+    def test_a_sentence_said_again_does_not_push_out_the_one_between(self):
+        self.assertEqual(strict(film((1, "Says", SAYS[0] + " Stop."), (2, "Says", SAYS[0] + " " + SAYS[1])), "\n".join([SAYS[0], "Stop.", *SAYS[1:]])), [])
+
+    def test_a_line_written_twice_must_be_said_twice(self):
+        lines = "\n".join([*SAYS, "Stop.", "Stop."])
+        self.one(strict(film((4, "Says", SAYS[3] + " Stop.")), lines), "Stop.", "in no `Says:`"); self.assertEqual(strict(film((4, "Says", SAYS[3] + " Stop. Stop.")), lines), [])
+
+    def test_a_sentence_the_user_took_out_of_the_script(self):
+        self.one(strict(film(), "\n".join(SAYS[:1] + SAYS[2:])), "Home", "children", "not in script.txt")
+        e = strict(film(), ""); self.assertEqual(len(e), 4, e)                          # an empty script.txt does not silence it
+
+    def test_no_script_is_never_silent(self):
+        self.one(S.check(film(), strict=True)[0], "script.txt")
+        self.assertEqual(strict(film(*((i, "Says", "none") for i in (1, 2, 3, 4))), ""), [])
+
+    def test_the_users_own_words_are_not_mood_words(self):
+        line = "The night fades and a beautiful morning comes."
+        self.assertEqual(strict(film((1, "Says", line)), "\n".join([line, *SAYS[1:]])), [])
+
+    def test_saying_the_thread_is_not_showing_it(self):
+        t = film((2, "Says", "His lamp is off."), (2, "Means", "the lamp was his only friend")); a, b = t.split("### 2.25"); b, c = b.split("### 4.50")
+        for x, y in (("- Picture: the lamp", "- Picture: the door"), ("the lamp moves", "the door moves"), ("- From: the lamp", "- From: the door")): b = b.replace(x, y)
+        self.assertTrue(any("Home: the thread" in e for e in S.check(a + "### 2.25" + b + "### 4.50" + c)[0]))
+
+    # ---- Means
+    def test_means_that_says_it_again(self):
+        for says, means in ((SAYS[0], "The shopkeeper is writing his accounts at night"), ("دکان بند ہو چکی ہے۔", "دکان اب بند ہے"), ("Rain.", "rain"), ("Dukan band ho chuki hai.", "dukan ab band hai")):
+            e = strict(film((1, "Says", says), (1, "Means", means)), "\n".join([says, *SAYS[1:]])); self.one(e, "Ledger", "says the sentence again; what should the viewer understand?")
+
+    def test_a_shared_name_is_not_a_repeat(self):
+        for says, means in (("Meet Ali.", "this is Ali"), ("Ali Khan waits.", "Ali Khan is tired"), ("علی آ گیا۔", "علی کو دیر ہو گئی"), ("Ali has no umbrella.", "Ali will be wet and late for his mother")):
+            self.assertEqual(strict(film((1, "Says", says), (1, "Means", means)), "\n".join([says, *SAYS[1:]])), [], (says, means))
+
+    # ---- Frame
+    def test_unknown_frame_lists_the_twelve(self):
+        e = strict(film((1, "Frame", "wide"))); self.one(e, "Ledger", '"wide"', *S.FRAMES); self.assertEqual(len(S.FRAMES), 12)
+
+    def test_frame_may_carry_a_note(self):
+        self.assertEqual(strict(film((1, "Frame", "`Top-down`, the desk from above"))), [])
+
+    def test_neighbours_need_different_frames(self):
+        e = strict(film((2, "Frame", "top-down"))); self.assertTrue(any("Ledger" in x and "Home" in x and "top-down" in x for x in e), e)
+
+    def test_headline_over_object_once(self):
+        e = strict(film((1, "Frame", "headline-over-object"), (3, "Frame", "headline-over-object"))); self.assertTrue(any("once" in x and "Shutter" in x for x in e), e)
+
+    def test_one_frame_may_not_fill_the_film(self):
+        self.one(strict(film((3, "Frame", "top-down"))), "top-down", "50 %", "35 %")
+        self.assertEqual(strict(film(n=2), "\n".join(SAYS[:2])), [])                    # two shots cannot stay under 35 %
+
+    # ---- Moves
+    def test_moves_needs_lead_follow_and_rest(self):
+        for bad, word in (("the pen writes -> follow the lamp -> rest 0.6 s", "lead"), ("lead the rest of the pen -> rest 0.6 s", "follow"), ("lead the pen -> follow the lamp", "rest"), ("lead the pen -> follow the lamp -> rest", "rest"), ("lead -> follow the lamp -> rest 0.6 s", "lead")):
+            self.one(strict(film((1, "Moves", bad))), "Ledger", f"`{word}")
+
+    def test_moves_with_other_separators(self):
+        for ok in ("Lead: the pen; follow: the lamp; rest: 0.6 s", "lead the pen → follow the lamp → rest for 0.6s", "lead the pen, follow the lamp, rest 0.6 s"):
+            self.assertEqual(strict(film((1, "Moves", ok))), [], ok)
+
+    def test_rest_is_a_third_to_a_bit_over_a_second(self):
+        for r in ("0.1", "2"):
+            t = film((1, "Moves", f"lead the pen -> follow the lamp -> rest {r} s")); self.one(strict(t), "Ledger", "0.3", "1.2")
+            self.assertEqual(strict(t.replace("- Pace: about 9 new pictures", "- Pace: calm because he is alone")), [])
+            self.assertEqual(strict(t.replace("- Camera: push", "- Camera: still")), [])
+
+    # ---- Camera
+    def test_camera_names(self):
+        self.one(strict(film((1, "Camera", "drone"))), "Ledger", '"drone"', *S.CAMERAS)
+        self.assertEqual(strict(film((1, "Camera", "`Punch` to the pen, 0.45 s"))), [])
+
+    def test_camera_three_times_running(self):
+        self.assertEqual(strict(film((2, "Camera", "push"))), [])
+        self.one(strict(film((2, "Camera", "push"), (3, "Camera", "push"))), "Shutter", "push", "three")
+
+    # ---- the page the model reads
+    def test_the_page_and_the_checker_agree(self):
+        page = (ROOT / "references/film-spec.md").read_text(encoding="utf-8"); three, four = page.split("\n## 3.")[1].split("\n## 4.")[:2]
+        self.assertEqual(set(re.findall(r"`([\w-]+)`", three.split("- `Frame:`")[1].split("\n- `")[0])), set(S.FRAMES))
+        table = four.split("| Feeling |")[1].split("\n## ")[0]
+        for c in S.CAMERAS: self.assertIn(f"`{c}", table)
+        shot = re.search(r"```\n(### .+?)```", three, re.S)[1]; a, b = map(float, re.match(r"### ([\d.]+)-([\d.]+)", shot).groups())
+        first, rest = film(n=4).split("### 2.25")[0], shot; says = re.search(r"- Says: (.+)", shot)[1]
+        head = first.replace("9 s", f"{b:g} s").replace("0.00-2.25", f"0.00-{a:.2f}").replace("- Frame: top-down", "- Frame: macro").replace("- Says: " + SAYS[0], "- Says: none"); head = re.sub(r"^- 1\.50 the lamp moves.*\n", "", head, flags=re.M)
+        self.assertEqual(S.check(head + rest, strict=True, script=says)[0], [])
+
+    # ---- the command
+    def test_old_films_pass_as_before(self):
+        for n in ("karak", "barish"):
+            for extra in ((), ("--strict", "auto")): c, out = cli(ROOT / f"film/{n}/spec.md", "--cues", ROOT / f"film/{n}/cues.json", *extra); self.assertEqual(c, 0, out)
+            self.assertEqual(cli(ROOT / f"film/{n}/spec.md", "--strict")[0], 1)
+
+    def test_strict_auto_wakes_up_with_a_brief(self):
+        with tempfile.TemporaryDirectory(prefix="نئی فلم ") as d:
+            f = Path(d); (f / "spec.md").write_text(film((3, "Says", "none")), encoding="utf-8"); (f / "script.txt").write_text("\n".join(SAYS), encoding="utf-8")
+            c, out = cli(f / "spec.md", "--strict", "auto"); self.assertEqual(c, 0, out); self.assertIn("strict: off", out)
+            (f / "brief.md").write_text("- Input: topic", encoding="utf-8")
+            for a in ((f / "spec.md", "--strict", "auto"), ("--strict", f / "spec.md"), (f / "spec.md", "--strict")): c, out = cli(*a); self.assertEqual(c, 1, out); self.assertIn(SAYS[2], out)
+            self.assertEqual(cli(f / "spec.md")[0], 0)
+            (f / "script.txt").unlink(); c, out = cli(f / "spec.md", "--strict"); self.assertEqual(c, 1); self.assertIn("script.txt", out)
+
+    def test_cues_without_a_named_sound_are_not_run(self):
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d); (f / "spec.md").write_text(film(), encoding="utf-8"); (f / "cues.json").write_text(json.dumps({"cues": [{"t": 0.}]}), encoding="utf-8")
+            c, out = cli(f / "spec.md", "--cues", f / "cues.json"); self.assertEqual(c, 0); self.assertIn("sound: NOT RUN (no event names a sound)", out)
+            (f / "spec.md").write_text(film().replace("- 0.00 the lamp moves · `drop` 0.36 s", "- 0.00 the lamp moves · `drop` 0.36 s · sound: click"), encoding="utf-8")
+            self.assertNotIn("NOT RUN", cli(f / "spec.md", "--cues", f / "cues.json")[1])
+
+
+if __name__ == "__main__":
+    unittest.main()
