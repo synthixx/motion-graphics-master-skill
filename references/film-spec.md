@@ -70,7 +70,7 @@ storyboard: keep its panels, order and words, and ask only about what you cannot
 - Means: his day ends hours after the shop does
 - Frame: top-down
 - Picture: ledger 980 px wide at y 1000; pen 420 px; lamp pool 700 px, upper left
-- Moves: lead the pen writes a line (0.36 s) -> follow a shutter's shadow drops 3 f later, the lamp dims 5 f later -> rest 0.6 s
+- Moves: lead the pen writes a line (0.36 s) -> follow a shutter's shadow drops 3 f later, the lamp dims 5 f later -> rest while the camera pushes on
 - Camera: push
 - From: the lamp of the last shot, same place, same size
 - 2.25 b3 the shadow lands · `drop` 0.36 s · sound: shutter
@@ -78,18 +78,19 @@ storyboard: keep its panels, order and words, and ask only about what you cannot
 The weak version, "a man writing in a register, cinematic, premium", repeats the sentence and has no frame, no cause and no reason to exist.
 - `Says:` its lines of `script.txt` (the voice, or the words on screen), word for word and in order. A long sentence may run on into the next shot. `none` when nothing is said.
 - `Means:` what the viewer should understand. Here weak films fail: if it is the sentence in other words, think again.
-- `Frame:` the kind of picture, never the same twice running, none over 35 % of the film: `macro` one detail, 80 %+ of the width · `full-bleed` a place, edge to edge · `off-centre` the subject at a third,
+- `Frame:` the kind of picture, a new kind each time where you can: `macro` one detail, 80 %+ of the width · `full-bleed` a place, edge to edge · `off-centre` the subject at a third,
   real space beside it · `top-down` things on a surface · `split` two halves, one event in both · `grid-of-many` 20+ of the same · `small-in-wide` a small subject in a big world · `through` something near the lens,
   the subject behind · `path` a route that leaves the frame · `in-hand` held or used · `type-only` words that act out their meaning · `headline-over-object` once per film at most.
-- `Moves:` one thing leads and has a cause; followers start 2-5 frames later, unevenly; then a rest of 0.3-1.2 s.
-- `Camera:` a name from section 4, chosen by feeling, never the same three times running.
+- `Moves:` one thing leads and has a cause; followers start 2-5 frames later, unevenly; then the lead rests while something else keeps moving: write what.
+- `Camera:` a name from section 4, chosen by feeling.
 - `Picture:` sizes and places in px or % of the frame. The subject covers 45-90 % of the width, unless the `Frame:` wants it small.
 - `From:` what in the last shot this grows out of (same thing, same place, same size), or `Cut:` what carries across (a sound, a colour, a direction, a word).
 - events: `- 0.75 b1 what happens · \`curve\` duration · sound: what`.
 
 **Pace, on slow music.** The music may be slow; the picture is not. Small landings sit on sixteenths, a new picture comes every beat or beat and a half, the ground or the place changes on a bar.
-2D and UI: 14-20 new pictures in 15 s, about one clear hit a second, no picture longer than 2 s unless it is a chosen rest. In a film over 30 s one or two looks of 3-6 s are normal: something is typed, built or read in them. 3D: 4-5 long travelling moves, something new every 1-1.5 s. Measured on 12 short UI films and 7 product films of 32-95 s.
-**Fast = a short move, then a real rest,** not everything moving faster. A move is over in a quarter to half a second, then the thing rests while something else begins. Start the next move when the last is about two thirds there. A digit rolling or a shadow arriving counts as an event; a drifting camera does not.
+**Always moving.** From the first frame to the last something moves: the camera, the ground, a neighbour, the light, a word being typed. A picture that stands still for a second or two loses the viewer, most of all at the start.
+A feeling, not a limit: a lively 2D or UI film has about 14-20 new pictures in 15 s and one clear hit a second; a 3D film has 4-5 long travelling moves. The story decides; no film has to match a number.
+**Fast = short moves that overlap,** not everything moving faster. A move is over in a quarter to half a second, then that thing rests while something else goes on. Start the next move when the last is about two thirds there. A digit rolling or a shadow arriving counts as an event; a drifting camera does not, but it keeps the picture alive between two events.
 
 ## 4. Curves and camera (the names `film.js` knows)
 | Name | Feels like | Use | Length |
@@ -107,14 +108,14 @@ The weak version, "a man writing in a register, cinematic, premium", repeats the
 Choose the camera by what the viewer should FEEL. `Camera:` starts with one of `punch crash whip glide push follow still`, then the end frame (what fills it, how big):
 | Feeling | Camera (`camera`, `layer`, `follow`, `join` in `film.js`) |
 |---|---|
-| look here, now | `punch` 0.45 s to `fit(element)`, then rest |
-| shock, a joke, a deadline | `crash` 0.25 s, then at least 0.5 s of rest, `shake` if something hits |
+| look here, now | `punch` 0.45 s to `fit(element)`, then a slow push on |
+| shock, a joke, a deadline | `crash` 0.25 s, then a slow drift, `shake` if something hits |
 | "meanwhile", another place | `whip` or `join(how: 'whip')`: both scenes run the same way at the same speed |
 | into the thing | `punch` until the element fills the frame, the next scene is already inside it; or `join(how: 'zoom')` |
 | on to the next thing, no fuss | `glide` 0.7 s |
 | using it, being guided | `follow(pointer)`: the frame runs after the cursor, closes in when it presses |
 | thought, tenderness, awe | `push` 5 s, almost nothing else moves |
-| let the picture act alone | `still` |
+| let the picture act alone | `still`: the camera waits, the things in the picture do not |
 | depth in any of these | draw far, middle and near with `layer(…, depth)`: .3, 1, 1.6. One scale for all is a flat zoom |
 
 ## 5. When there is a reference video

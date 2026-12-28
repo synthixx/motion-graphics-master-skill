@@ -23,10 +23,10 @@ HEAD = """# Film: Night accounts
 ## Beats
 """
 SAYS = ["The shopkeeper writes his accounts by hand every night.", "His children are asleep when he comes home.", "دکان بند ہو چکی ہے۔", "Now the phone app counts, اور وہ گھر جاتا ہے۔"]
-SHOTS = [dict(Name="Ledger", Says=SAYS[0], Means="his day ends hours after the shop does", Frame="top-down", Moves="lead the pen writes a line (0.36 s) -> follow a shutter's shadow drops 3 f later -> rest 0.6 s", Camera="push"),
-         dict(Name="Home", Says=SAYS[1], Means="the work costs him his family", Frame="small-in-wide", Moves="lead the door opens -> follow light runs over the floor 3 f later -> rest 0.8 s", Camera="glide"),
-         dict(Name="Shutter", Says=SAYS[2], Means="اب کوئی گاہک نہیں آئے گا", Frame="macro", Moves="lead the shutter drops -> follow dust lifts 2 f later -> rest 0.5 s", Camera="crash"),
-         dict(Name="Phone", Says=SAYS[3], Means="the evening belongs to him again", Frame="in-hand", Moves="lead the thumb presses -> follow the total rolls 4 f later -> rest 1 s", Camera="punch")]
+SHOTS = [dict(Name="Ledger", Says=SAYS[0], Means="his day ends hours after the shop does", Frame="top-down", Moves="lead the pen writes a line (0.36 s) -> follow a shutter's shadow drops 3 f later -> rest while the lamp dims", Camera="push"),
+         dict(Name="Home", Says=SAYS[1], Means="the work costs him his family", Frame="small-in-wide", Moves="lead the door opens -> follow light runs over the floor 3 f later -> rest while the camera glides on", Camera="glide"),
+         dict(Name="Shutter", Says=SAYS[2], Means="اب کوئی گاہک نہیں آئے گا", Frame="macro", Moves="lead the shutter drops -> follow dust lifts 2 f later -> rest while the dust sinks", Camera="crash"),
+         dict(Name="Phone", Says=SAYS[3], Means="the evening belongs to him again", Frame="in-hand", Moves="lead the thumb presses -> follow the total rolls 4 f later -> rest while the camera pushes on", Camera="punch")]
 
 
 def film(*changes, head=HEAD, n=4):
@@ -39,6 +39,9 @@ def film(*changes, head=HEAD, n=4):
         out += "- From: the lamp stays where it was\n- Picture: the lamp 700 px wide at y 900, ledger 980 px\n"
         out += "".join(f"- {a + j * .75:.2f} the lamp moves · `drop` 0.36 s\n" for j in range(round(d / .75)))
     return out
+
+
+def notes(text): return [x for x in S.check(text, strict=True, script="\n".join(SAYS))[1] if "names a sound" not in x]
 
 
 def strict(text, script=None): return S.check(text, strict=True, script="\n".join(SAYS) if script is None else script)[0]
@@ -159,34 +162,33 @@ class StrictSpec(unittest.TestCase):
     def test_frame_may_carry_a_note(self):
         self.assertEqual(strict(film((1, "Frame", "`Top-down`, the desk from above"))), [])
 
-    def test_neighbours_need_different_frames(self):
-        e = strict(film((2, "Frame", "top-down"))); self.assertTrue(any("Ledger" in x and "Home" in x and "top-down" in x for x in e), e)
+    def test_taste_never_stops_a_film(self):
+        for t in (film((2, "Frame", "top-down")), film((1, "Frame", "headline-over-object"), (3, "Frame", "headline-over-object")), film((2, "Camera", "push"), (3, "Camera", "push"))): self.assertEqual(strict(t), [])
+
+    def test_neighbours_with_the_same_frame_are_noted(self):
+        e = notes(film((2, "Frame", "top-down"))); self.assertTrue(any("Ledger" in x and "Home" in x and "top-down" in x for x in e), e)
 
     def test_headline_over_object_once(self):
-        e = strict(film((1, "Frame", "headline-over-object"), (3, "Frame", "headline-over-object"))); self.assertTrue(any("once" in x and "Shutter" in x for x in e), e)
+        e = notes(film((1, "Frame", "headline-over-object"), (3, "Frame", "headline-over-object"))); self.assertTrue(any("once" in x and "Shutter" in x for x in e), e)
 
-    def test_one_frame_may_not_fill_the_film(self):
-        self.one(strict(film((3, "Frame", "top-down"))), "top-down", "50 %", "35 %")
-        self.assertEqual(strict(film(n=2), "\n".join(SAYS[:2])), [])                    # two shots cannot stay under 35 %
+    def test_one_frame_that_fills_the_film_is_noted(self):
+        self.one(notes(film((3, "Frame", "top-down"))), "top-down", "50 %", "35 %")
+        self.assertEqual(notes(film(n=2)), [])                    # two shots cannot stay under 35 %
 
     # ---- Moves
-    def test_moves_needs_lead_follow_and_rest(self):
-        for bad, word in (("the pen writes -> follow the lamp -> rest 0.6 s", "lead"), ("lead the rest of the pen -> rest 0.6 s", "follow"), ("lead the pen -> follow the lamp", "rest"), ("lead the pen -> follow the lamp -> rest", "rest"), ("lead -> follow the lamp -> rest 0.6 s", "lead")):
+    def test_moves_needs_lead_and_follow(self):
+        for bad, word in (("the pen writes -> follow the lamp -> rest 0.6 s", "lead"), ("lead the rest of the pen -> rest 0.6 s", "follow"), ("lead -> follow the lamp -> rest 0.6 s", "lead")):
             self.one(strict(film((1, "Moves", bad))), "Ledger", f"`{word}")
 
     def test_moves_with_other_separators(self):
         for ok in ("Lead: the pen; follow: the lamp; rest: 0.6 s", "lead the pen → follow the lamp → rest for 0.6s", "lead the pen, follow the lamp, rest 0.6 s"):
             self.assertEqual(strict(film((1, "Moves", ok))), [], ok)
 
-    def test_rest_is_a_third_to_a_bit_over_a_second(self):
-        for r in ("0.1", "2"):
-            t = film((1, "Moves", f"lead the pen -> follow the lamp -> rest {r} s")); self.one(strict(t), "Ledger", "0.3", "1.2")
-            self.assertEqual(strict(t.replace("- Pace: about 9 new pictures", "- Pace: calm because he is alone")), [])
-            self.assertEqual(strict(t.replace("- Camera: push", "- Camera: still")), [])
-
-    def test_calm_in_backticks(self):
-        t = film((1, "Moves", "lead the pen -> follow the lamp -> rest 2 s"))
-        self.assertEqual(strict(t.replace("- Pace: about 9 new pictures", "- Pace: `calm because he is alone`")), [])
+    def test_a_rest_says_what_keeps_moving(self):
+        """the owner, 2026-12-28: a motion graphic never stands still. Any length is fine; the page says what goes on meanwhile"""
+        t = film((1, "Moves", "lead the pen -> follow the lamp -> rest 2 s")); self.assertEqual(strict(t), []); self.one(notes(t), "Ledger", "keeps moving")
+        self.assertEqual(notes(film((1, "Moves", "lead the pen -> follow the lamp -> rest 2 s while the ink spreads"))), [])
+        for calm in ("calm because he is alone", "`calm because he is alone`"): self.assertEqual(notes(t.replace("- Pace: about 9 new pictures", f"- Pace: {calm}")), [])
 
     # ---- Camera
     def test_camera_names(self):
@@ -195,7 +197,7 @@ class StrictSpec(unittest.TestCase):
 
     def test_camera_three_times_running(self):
         self.assertEqual(strict(film((2, "Camera", "push"))), [])
-        self.one(strict(film((2, "Camera", "push"), (3, "Camera", "push"))), "Shutter", "push", "three")
+        self.one(notes(film((2, "Camera", "push"), (3, "Camera", "push"))), "Shutter", "push", "three")
 
     # ---- the page the model reads
     def test_the_page_and_the_checker_agree(self):

@@ -107,7 +107,7 @@ SPEC = '''# Film: {name}
 - Means: <what the viewer should understand, not the sentence again>
 - Frame: <macro | full-bleed | off-centre | top-down | split | grid-of-many | small-in-wide | through | path | in-hand | type-only | headline-over-object>
 - Picture: <sizes and places in px, % of the frame>
-- Moves: <lead ... (0.36 s) -> follow ... 3 f later -> rest 0.6 s>
+- Moves: <lead ... (0.36 s) -> follow ... 3 f later -> rest while <what keeps moving>>
 - Camera: <punch | crash | whip | glide | push | follow | still>
 - 0.00 b0 <what is already moving> · `drop` 0.50 s · sound: <what>
 '''
@@ -117,7 +117,7 @@ import * as P from '/lib/parts.js';
 const W = {w}, H = {h}, CX = W / 2, CY = H / 2, b = grid({bpm}), INK = '#1B1712', HERO = '#D9652B';
 let ground;                                   // const hero = new Plate('/plates/hero');   when plate_hero.py has rendered
 
-/* PLACEHOLDER: one shape through twelve pictures. Replace shapes and words with the spec's; keep the pace: a new picture every beat or beat and a half, a short move, then a rest */
+/* PLACEHOLDER: one shape through twelve pictures. Replace shapes and words with the spec's; keep the pace: a new picture every beat or beat and a half, short moves that overlap, never a frozen picture */
 const N = 12, T = (i) => b(Math.round(i * {dur} / b(1) / N * 2) / 2), S = Math.min(W, H);
 const SHAPES = [[.16, .16, .08], [.5, .5, .12], [.86, .3, .15], [.86, .9, .06], [.3, .3, .15], [.9, .9, .45], [.62, .92, .1], [.9, .24, .12], [.4, .4, .2], [.86, .7, .05], [.9, .4, .2], [.34, .34, .09]];
 const hero = P.morph(SHAPES.map(([w, h, r], i) => ({{ t: T(i), x: CX, y: CY, w: S * w, h: S * h, r: S * r, color: i % 3 === 2 ? '#FFFFFF' : i % 3 ? INK : HERO }})), {{ hz: 3.8 }});
@@ -154,10 +154,12 @@ s.run()
 '''
 def new(a):
     d = Path(a.dir).resolve(); w, h = map(int, a.size.split("x")); d.mkdir(parents=True, exist_ok=True); beat = 60 / a.bpm; k = dict(name=d.name.replace("-", " ").title(), dur=a.dur, size=a.size, fps=a.fps, bpm=a.bpm, beat=round(beat, 4), b2=2 * beat, pics=round(a.dur * 1.1), w=w, h=h, a=round(4 * beat, 3), z=round(a.dur - 4 * beat, 3), lib=str(HERE))
-    for f, t in (("spec.md", SPEC.format(**k)), ("film.mjs", FILM.format(**k)), ("plate_hero.py", PLATE.format(**k)), ("cues.json", '{"dur": %g, "cues": []}\n' % a.dur)):
+    pages = (("spec.md", SPEC.format(**k)), ("film.mjs", FILM.format(**k)), ("plate_hero.py", PLATE.format(**k)), ("cues.json", '{"dur": %g, "cues": []}\n' % a.dur))
+    if edit := (d / "brief.md").is_file() and bool(re.search(r"^- Input:\s*footage\s*$", (d / "brief.md").read_text(encoding="utf-8-sig", errors="replace"), re.M | re.I)): pages = pages[:1]      # an edit is cut from the clip: render.mjs would draw the placeholder in its place
+    for f, t in pages:
         if (d / f).exists(): print("kept   ", d / f); continue
         (d / f).write_text(t, encoding="utf-8"); print("created", d / f)
-    print(f"\nlook: node {HERE / 'render.mjs'} {d} --sheet")
+    if not edit: print(f"\nlook: node {HERE / 'render.mjs'} {d} --sheet")
 
 STEPS = ("brief", "story", "script", "shots", "stills", "motion and sound", "finish"); VIDEO = (".mp4", ".mov", ".m4v", ".mkv", ".webm", ".avi", ".mts")
 def probe(p):
@@ -167,58 +169,71 @@ def probe(p):
     except (OSError, ValueError, KeyError, IndexError): return None
 def guide(folder):
     """what `next` prints. It remembers nothing: the step is worked out from the files, their checkers and gates.json"""
-    import json; S = HERE.parent; sys.path.insert(0, str(S / "scripts")); import greenlight as gl, spec_check, step_check as sc
+    import json, math; S = HERE.parent; sys.path.insert(0, str(S / "scripts")); import greenlight as gl, spec_check, step_check as sc
     d = Path(folder).resolve(); has = lambda n: (d / n).is_file(); read = lambda n: sc.read(d / n); newer = lambda a, b: has(a) and has(b) and (d / a).stat().st_mtime > (d / b).stat().st_mtime
     if d.exists() and not d.is_dir(): raise ValueError(f"{d} is not a folder: give the film's folder")
     if not has("brief.md") and any(has(n) for n in ("spec.md", "film.mjs", "plan.md", "studio-project.json")): return f"older film: no steps ({d.name} has no brief.md). It works as before; to give it the seven steps, write its brief.md"
     f = sc.read_form(d / "brief.md") if has("brief.md") else {}; low = lambda k: f.get(k, "").lower(); clips = sorted(p for p in d.glob("*.*") if p.suffix.lower() in VIDEO) if d.is_dir() else []
     edit = low("Input") == "footage"; voiced = low("Voice") in ("am_liam", "user"); seconds = float((re.match(r"[\d.]+", f.get("Length", "")) or ["0"])[0]); size = f.get("Format", "1080x1920")
+    try: heard = json.loads(read("words.json")); end = float(heard["words"][-1]["end"])
+    except (ValueError, KeyError, IndexError, TypeError): heard, end = {}, 0.
+    voiced_film = voiced and not edit; page_length = lambda n: float((re.search(r"([\d.]*\d) s\b", sc.form(read(n)).get("Length", "") if has(n) else "") or [0, 0])[1])
+    final = "spec-final.md" if has("spec-final.md") and not newer("spec.md", "spec-final.md") else "spec.md"; length = page_length(final) or (max(seconds, math.ceil(end + .5)) if voiced_film and end > seconds else seconds)      # the page decides; before it exists, the voice
     quote = lambda p: p if re.fullmatch(r"[\w:/.-]+", p) else f'"{p}"'
     def paste(t):
         """the short names of the cards become commands that run from anywhere"""
         app = str(browser() or "chrome") if "--channel chrome" in t else ""
-        for k, v in (("<length>", f"{seconds:g}"), ("<WxH>", size), (" --channel chrome", " --channel msedge" if "msedge" in app else "" if "ms-playwright" in app else " --channel chrome")): t = t.replace(k, v)
+        for k, v in (("<length>", f"{length:g}"), ("<WxH>", size), (" --channel chrome", " --channel msedge" if "msedge" in app else "" if "ms-playwright" in app else " --channel chrome")): t = t.replace(k, v)
         return re.sub(r"<film>((?:/[\w.*-]+)*)|(?<![\w/])S(/[\w./-]*\w)", lambda m: quote(S.as_posix() + m[2] if m[2] else d.as_posix() + m[1]), t)
     def card(name): return paste(re.search(rf"^## {name}\n(.*?)(?=^## [a-z]+\n|\Z)", (S / "references/steps.md").read_text(encoding="utf-8"), re.S | re.M)[1].strip())
     def standing(name): return [f"{name}: `{m[0]}` is still the text of the form: write your own words there" for l in read(name).splitlines() if not l.startswith("- Says:") and (m := re.search(r"<(?!https?:)[^\W\d_][^<>\n]*>", l))][:3]
     def own(gate):
         try: gl.files(d, gate); return []
-        except ValueError as e: return [str(e)]
+        except ValueError as e: return [paste("<film>/out needs three stills: the opening, the strongest shot, the ending. For each: ffmpeg -y -v error -ss <second> -i <the cut> -frames:v 1 -q:v 2 <film>/out/still_<second>.jpg") if edit and gate == "stills" else str(e)]
 
-    lang = low("Language")[:2] if low("Language") in ("english", "urdu", "hindi", "arabic", "french") else "<two letters, like de>"; spoken = f"python S/scripts/align.py <the user's recording> -o <film>/words.json --language {lang}"
+    lang = low("Language")[:2] if low("Language") in ("english", "urdu", "hindi", "arabic", "french") else "<two letters, like de>"; spoken = f"copy the user's recording to <film>/audio/vo.wav, then: python S/scripts/align.py <film>/audio/vo.wav -o <film>/words.json --language {lang}"
+    make = "python S/scripts/voice.py <film>/script.txt --output <film>/audio/vo.wav --words <film>/words.json" if low("Voice") == "am_liam" else spoken + " --script <film>/script.txt"
+    def brief():
+        """the page, the words of a recording, and a look somebody chose: the story stands on all three"""
+        out = watch() + sc.check(d, "brief")
+        if low("Input") == "voice" and not has("words.json") and not has("script.txt"): out.append(paste(f"write down the recording: {spoken}   (its lines, one sentence each, become script.txt)"))
+        if "choose from three" in low("Look"): out.append(paste('nobody has chosen the look yet: python S/scripts/ideas.py --worlds 3 --material "<things the subject is made of>" -p <film>   deals three; ' + ("choose one yourself" if low("Mode") == "auto" else "show them to the user in one line each, with your questions, and wait") + ". Write the one chosen in `- Look:`"))
+        return out
     first = "" if low("Mode") == "auto" else " before the user does"
-    def words(): return ([] if low("Input") != "voice" or has("script.txt") or has("words.json") else [paste(f"write down the recording: {spoken}   (its lines, one sentence each, become script.txt)")]) + (["nobody speaks and no words on screen? Make an empty script.txt"] if edit and not voiced and not has("script.txt") else []) + sc.check(d, "script") + (standing("script.txt") if has("script.txt") and low("Input") not in ("script", "voice", "footage") else [])
+    def words(): return ([paste("somebody speaks in the footage: script.txt gets the lines of <film>/review/review.md you keep, word for word, one sentence per line, in the order of the cut")] if edit and low("Voice") == "user" and not has("script.txt") else []) + (["nobody speaks and no words on screen? Make an empty script.txt"] if edit and not voiced and not has("script.txt") else []) + sc.check(d, "script") + (standing("script.txt") if has("script.txt") and low("Input") not in ("script", "voice", "footage") else [])
     def watch():
         """footage: look at it, and read it when somebody speaks, before the brief is written. Later videos in the folder are cuts, not footage"""
         if not edit and (f or not clips) or has("story.md") and any(d.glob("raw_sheet*.jpg")): return []
         out = [f"look at the clip: ffmpeg -y -v error -i \"{c.as_posix()}\" -vf \"fps={40 / max((probe(c) or (0, 0, 400))[2], 1):.3g},scale=240:-2,tile=8x5\" -frames:v 1 \"{(d / f'raw_sheet_{c.stem}.jpg').as_posix()}\"   then open the picture" for c in clips if not has(f"raw_sheet_{c.stem}.jpg")]
         if edit and not clips and not any(d.glob("raw_sheet*.jpg")): out = [paste("look at the clip: ffmpeg -y -v error -i <the user's clip> -vf \"fps=1/10,scale=240:-2,tile=8x5\" -frames:v 1 <film>/raw_sheet.jpg   then open the picture")]
-        if not has("review/raw_words.json") and not has("words.json") and (low("Voice") == "user" or not f): out.append(("read what is said" if f else "only when somebody speaks in it") + ": " + paste(f"uv run --with faster-whisper --with numpy python S/scripts/raw_review.py \"{clips[0].as_posix() if clips else '<clip>'}\" -o <film>/review   then read review/review.md") + (". Nobody speaks in it? Write `- Voice: none`" if f else ""))
+        if not has("review/raw_words.json") and not has("words.json") and (low("Voice") == "user" or not f): out.append(("read what is said" if f else "only when somebody speaks in it") + ": " + paste(f"uv run --with faster-whisper --with numpy python S/scripts/raw_review.py \"{clips[0].as_posix() if clips else '<clip>'}\" -o <film>/review{f' --lang {lang}' if f else ''}   then read review/review.md") + (". Nobody speaks in it? Write `- Voice: none`" if f else ""))
         return [("" if edit else "is this video the footage to edit? Then first: ") + x for x in out]
     def shots():
         if not has("spec.md"): out = [paste("spec.md is missing: python S/film/start.py new <film> --bpm 80 --dur <length> --size <WxH>")]
         else: t = read("spec.md"); out = standing("spec.md") + spec_check.check(t, strict=True, script=read("script.txt"))[0] + ([] if size in t else [f"spec.md: the brief says {size}: write it in `- Length:`"]) + own("shots")
-        make = "python S/scripts/voice.py <film>/script.txt --output <film>/audio/vo.wav --words <film>/words.json" if low("Voice") == "am_liam" else spoken + " --script <film>/script.txt"
-        return ([paste(f"words.json is missing, and the voice is the clock of the shots: {make}   (no voice yet: python S/scripts/est_timing.py <film>/script.txt -o <film>/words.json, and tell the user the times are a guess)")] if voiced and not edit and not has("words.json") else []) + out
-    def stills(): return ([] if edit else ["film.mjs is missing: " + paste("python S/film/start.py new <film> --dur <length> --size <WxH>")] if not has("film.mjs") else ["film.mjs still draws the placeholder of start.py: draw the three shots of the spec in it"] if "/* PLACEHOLDER" in read("film.mjs") else []) + own("stills")
+        if voiced_film and (L := page_length(final)) and end > L + .05: out.append(f"the voice ends at {end:g} s (words.json) and the film at {L:g} s, so its end would be cut off: make `- Length:` longer and give the shots that time" + (", in the copy spec-final.md: the approved spec.md stays as it is" if gl.last(gl.load(d), "shots", "producer")[1] else " in spec.md"))
+        if voiced_film and low("Input") != "voice" and newer("script.txt", "words.json"): out.append(paste(f"script.txt changed after words.json was made, so the voice may still say the old words: {make}"))
+        return ([paste(f"words.json is missing, and the voice is the clock of the shots: {make}   (no voice yet: python S/scripts/est_timing.py <film>/script.txt -o <film>/words.json, and tell the user the times are a guess)")] if voiced_film and not has("words.json") else []) + out
+    def stills(): return ([] if edit else ["film.mjs is missing: " + paste("python S/film/start.py new <film> --dur <length> --size <WxH>")] if not has("film.mjs") else ["film.mjs still draws the placeholder of start.py: draw the three shots of the spec in it"] if "/* PLACEHOLDER" in read("film.mjs") else []) + (own("stills") or ["these stills are older than spec.md, which has changed: " + ", ".join(old) + ". Show the change in them, render them again, and delete the old ones"] if (old := [p.name for p in sorted(d.glob("out/still_*.jpg")) if newer("spec.md", f"out/{p.name}")]) else own("stills"))
     def motion():
         out = []
         if not edit:
-            page = "spec-final.md" if has("spec-final.md") else "spec.md"
             try: cues = json.loads(read("cues.json"))
             except ValueError as e: return [str(e) if "missing" in str(e) else f"cues.json cannot be read: {e}"]
-            try: out = [f"{page}: {e}" for e in spec_check.check(read(page), cues, True, read("script.txt"))[0]]
+            try: out = [f"{final}: {e}" for e in spec_check.check(read(final), cues, True, read("script.txt"))[0]]
             except (AttributeError, KeyError, TypeError): return ["cues.json is not in the shape of the form below: every cue has `t`, `file` and `db`"]
+            if (L := page_length(final)) and isinstance(cues.get("dur"), (int, float)) and abs(cues["dur"] - L) > .05: out.append(f"cues.json: `dur` is {cues['dur']:g}, the film is {L:g} s: write \"dur\": {L:g}, or the sound stops too early or too late")
+            if voiced and heard.get("estimated"): out.append(paste(f"the times in words.json are still a guess (est_timing.py). Make the real voice now: {make}   Then move the shots to it, in spec-final.md"))
             if voiced and not cues.get("voice"): out.append('cues.json has no voice: add "voice": {"file": "audio/vo.wav", "at": 0}')
             if (cues.get("cues") or cues.get("music") or cues.get("voice")) and (not has("out/mix.wav") or newer("cues.json", "out/mix.wav")): out.append(paste("the sound is not mixed yet, or cues.json changed after it: python S/film/mix.py <film>"))
-        return out + ([] if has("out/draft.mp4") else ["out/draft.mp4 is missing" + ("" if edit else paste(": node S/film/render.mjs <film> --scale 0.1 --subs 1 --out <film>/out/draft.mp4"))])
+        return out + (["out/draft.mp4 is older than spec.md, which has changed: build the change, then make the draft again"] if newer("spec.md", "out/draft.mp4") else [] if has("out/draft.mp4") else ["out/draft.mp4 is missing" + ("" if edit else paste(": node S/film/render.mjs <film> --scale 0.1 --subs 1 --out <film>/out/draft.mp4"))])
     def finish():
         if not has("out/film.mp4"): return ["the final film is not there yet: out/film.mp4"]
-        v = probe(d / "out/film.mp4"); w, h = map(int, size.split("x")); L = re.search(r"([\d.]+) s", sc.form(read("spec.md")).get("Length", "")); L = float(L[1]) if L else seconds
+        v = probe(d / "out/film.mp4"); w, h = map(int, size.split("x")); L = page_length(final) or seconds
         if not v and shutil.which("ffprobe"): return ["out/film.mp4 cannot be read as a video: render it again"]
         out = [f"out/film.mp4 is {v[0]}x{v[1]}, a draft: the film is {size}"] if v and (v[0] < w or v[1] < h) else []
         if v and v[2] < L - .2 and not edit: out.append(f"out/film.mp4 is {v[2]:.1f} s long, the film is {L:g} s")
-        return out + [f"out/film.mp4 is older than {n}: render it again" for n in ("film.mjs", "out/mix.wav") if newer(n, "out/film.mp4")]
+        return out + [f"out/film.mp4 is older than {n}: render it again" for n in ("spec.md", "film.mjs", "out/mix.wav") if newer(n, "out/film.mp4")]
 
     def turn(gate):
         """at a closed gate: who has to act, and what the gate says"""
@@ -227,9 +242,9 @@ def guide(folder):
         if v and v["verdict"] == "redo": return ("maker" if all(v["evidence"].get(x.relative_to(d).as_posix()) == gl.sha256_file(x) for x in gl.files(d, gate)) else "producer"), e[0]
         return ("producer" if gl.check(d, gate, "producer") else "user"), e[0]
     page = {"shots": "edit" if edit else "narration" if voiced and seconds > 30 else "shots", "motion and sound": "motion"}
-    form = lambda k: sc.check(d, k); check = {**{k: f"python S/scripts/step_check.py <film> --step {k}" for k in STEPS[:3]}, "shots": "python S/scripts/spec_check.py <film>/spec.md --strict", "motion and sound": "python S/scripts/spec_check.py <film>/spec.md --strict --cues <film>/cues.json"}
+    form = lambda k: sc.check(d, k); check = {**{k: f"python S/scripts/step_check.py <film> --step {k}" for k in STEPS[:3]}, "shots": "python S/scripts/spec_check.py <film>/spec.md --strict", "motion and sound": f"python S/scripts/spec_check.py <film>/{final} --strict --cues <film>/cues.json"}
     if edit: check.pop("motion and sound")
-    work = (lambda: watch() + form("brief"), lambda: form("story"), words, shots, stills, motion, finish); gates = {"story": "story", "shots": "shots", "stills": "stills", "finish": "film"}
+    work = (brief, lambda: form("story"), words, shots, stills, motion, finish); gates = {"story": "story", "shots": "shots", "stills": "stills", "finish": "film"}
     again = paste("python S/film/start.py next <film>")
     for n, (step, todo) in enumerate(zip(STEPS, work), 1):
         head = f"Step {n} of 7 · {step.capitalize()}\nFilm: {d.as_posix()}{'' if d.is_dir() else ' (a new folder: make it)'}\n" + (f"Done: {', '.join(STEPS[:n - 1])}\n" if n > 1 else "")
@@ -238,7 +253,8 @@ def guide(folder):
         else: who = None
         if who == "maker":
             real = paste("\nThis film is an edit of real footage: where the card says film.mjs, cues.json or render.mjs, use the tool you cut it with (S/references/creator-raw-motion-edit.md). It leaves the same files: three stills as <film>/out/still_<second>.jpg (ffmpeg -ss <second> -i <the cut> -frames:v 1 ...), a small <film>/out/draft.mp4, and <film>/out/film.mp4.\n") if edit and n > 4 else ""
-            ready = "\nReady shots (film/shots.js): " + " · ".join(f"{a}: {b}" for a, b in shelf) + "\n" if n == 4 and not edit and (shelf := re.findall(r"^\| `([\w-]+)` \| ([^|]+?) \|", (S / "references/film-engine.md").read_text(encoding="utf-8").partition("### Whole shots")[2].partition("\n###")[0], re.M)) else ""
+            ready = "\nReady shots (film/shots.js): " + " · ".join(f"{a} ({c} s): {b}" for a, b, c in shelf) + "\n" if n == 4 and not edit and (shelf := re.findall(r"^\| `([\w-]+)` \| ([^|]+?) \|.*\| ([\d.]+-[\d.]+) \|\s*$", (S / "references/film-engine.md").read_text(encoding="utf-8").partition("### Whole shots")[2].partition("\n###")[0], re.M)) else ""
+            if n == 4 and voiced_film and end: ready = f"\nThe voice is the clock: words.json holds the second of every word, and it ends at {end:g} s. Put each event on its word, on the nearest sixteenth.\n" + ready
             return f"{head}\n{say}\n{real}\n{card(page.get(step, step))}\n{ready}\n" + (f"Check: {paste(check[step])}\n" if step in check else "") + f"When it is done: {again}" + (f"\nThen the producer looks at it{first}." if step in gates else "")
         if who == "producer": return f"{head}\nYour work is complete. Now the producer looks{first}.\n{say}\n\n{card('producer').replace('<gate>', gates[step])}\n\nAfter the verdict: {again}"
         if who == "user": return f"{head}\n{say}\n\nShow it in the user's language: the pictures or one short line per idea or shot, what you would choose, and one question: \"Shall I go on?\" Then wait. Never answer for them.\nAfter their answer: {again}"

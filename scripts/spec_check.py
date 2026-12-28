@@ -8,8 +8,8 @@ FAIL: a missing header line, a gap or overlap between shots, a shot with neither
 `Cut:` line says what carries across), no event for longer than two beats (or 1.5 s), fewer than two thirds of the events on the beat grid, an event with no curve or cause, a Picture with
 fewer than three measures, mood words instead of measures, a fade. With --cues: an event that names a sound but has no cue near it.
 With --strict (`auto`: only when brief.md is beside the spec) also: a line of script.txt that no shot says, `Says` with words the script does not have, a shot without `Says`, `Means`, `Frame`, `Moves` or `Camera`,
-a meaning that repeats the sentence, one kind of frame twice running or over 35 % of the film, a move with no lead, follower or rest, one camera move three times running.
-NOTE only: no `World:` or `Pace:` line, few shots with no reason given. `Thread:` and the older `Hero:` mean the same.
+a meaning that repeats the sentence, a move with no lead or follower.
+NOTE only, because taste is advice and never stops a film: one kind of frame twice running or over 35 % of the film, one camera move three times running, a rest that does not say what keeps moving, no `World:` or `Pace:` line, few shots with no reason given. `Thread:` and the older `Hero:` mean the same.
 """
 import argparse, json, re, sys, unicodedata
 from pathlib import Path
@@ -19,7 +19,7 @@ MOTION = r"`[a-z]+`|\bspring\b|\bgravity\b|\bquintic\b|\blinear\b|\bbezier\b|\bw
 FRAMES = ("macro", "full-bleed", "off-centre", "top-down", "split", "grid-of-many", "small-in-wide", "through", "path", "in-hand", "type-only", "headline-over-object")
 CAMERAS = ("punch", "crash", "whip", "glide", "push", "follow", "still")
 FIELDS = {"Says": "the script lines this shot shows, word for word, or `none`", "Means": "what the viewer should understand, not the sentence again", "Frame": "one of " + ", ".join(FRAMES),
-          "Moves": "`lead the pen writes (0.36 s) -> follow its shadow 3 f later -> rest 0.6 s`", "Camera": "one of " + ", ".join(CAMERAS)}
+          "Moves": "`lead the pen writes (0.36 s) -> follow its shadow 3 f later -> rest while the camera pushes on`", "Camera": "one of " + ", ".join(CAMERAS)}
 VALUE = r"(.*(?:\n(?!- |#|[^\S\n]*$).+)*)"      # a value may run on to the next lines
 KEYS = "|".join((*HEAD, "Hero", "World", "Pace", "From", "Cut", "Picture", *FIELDS))
 UNFILLED = r"<[^<>]+>|\btbd\b|^\W*(?:none|n/?a|todo)?\W*$"
@@ -56,7 +56,7 @@ def in_order(lines, said):
 
 def strict_check(shots, length, pace, script):
     """shots: [(name, start, end, block)]"""
-    err, F, said, time = [], [], [], {}
+    err, note, F, said, time = [], [], [], [], {}
     for name, a, b, s in shots:
         f = {}
         for k, how in FIELDS.items():
@@ -71,29 +71,26 @@ def strict_check(shots, length, pace, script):
             if f[k] and w not in names: err.append(f'{name}: {k} "{f[k]}" is not a name we know. Start it with {FIELDS[k]}' + (". A dive joins two shots: write it in `From:`" if w == "dive" else "")); w = ""
             f[k] = w
         kind, cam = f["Frame"], f["Camera"]
-        if kind and F and F[-1]["Frame"] == kind: err.append(f"{name}: the same Frame ({kind}) as the shot before it ({F[-1]['name']}). Give one of them another kind")
-        if kind == "headline-over-object" and kind in time: err.append(f"{name}: a second headline-over-object; it may come once per film. Use another kind of frame")
+        if kind and F and F[-1]["Frame"] == kind: note.append(f"{name}: the same Frame ({kind}) as the shot before it ({F[-1]['name']}). Give one of them another kind")
+        if kind == "headline-over-object" and kind in time: note.append(f"{name}: a second headline-over-object; once per film is usually enough")
         if kind: time[kind] = time.get(kind, 0) + b - a
-        if cam and len(F) > 1 and F[-1]["Camera"] == F[-2]["Camera"] == cam: err.append(f"{name}: the camera does `{cam}` three times running. Give one of the three another move")
+        if cam and len(F) > 1 and F[-1]["Camera"] == F[-2]["Camera"] == cam: note.append(f"{name}: the camera does `{cam}` three times running. Would another move say it better?")
         part = {k: [p for p in re.split(r"->|→|;|,\s*(?=(?:lead|follow|rest)\b)", f["Moves"], flags=re.I) if re.match(rf"\W*{k}(s|ers?)?\b\W+\w", p, re.I)] for k in ("lead", "follow", "rest")}
         if f["Moves"]:
-            for k, how in (("lead", "lead the pen writes a line (0.36 s)"), ("follow", "follow the lamp dims 5 f later"), ("rest", "rest 0.6 s")):
+            for k, how in (("lead", "lead the pen writes a line (0.36 s)"), ("follow", "follow the lamp dims 5 f later")):
                 if not part[k]: err.append(f"{name}: Moves has no `{k}`. Write `{how}`; put `->` between the parts")
-        for p in part["rest"] if cam != "still" and not re.match("`?calm", pace, re.I) else ():
-            q = re.search(r"(\d*\.?\d+) ?s(ec\w*)?\b", p)
-            if not q: err.append(f"{name}: how long is the rest? Write `rest 0.6 s`")
-            elif not .3 <= float(q[1]) <= 1.2: err.append(f"{name}: a rest of {q[1]} s; it must be 0.3 to 1.2 s (longer only with `- Pace: calm because ...` or `- Camera: still`)")
+            if part["rest"] and not re.search(r"\bwhile\s+\w", " ".join(part["rest"]), re.I) and not re.match("`?calm", pace, re.I): note.append(f"{name}: what keeps moving while it rests? Write `rest while the camera pushes on`; a picture that stands still loses the viewer")
         F.append({**f, "name": name})
     for kind, t in time.items():
-        if len(shots) > 2 and t > .35 * length + .011: err.append(f"Frame {kind} fills {t / length * 100:.0f} % of the film; 35 % at most. Give one of its shots another kind, or make it shorter")      # two shots cannot stay under 35 %
-    if script is None: return err + ["there is no script.txt beside the spec. Write one sentence per line: what the voice says, or the words on screen. A film with no words at all: make an empty script.txt"]
+        if len(shots) > 2 and t > .35 * length + .011: note.append(f"Frame {kind} fills {t / length * 100:.0f} % of the film; over 35 % it starts to look like one picture. Would another kind help one of its shots?")      # two shots cannot stay under 35 %
+    if script is None: return err + ["there is no script.txt beside the spec. Write one sentence per line: what the voice says, or the words on screen. A film with no words at all: make an empty script.txt"], note
     lines = [l.strip("\ufeff ") for l in script.splitlines() if words(l)]; old = set(said) - set(words(script)); good, seen = in_order([words(l) for l in lines], said)
     for i, l in enumerate(lines):
         if i not in good: err.append(f'script line {i + 1}: "{l}" ' + ("is in `Says:`, but out of order. Put the shots in the order of script.txt" if i in seen else "is in no `Says:`. Copy it word for word into the shot that shows it"))
     if len(good) == len(lines):      # else the missing line above is the message
         for f in F:
             if old & set(words(f["Says"])): err.append(f'{f["name"]}: Says "{f["Says"]}" has words that are not in script.txt: {", ".join(w for w in words(f["Says"]) if w in old)}. Copy the line from script.txt, or write `none` if it was taken out')
-    return err
+    return err, note
 
 def check(text, cues=None, strict=False, script=None):
     text = re.sub(rf"^- ({KEYS}):", lambda m: f"- {m[1].capitalize()}:", text, flags=re.M | re.I)      # `- says:` is `- Says:`
@@ -138,7 +135,7 @@ def check(text, cues=None, strict=False, script=None):
     body = "\n".join(l for l in text.splitlines() if not l.startswith("- Never"))
     if w := sorted({x.lower() for x in re.findall(MOOD, body, re.I)}): err.append("mood words tell the builder nothing; replace with a measure: " + ", ".join(w))
     if re.search(r"\b(fades?|crossfades?|dissolves?)\b", body, re.I): err.append("a fade: make it grow from something, leave past an edge, or be covered")
-    if strict: err += strict_check(shown, L or prev or 1, head.get("Pace", ""), script)
+    if strict: e, w = strict_check(shown, L or prev or 1, head.get("Pace", ""), script); err += e; warn += w
     if cues is not None:
         c = [q["t"] for q in cues.get("cues", [])]
         for t, l in events:
@@ -179,11 +176,13 @@ def selfcheck():
     assert check(GOOD.replace("- Thread:", "- Hero:")) == ([], []) and check(GOOD.replace("- From: the dot opens", "- Cut: the tap sounds again").replace("ring closes", "a bell rings")) == ([], [])
     assert not check(GOOD.replace("- Pace: calm because it is a test\n", ""))[0] and "Pace" in check(GOOD.replace("- Pace: calm because it is a test\n", ""))[1][0]
     assert any("no cue" in e for e in check(GOOD, {"cues": [{"t": 2.}]})[0])
-    full = GOOD.replace("- Picture: the dot", "- Says: ایک نقطہ گرتا ہے۔\n- Means: something small begins\n- Frame: macro\n- Moves: lead the dot drops -> follow dust 3 f later -> rest 0.5 s\n- Camera: punch\n- Picture: the dot").replace(
-        "- Picture: ring", "- Says: It opens - \"wide\".\n- Means: there is room for you\n- Frame: full-bleed\n- Moves: lead the ring closes -> follow the paper 2 f later -> rest 0.4 s\n- Camera: still\n- Picture: ring")
+    full = GOOD.replace("- Picture: the dot", "- Says: ایک نقطہ گرتا ہے۔\n- Means: something small begins\n- Frame: macro\n- Moves: lead the dot drops -> follow dust 3 f later -> rest while the ink spreads\n- Camera: punch\n- Picture: the dot").replace(
+        "- Picture: ring", "- Says: It opens - \"wide\".\n- Means: there is room for you\n- Frame: full-bleed\n- Moves: lead the ring closes -> follow the paper 2 f later -> rest while the paper settles\n- Camera: still\n- Picture: ring")
     line = "ایک نقطہ گرتا ہے۔\nIt opens – “wide”."; assert check(full, strict=True, script=line) == ([], []), check(full, strict=True, script=line)
-    for bad, want in [(full.replace("something small begins", "نقطہ گرتا ہے"), "again"), (full.replace("full-bleed", "macro"), "same Frame"), (full.replace("Camera: punch", "Camera: drone"), "drone"), (full.replace("rest 0.5 s", "rest 3 s"), "0.3 to 1.2"), (full.replace("گرتا", "ہے"), "script line 1")]:
+    for bad, want in [(full.replace("something small begins", "نقطہ گرتا ہے"), "again"), (full.replace("Camera: punch", "Camera: drone"), "drone"), (full.replace("گرتا", "ہے"), "script line 1")]:
         assert any(want in e for e in check(bad.replace("calm because it is a test", "3 pictures"), strict=True, script=line)[0]), want
+    for soft, want in [(full.replace("full-bleed", "macro"), "same Frame"), (full.replace("rest while the ink spreads", "rest 3 s"), "keeps moving")]:
+        e, w = check(soft.replace("calm because it is a test", "3 pictures"), strict=True, script=line); assert not e and any(want in x for x in w), (want, e, w)
     print("PASS spec_check.py selfcheck")
 
 if __name__ == "__main__":

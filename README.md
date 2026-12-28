@@ -132,11 +132,12 @@ No paid API key is needed.
 
 1. **It looks at your computer** and answers 2D, 2D with one 3D shot, or 3D. With Blender installed it times a few real frames and says how many minutes 3D would cost you.
 2. **It asks once**, with guesses, so "yes" is a full answer.
-3. **It writes the film down first**: person, pressure, turn, a world made for your subject, every size, colour, beat, curve and sound. `spec_check.py` refuses vague words.
-4. **It fetches the real things**: your page cut into moving parts, true logos, the interfaces of well-known apps, CC0 surfaces, props, sounds and slow music with beat maps.
-5. **It builds while you watch**, in Synthixx Studio: one clip per shot, one per sound. Move something by hand and it stays where you put it.
-6. **It checks the speed**: new pictures and hits per second against 12 measured professional UI films, and names the seconds that drag.
-7. **You say OK**, then the final file is rendered once, with true motion blur and sound at -14 LUFS.
+3. **It works in seven steps**: brief, story, script, shots, stills, motion with sound, finish. Each step is one short card with a form, an example and a check, so smaller models can follow it too. `spec_check.py` refuses vague words.
+4. **You say yes three times**: to the story, to the sketched shots, to three finished stills. Changes are cheap there. A second agent looks at each one first. Say "do everything yourself" and it goes on alone.
+5. **It fetches the real things**: your page cut into moving parts, true logos, the interfaces of well-known apps, CC0 surfaces, props, sounds and slow music with beat maps.
+6. **It builds while you watch**, in Synthixx Studio: one clip per shot, one per sound. Move something by hand and it stays where you put it.
+7. **It keeps the picture moving**, from the first frame to the last, and names the seconds that drag.
+8. **You say OK**, then the final file is rendered once, with true motion blur and sound at -14 LUFS.
 
 ### Synthixx Studio: the AI video editor with an MCP server
 Your AI edits a real timeline in your browser, with its own named cursor, and you can take over at any moment. The skill asks before it installs it (free, about 115 MB, runs only on your computer) and connects it to your AI through MCP. Your agent runs these commands for you; to run them yourself, first go to the skill's folder (for Claude Code `~/.claude/skills/motion-graphics-master`).
@@ -178,7 +179,8 @@ Ask an agent for "a motion graphics video" and you usually get cards popping in 
 - **It needs a shell.** A chat app that cannot run commands and open files cannot make the film.
 - **3D is slow.** 8 s of one simple 3D object took about 25 minutes on a GTX 970 graphics card; a whole street takes about five times as long. 2D needs no graphics card.
 - **Tested mostly in one place.** Films in the Studio were made from Claude Code on Windows 10. For Codex, Gemini CLI and Cursor we check the skill format and the install folders, but we have not yet run the skill live in them. Our automatic checks run on Linux; macOS has not been tried.
-- **It is not one click.** It waits for your OK on the story and again before the final render.
+- **It is not one click.** It waits for your OK on the story, the shots, the stills and the finished film, unless you tell it to do everything itself.
+- **The seven steps are new.** We have tried them on two short films so far, and not yet compared small and large models side by side.
 
 ## FAQ
 

@@ -13,6 +13,7 @@ const LIB = path.dirname(fileURLToPath(import.meta.url)), FONTS = path.join(LIB,
 for (let i = 0; i < argv.length; i++) argv[i].startsWith('--') ? (flags[argv[i].slice(2)] ??= []).push(argv[i + 1] && !argv[i + 1].startsWith('--') ? argv[++i] : true) : rest.push(argv[i]);
 const said = new Set(), opt = (k, d) => flags[k] ? flags[k].at(-1) : d; if (!rest[0]) { console.log(fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 11).map((l) => l.slice(3)).join('\n')); process.exit(1); }
 const DIR = path.resolve(rest[0]), OUT = path.join(DIR, 'out'), TYPES = { '.mjs': 'text/javascript', '.js': 'text/javascript', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.ico': 'image/x-icon', '.svg': 'image/svg+xml', '.ttf': 'font/ttf', '.woff2': 'font/woff2', '.wav': 'audio/wav', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.html': 'text/html' };
+if (!fs.existsSync(path.join(DIR, 'film.mjs'))) { console.error(`no film.mjs in ${DIR}: give the film's folder, or make one with film/start.py new`); process.exit(1); }
 if (fs.existsSync(path.join(DIR, 'brief.md')) && !['preview', 'sheet', 'strip', 'still', 'range'].some((k) => flags[k]) && !(+opt('scale', 1) < 1)) gate();
 fs.mkdirSync(OUT, { recursive: true });
 

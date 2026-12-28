@@ -103,13 +103,25 @@ class Next(Film):
         self.film(dur=2); self.assertIn("2.0 s", self.at(7, "finish"))
         self.film(); self.assertIn("--gate film", self.at(7, "producer")); self.yes("film", "producer"); t = self.next(); self.assertTrue(t.startswith("All 7 steps are done"), t); self.assertIn("shot 3", t); self.assertIn("verdicts.md", t)
         os.utime(self.d / "film.mjs", (time.time() + 60,) * 2); self.assertIn("older than film.mjs", self.at(7, "finish"))
+        os.utime(self.d / "film.mjs", (time.time() - 60,) * 2); os.utime(self.d / "out/film.mp4", (time.time() - 30,) * 2); [os.utime(self.d / n, (time.time() + 60,) * 2) for n in ("out/draft.mp4", *(f"out/still_{i}.00.jpg" for i in range(3)))]; self.assertIn("older than spec.md", self.at(7, "finish"))
 
     def test_auto_does_not_wait_for_the_user(self):
         self.brief(Mode="auto"); self.put("story.md", STORY); self.yes("story", "producer"); self.at(3, "script")
 
     def test_a_changed_spec_goes_back_to_step_four(self):
         self.upto(7); self.at(7, "finish"); self.put("spec.md", SPEC.format(size="1080x1920").replace("a digit rolls", "a digit turns")); self.assertIn("spec.md changed after the yes", self.at(4, "producer"))
-        self.put("spec.md", SPEC.format(size="1080x1920").replace("Frame: macro", "Frame: type-only")); self.assertIn("same Frame", self.at(4, "shots"))
+        self.put("spec.md", SPEC.format(size="1080x1920").replace("Frame: macro", "Frame: drone")); self.assertIn("not a name we know", self.at(4, "shots"))
+
+    def test_a_line_changed_late_reaches_the_film(self):
+        """the user changes one line of a finished film: the old stills, draft and film do not show it, whoever says yes to them again"""
+        ahead = lambda n, s: os.utime(self.d / n, (time.time() + s,) * 2)
+        self.upto(7); self.put("spec-final.md", SPEC.format(size="1080x1920")); ahead("spec-final.md", 5); self.at(7, "finish"); self.put("spec.md", SPEC.format(size="1080x1920").replace("a digit rolls", "a digit turns")); ahead("spec.md", 10); self.at(4, "producer"); self.yes("shots")
+        t = self.at(5, "stills").split("**One job.**")[0]; self.assertIn("older than spec.md", t); [(self.put(f"out/still_{i}.00.jpg", f"new{i}"), ahead(f"out/still_{i}.00.jpg", 20)) for i in range(3)]; self.at(5, "producer"); self.yes("stills")
+        t = self.at(6, "motion"); self.assertIn("out/draft.mp4 is older than spec.md", t); self.assertIn('/spec.md" --strict --cues', t, "the copy was made of the page before"); ahead("out/draft.mp4", 20); self.at(7, "finish")
+
+    def test_a_changed_sentence_is_spoken_again(self):
+        self.upto(5, Voice="am_liam"); self.voice(11); self.at(5, "stills"); os.utime(self.d / "script.txt", (time.time() + 9,) * 2); t = self.at(4, "shots").split("**One job.**")[0]; self.assertIn("script.txt changed after words.json", t); self.assertIn("voice.py", t)
+        self.upto(5, Voice="user", Input="voice"); os.utime(self.d / "script.txt", (time.time() + 9,) * 2); self.at(5, "stills")      # there the script is written down from the recording
 
     def test_a_redo_shows_the_step_again_until_something_changed(self):
         self.brief(); self.put("story.md", STORY); self.yes("story", "producer", verdict="redo", why="nobody would retell it"); self.assertIn("nobody would retell it", self.at(2, "story"))
@@ -164,10 +176,38 @@ class Next(Film):
         self.put("words.json", "{}"); self.assertNotIn("align.py", self.at(4, "shots"))
 
     def test_a_voiced_film_does_not_come_out_mute(self):
-        self.put("words.json", "{}"); self.upto(7, Voice="user"); self.assertIn("cues.json has no voice", self.at(6, "motion")); self.put("cues.json", json.dumps({**CUES, "voice": {"file": "audio/vo.wav", "at": 0}})); os.utime(self.d / "out/mix.wav", (time.time() + 60,) * 2); self.at(7, "finish")
+        self.upto(7, Voice="user"); self.put("words.json", "{}"); self.assertIn("cues.json has no voice", self.at(6, "motion")); self.put("cues.json", json.dumps({**CUES, "voice": {"file": "audio/vo.wav", "at": 0}})); os.utime(self.d / "out/mix.wav", (time.time() + 60,) * 2); self.at(7, "finish")
 
-    def test_a_recording_is_written_down_first(self):
-        self.upto(3, Input="voice", Voice="user", Language="Urdu"); t = self.at(3, "script").split("**One job.**")[0]; self.assertIn("align.py", t); self.assertIn("--language ur", t); self.assertNotIn("--script", t); self.put("script.txt", "Go home."); self.assertIn("--script", self.at(4, "shots").split("**One job.**")[0])
+    def test_a_recording_is_written_down_before_the_story(self):
+        self.brief(Input="voice", Voice="user", Language="Urdu"); t = self.at(1, "brief").split("**One job.**")[0]; self.assertIn("align.py", t); self.assertIn("--language ur", t); self.assertNotIn("--script", t); self.assertIn("copy the user's recording to", t); self.assertIn("audio/vo.wav", t)
+        self.put("words.json", "{}"); self.at(2, "story"); (self.d / "words.json").unlink(); self.upto(4, Input="voice", Voice="user", Language="Urdu"); self.assertIn("--script", self.at(4, "shots").split("**One job.**")[0])
+
+    def voice(self, end, **k): self.put("words.json", json.dumps({"words": [{"text": "home", "start": end - .4, "end": end}], **k}))
+
+    def test_a_voice_longer_than_the_film_is_not_cut_off(self):
+        """mix.py drops every sound behind `dur` without a word"""
+        self.upto(4, Voice="user"); self.voice(15.2); t = self.at(4, "shots"); self.assertIn("--dur 16 ", t); self.assertIn("ends at 15.2 s", t); self.assertIn("words.json", t)
+        self.put("spec.md", SPEC.format(size="1080x1920")); self.put("storyboard.png", "png"); self.assertIn("15.2 s", self.at(4, "shots").split("**One job.**")[0]); self.voice(11.8); self.at(4, "producer")
+        self.put("words.json", "[]"); self.at(4, "producer"); self.put("words.json", "{oops"); self.at(4, "producer")
+
+    def test_the_sound_is_as_long_as_the_film(self):
+        self.upto(7); self.put("cues.json", json.dumps({**CUES, "dur": 9})); os.utime(self.d / "out/mix.wav", (time.time() + 60,) * 2); self.assertIn("`dur` is 9", self.at(6, "motion").split("**One job.**")[0])
+        self.brief(Length="9 s"); self.yes("story"); self.yes("shots"); self.yes("stills"); self.assertIn('"dur": 12,', self.at(6, "motion"))      # the approved page counts, not the first wish
+
+    def test_guessed_times_are_replaced_by_the_real_voice(self):
+        self.upto(7, Voice="user"); self.put("cues.json", json.dumps({**CUES, "voice": {"file": "audio/vo.wav", "at": 0}})); os.utime(self.d / "out/mix.wav", (time.time() + 60,) * 2)
+        self.voice(11, estimated=True); t = self.at(6, "motion").split("**One job.**")[0]; self.assertIn("guess", t); self.assertIn("align.py", t); self.voice(11); self.at(7, "finish")
+        self.voice(13.2); self.assertIn("spec-final.md", self.at(4, "shots").split("**One job.**")[0]); self.put("spec-final.md", SPEC.format(size="1080x1920").replace("Length: 12 s", "Length: 14 s").replace("9.60-12.00", "9.60-14.00").replace("- 10.80 b13.5", "- 10.80 b13.5 the pill turns · `start` 0.3 s\n- 12.40 b15.5"))
+        self.assertIn("`dur` is 12, the film is 14 s", self.at(6, "motion"))      # moved in the copy: the yes for the shots stays
+
+    def test_the_check_reads_the_page_that_next_reads(self):
+        self.upto(6); self.assertIn('/spec.md" --strict --cues', self.next()); self.put("spec-final.md", SPEC.format(size="1080x1920")); self.assertIn('/spec-final.md" --strict --cues', self.next())
+
+    def test_choose_from_three_is_not_a_look(self):
+        self.brief(Look='"choose from three"'); t = self.at(1, "brief").split("**One job.**")[0]; self.assertIn("ideas.py --worlds 3", t); self.assertIn("the user", t); self.brief(Look="choose from three", Mode="auto"); self.assertIn("choose one yourself", self.at(1, "brief")); self.brief(); self.at(2, "story")
+
+    def test_the_ready_shots_say_how_long_they_last(self):
+        self.upto(4); t = self.at(4, "shots"); self.assertRegex(t, r"Ready shots .*\bweigh \([\d.]+-[\d.]+ s\): a number that matters"); self.assertEqual(len(re.findall(r"[\w-]+ \([\d.]+-[\d.]+ s\): ", t)), 12)
 
     def test_auto_promises_no_user(self):
         self.brief(); self.assertIn("before the user does", self.next()); self.brief(Mode="auto"); self.assertNotIn("before the user does", self.next()); self.put("story.md", STORY); self.assertNotIn("before the user does", self.at(2, "producer"))
@@ -201,6 +241,19 @@ class Footage(Film):
         self.upto(5, Input="footage"); self.put("raw_sheet.jpg", "jpg"); t = self.at(5, "stills"); self.assertIn("creator-raw-motion-edit.md", t); self.assertNotIn("film.mjs is missing", t); [self.put(f"out/still_{i}.00.jpg", f"jpg{i}") for i in range(3)]; self.at(5, "producer"); self.yes("stills")
         self.assertNotIn("cues.json is missing", self.at(6, "motion")); self.put("out/draft.mp4", "mp4"); self.at(7, "finish")
 
+    def test_an_edit_never_gets_the_placeholder_film(self):
+        """render.mjs would draw the shape of start.py, and three pictures of it would pass as stills of the clip"""
+        self.upto(4, Input="footage"); self.put("raw_sheet.jpg", "jpg"); subprocess.run([sys.executable, str(ROOT / "film/start.py"), "new", str(self.d)], check=True, capture_output=True); self.assertTrue((self.d / "spec.md").is_file()); self.assertEqual([n for n in ("film.mjs", "plate_hero.py", "cues.json") if (self.d / n).exists()], [])
+        self.upto(5, Input="footage"); t = self.at(5, "stills").split("**One job.**")[0]; self.assertNotIn("--still", t); self.assertIn("ffmpeg -y -v error -ss", t)
+
+    def test_a_shorter_cut_may_leave_lines_out(self):
+        """best line first, the rest left out: script.txt has to follow the cut, or no spec can pass"""
+        self.brief(Input="footage", Voice="user"); self.put("raw_sheet.jpg", "jpg"); self.put("review/raw_words.json", "{}"); self.put("story.md", STORY); self.yes("story"); t = self.at(3, "script").split("**One job.**")[0]
+        self.assertIn("review/review.md", t); self.assertIn("in the order of the cut", t); self.assertIn("in the order of the cut", TEXT["script"]); self.assertIn("in the order of the cut", TEXT["edit"])
+
+    def test_the_clip_is_read_in_its_own_language(self):
+        self.put("clip.mp4", "mp4"); self.assertNotIn("--lang", self.next()); self.brief(Input="footage", Voice="user", Language="Urdu"); self.assertIn("--lang ur", self.at(1, "brief"))
+
     def test_a_long_voice_gets_the_narration_card(self):
         long = lambda s: self.put("script.txt", "\n".join(["He writes the day down by hand again, line after line."] * s))
         for length, voice, card in (("40 s", "am_liam", "narration"), ("30 s", "am_liam", "shots"), ("40 s", "none", "shots")):
@@ -221,6 +274,9 @@ class Cards(unittest.TestCase):
             do, check = (re.search(rf"\*\*{k}\*\*(.*?)(?=^\*\*)", t, re.M | re.S)[1] for k in ("Do", "Check")); self.assertLessEqual(len(re.findall(r"^\d\. ", do, re.M)), 6, n); q = re.findall(r"^- (.+)", check, re.M); self.assertTrue(1 <= len(q) <= 6, n)
             for x in q: self.assertTrue(x.endswith("?"), (n, x))
             self.assertRegex(t.split("**Model.**")[1], r"(?i)^ (strong|small)", n)
+
+    def test_the_brief_waits_for_the_answer_and_the_house_look_has_a_limit(self):
+        self.assertIn("Then wait", TEXT["brief"]); self.assertIn("House look (products)", TEXT["shots"])
 
     def test_everything_named_exists(self):
         for f in set(re.findall(r"(?<![\w/])S/([\w./-]+\w)", STEPS)): self.assertTrue((ROOT / f).exists() or "node_modules" in f, f)      # that one comes with doctor --fix

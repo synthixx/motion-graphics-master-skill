@@ -2,13 +2,19 @@
 
 Notable user-facing changes are recorded here. Versions and dates are added only when a release is actually cut.
 
-## Unreleased
+## v15.7.0 (one step at a time, always moving)
 
+- **Seven steps, one card at a time.** `python film/start.py next <film>` works out from the files where a film stands and prints one card: the job, the form, a good and a bad example, the check. A small model can follow it. There are cards for footage and for narration too (`references/steps.md`), and `SKILL.md` is now a short page.
+- **Three yeses.** You see the story, the shots and three finished stills before anything is animated. A fresh agent looks at each first, as the producer.
 - **One modern house look.** Near-white light in one hue, one clean sans, white sheets that lean in space, words the accent runs through (`film/grounds.js`; `sweep`, `sheet` and `lean` in `film/parts.js`). Paper, clay and paint only when the story is about them.
 - **Twelve whole shots.** `film/shots.js`: a shot is an idea with its own frame, order of events, sound cues and rest, in tall, square and wide. `node film/render.mjs film/shots --sheet` shows them all.
 - **Choreography.** `cascade`, `arc`, `anticipate` and `WEIGHT` in `film/film.js`; `variety_check.py` notes when one layout fills most of a film.
 - **Stopped early, not at the end.** `step_check.py` reads brief, story and script; `spec_check.py --strict` wants a reason and a frame for every shot; `greenlight.py` asks for a yes on story, shots, stills and film before a full render. Only for film folders with a `brief.md`; older films work as before.
-- **Pace in longer films.** One or two looks of 3-6 s are now called normal above 30 s: all 7 product films measured for this version have them. Every other pace number stayed, because fewer than seven films disagreed with it.
+- **Always moving.** A film never stands still, from the first frame to the last: while one thing rests, the camera, the ground, a neighbour or the light goes on. The cards, the page and the starter say so.
+- **Taste is advice.** `spec_check.py --strict` stops a film for what is missing or unclear. Kinds of frame, camera moves in a row and shares of the film are notes; the measured pace numbers are a feeling, not a limit.
+- **Numbers in a voice-over.** `align.py` hears "four thousand dollars" as the words of the script, not as $4,000.
+
+Known limits: the seven steps were tried on a short dry run and one 20 s film that was only previewed. The planned blind comparison with v15.6.0 and with small models has not been run.
 
 ## v15.6.0 (made in front of you)
 

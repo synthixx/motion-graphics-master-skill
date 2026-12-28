@@ -5,7 +5,7 @@ license: Synthixx Use License 1.0 (free to use, also commercially; the code may 
 compatibility: Agent Skills standard (Claude Code, Codex, Gemini CLI, Cursor…). Needs a shell, Node 18+, Python 3.10+, ffmpeg and Chrome. Synthixx Studio and Blender are optional downloads, only after the user's yes. Image input recommended for QA. No paid API required.
 metadata:
   author: Jawad Zaheer Kyani (Synthixx)
-  version: "15.6.0"
+  version: "15.7.0"
 ---
 
 # Motion graphics master
@@ -39,7 +39,7 @@ A small model can do most steps. Story, script, the meaning of each shot and the
 ## The look when nobody asked for another
 Product, app, software and business films look like modern product films: a clean near-white ground with one or two large soft glows of one hue that drift; one clean sans in medium weight; the
 accent colour sweeps through words as they land; real interface pieces, large enough to read, white, thin edge, soft tinted shadow, leaning in space and settling flat. One object carries through
-all shots by changing: a button in a sentence grows, is clicked, opens a card, becomes the logo. Things arrive with a short blur and no bounce; no scene fades; the film ends still on mark and name.
+all shots by changing: a button in a sentence grows, is clicked, opens a card, becomes the logo. Things arrive with a short blur and no bounce; no scene fades; something always moves, from the first frame to the last; the film ends on mark and name.
 Another world (paper, clay, photo cut-outs, a real place) when the user or the story asks for it: `references/design-styles.md`. Light ground unless they want dark.
 
 ## Studio, preview, render

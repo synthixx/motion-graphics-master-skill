@@ -18,7 +18,7 @@
 | footage | watch all of it | what it is for · shorter or whole · captions and graphics: none, light, full |
 | sketch, reference | read its panels, or measure it | what must stay · what must change |
 
-3. At most 3 questions, in one message, each with your guess: "yes" answers all. "Do everything yourself" = `Mode: auto`: ask nothing.
+3. At most 3 questions, in one message, each with your guess: "yes" answers all. Then wait. "Do everything yourself" = `Mode: auto`: ask nothing.
 4. Every other open point is a guess: "I assumed X. Say so if not."
 5. Voice: English topic or script `am_liam`; product film `none` (words on screen, music); other languages `user`, else `none`.
 6. Look: product, app, software, business = the house look: near-white ground, one drifting glow, one clean sans, one accent, real screens. Others: a world made of the subject's own material.
@@ -56,7 +56,7 @@
 **One job.** Three ideas of three kinds, one chosen.
 
 **Do**
-1. Write down the first idea that comes (a rocket for a launch, a brain for AI) and do not use it.
+1. Write down the first idea that comes (a rocket for a launch, a brain for AI) and do not use it. The user's own sketch or storyboard is the story: it is Idea 1, chosen, with its panels, order and words kept.
 2. Take three different kinds: `object` one thing changes from shot to shot · `day` a whole day in seconds · `machine` something builds the answer · `inside` the thing seen from within · `place` a map becomes a place · `words` words that act · `person` one person, one pressing moment.
 3. Fill all five fields for each, each in one line. A feature of a product is the way out, never the problem.
 4. Dinner test: say it in one sentence. Would a friend tell it to somebody else?
@@ -107,7 +107,7 @@
 **One job.** The words: what a voice says, or what stands on the screen.
 
 **Do**
-1. The user's own script, voice or footage: copy every word, one sentence per line. Tell them what the checker notes; change nothing.
+1. The user's own script or voice: copy every word, one sentence per line. Tell them what the checker notes; change nothing. Footage: only the lines you keep, each word for word, in the order of the cut.
 2. Line 1 is the hook: a true surprise, a contrast, or the problem itself. No greeting, no "did you know". Spoken at most 14 words, on screen 2-5.
 3. One idea per line. Spoken: at most 22 words, about 3 words a second in the whole film. `Voice: none`: at most 7 words a line, and few lines; pictures do the rest.
 4. Write things a camera can see: "a pen in a dark shop", not "manual processes". One number per line, spoken as people say it.
@@ -138,9 +138,9 @@
 
 **Do**
 1. No `spec.md` yet: `python S/film/start.py new <film> --bpm 80 --dur <length> --size <WxH>`. Fill in its header and write one block like the form per sentence, or per few that belong together. Unequal lengths, no gaps.
-2. `Frame`, never the same twice running, none over 35 % of the film: `macro` one detail, 80 % of the width · `full-bleed` a place, edge to edge · `off-centre` subject at a third, real space beside it · `top-down` things on a surface · `split` one event in two halves · `grid-of-many` 20+ of the same · `small-in-wide` · `through` something near the lens · `path` a route leaving the frame · `in-hand` held or used · `type-only` words that act · `headline-over-object` once at most.
-3. `Camera`: `punch` look here · `crash` shock · `whip` meanwhile · `glide` onward · `push` thought · `follow` being guided · `still`. Never three times running.
-4. House look: a word shot and a screen shot take turns; the accent sweeps through words as they land; screens lean and settle flat; one object changes through all shots (a button in the sentence grows, is clicked, opens a card, becomes the logo). It ends still on mark and name.
+2. `Frame`, a new kind each time where you can: `macro` one detail, 80 % of the width · `full-bleed` a place, edge to edge · `off-centre` subject at a third, real space beside it · `top-down` things on a surface · `split` one event in two halves · `grid-of-many` 20+ of the same · `small-in-wide` · `through` something near the lens · `path` a route leaving the frame · `in-hand` held or used · `type-only` words that act · `headline-over-object`.
+3. `Camera`: `punch` look here · `crash` shock · `whip` meanwhile · `glide` onward · `push` thought · `follow` being guided · `still`. Another one when the feeling changes.
+4. House look (products): a word shot and a screen shot take turns; the accent sweeps through words as they land; screens lean and settle flat; one object changes through all shots (a button in the sentence grows, is clicked, opens a card, becomes the logo). It ends on mark and name.
 5. An event at least every 1.5 s, most on sixteenths of the beat, each with a curve (`start`, `drop`, `move`, `pop`, `leave`). No fades. A hard cut has `- Cut: <what carries across>` instead of `- From:`.
 6. Draw `<film>/storyboard.html`: one rough panel per shot, plain shapes, the real words. Then `node S/film/node_modules/playwright-core/cli.js screenshot --channel chrome --full-page <film>/storyboard.html <film>/storyboard.png`
 
@@ -151,7 +151,7 @@
 - Means: <what the viewer should understand>
 - Frame: <one name>
 - Picture: <the thread and three sizes or places in px or %>
-- Moves: lead <what> (0.36 s) -> follow <what> 3 f later -> rest 0.6 s
+- Moves: lead <what> (0.36 s) -> follow <what> 3 f later -> rest while <what keeps moving>
 - Camera: <one name>
 - From: <what of the last shot it grows out of>
 - 0.75 b1 <what happens> · `drop` 0.36 s · sound: <what>
@@ -174,8 +174,8 @@
 **Do**
 1. Watch first: `raw_sheet*.jpg`, `review/review.md`, then the clip. Write down the best line and its second.
 2. Cut or keep whole, as the brief says. Shorter: the best line first, then what supports it. Whole: keep it running, lips in sync, and work on top.
-3. `python S/film/start.py new <film> --bpm 80 --dur <length> --size <WxH>`. In `spec.md` write one block like the form per thought. The thread is the speaker, or the thing filmed. `Says` holds the words of `script.txt`; without speech `none`.
-4. Vary the frame, none over 35 %: `off-centre` speaker at a third, graphic beside · `macro` close on the face · `split` speaker and cutaway · `full-bleed` the place · `in-hand` the thing itself. A graphic shows a number, name, list or place the words mention. Nothing over eyes or mouth.
+3. `python S/film/start.py new <film> --bpm 80 --dur <length> --size <WxH>`. In `spec.md` write one block like the form per thought. The thread is the speaker, or the thing filmed. `Says` holds the words of `script.txt`, which lists only the lines you keep, in the order of the cut; without speech `none`.
+4. Vary the frame: `off-centre` speaker at a third, graphic beside · `macro` close on the face · `split` speaker and cutaway · `full-bleed` the place · `in-hand` the thing itself. A graphic shows a number, name, list or place the words mention. Nothing over eyes or mouth.
 5. Put each event on the sixteenth (0.19 s at 80 BPM) nearest to its word, something new at least every 1.5 s.
 6. One page of stills with your graphics sketched on them: `<film>/storyboard.html`, then `node S/film/node_modules/playwright-core/cli.js screenshot --channel chrome --full-page <film>/storyboard.html <film>/storyboard.png`. The tools for cutting, captions and sound: `S/references/creator-raw-motion-edit.md`.
 
@@ -186,7 +186,7 @@
 - Means: <what the viewer should understand>
 - Frame: <one name>
 - Picture: <the speaker, how wide in %, at which x; the graphic, how wide in px>
-- Moves: lead <the word or act> (0.36 s) -> follow <the graphic> 4 f later -> rest 0.6 s
+- Moves: lead <the word or act> (0.36 s) -> follow <the graphic> 4 f later -> rest while <what keeps moving>
 - Camera: <punch, crash, whip, glide, push, follow or still>
 - From: <what carries on from the last shot>
 - 0.75 b1 <what happens> · `drop` 0.36 s · sound: <what>
@@ -213,7 +213,7 @@
 2. Group the lines by what they mean: one shot may carry one to four lines, and one long line may need two. Mark the hook, the turn and the end; they get the most room.
 3. `python S/film/start.py new <film> --bpm 80 --dur <length> --size <WxH>`, with the length of the voice. In `spec.md` write one block like the form per group.
 4. In each shot find the named word: the thing, number or act you can see. The picture changes there, on the nearest sixteenth (0.19 s at 80 BPM), never at the start of the sentence by habit. Something new at least every 1.5 s.
-5. One world for the whole film, one thread in every shot. Frames: `macro`, `full-bleed`, `off-centre`, `top-down`, `split`, `grid-of-many`, `small-in-wide`, `through`, `path`, `in-hand`, `type-only`; never one twice running, none over 35 %. On screen at most five of the spoken words.
+5. One world for the whole film, one thread in every shot. Frames: `macro`, `full-bleed`, `off-centre`, `top-down`, `split`, `grid-of-many`, `small-in-wide`, `through`, `path`, `in-hand`, `type-only`; a new kind each time where you can. On screen at most five of the spoken words.
 6. One sketch per shot in `<film>/storyboard.html`, then `node S/film/node_modules/playwright-core/cli.js screenshot --channel chrome --full-page <film>/storyboard.html <film>/storyboard.png`
 
 **Form**, for each shot
@@ -223,7 +223,7 @@
 - Means: <what the viewer should understand>
 - Frame: <one name>
 - Picture: <the thread and three sizes or places in px or %>
-- Moves: lead <what> (0.36 s) -> follow <what> 3 f later -> rest 0.6 s
+- Moves: lead <what> (0.36 s) -> follow <what> 3 f later -> rest while <what keeps moving>
 - Camera: <punch, crash, whip, glide, push, follow or still>
 - From: <what of the last shot it grows out of>
 - 0.75 b1 on "<the word>" <what changes> · `drop` 0.36 s · sound: <what>
@@ -276,7 +276,7 @@
 
 **Do**
 1. Build shot after shot from `spec.md` in `film.mjs`. Followers `cascade(n, at)`, times `go(t, at, ...WEIGHT.card)`.
-2. Seven rules. **Cause**: nothing moves by itself. **Lead, follow, rest**: one leads, others start 2-5 frames later, unevenly, then 0.3-1.2 s of rest. **Weight**: light 0.18 s, card 0.36 s, heavy 0.62 s; leaving takes 0.65 of arriving. **Gather**: heavy things first go 5 % back, `anticipate`. **Bend**: over 300 px on an `arc`. **Contrast**: big beside small, busy beside empty. **Camera**: only for the reason in the spec.
+2. **Always moving**, from the first frame to the last: while one thing rests, the camera, the ground, a neighbour or the light goes on. Never a frozen picture. Then seven rules. **Cause**: every hit has one. **Lead, follow, rest**: one leads, others start 2-5 frames later, unevenly; then the lead rests, the picture does not. **Weight**: light 0.18 s, card 0.36 s, heavy 0.62 s; leaving takes 0.65 of arriving. **Gather**: heavy things first go 5 % back, `anticipate`. **Bend**: over 300 px on an `arc`. **Contrast**: big beside small, busy beside empty. **Camera**: only for the reason in the spec.
 3. House look: things arrive with a short blur and stop without a bounce; the click causes the next thing; no scene fades.
 4. Look at `node S/film/render.mjs <film> --sheet`, then every handoff frame by frame: `--strip 2.1-2.7`. Open `out/sheet.jpg` and `out/strip.jpg`. Let the user watch: `python S/scripts/engine.py open <film>`, or `--preview`.
 5. Sound: `python S/film/sounds.py find "soft click"`, `python S/film/sounds.py music --bpm 70-90`, then `python S/film/sounds.py get <id> --to <film>/audio`. `python S/film/sounds.py grid <music id> --at <s>` gives the `from` that puts the drop on the biggest change. One recorded sound per `sound:` in the spec, at the frame of contact. Then `python S/film/mix.py <film>`.
@@ -292,14 +292,15 @@ Leave `spec.md` and the approved stills alone: a change asks for that yes again.
   "cues": [ {"t": 0.75, "file": "audio/<sound>", "db": -18, "why": "<what lands>"} ] }
 ```
 
-**Good.** The pen writes a line; three frames later a shutter's shadow drops; two frames after that the lamp dims. Then 0.6 s of nothing.
+**Good.** The pen writes a line; three frames later a shutter's shadow drops; two frames after that the lamp dims. The hand rests; the camera pushes on and the ink still spreads.
 
-**Bad, and why.** Pen, shadow and lamp start together and all glide for a second. No cause, no weight, no rest.
+**Bad, and why.** Pen, shadow and lamp start together and all glide for a second. No cause, no weight. Or: all of it lands, and two seconds stand still.
 
 **Check**
 - Can you name what caused every move?
 - Does one thing lead each time?
 - Does each hit have its sound?
+- Is something moving at every moment, also in the first two seconds?
 - On the strips: does nothing pop, freeze or jump?
 
 **Model.** Small builds; strong looks at the strips.
@@ -310,7 +311,7 @@ Leave `spec.md` and the approved stills alone: a change asks for that yes again.
 **Do**
 1. Pace and variety: `python S/scripts/rhythm_check.py <film>/out/draft.mp4 --pace` and `python S/scripts/variety_check.py <film>/out/draft.mp4`. They name seconds: add a new state there, unless the spec planned calm.
 2. Look at a fresh `node S/film/render.mjs <film> --sheet`. Name the weakest shot and repair it. Only that one, then look again; three rounds at most.
-3. Preview before any full render: in Synthixx Studio through its MCP tools (`python S/scripts/engine.py open <film>`), else `node S/film/render.mjs <film> --preview`. Ask what to change, and change it.
+3. Preview before any full render: in Synthixx Studio through its MCP tools (`python S/scripts/engine.py open <film>`), else `node S/film/render.mjs <film> --preview`. Ask what to change, and change it (`Mode: auto`: look yourself, tell, ask nothing).
 4. The whole film, once: `node S/film/render.mjs <film>`. Many users like to start it themselves: give them the command. Did they move things by hand in the Studio? Then they press Export there, and the file goes to `<film>/out/film.mp4`.
 5. `python S/scripts/smooth_check.py <film>/out/film.mp4`, `python S/scripts/mix_check.py <film>/out/film.mp4`, `python S/scripts/motion_check.py <film>/out/film.mp4 --expect <length>`. Repair the film, never the limit.
 6. When the user reacts, write one line in their words into the nearest `taste/verdicts.md`.
@@ -332,7 +333,7 @@ Shall I render it, or change something first?
 - Is every slow second there on purpose?
 - Has the user seen the preview?
 - Did every check run, or did you say which did not?
-- Does it end still, for about one second, on its last picture?
+- Does the last picture hold for about a second, still alive (a slow camera, the ground)?
 
 **Model.** Small runs the checks; strong names the weakest shot.
 
