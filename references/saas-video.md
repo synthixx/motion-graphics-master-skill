@@ -32,13 +32,13 @@ sees **afterwards**. "Smart", "powerful", "seamless" are not answers: ask what a
 
 ## 3. How to film an interface
 1. **Never start with the whole window.** Start on the one control where the story begins, as wide as 60-90 % of the frame. The whole window appears once or twice, 1-3 s, as proof that it is a real product.
-2. **Whole window ↔ close part, every 3-5 s.** The whole window lies on a coloured or photographed ground; the part stands free on a plain one. The viewer always knows which of the two it is.
+2. **Whole window ↔ close part, every 3-5 s.** The whole window leans in the film's soft light and settles flat; the part stands free, square-on. The viewer always knows which of the two it is.
 3. **Take the rest away.** For "how it works" show the object and ONE panel. Menus, sidebars and empty columns go.
 4. **Ask → think → result.** The request is typed (its first words may fill the frame), a short beat of thinking, then the result builds row by row. This beat is what makes software feel alive.
 5. **One thing travels through the film**: the same request, file, row or card changes its form (list → timeline → chart → phone). The same data in a new shape needs no cut.
 6. **Act → effect → place.** After each act let the effect play large, then show it where people meet it: on a phone, on a page, in a message.
 7. **One pointer at a time**, about 5-8 % of the frame width, with a name when several people or agents work. It leaves the picture when it has nothing to do. No pointer at all is fine when controls answer by themselves.
-8. **A colour per chapter.** When a film has chapters, each gets its own ground and its own small project with real content.
+8. **A place per chapter.** The film keeps its one hue; each chapter moves the light and gets its own small project.
 9. **Handoffs by shape:** a button writes its own label and becomes the bar; a selection square walks to the next symbol and becomes the recorder; a ring of cards closes into the mark; the messy pile becomes the ordered window.
 10. **The end mirrors the start**: the noise that piled up at the beginning comes back quiet.
 

@@ -7,7 +7,7 @@ say it in one line in the plan.
 
 ## What makes pro films premium (common grammar)
 1. **Few cuts, continuous transformation**: things morph, the camera travels, the effect of one beat becomes the next.
-2. **One focal element at a time**, big, inside a built world (ground + light + depth + texture), never a card on a void.
+2. **One focal element at a time**, big, inside a built world (ground + light + depth), never a card on a void.
 3. **Words are spoken, not written**: 1–5 words on the voice, one keyword restyled.
 4. **The object IS the meaning**; the claim is performed, not captioned (proof first, then the words).
 5. **Real UI, real photos, real logos**. No fake dashboards, no invented numbers.
@@ -17,8 +17,8 @@ say it in one line in the plan.
 ## Anti-flat contract (every frame)
 | Layer | Minimum |
 |---|---|
-| Background | **Field** or a textured surface (paper, plate, photo, light on a wall); never a flat swatch. **Grain** 0.04–0.06 + **Vignette** 0.25–0.35 |
-| Objects | a material: paper, glass, metal, light. Contact **Shadow** under anything that lies or floats |
+| Background | near-white with one or two large soft glows of one hue, drifting slowly; or a real photo out of focus. Never a flat swatch |
+| Objects | white sheets with a thin edge, glass, real photos. Soft **Shadow** in the film's hue under anything that floats |
 | Light | one light logic for the whole video; **LightSweep** on the hero moment (max 2×) |
 | Camera | **Camera** keys; **Parallax** layers at 2–2.4× speed ratios; on holds keep ≥ 1 px/f drift (the template's ambient drift does this) |
 | Scale | focal object 50–80 % width; 1 hero + ≤ 2 supporting things; ink + objects cover 5–44 % of the frame |
@@ -48,7 +48,7 @@ Distance sets the length, not habit: `durFor(px, weight)` (kit) gives ~11 f for 
 ## Easing rules (measured; a `spec.md` may choose otherwise)
 - **Land decelerates, leave accelerates.** 58 % of landings ease out; 37 % of leavings ease in (scale exits 42 %, blur-outs 63 %). Don't ease-out exits by default.
 - **Entries spend two decaying channels** (offset, scale or blur); opacity is only a 4–6 f helper. 16 % of entries are a 1-frame hard cut: use that for UI rows and state changes.
-- **Overshoot is rare, late and small**: < 9 % of moves, peaking late (t ≈ 0.7, `M.popOver`); ~1 in 8 moves in hooks, 1 in 18 in proofs. **One visible spring per film** at most (`M.bounceHard`), on the payoff.
+- **Overshoot is rare, late and small**: < 9 % of moves, peaking late (t ≈ 0.7, `M.popOver`); ~1 in 8 moves in hooks, 1 in 18 in proofs. **No bounce by default**; one visible spring (`M.bounceHard`) only if the film is playful.
 - **Arrival decelerates from oversize**: logos 1.4–3.75×, cursors 1.5–5×, a thesis word from ~0.39 H, cards from 1.4–3.3× camera scale. Nothing identity-bearing grows from 0. Spend scale once; the ending gets smaller. Growth from small is fine only when the growth IS the content (a dot becoming the next scene, a 1-frame tile cascade).
 - Linear only for drift, fades, counters, progress, tickers.
 - **Travel bends**: give x and y different eases (x `M.glide`, y `M.softLand`) so a thrown thing arcs instead of sliding on a ruler.
@@ -79,7 +79,7 @@ Distance sets the length, not habit: `durFor(px, weight)` (kit) gives ~11 f for 
 | effect becomes the next scene | A's last action (a burst, a growing disc, a band) fills the frame and IS B's ground |
 | morph / container replacement | B is the next state of A; contract A ~9 % (`M.gentleIn`), then replace it outright at full size |
 | travel | B is another place in the same world: the camera pans or dives |
-| flat dip (4 f) | hide a ground flip (dark ↔ light) in a 4-frame flat dip while the object's motion carries across |
+| flat dip (4 f) | hide a change of ground in a 4-frame flat dip while the object's motion carries across |
 | blur-matched cut | the distance changes: ramp blur on A's last 3–8 f, start B at ≥ that blur, resolve over ~8 f |
 | mask / clip wipe through glyphs | a line is replaced: a clip edge sweeps through it in ~5 f, accelerating |
 | whip with content change | the subject changes in the same world: 7–8 f whip, cut at peak speed, new content on the same vector |
@@ -90,11 +90,11 @@ Distance sets the length, not habit: `durFor(px, weight)` (kit) gives ~11 f for 
 Cut on motion: shots start already moving on frame 0; no crossfades between scenes; no fade to black by default.
 
 ## Type
-- ≤ 5 words per beat, on the spoken word; one keyword restyled (size, accent colour for 4–8 f on arrival then ink, or a second face). Emphasis by size, then colour, then isolation; weight last.
+- ≤ 5 words per beat, on the spoken word; one keyword restyled (size, or the accent colour on arrival, then ink). Emphasis by size, then colour, then isolation; weight last.
 - Size by role (% of frame height): headline 7–11 %, supporting 5–7 %, hero number 22–29 % (spent once), readable UI text ≥ 4 %, below 2 % is texture.
 - **Act out the ONE key word** once per film: "split" splits, "wider" widens its own tracking, "only the important part" leaves every word but one.
 - Kinetic vocabulary to pick from (one per film as a signature, not all): word swap in the same slot, tracking collapse into a lockup, scramble-decode for a code/ID, an accent echo trail on one fast word, keyword at 2–4× the filler size with filler words thin and quiet.
-- **How each word arrives**: most supporting words simply cut on (1 frame) or settle their tracking; blur-in and masked rise-from-below are the most common agent-video tells, keep them for at most the hero line. Blur belongs to fast motion, not to appearing. Several things never start on the same frame: a lead, then uneven reactions (0, 4, 9, 15, 22 f).
+- **How each word arrives**: the line lands word by word out of a short blur (~7 f) while the accent sweeps through it and leaves ink; small supporting words simply cut on (1 frame). No masked rise-from-below. Several things never start on the same frame: a lead, then uneven reactions (0, 4, 9, 15, 22 f).
 - **The keyword gets a readable moment**: the camera may move, but it delivers the word (big, square-on, not crowded, held >= 0.45 s), never grazes it.
 - No typewriter headlines; type only inside the product's own input, with a hand-written irregular rhythm.
 - Numbers: a hero claim counts and lands on a round value; product data lands un-round; a number that is only texture appears complete (no count-up). Two compared quantities share one height and baseline.

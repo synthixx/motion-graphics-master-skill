@@ -35,7 +35,9 @@ export default { w: 1080, h: 1920, fps: 30, dur: b(18), marks: [0, .8, 1.5], pla
 | followers | `cascade(n, at)`: start times, uneven on purpose. One thing leads, the rest come 2-5 frames later |
 | travel over 300 px | `arc(t, at, dur, from, to)` → `[x, y]` on a curve, never a ruler line |
 | a heavy thing that sets off | `anticipate(t, at, dur)`: gathers 5 % the other way first |
-| something to stand on | `import { ground, PAD } from '/lib/grounds.js'`; in `load()`: `G = ground('cloth', W, H)`; in `draw`: `g.drawImage(G, -PAD, -PAD)`. `paper` (unfolded sheet), `cloth` (linen with folds), `tin` (brushed, riveted), `plaster`, `board` (pale planks), `daylight` (window sun with leaves). `tint` changes the colour |
+| something to stand on | `import { ground } from '/lib/grounds.js'`; first thing in `draw`: `ground(g, 'halo', W, H, t, { tint, second })`. Near-white with one or two big soft lights that drift: `corners` (two lights across), `horizon` (light from below), `halo` (behind the subject), `beam` (a slanted band), `dots` and `grid` (a faint pattern in the light). `power` = more light on a beat, `shift: [dx, dy]` = follows the camera |
+| words that land | `sweep(g, s, x, y, { size, family, weight, color, align }, t, t0, { accent, t1 })`: word by word out of a short blur, the accent runs through and leaves ink; `keep: true` keeps the colour, `t1` = when they leave |
+| a card, a window, a screen | `sheet(g, x, y, w, h, { r, rx, ry, rot, tint, shadow }, (g) => …)`: white, thin edge, shadow in the tint; `rx`, `ry` lean it in space: settle them to 0. Draw inside from 0,0 to w,h |
 | stop motion | `onTwos(t)` instead of `t`: 12 poses a second, no blur |
 | words | `roll` (rises out of its own mask, leaves upward), `typed` + `keysOf` (inside a product's input), `wheels` (odometers, float digits) |
 | liquid | `liquid(g, [[x, y, r], …])` then fill: balls merge. Arms = a chain of balls thinner at the root; give beads their own highlight |
@@ -70,20 +72,28 @@ Photographed surfaces also render faster than noise materials. Tint them to the 
 Parts are a start, not a look: change colour, size and content to the spec. If a part is on screen by itself for a second, the camera or the hero should be doing something with it.
 
 ### Whole shots (`film/shots.js`; see them: `node S/film/render.mjs S/film/shots --sheet`)
-An idea with its own frame, order of events, camera and rest. You bring the words, the drawn things and the world; it works tall and wide.
+An idea with its own frame, order of events, camera and rest, in the house look. You bring the words, the drawn things and the world; it works tall, square and wide.
 | Shot | Say it when | Give it | Seconds |
 |---|---|---|---|
-| `touch` | someone acts, a decision | `text`, `answer`, `skin?` | 1.9-4 |
+| `touch` | someone acts, a decision | `text`, `answer` | 1.9-4 |
 | `pullback` | it is bigger than you thought | `thing`, `others: [draw, …]`, `text` | 2.2-5 |
 | `one-of-many` | this one matters | `item`, `text`, `count?` (40-200), `pick?` (from 0, row by row) | 2.3-5 |
-| `pile` | burden, too much | `items: ['Rent', …]` (up to 9 names, the first lies lowest; they come round again until the stack leaves the frame), `under`, `seat?` (how far below the top of its square the stack sits, 0-1) | 2.2-5 |
+| `pile` | burden, too much | `items: ['Rent', …]` (up to 9, the first lies lowest; they come round again until the stack leaves the frame), `under`, `seat?` (0-1: how far below the top of its square the stack sits) | 2.2-5 |
+| `clear` | relief, solved | `thing` (what is left), `clutter: [draw, …]`, `text` | 2.5-5 |
+| `two-truths` | before and after, us and them | `thing`, `text` (it breaks), `answer` (it holds), `holds?` (another drawing for the good side) | 2.4-5 |
+| `word-acts` | a claim, a turn | `text`, `word`, `act?`: `'falls'`, `'grows'`, `'splits'` | 2-4 |
+| `route` | a process, a journey | `thing` (the traveller), `items` (2-7 places; needs 1.2 s + .4 s each) | 2.8-8 |
+| `through` | discovery | `near` (what is in the way), `thing`, `text` | 2.4-5 |
+| `hand-over` | passing it on, proof | `thing`, `text` | 2.4-5 |
+| `weigh` | a number that matters | `number`, `text`, `unit?`, `max?` (end of the scale) | 2.4-5 |
+| `still` | feeling, an ending | `thing`, `text` | 1.6-8 |
 ```js
-const F = play([{ shot: 'pile', dur: 3, items: ['Rent', 'Gas'], under: bag }, { shot: 'touch', dur: 2.3, text: 'Pay', answer: 'Paid' }], { W, H, world });  // in load(), after the fonts
+const F = play([{ shot: 'pile', dur: 3, items: ['Rent', 'Gas'], under: laptop }, { shot: 'touch', dur: 2.3, text: 'Pay', answer: 'Paid' }], { W, H, world });  // in load(), after the fonts
 F.draw(g, t);  F.dur;  F.hits;   // hits = [{ t, sound }]: one recorded sound for each in cues.json
 ```
-`world = { ground, tint?, ink, accent, paper, family, weight? }`; a shot may bring its own `world`. A drawn thing is `(g, s, { t, i, color }) => …` round 0,0 inside `s` x `s`.
-`cut` says how a shot begins: `'open'` (a round hole in the hero before it), `'dive'` (into that hero until it fills the frame) or `'hard'`; left out, they take turns.
-With a voice, `cue: 1.6` puts the turning point (the touch, the pull, the choice) that many seconds after the shot begins: on its word. `one-of-many` takes `tilt` 0-1 (words need about .2).
+`world = { ground, ink, accent, paper, family, second?, weight? }`; `ground` is a name from `grounds.js`, `second` another soft light. A shot may bring its own `world`. A drawn thing is `(g, s, { t, i, color }) => …` round 0,0 inside `s` x `s`: use `color`, and draw real interface or a clean icon.
+`cut` says how a shot begins: `'open'` (the hero before it grows into the next picture), `'dive'` (into that hero until it fills the frame) or `'hard'`; left out, they take turns.
+With a voice, `cue: 1.6` puts the turning point (the touch, the pull, the hit) that many seconds after the shot begins: on its word. `pile`, `route` and `still` have none.
 A shot of your own goes in the same list: `shot: { make: (o) => ({ draw(g, t), hero(t), hits }) }`, with `o.at` and `o.dur`.
 Colours are `#rrggbb`. Urdu and Arabic are set from the right by themselves. A missing or wrong slot stops in `load()` with a message that names it.
 

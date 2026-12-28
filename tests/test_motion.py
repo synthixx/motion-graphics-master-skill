@@ -35,14 +35,14 @@ class Choreography(unittest.TestCase):
 
 @unittest.skipUnless(shutil.which("ffmpeg") and (ROOT / "film/node_modules/playwright-core").exists(), "run film/start.py doctor --fix first")
 class Grounds(unittest.TestCase):
-    def test_light_textured_and_all_different(self):
+    def test_light_soft_and_all_different(self):
         with tempfile.TemporaryDirectory() as d:
-            (Path(d) / "film.mjs").write_text("""import { GROUNDS, ground, PAD } from '/lib/grounds.js'; const N = Object.keys(GROUNDS), G = [];
-              if (N.join() !== 'paper,cloth,tin,plaster,board,daylight') throw new Error('six grounds, by these names');
-              export default { w: 1080, h: 1920, fps: 30, dur: 6, grain: 0, load() { N.forEach((n) => G.push(ground(n, 1080, 1920))); }, draw(g, t) { g.drawImage(G[Math.min(5, Math.floor(t))], -PAD, -PAD); } };""", encoding="utf-8")
+            (Path(d) / "film.mjs").write_text("""import { GROUNDS, ground } from '/lib/grounds.js'; const N = Object.keys(GROUNDS);
+              if (N.join() !== 'corners,horizon,halo,beam,dots,grid') throw new Error('six grounds, by these names');
+              export default { w: 1080, h: 1920, fps: 30, dur: 6, grain: 0, draw(g, t) { ground(g, N[Math.min(5, Math.floor(t))], 1080, 1920, 0, { tint: '#1F6FEB' }); } };""", encoding="utf-8")
             r = subprocess.run(["node", str(ROOT / "film/render.mjs"), d, "--scale", "0.25", *[a for i in range(6) for a in ("--still", str(i))]], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
-            means = []
+            seen = []
             for i in range(6):
                 raw = subprocess.run(["ffmpeg", "-v", "error", "-i", f"{d}/out/still_{i}.00.jpg", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True).stdout
                 R, G, B = raw[0::3], raw[1::3], raw[2::3]
@@ -50,10 +50,10 @@ class Grounds(unittest.TestCase):
                 with self.subTest(ground=i):
                     self.assertGreaterEqual(statistics.fmean(light), 190); dev = statistics.pstdev(light)
                     self.assertGreaterEqual(dev, 2, "flat"); self.assertLessEqual(dev, 22, "busy")
-                means.append([statistics.fmean(c) for c in (R, G, B)])
+                seen.append(light)
             for i in range(6):
                 for j in range(i):
-                    self.assertGreater(max(abs(a - b) for a, b in zip(means[i], means[j])), 6, f"{i} and {j} look alike")
+                    self.assertGreater(statistics.fmean(abs(a - b) for a, b in zip(seen[i], seen[j])), 1, f"{i} and {j} look alike")
 
 
 if __name__ == "__main__":

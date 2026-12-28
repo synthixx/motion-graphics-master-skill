@@ -1,6 +1,6 @@
 // parts.js: ready pieces for film.mjs, all pure functions of what you pass in. (x, y) is always the CENTRE unless a comment says so; u, on, press are 0..1.
 // See them all: node render.mjs parts --sheet
-import { clamp, mix, hash, curve, spring, at, box, disc, fillShadow, font, text, width, image, TAU } from './film.js';
+import { clamp, mix, go, hash, curve, spring, at, box, disc, fillShadow, font, text, width, image, TAU } from './film.js';
 
 /* ---------- camera and shape-shifting ---------- */
 /** a 2D camera: puts world point (x, y) in the middle of the frame at `zoom`; key zoom with track(..., { log: true }) */
@@ -56,6 +56,26 @@ export const swap = (g, before, words, after, x, y, o, pos, { color = o.color } 
 
 /* ---------- product UI, at any size: draw it large, or zoom with view() ---------- */
 const UI = { size: 34, family: 'Geist', weight: 600, track: -.02, color: '#17171A' };
+
+/* ---------- the modern look: words with light running through them, white sheets that lean in space ---------- */
+/** a line that comes word by word out of a short blur while `accent` runs through its letters and leaves ink behind; at `t1` it is wiped away. keep = it stays in the accent and shimmers.
+ *  x is the left edge, or the middle with align: 'center'. rtl lines come whole, from the right */
+export const sweep = (g, s, x, y, o, t, t0, { t1 = 1e9, accent = '#2F6BFF', keep = false, quick = false } = {}) => {
+  if (t < t0 || t > t1 + .34) return; const f0 = { ...o, align: 'left' }; g.save(); if (o.rtl) g.direction = 'rtl'; const L = width(g, s, f0); if (o.align === 'center') x -= L / 2;
+  const ink = rgb(o.color ?? '#17130F'), ac = rgb(accent), lit = ac.map((v) => mix(v, 255, .38)), run = go(t, t0 + .12, quick ? .55 : .95, 'sine') * 1.5 - .25, wipe = go(t, t1, .34, 'sine') * 1.5 - .25, f = g.createLinearGradient(x, 0, x + L, 0);
+  for (let k = 0; k <= 24; k++) { const u = k / 24, d = o.rtl ? 1 - u : u, p = clamp((run - d) / .5 + .5), c = keep ? mix(ac, lit, .5 + .5 * Math.sin((d - t * .35) * 5)) : mix(mix(lit, ac, clamp(p * 2)), ink, clamp(p * 2 - 1)); f.addColorStop(u, `rgba(${c.map(Math.round)},${(t < t1 ? 1 : clamp((d - wipe) / .25 + .5)).toFixed(3)})`); }
+  let done = ''; (o.rtl ? [s] : s.split(' ')).forEach((w, i) => { const u = go(t, t0 + i * (quick ? .04 : .075), .55, 'start'), wx = o.rtl ? x + L : x + (done ? width(g, done, f0) : 0); done += w + ' '; if (u <= 0) return; g.save(); font(g, { ...f0, align: o.rtl ? 'right' : 'left' }); g.fillStyle = f; g.globalAlpha *= clamp(u * 1.4); const b = (1 - u) * o.size * .1 * Math.hypot(g.getTransform().a, g.getTransform().b); if (b > .3) g.filter = `blur(${b.toFixed(1)}px)`; g.fillText(w, wx, y + o.size * .34 * (1 - u)); g.restore(); }); g.restore(); };
+const spare = [], pad = (i, w, h) => { let c = spare[i]; w = Math.max(1, Math.ceil(w)); h = Math.max(1, Math.ceil(h)); if (!c || c.width !== w || c.height !== h) c = spare[i] = new OffscreenCanvas(w, h); const q = c.getContext('2d'); q.reset(); q.imageSmoothingQuality = 'high'; return [c, q]; };
+/** a flat picture (w x h, round 0,0) leaning in space behind a lens: rx = its top goes away from you, ry = its right side does, in radians. `far` = distance of the lens; small = stronger */
+export const lean = (g, img, w, h, rx = 0, ry = 0, far = 2.2 * Math.max(w, h)) => { const k = img.width / w; let src = img, sw = w, sh = h;
+  if (Math.abs(ry) > .002) { const m = 1.5, [c, q] = pad(1, w * m * k, h * m * k); q.scale(k, k); q.translate(w * m / 2, h * m / 2); const X = (u) => { const s = far / (far + u * Math.sin(ry)); return [u * Math.cos(ry) * s, s]; }, n = Math.max(24, Math.ceil(w * k / 4)); for (let i = 0; i < n; i++) { const a = -w / 2 + w * i / n, b = a + w / n, [x0] = X(a), [x1] = X(b), [, s] = X((a + b) / 2); q.drawImage(img, (a + w / 2) * k, 0, w / n * k, h * k, x0, -h / 2 * s, x1 - x0 + .7 / k, h * s); } src = c; sw = w * m; sh = h * m; }
+  g.imageSmoothingQuality = 'high'; if (Math.abs(rx) < .002) return g.drawImage(src, -sw / 2, -sh / 2, sw, sh);
+  const Y = (v) => { const s = far / (far - v * Math.sin(rx)); return [v * Math.cos(rx) * s, s]; }, n = Math.max(24, Math.ceil(sh * k / 4)); for (let i = 0; i < n; i++) { const a = -sh / 2 + sh * i / n, b = a + sh / n, [y0] = Y(a), [y1] = Y(b), [, s] = Y((a + b) / 2); g.drawImage(src, 0, (a + sh / 2) * k, sw * k, sh / n * k, -sw / 2 * s, y0, sw * s, y1 - y0 + .7 / k); } };
+/** a sheet of interface by its centre: thin edge, soft shadow in the film's own hue (`tint`). It may lean (rx, ry), be out of focus (`blur` in px) or half there (`a`). fn(g) draws inside, 0,0 = its top left corner */
+export const sheet = (g, x, y, w, h, { s = 1, rot = 0, rx = 0, ry = 0, blur = 0, a = 1, r = Math.min(w, h) * .1, color = '#FFFFFF', tint = '#2F6BFF', shadow = .2, edge = .16 } = {}, fn = () => {}) => { if (a < .004 || s < .01) return; const m = g.getTransform(), z = Math.hypot(m.a, m.b) * s, hue = blend(tint, '#0B1020', .3), al = (k) => hue.replace('rgb(', 'rgba(').replace(')', `,${k})`), S = Math.min(w, h), rim = (q) => { box(q, 0, 0, w - 2, h - 2, r); q.lineWidth = 2; q.strokeStyle = al(edge); q.stroke(); }, body = (q) => { box(q, 0, 0, w, h, r); q.save(); q.clip(); q.translate(-w / 2, -h / 2); fn(q); q.restore(); rim(q); };
+  if (Math.abs(rx) + Math.abs(ry) < .004 && blur < .3 && a === 1) return at(g, x, y, s, rot, () => { box(g, 0, 0, w, h, r); g.save(); g.shadowColor = al(shadow); g.shadowBlur = S * .16 * z; g.shadowOffsetY = S * .07 * z; g.fillStyle = color; g.fill(); g.restore(); body(g); });
+  const k = Math.min(Math.max(z, .05), 4096 / Math.max(w, h)), [c, q] = pad(0, w * k, h * k); q.scale(k, k); q.translate(w / 2, h / 2); box(q, 0, 0, w, h, r); q.fillStyle = color; q.fill(); body(q); const M = 1.6, [c2, e] = pad(2, w * M * k, h * M * k); e.scale(k, k); e.translate(w * M / 2, h * M / 2); lean(e, c, w, h, rx, ry);
+  g.save(); g.globalAlpha *= a; g.filter = `${blur > .3 ? `blur(${(blur * z / s).toFixed(1)}px) ` : ''}drop-shadow(0 ${(S * .07 * z).toFixed(1)}px ${(S * .08 * z).toFixed(1)}px ${al(shadow)})`; at(g, x, y, s, rot, () => g.drawImage(c2, -w * M / 2, -h * M / 2, w * M, h * M)); g.restore(); };
 /** a phone from the front. screen(g) draws in 393 x 852 points, origin top left; w is the body width in px */
 export const phone = (g, x, y, w, screen, { island = 1, bezel = '#0C0C0E', edge = '#56565C', shadow = .28, bg = '#FFFFFF' } = {}) => {
   const s = w / 417, h = 876 * s; box(g, x, y, w + 6 * s, h + 6 * s, 70 * s); fillShadow(g, edge, { y: 46 * s, blur: 90 * s, a: shadow }); box(g, x, y, w, h, 67 * s); g.fillStyle = bezel; g.fill();

@@ -2,15 +2,15 @@
 """ideas.py: deal a fresh motion idea for a film: one carrier object handed from shot to shot, a camera that changes
 direction every shot, beats for every shot and a look (V13 motion language, rules 1-3 in our own words).
 usage: python ideas.py [--shots 6] [--seed N] [--look "dark neon"] [--deals 3]
-       python ideas.py --worlds 3 --material "wool, chalk, brass pins" [-p <film>]     style worlds, compared with your last three films
+       python ideas.py --worlds 3 --material "invoices, a receipt printer" [-p <film>]     style worlds, compared with your last three films
        python ideas.py --count 6        how many different films the vocabulary can deal for 6 shots (lower bound)
        python ideas.py --selfcheck
 A deal is a starting point, not a plan: keep what fits the story, swap what does not, then write plan.md
 (`- Handoff:` / `- Camera:` lines paste straight in). A user's visual prompt beats any deal (--look keeps theirs).
 Rules every deal obeys: the next shot starts from the object the last one ended on; no transform or camera move twice
 in a row; never the same camera axis twice in a row; sideways pans ≤ 35 % of the shots (depth_check: not a scroll).
-A world is six choices: ground, material, type, camera, law of motion, sound. The eight here are examples to bend or cross; a ninth, made
-from what the subject itself is made of, is welcome. A likeness to the last films (`memory.py style`) is a note, never a refusal.
+A world is six choices: ground, material, type, camera, law of motion, sound. The eight here all sit in the
+house look and differ in idea; bend or cross them, or make a ninth from the subject itself. Craft worlds (paper, clay …): references/design-styles.md. A likeness to the last films (`memory.py style`) is a note, never a refusal.
 """
 import argparse
 import random
@@ -32,29 +32,28 @@ CAMERA = {"push in": "z", "pull out": "z", "zoom through a portal": "z", "pan le
           "orbit tilt (3D)": "r", "follow the carrier": "f"}
 BEATS = ["snap", "count-up", "tick", "type one word", "stamp", "highlight sweep", "spring overshoot", "toggle flip",
          "badge pop", "line draw", "cards shuffle", "light sweep", "pin drop", "strike-through"]
-LOOKS = ["white UI on a faint dot grid", "frosted glass over a blurred wallpaper", "paper and ink with grain",
-         "soft clay 3D", "neon lines on near-black", "blueprint lines on deep blue", "risograph two-colour print",
-         "editorial serif on cream", "chrome 3D with studio light", "pastel gradient mesh", "bold Swiss grid",
-         "isometric toy world"]
+LOOKS = ["white sheets on a near-white glow", "white UI on a faint dot grid", "frosted glass over a blurred wallpaper",
+         "one app window leaning in soft light", "huge clean type with interface inside the sentence", "macro of a real screen, thin and sharp",
+         "one icon that keeps changing its job", "real app chrome over a defocused photo", "clean charts that build on the beat",
+         "a phone as the only stage", "thin accent lines joining real panels", "bold Swiss grid"]
 MAX_PAN = 0.35
 WORLDS = {name: dict(zip(memory.SIX, six)) for name, six in {
-    "Clay on twos": ("sunny pastel paper sweep", "matte clay with fingerprints", "letters rolled or pressed from clay",
-                     "tabletop, small hand nudges", "12 poses a second, swapped shapes, squash, no blur", "soft thuds, putty, finger taps"),
-    "Sign painter": ("cream or mustard enamel on tin", "brush paint, chrome studs, small mirrors", "hand-painted fat letters, any script",
-                     "slides along the panel, then close on the brush tip", "strokes paint themselves, panels flip on hinges, chains swing",
-                     "bristles, tin, latches, small bells"),
-    "Paper workshop": ("white light table", "cut and torn card, real fibre, contact shadows", "cut letters, print on strips",
-                       "straight down, sliding between layers", "slide, fold, tear and stack", "scissors, paper, tape"),
-    "Type machine": ("white page, one strong ink", "flat print, ink edge, slight misregister", "huge words that change weight and width",
-                     "hard jumps in scale, inside a letter to the full page", "words push, squeeze and stack on sixteenths", "press, stamp, split-flap"),
-    "Drawing to real": ("drafting film with a pale grid", "pencil line that turns into metal or glass", "tiny true measurements beside one huge one",
-                        "flat plan, then tilts into depth", "lines draw, parts pull apart and click home", "pencil, ruler, metal clicks"),
-    "Photo cut-outs": ("pinboard, newsprint or a daylight wall", "the user's own photos, tape, marker", "marker writing, torn headlines",
-                       "hand-held, jumps from print to print", "snap down, circle it, stack", "shutter, tape, marker squeak"),
-    "Small model city": ("pale table in low sun", "white plaster, one coloured hero", "small signs standing in the model",
-                         "flies through at toy height, never stops", "pieces drop in with weight, the hero runs a route", "wooden blocks, small motors, room air"),
-    "Living screen": ("a real desk in window light", "the app's own pixels as thin sheets, a little glass", "the app's own font",
-                      "macro, moving between the sheets", "a press causes the next thing, quick springs", "keys, switches, a soft landing")}.items()}
+    "Sentence that works": ("corners: two soft lights of one hue", "a real button, field or toggle set inside the words", "clean sans, very large, medium weight",
+                            "stays wide, then into the button", "words land out of a short blur, the control opens into the next scene", "key taps, one click, a soft answer"),
+    "Leaning windows": ("beam: slanted light", "white app windows with thin edges and a tinted shadow", "the app's own sans",
+                        "drifts past the windows, pushes into the one in use", "sheets lean in space and settle flat", "air, a latch, trackpad clicks"),
+    "Macro of the product": ("halo: light behind the subject", "one control drawn large enough to touch", "few words, small, beside the control",
+                             "macro, millimetres at a time, then one long pull back", "a press causes the next thing", "switches, a glassy tick, room air"),
+    "One icon, many jobs": ("dots, lit where the icon stands", "a single tile that changes shape and content", "one short word at a time",
+                            "locked on the icon while the world changes", "each change is a spring whose front edge runs ahead", "pops, clicks, a rising two-note answer"),
+    "Desk of notifications": ("horizon: light from below", "real notices, chips and rows", "interface text, true names and times",
+                              "from above, sliding between the layers", "things arrive uneven, stack, then clear in one sweep", "phone buzz on wood, paper-thin ticks, one sweep"),
+    "Living numbers": ("grid, fading out from the light", "charts, scales and counters as white sheets", "one number fills the width",
+                       "rides the pen of the chart", "bars run and stop dead on the value", "mechanical counter, a soft thud"),
+    "Route through the app": ("dots, moving under a long path", "screens joined by one accent line", "labels at each stop",
+                              "follows late, rests at the last stop", "every place answers as the line passes", "ticks that climb, a door latch at the end"),
+    "Hand on glass": ("corners, warm and cool", "a true phone screen and a finger", "the phone's own type",
+                      "over the shoulder, dips when the screen takes weight", "drag, throw and catch; nothing moves without the finger", "skin on glass, haptic ticks, one chime")}.items()}
 
 
 def axis(move):

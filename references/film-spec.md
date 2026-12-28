@@ -14,7 +14,7 @@ already said; never ask twice. If they do not answer or say "you decide", take t
 | **Who is it for, and what goes wrong for them today?** One person, one moment | the most common user of that kind of product |
 | **2D, 3D or a mix?** Say what each costs on this computer (`machine` gives the minutes) | what `machine` answers; 2D for software |
 | **Where will it run, and how long?** 9:16 Reels, Shorts, TikTok · 16:9 YouTube, website · 1:1 feed | 9:16, 15 s; a website or launch film 16:9, 20-30 s |
-| **What should it look like?** Offer three worlds from `design-styles.md` in one line each, made for this subject, or a video they like | the world made from the subject's own material |
+| **What should it look like?** Offer the house look (`design-styles.md`) with three ideas for it, or a video they like | the house look in the brand's own hue |
 | **What real things may I use?** Link, screenshots or a screen recording, logo file, photos, one true number and its source | their public page and logo; no invented numbers |
 | **Voice or words on screen, and in which language?** | words on screen, music, no voice; the user's own language |
 | **How should it feel, how fast?** Two of warm, funny, calm, bold, playful, precise | warm and precise, lively |
@@ -42,8 +42,8 @@ Write eight short blocks: **Person · Pressure · Turn · Proof** (real things o
 4. **One shot people would screenshot**, in any medium: spend half the work there. 3D only if the story wants a place or a surface and the computer can carry it.
 5. **Few words.** A hook of 2-5 words in the first second, the name, one line. Everything else is picture.
 
-**World = six choices:** ground, material, type, camera, law of motion, sound family. Start from what the subject is made of or touched by. `python S/scripts/ideas.py` deals fresh ones;
-`python S/scripts/memory.py` remembers the last films: at least four of the six should differ, unless the user wants a series.
+**World = six choices:** ground, material, type, camera, law of motion, sound family. Default: the modern house look of `design-styles.md`; a craft world (paper, paint, clay) only when the
+story or the user asks. `python S/scripts/memory.py` remembers the last films: the hue, light, objects, camera and idea must be new, unless it is a series.
 
 ## 1b. Sketch it
 Draw the pictures as one page of rough line panels, plain shapes and the few words, before the spec has numbers. If the user sends a photo of their own pencil sketch, that is the
@@ -58,7 +58,7 @@ storyboard: keep its panels, order and words, and ask only about what you cannot
 | `World` | the six choices, one line |
 | `Pace` | how many new pictures, or `calm because ...` |
 | `Grid` | BPM, beat length, the track, the `from` that puts its drop on the biggest change, which second that is |
-| `Look` | each colour as hex with its job, ONE accent, one light and its side, fonts, weights, tracking. Light ground unless asked otherwise |
+| `Look` | each colour as hex with its job, ONE accent, where the glow stands, one clean sans, weights, tracking. Light unless asked |
 | `Real` | what is captured, photographed or path-traced, with real dimensions; where logos, screens and photos come from |
 | `Never` | this film's bans: name the defaults you feel coming |
 
