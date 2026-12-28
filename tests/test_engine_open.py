@@ -22,6 +22,14 @@ SPEC = """# Film: T
 
 
 class Plain(unittest.TestCase):
+    def test_every_engine_file_comes_along(self):
+        # a film with shots.js was black in the Studio: only three files were named by hand
+        with tempfile.TemporaryDirectory() as d:
+            film, assets = Path(d, "film"), Path(d, "assets")
+            film.mkdir(), (film / "film.mjs").write_text("import { play } from '/lib/shots.js';", encoding="utf-8")
+            engine.bring_files(film, assets)
+            self.assertEqual({p.name for p in (assets / "lib").iterdir()}, {p.name for p in (ROOT / "film").glob("*.js")})
+
     def test_shots_cover_the_whole_film(self):
         self.assertEqual(engine.shots(SPEC, 3), [[0, 1, "One"], [1, 2.5, "Two"], [2.5, 3, "Not in the spec yet"]])
         self.assertEqual(engine.shots("", 3), [[0, 3, "The film"]])

@@ -83,6 +83,8 @@ F.draw(g, t);  F.dur;  F.hits;   // hits = [{ t, sound }]: one recorded sound fo
 ```
 `world = { ground, tint?, ink, accent, paper, family, weight? }`; a shot may bring its own `world`. A drawn thing is `(g, s, { t, i, color }) => …` round 0,0 inside `s` x `s`.
 `cut` says how a shot begins: `'open'` (a round hole in the hero before it), `'dive'` (into that hero until it fills the frame) or `'hard'`; left out, they take turns.
+With a voice, `cue: 1.6` puts the turning point (the touch, the pull, the choice) that many seconds after the shot begins: on its word. `one-of-many` takes `tilt` 0-1 (words need about .2).
+A shot of your own goes in the same list: `shot: { make: (o) => ({ draw(g, t), hero(t), hits }) }`, with `o.at` and `o.dur`.
 Colours are `#rrggbb`. Urdu and Arabic are set from the right by themselves. A missing or wrong slot stops in `load()` with a message that names it.
 
 ### Real apps (`import * as A from '/lib/apps.js'`; in `load()`: `await A.load()`)

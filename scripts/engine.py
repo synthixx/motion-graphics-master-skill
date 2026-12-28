@@ -342,7 +342,7 @@ def bring_files(film, assets):
             shutil.copy2(a, b)
         return 1
     n = 0
-    lib = [SKILL / "film" / f for f in ("film.js", "parts.js", "apps.js")]
+    lib = sorted((SKILL / "film").glob("*.js"))
     for p in lib:
         n += bring(p, assets / "lib" / p.name)
     code = "".join(p.read_text(encoding="utf-8", errors="replace") for p in film.glob("*.*js"))
