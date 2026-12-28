@@ -69,6 +69,21 @@ Photographed surfaces also render faster than noise materials. Tint them to the 
 | words, pictures, ground | `para` (wraps; `rtl: true` for Urdu), `photo` (cover-fit, slow zoom), `windowLight` |
 Parts are a start, not a look: change colour, size and content to the spec. If a part is on screen by itself for a second, the camera or the hero should be doing something with it.
 
+### Whole shots (`film/shots.js`; see them: `node S/film/render.mjs S/film/shots --sheet`)
+An idea with its own frame, order of events, camera and rest. You bring the words, the drawn things and the world; it works tall and wide.
+| Shot | Say it when | Give it | Seconds |
+|---|---|---|---|
+| `touch` | someone acts, a decision | `text`, `answer`, `skin?` | 1.9-4 |
+| `pullback` | it is bigger than you thought | `thing`, `others: [draw, …]`, `text` | 2.2-5 |
+| `one-of-many` | this one matters | `item`, `text`, `count?`, `pick?` | 2.3-5 |
+| `pile` | burden, too much | `items: ['Rent', …]`, `under` | 2.2-5 |
+```js
+const F = play([{ shot: 'pile', dur: 3, items: ['Rent', 'Gas'], under: bag }, { shot: 'touch', dur: 2.3, text: 'Pay', answer: 'Paid' }], { W, H, world });  // in load(), after the fonts
+F.draw(g, t);  F.dur;  F.hits;   // hits = [{ t, sound }]: one recorded sound for each in cues.json
+```
+`world = { ground, tint?, ink, accent, paper, family, weight? }`; a shot may bring its own `world`. A drawn thing is `(g, s, { t, i, color }) => …` round 0,0 inside `s` x `s`.
+Each shot opens inside the hero of the one before; `cut: 'hard'` cuts instead. A missing slot or a wrong length stops with a message that names it.
+
 ### Real apps (`import * as A from '/lib/apps.js'`; in `load()`: `await A.load()`)
 Claude, ChatGPT, Codex, Claude Code and Codex in a terminal, Google, WhatsApp, YouTube, Instagram, X, Gmail, Slack, Notion, a store page and a code editor, as they looked in December 2026, light and `dark: true`. Look at the app again before a big film. English, left to right.
 ```js

@@ -59,7 +59,7 @@ def copy_payload(source_root: Path, staged: Path) -> None:
 
 
 PACK_LIMIT = 200  # the Claude app refuses a skill with more files, or with a .zip inside
-PACK_LEAVES_OUT = ("gallery", "docs", "agents", "examples", "film/parts", "film/karak", "film/package-lock.json",
+PACK_LEAVES_OUT = ("gallery", "docs", "agents", "examples", "film/parts", "film/shots", "film/karak", "film/package-lock.json",
                    "scripts/install_skill.py", "scripts/moves_catalog.py", "scripts/shot_find.py")
 PACK_BUNDLES = ("assets/kit/moves", "assets/template")  # source text only; new_project.py writes the files back out
 
