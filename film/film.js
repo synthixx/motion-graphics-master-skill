@@ -141,6 +141,7 @@ export class Plate {
   async load1(f) { if (this.cache.has(f)) return; const src = (n) => `${this.dir}/${String(n).padStart(5, '0')}.jpg`; let i = null; try { i = await image(src(f)); } catch { for (let d = 1; d < 400 && !i; d++) if (f - d >= this.info.start) i = await image(src(f - d)).catch(() => null); }   // not rendered yet: show the nearest earlier frame while looking
     this.cache.set(f, i); if (!this.keep && this.cache.size > 12) this.cache.delete(this.cache.keys().next().value); }
   draw(g, t, W, H) { if (this.info.end < 0) { g.fillStyle = '#C9C4BC'; g.fillRect(0, 0, W, H); return; } const i = this.cache.get(this.frame(t)); if (i) { g.imageSmoothingQuality = 'high'; g.drawImage(i, 0, 0, W, H); } }
-  project([x, y, z], t, W, H) { const f = clamp(t * this.info.fps, this.info.start, this.info.end), a = Math.floor(f), b = Math.min(this.info.end, a + 1), u = f - a;
+  project([x, y, z], t, W, H) { if (this.info.end < 0) { const k = W / 300; return [W / 2 + x * k, H * .55 - (z - 120) * k, 300]; }      // not rendered yet: a plain front view, 3 m wide (units are cm)
+    const f = clamp(t * this.info.fps, this.info.start, this.info.end), a = Math.floor(f), b = Math.min(this.info.end, a + 1), u = f - a;
     const q = (k) => { const P = this.info.P[k], r = (i) => P[i] * x + P[i + 1] * y + P[i + 2] * z + P[i + 3], w = r(8); return [r(0) / w * W, r(4) / w * H, w]; }; return mix(q(a), q(b), u); }
 }

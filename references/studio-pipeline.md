@@ -44,9 +44,9 @@ vision as shipped until all four phase gates pass on topic, script and user-voic
 
 ## 2. Studio contracts: concept routes, Visual Bible, manifest, rights, critic (steps 3, 5, 7, 8)
 
-For new films, use `references/studio-director.md` as the production order. Before writing scene code:
+For new films, use `references/director.md` as the production order. Before writing scene code:
 1. Read `references/creative-intelligence.md`; create five distinct concept routes, score each, select one and record at least two rejected routes.
-2. Read `references/visual-bible.md`; lock palette, type, materials, lighting, camera, depth, motion personality, ground, captions and transitions.
+2. Read `references/visual-worlds.md`; lock palette, type, materials, lighting, camera, depth, motion personality, ground, captions and transitions.
 3. Read `references/visual-worlds.md`; select 2D, 2.5D or selected 3D per scene. Use `assets/kit/worlds.tsx` for deterministic 2D/2.5D staging foundations. Do not add a 3D dependency without matching Remotion versions and a verified render fixture.
 4. Create a machine-readable `studio-project.json` following `schemas/studio-project.schema.json`. The manifest is the source of truth; the human-readable plan is its production view.
 5. Map every retained key beat to a timed storyboard event and run:
@@ -55,8 +55,8 @@ python S/scripts/studio_check.py studio-project.json
 python S/scripts/storyboard_check.py beats.json studio-project.json --tolerance 3
 ```
 6. Track every external asset's source and licence using `references/asset-factory.md`. Unknown rights block public/commercial delivery.
-7. Design voice, music and SFX as separate buses using `references/sound-studio.md`. Measure the final rendered master; never claim target compliance without measurements.
-8. Inspect the actual draft render using `references/semantic-qa.md`. Pixel difference is not semantic proof. Record critic scores and frame/time evidence in a report, then run:
+7. Design voice, music and SFX as separate buses using `references/sound.md`. Measure the final rendered master; never claim target compliance without measurements.
+8. Inspect the actual draft render using `references/critic.md`. Pixel difference is not semantic proof. Record critic scores and frame/time evidence in a report, then run:
 ```bash
 python S/scripts/critic_check.py critic-report.json
 ```

@@ -69,6 +69,14 @@ class FilmEngine(unittest.TestCase):
             for args, out in ((["--sheet"], "sheet.jpg"), (["--scale", "0.1", "--range", "0-0.2"], "film.mp4")):
                 r = subprocess.run(["node", str(ROOT / "film/render.mjs"), str(f), *args], capture_output=True, text=True); self.assertEqual(r.returncode, 0, r.stderr); self.assertTrue((f / "out" / out).is_file())
 
+    @unittest.skipUnless(shutil.which("ffmpeg") and (ROOT / "film/node_modules/playwright-core").exists(), "run film/start.py doctor --fix first")
+    def test_barish_opens_from_a_fresh_clone(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "barish"; shutil.copytree(ROOT / "film/barish", f, ignore=shutil.ignore_patterns("plates", "out", "__pycache__"))
+            r = subprocess.run(["node", str(ROOT / "film/render.mjs"), str(f), "--sheet"], capture_output=True, text=True, encoding="utf-8"); self.assertEqual(r.returncode, 0, r.stderr); self.assertTrue((f / "out/sheet.jpg").is_file())
+            self.assertIn("run people.py", r.stdout + r.stderr)      # it says what is missing
+
     def test_plate_script_finds_blender_from_any_python(self):
         import tempfile
         sys.path.insert(0, str(ROOT / "film")); from start import blender

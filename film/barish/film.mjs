@@ -77,7 +77,7 @@ const last = (t) => { const d = dotAt(), u = go(t, 9.94, .56, 'move'), land = b(
 
 export default {
   w: W, h: H, fps: 30, dur: 12, plates: [lane], marks: [0, .5, 1.2, 1.75, 1.95, 2.3, 2.9, 3.5, 3.8, 3.95, 4.15, 4.8, 5.6, 6.0, 6.15, 6.4, 6.9, 7.2, 7.6, 8.2, 8.7, 9.0, 9.7, 10.1, 10.4, 10.7, 11.2, 11.9],
-  async load() { await fonts({ [F]: '/fonts/Geist-VF.ttf' }); await lane.load(); who = await (await fetch('/plates/mother/person.json')).json(); const g = new OffscreenCanvas(8, 8).getContext('2d'); sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#DDE4EA'); sky.addColorStop(.55, '#EFF1F2'); sky.addColorStop(1, '#E3E4E3'); wb = width(g, 'Baarish', { size: 62, family: F, weight: 700, track: -.04 }); wn = width(g, 'Bar\u0131sh', N); wi = width(g, 'Bar', N) + width(g, '\u0131', N) / 2 - 8; },
+  async load() { await fonts({ [F]: '/fonts/Geist-VF.ttf' }); await lane.load(); { const r = await fetch('/plates/mother/person.json'); if (r.ok) who = await r.json(); else { console.warn('plates/mother is not rendered yet: run people.py'); who = { n: 71, fps: 30, hips: Array(72).fill([0, 0, .84]) }; } } const g = new OffscreenCanvas(8, 8).getContext('2d'); sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#DDE4EA'); sky.addColorStop(.55, '#EFF1F2'); sky.addColorStop(1, '#E3E4E3'); wb = width(g, 'Baarish', { size: 62, family: F, weight: 700, track: -.04 }); wn = width(g, 'Bar\u0131sh', N); wi = width(g, 'Bar', N) + width(g, '\u0131', N) / 2 - 8; },
   prepare: (t) => t > T0 - .5 && t < T1 + .5 ? lane.ready(t - T0, 1) : null,
   draw(g, t) { const L = t - T0;
     if (t < 4.35) { paper(g, t); if (t < 2.1) warn(g, t); need(g, t); spots(g, t, 2.45, 30); rain(g, t, clamp((t - 2.5) / .8)); }

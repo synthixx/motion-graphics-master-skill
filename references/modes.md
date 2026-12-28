@@ -1,4 +1,4 @@
-# Modes and mood: decide them from the input, don't ask
+# Modes and mood: decide the mode yourself; the brief asks the user
 
 Read the input once, pick ONE mode (hybrids: pick the lead mode, borrow one row from a second), write it in the plan
 header as `- Mode:` and the emotional journey as `- Arc:` (3–5 moods for the whole video, e.g. `curious → uneasy →

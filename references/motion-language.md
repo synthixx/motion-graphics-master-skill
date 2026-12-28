@@ -7,8 +7,8 @@ Read before writing `plan.md` and `Film.tsx`. Learned from ~45 top-rated AI moti
 One element carries the film and changes shape instead of cutting: a dot becomes a pill, the pill a button, the button
 an iris that opens on a photo, the photo shrinks into a grid tile. Text rises out of a mask line; a shape floods the
 frame and contracts into the next scene. Nothing fades, blurs in or cuts on a still frame.
-Pick a **carrier** per film (a dot, a ball, a card, a line, the product icon) and route it through every scene. Never
-teleport it: show the path of every handoff.
+A **carrier** (a dot, a ball, a card, a line, the product icon) routed through every scene is one way to hold a film together; a person, a
+place, a colour or a sound can do it too (`film-spec.md` §1). Never teleport it: show its path. A `Cut:` is allowed when something carries across it.
 Gate: `plan_check` needs `- Handoff: <object> → <object>` on every shot after the first, in every mode.
 
 ## 2. The camera serves the subject, in every direction

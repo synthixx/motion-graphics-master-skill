@@ -11,4 +11,4 @@ notify(_2)    a notification arrives         confirmation_003, glass_001
 open          a menu or sheet opens          maximize_007
 toggle        a switch flips                 toggle_001
 hero          the end mark settles           confirmation_002
-No whoosh: camera moves are silent (references/sound-studio.md).
+No whoosh: camera moves are silent (references/sound.md).
