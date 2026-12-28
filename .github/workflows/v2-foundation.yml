@@ -13,6 +13,8 @@ jobs:
           python-version: "3.11"
       - name: Install voice-check dependencies
         run: python -m pip install numpy soundfile
+      - name: Install ffmpeg (the checks of finished films need it)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: Compile studio scripts
         run: python -m py_compile film/start.py scripts/route.py scripts/beat_map.py scripts/render.py scripts/qa_check.py scripts/voice.py scripts/voice_check.py scripts/align.py scripts/studio_check.py scripts/storyboard_check.py scripts/critic_check.py scripts/visual_compile.py scripts/reference_lab.py scripts/sound_check.py scripts/release_gate.py scripts/install_skill.py scripts/pattern_catalog.py scripts/pipeline_state.py scripts/film_lint.py scripts/reference_grammar.py scripts/rhythm_check.py scripts/fill_check.py scripts/plan_check.py scripts/media.py scripts/beats.py scripts/memory.py scripts/best_of.py scripts/format_check.py scripts/a11y_check.py scripts/locale_check.py scripts/depth_check.py scripts/lexicon.py scripts/layout_check.py scripts/repair.py scripts/gates.py scripts/ideas.py scripts/spec_check.py scripts/variety_check.py scripts/step_check.py scripts/greenlight.py film/mix.py film/sounds.py film/plate.py
       - name: Validate portable skill installer
