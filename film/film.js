@@ -46,6 +46,16 @@ export const smooth = (fn, sigma = .12, n = 6) => { const w = []; let sum = 0; f
 const mul = (v, k) => Array.isArray(v) ? v.map((x) => x * k) : v * k, add = (a, b) => Array.isArray(a) ? a.map((x, i) => x + b[i]) : a + b;
 export const grid = (bpm, offset = 0) => (n) => offset + n * 60 / bpm;  // const b = grid(80); b(4) = the fourth beat in seconds
 
+/* ---------- choreography: who leads, who follows, how heavy ---------- */
+/** seconds and curve by weight: go(t, at, ...WEIGHT.card). An exit takes .65 of it. Heavy things gather first: anticipate() */
+export const WEIGHT = { light: [.18, 'start'], card: [.36, 'drop'], heavy: [.62, 'drop'] };
+/** start times for n followers: `gap` seconds apart, each gap up to `spread` shorter or longer, so a row never ticks like a machine */
+export const cascade = (n, at, { gap = .1, spread = .35, seed = 1 } = {}) => { let t = at; return Array.from({ length: n }, (_, i) => { const k = t; t += gap * (1 + spread * (2 * hash(seed * 53 + i) - 1)); return k; }); };
+/** long travel on a curve: [x, y] between two points, `bend` of the distance to the side (upward; negative = the other way) */
+export const arc = (t, at, dur, [x0, y0], [x1, y1], { bend = .12, ease = 'move' } = {}) => { const u = go(t, at, dur, ease), dx = x1 - x0, dy = y1 - y0, s = dx < 0 ? -1 : 1, k = 4 * bend * u * (1 - u) * s; return [x0 + dx * u + dy * k, y0 + dy * u - dx * k]; };
+/** 0 → a little below 0 (from `at - lead`) → 1 (at `at + dur`): a heavy thing gathers before it goes */
+export const anticipate = (t, at, dur, { back = .05, lead = .1, ease = 'move' } = {}) => t < at ? -back * go(t, at - lead, lead, 'sine') : mix(-back, 1, go(t, at, dur, ease));
+
 /* ---------- camera ----------
    A camera is { x, y, zoom, rot }: the world point in the middle of the frame. Fast = a SHORT move and then a real rest, never everything moving faster. */
 const cruise = (u) => { u = clamp(u); const a = .2, k = 1 - a; return u < a ? u * u / (2 * a * k) : u > k ? 1 - (1 - u) ** 2 / (2 * a * k) : (u - a / 2) / k; };   // one speed with soft ends

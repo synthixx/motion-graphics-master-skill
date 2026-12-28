@@ -31,6 +31,10 @@ export default { w: 1080, h: 1920, fps: 30, dur: b(18), marks: [0, .8, 1.5], pla
 | the camera | `camera([[0, { x, y, zoom }], [b(3), fit(card, W, H, .8), 'punch'], [b(5), { zoom: 1 }, 'glide']])` → `cam(t)`: each move ARRIVES at its time and rests until the next; `punch`, `crash`, `whip`, `glide`, `push` |
 | depth | `layer(g, W, H, cam(t), depth, () => …)` for each layer, far to near: .3 wall, 1 subject, 1.6 near the lens. Grounds that must fill the frame stay outside |
 | run after a pointer; join two scenes; a hit | `follow(t => [px, py])` · `join(t, T, W, H, { how: 'whip' or 'zoom' })` → `{ a, b }`, a camera for each scene or null · `shake(t, at)` |
+| how long and how | by weight: `go(t, at, ...WEIGHT.light)`, `.card`, `.heavy` |
+| followers | `cascade(n, at)`: start times, uneven on purpose. One thing leads, the rest come 2-5 frames later |
+| travel over 300 px | `arc(t, at, dur, from, to)` → `[x, y]` on a curve, never a ruler line |
+| a heavy thing that sets off | `anticipate(t, at, dur)`: gathers 5 % the other way first |
 | stop motion | `onTwos(t)` instead of `t`: 12 poses a second, no blur |
 | words | `roll` (rises out of its own mask, leaves upward), `typed` + `keysOf` (inside a product's input), `wheels` (odometers, float digits) |
 | liquid | `liquid(g, [[x, y, r], …])` then fill: balls merge. Arms = a chain of balls thinner at the root; give beads their own highlight |
