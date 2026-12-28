@@ -2,6 +2,14 @@
 
 Notable user-facing changes are recorded here. Versions and dates are added only when a release is actually cut.
 
+## Unreleased
+
+- **One modern house look.** Near-white light in one hue, one clean sans, white sheets that lean in space, words the accent runs through (`film/grounds.js`; `sweep`, `sheet` and `lean` in `film/parts.js`). Paper, clay and paint only when the story is about them.
+- **Twelve whole shots.** `film/shots.js`: a shot is an idea with its own frame, order of events, sound cues and rest, in tall, square and wide. `node film/render.mjs film/shots --sheet` shows them all.
+- **Choreography.** `cascade`, `arc`, `anticipate` and `WEIGHT` in `film/film.js`; `variety_check.py` notes when one layout fills most of a film.
+- **Stopped early, not at the end.** `step_check.py` reads brief, story and script; `spec_check.py --strict` wants a reason and a frame for every shot; `greenlight.py` asks for a yes on story, shots, stills and film before a full render. Only for film folders with a `brief.md`; older films work as before.
+- **Pace in longer films.** One or two looks of 3-6 s are now called normal above 30 s: all 7 product films measured for this version have them. Every other pace number stayed, because fewer than seven films disagreed with it.
+
 ## v15.6.0 (made in front of you)
 
 - **Synthixx Studio opens by itself.** After one yes, `scripts/engine.py setup --for <agent>` installs the editor, and `engine.py open <film>` shows the film in it: one clip per shot, one per sound. What you move by hand stays where you put it.

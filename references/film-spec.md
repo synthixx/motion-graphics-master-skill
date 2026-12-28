@@ -88,7 +88,7 @@ The weak version, "a man writing in a register, cinematic, premium", repeats the
 - events: `- 0.75 b1 what happens · \`curve\` duration · sound: what`.
 
 **Pace, on slow music.** The music may be slow; the picture is not. Small landings sit on sixteenths, a new picture comes every beat or beat and a half, the ground or the place changes on a bar.
-2D and UI: 14-20 new pictures in 15 s, about one clear hit a second, no picture longer than 2 s unless it is a chosen rest. 3D: 4-5 long travelling moves, something new every 1-1.5 s. Measured on 12 short UI films.
+2D and UI: 14-20 new pictures in 15 s, about one clear hit a second, no picture longer than 2 s unless it is a chosen rest. In a film over 30 s one or two looks of 3-6 s are normal: something is typed, built or read in them. 3D: 4-5 long travelling moves, something new every 1-1.5 s. Measured on 12 short UI films and 7 product films of 32-95 s.
 **Fast = a short move, then a real rest,** not everything moving faster. A move is over in a quarter to half a second, then the thing rests while something else begins. Start the next move when the last is about two thirds there. A digit rolling or a shadow arriving counts as an event; a drifting camera does not.
 
 ## 4. Curves and camera (the names `film.js` knows)
