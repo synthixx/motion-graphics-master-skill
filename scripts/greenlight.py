@@ -37,7 +37,7 @@ def files(d, gate):
 def load(d):
     try: log = json.loads((d / "gates.json").read_text(encoding="utf-8")) if (d / "gates.json").exists() else {}
     except ValueError: log = None
-    if not isinstance(log, dict): raise ValueError(f"{d / 'gates.json'} cannot be read: delete it and record the verdicts again")
+    if not isinstance(log, dict) or not all(isinstance(v, list) and all(isinstance(x, dict) and {"by", "verdict"} <= x.keys() for x in v) for v in log.values()): raise ValueError(f"{d / 'gates.json'} cannot be read: delete it and record the verdicts again")
     return log
 def last(log, gate, by): return next(((i, v) for i, v in reversed(list(enumerate(log.get(gate, [])))) if v["by"] == by), (-1, None))
 def redos(log, gate):

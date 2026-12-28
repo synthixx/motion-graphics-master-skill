@@ -92,6 +92,9 @@ class Gates(Film):
         for s in ("...", "<their words>", "\u2026\u201d"):
             with self.assertRaisesRegex(ValueError, "--said"): self.yes("story", "user", said=s)
 
+    def test_a_gates_file_with_half_an_entry_is_named_too(self):
+        self.brief("ask"); self.put("gates.json", '{"story": [{}]}'); r = self.cli("check", "--gate", "story"); self.assertNotIn("Traceback", r.stderr); self.assertIn("cannot be read", r.stdout + r.stderr); self.assertNotEqual(r.returncode, 0)
+
     def test_a_broken_gates_file_is_named_and_stays_closed(self):
         for t in ("{", "[]"): self.put("gates.json", t); r = self.cli("check", "--gate", "story"); self.assertEqual(r.returncode, 3, r.stderr); self.assertIn("gates.json", r.stdout)
 
@@ -137,11 +140,17 @@ class Render(Film):
 
     @unittest.skipUnless(READY, "run film/start.py doctor --fix first")
     def test_looks_and_drafts_always_work(self):
-        for a, out in ((("--sheet",), "sheet.jpg"), (("--strip", "0-0.2"), "strip.jpg"), (("--still", "0.1"), "still_0.10.jpg"), (("--range", "0-0.2"), "film.mp4"), (("--scale", "0.5"), "film.mp4")):
+        for a, out in ((("--sheet",), "sheet.jpg"), (("--strip", "0-0.2"), "strip.jpg"), (("--still", "0.1"), "still_0.10.jpg"), (("--range", "0-0.2"), "range.mp4"), (("--scale", "0.5"), "draft.mp4")):
             (self.d / "out" / out).unlink(missing_ok=True); r = self.node(*a); self.assertEqual(r.returncode, 0, r.stderr); self.assertTrue((self.d / "out" / out).is_file(), a)
         p = subprocess.Popen(["node", RENDER, str(self.d), "--preview", "--port", "0"], stdout=subprocess.PIPE, text=True)
         try: self.assertIn("live preview", p.stdout.readline())
         finally: p.kill(); p.wait(); p.stdout.close()
+
+    @unittest.skipUnless(READY, "run film/start.py doctor --fix first")
+    def test_a_draft_or_a_piece_never_takes_the_place_of_the_film(self):
+        self.brief("ask"); (self.d / "out").mkdir(exist_ok=True); (self.d / "out/film.mp4").write_bytes(b"the finished film")
+        for a, n in ((("--scale", "0.5"), "draft.mp4"), (("--range", "0-0.2"), "range.mp4")):
+            r = self.node(*a); self.assertEqual(r.returncode, 0, r.stderr); self.assertTrue((self.d / "out" / n).is_file(), r.stdout); self.assertEqual((self.d / "out/film.mp4").read_bytes(), b"the finished film")
 
     @unittest.skipUnless(READY, "run film/start.py doctor --fix first")
     def test_the_full_film_after_the_yes_and_for_an_older_film(self):
