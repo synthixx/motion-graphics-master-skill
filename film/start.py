@@ -100,16 +100,24 @@ SPEC = '''# Film: {name}
 - Real: <what is 3D or photographed, with real sizes>
 - Never: <the defaults you feel coming>
 
+## Sheet
+- Style: <a name of the style menu, or the user's own words>
+- Build: <the thread as an object: outline, three sizes, lit #…, shade #…, what it does when it is hit>
+- Light: <from where, how long and soft the shadow, what glows>
+- Layers: <far ... 0.3 · middle ... 1 · near ... 1.6>
+- Motion: <arrive ... s, land ... s, leave ... s, overshoot ... %>
+- Sound: <the family of recordings, and what is never heard>
+
 ## Beats
 
 ### 0.00-{b2:.2f} · <name>
 - Says: <the lines of script.txt this shot shows, word for word, or none>
 - Means: <what the viewer should understand, not the sentence again>
 - Frame: <macro | full-bleed | off-centre | top-down | split | grid-of-many | small-in-wide | through | path | in-hand | type-only | headline-over-object>
-- Picture: <sizes and places in px, % of the frame>
+- Picture: <the thread 620 -> 940 px wide; two more sizes or places>
 - Moves: <lead ... (0.36 s) -> follow ... 3 f later -> rest while <what keeps moving>>
-- Camera: <punch | crash | whip | glide | push | follow | still>
-- 0.00 b0 <what is already moving> · `drop` 0.50 s · sound: <what>
+- Camera: <punch | crash | whip | glide | push | follow | still, with 1.00 -> 1.08>
+- 0.00 b0 <what is already moving> · `drop` 0.50 s · by: <what caused it> · sound: <what>
 '''
 FILM = '''// {name}: {dur} s, {size}, {bpm} BPM. Replace the drawing below shot by shot; look with: node render.mjs <dir> --sheet
 import {{ clamp, mix, curve, spring, go, track, camera, layer, grid, at, disc, box, fillShadow, liquid, text, roll, wheels, typed, keysOf, fonts, image, Plate }} from '/lib/film.js';
@@ -198,6 +206,8 @@ def guide(folder):
         out = watch() + sc.check(d, "brief")
         if low("Input") == "voice" and not has("words.json") and not has("script.txt"): out.append(paste(f"write down the recording: {spoken}   (its lines, one sentence each, become script.txt)"))
         if "choose from three" in low("Look"): out.append(paste('nobody has chosen the look yet: python S/scripts/ideas.py --worlds 3 --material "<things the subject is made of>" -p <film>   deals three; ' + ("choose one yourself" if low("Mode") == "auto" else "show them to the user in one line each, with your questions, and wait") + ". Write the one chosen in `- Look:`"))
+        if low("Mode") == "ask" and not edit and not has("story.md") and re.search(r"\blook\b(?!\W*\(?[^,;]*you decide)", low("Guessed")) and "choose from three" not in low("Look"):
+            out.append(paste("the user has not chosen the style yet: show them S/assets/styles.jpg (twelve styles, with numbers) with the two or three that fit this film and why, and wait. Write their choice in `- Look:` and take Look out of `- Guessed:`. They leave it to you? Then write `Look (they said: you decide)` there"))
         return out
     first = "" if low("Mode") == "auto" else " before the user does"
     def words(): return ([paste("somebody speaks in the footage: script.txt gets the lines of <film>/review/review.md you keep, word for word, one sentence per line, in the order of the cut")] if edit and low("Voice") == "user" and not has("script.txt") else []) + (["nobody speaks and no words on screen? Make an empty script.txt"] if edit and not voiced and not has("script.txt") else []) + sc.check(d, "script") + (standing("script.txt") if has("script.txt") and low("Input") not in ("script", "voice", "footage") else [])
@@ -208,9 +218,14 @@ def guide(folder):
         if edit and not clips and not any(d.glob("raw_sheet*.jpg")): out = [paste("look at the clip: ffmpeg -y -v error -i <the user's clip> -vf \"fps=1/10,scale=240:-2,tile=8x5\" -frames:v 1 <film>/raw_sheet.jpg   then open the picture")]
         if not has("review/raw_words.json") and not has("words.json") and (low("Voice") == "user" or not f): out.append(("read what is said" if f else "only when somebody speaks in it") + ": " + paste(f"uv run --with faster-whisper --with numpy python S/scripts/raw_review.py \"{clips[0].as_posix() if clips else '<clip>'}\" -o <film>/review{f' --lang {lang}' if f else ''}   then read review/review.md") + (". Nobody speaks in it? Write `- Voice: none`" if f else ""))
         return [("" if edit else "is this video the footage to edit? Then first: ") + x for x in out]
+    def sheet():
+        """the page before the shots: how the film is built. Empty when it is done, or when this film does not need one"""
+        if not has("spec.md"): return [] if edit else [paste("spec.md is missing: python S/film/start.py new <film> --bpm 80 --dur <length> --size <WxH>")]
+        t = read("spec.md"); return ([f"spec.md: `{m[0]}` is still the text of the form: write your own words there" for l in t.split("\n### ")[0].splitlines() if (m := re.search(r"<(?!https?:)[^\W\d_][^<>\n]*>", l)) and "sheet" not in l] if re.search(r"^## Sheet", t, re.M) else []) + spec_check.sheet_check(t) if spec_check.exact(d, t) else []
     def shots():
-        if not has("spec.md"): out = [paste("spec.md is missing: python S/film/start.py new <film> --bpm 80 --dur <length> --size <WxH>")]
-        else: t = read("spec.md"); out = standing("spec.md") + spec_check.check(t, strict=True, script=read("script.txt"))[0] + ([] if size in t else [f"spec.md: the brief says {size}: write it in `- Length:`"]) + own("shots")
+        if building: out = building
+        elif not has("spec.md"): out = [paste("spec.md is missing: python S/film/start.py new <film> --bpm 80 --dur <length> --size <WxH>")]
+        else: t = read("spec.md"); out = standing("spec.md") + spec_check.check(t, strict=True, script=read("script.txt"), exact=spec_check.exact(d, t))[0] + ([] if size in t else [f"spec.md: the brief says {size}: write it in `- Length:`"]) + own("shots")
         if voiced_film and (L := page_length(final)) and end > L + .05: out.append(f"the voice ends at {end:g} s (words.json) and the film at {L:g} s, so its end would be cut off: make `- Length:` longer and give the shots that time" + (", in the copy spec-final.md: the approved spec.md stays as it is" if gl.last(gl.load(d), "shots", "producer")[1] else " in spec.md"))
         if voiced_film and low("Input") != "voice" and newer("script.txt", "words.json"): out.append(paste(f"script.txt changed after words.json was made, so the voice may still say the old words: {make}"))
         return ([paste(f"words.json is missing, and the voice is the clock of the shots: {make}   (no voice yet: python S/scripts/est_timing.py <film>/script.txt -o <film>/words.json, and tell the user the times are a guess)")] if voiced_film and not has("words.json") else []) + out
@@ -220,7 +235,7 @@ def guide(folder):
         if not edit:
             try: cues = json.loads(read("cues.json"))
             except ValueError as e: return [str(e) if "missing" in str(e) else f"cues.json cannot be read: {e}"]
-            try: out = [f"{final}: {e}" for e in spec_check.check(read(final), cues, True, read("script.txt"))[0]]
+            try: out = [f"{final}: {e}" for e in spec_check.check(read(final), cues, True, read("script.txt"), spec_check.exact(d, read(final)))[0]]
             except (AttributeError, KeyError, TypeError): return ["cues.json is not in the shape of the form below: every cue has `t`, `file` and `db`"]
             if (L := page_length(final)) and isinstance(cues.get("dur"), (int, float)) and abs(cues["dur"] - L) > .05: out.append(f"cues.json: `dur` is {cues['dur']:g}, the film is {L:g} s: write \"dur\": {L:g}, or the sound stops too early or too late")
             if voiced and heard.get("estimated"): out.append(paste(f"the times in words.json are still a guess (est_timing.py). Make the real voice now: {make}   Then move the shots to it, in spec-final.md"))
@@ -241,7 +256,7 @@ def guide(folder):
         log = gl.load(d); (pi, p), (ui, u) = gl.last(log, gate, "producer"), gl.last(log, gate, "user"); v = u if ui > pi else p
         if v and v["verdict"] == "redo": return ("maker" if all(v["evidence"].get(x.relative_to(d).as_posix()) == gl.sha256_file(x) for x in gl.files(d, gate)) else "producer"), e[0]
         return ("producer" if gl.check(d, gate, "producer") else "user"), e[0]
-    page = {"shots": "edit" if edit else "narration" if voiced and seconds > 30 else "shots", "motion and sound": "motion"}
+    building = sheet(); waits = voiced_film and not has("words.json"); page = {"shots": "edit" if edit else "sheet" if building and not waits else "narration" if voiced and seconds > 30 else "shots", "motion and sound": "motion"}
     form = lambda k: sc.check(d, k); check = {**{k: f"python S/scripts/step_check.py <film> --step {k}" for k in STEPS[:3]}, "shots": "python S/scripts/spec_check.py <film>/spec.md --strict", "motion and sound": f"python S/scripts/spec_check.py <film>/{final} --strict --cues <film>/cues.json"}
     if edit: check.pop("motion and sound")
     work = (brief, lambda: form("story"), words, shots, stills, motion, finish); gates = {"story": "story", "shots": "shots", "stills": "stills", "finish": "film"}
@@ -253,9 +268,9 @@ def guide(folder):
         else: who = None
         if who == "maker":
             real = paste("\nThis film is an edit of real footage: where the card says film.mjs, cues.json or render.mjs, use the tool you cut it with (S/references/creator-raw-motion-edit.md). It leaves the same files: three stills as <film>/out/still_<second>.jpg (ffmpeg -ss <second> -i <the cut> -frames:v 1 ...), a small <film>/out/draft.mp4, and <film>/out/film.mp4.\n") if edit and n > 4 else ""
-            ready = "\nReady shots (film/shots.js): " + " · ".join(f"{a} ({c} s): {b}" for a, b, c in shelf) + "\n" if n == 4 and not edit and (shelf := re.findall(r"^\| `([\w-]+)` \| ([^|]+?) \|.*\| ([\d.]+-[\d.]+) \|\s*$", (S / "references/film-engine.md").read_text(encoding="utf-8").partition("### Whole shots")[2].partition("\n###")[0], re.M)) else ""
+            ready = "\nReady shots (film/shots.js): " + " · ".join(f"{a} ({c} s): {b}" for a, b, c in shelf) + "\n" if n == 4 and not edit and not building and (shelf := re.findall(r"^\| `([\w-]+)` \| ([^|]+?) \|.*\| ([\d.]+-[\d.]+) \|\s*$", (S / "references/film-engine.md").read_text(encoding="utf-8").partition("### Whole shots")[2].partition("\n###")[0], re.M)) else ""
             if n == 4 and voiced_film and end: ready = f"\nThe voice is the clock: words.json holds the second of every word, and it ends at {end:g} s. Put each event on its word, on the nearest sixteenth.\n" + ready
-            return f"{head}\n{say}\n{real}\n{card(page.get(step, step))}\n{ready}\n" + (f"Check: {paste(check[step])}\n" if step in check else "") + f"When it is done: {again}" + (f"\nThen the producer looks at it{first}." if step in gates else "")
+            return f"{head}\n{say}\n{real}\n{card(page.get(step, step))}\n{ready}\n" + ("Check: the list above is empty when you run it again. The shots come after it\n" if n == 4 and building and not waits else f"Check: {paste(check[step])}\n" if step in check else "") + f"When it is done: {again}" + (f"\nThen the producer looks at it{first}." if step in gates and not (n == 4 and building) else "")
         if who == "producer": return f"{head}\nYour work is complete. Now the producer looks{first}.\n{say}\n\n{card('producer').replace('<gate>', gates[step])}\n\nAfter the verdict: {again}"
         if who == "user": return f"{head}\n{say}\n\nShow it in the user's language: the pictures or one short line per idea or shot, what you would choose, and one question: \"Shall I go on?\" Then wait. Never answer for them.\nAfter their answer: {again}"
     weak = gl.last(gl.load(d), "film", "producer")[1]["weakest"]
