@@ -29,11 +29,11 @@ refuses that name while the older local branch `v16` exists). It starts from `or
 - Small: at 7.6 s the tag "Captions" covers one letter for a moment; the mark sits high on its slab.
 
 ## Checked
-Whole suite once: 48 files, 453 tests, all pass. Film: smooth, mix (-14.6 LUFS, -1.0 dBTP), motion, flashes, design: pass; one planned hit at 13.5 s counts as a jump. Pack: exactly 200 files. A fresh install in an empty folder runs `start.py next` for a new film: it prints step 1. Full render 1080x1920: 450 frames in 7 min 54 s with 3 workers (GTX 970).
+Whole suite once: 48 files, 453 tests, all pass. Film: smooth, mix (-14.6 LUFS, -1.0 dBTP), motion, flashes, design: pass; one planned hit at 13.5 s counts as a jump. Pack: exactly 200 files. A fresh install in an empty folder runs `start.py next` for a new film: it prints step 1. Full render 1080x1920: 450 frames in 7 min 54 s with 3 workers (GTX 970). The same frame twice is equal to the eye (over 45 dB), no longer the same file: glass and prints differ in single bits from run to run.
 
 ## NOT RUN
 - Nobody has heard the sound or watched the film at full speed; levels were measured, pictures were looked at.
-- Export from the Studio (the film opens there; export needs the owner's approval).
+- Export from the Studio: it needs the owner's approval. The film opens there; shot 3 was black at first (an interface drawn before Chrome had painted it), repaired in `ui.js`, then 12 of 12 frames were right.
 - `start.py redo` on the big film; it was tested on a small one, where the other parts stayed byte for byte the same.
 - A blind comparison with v15.8.0 by people; small models; a film over 30 s; macOS and Linux with the stage; Codex, Gemini CLI, Cursor.
 

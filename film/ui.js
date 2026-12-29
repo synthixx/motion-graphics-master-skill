@@ -29,7 +29,10 @@ export async function ui(src, { w, h, k = 2, state } = {}) {
     /** put the interface in its state at t; resolves when the canvas shows it. Nothing changed = nothing is drawn */
     async prepare(t) {
       state?.(t, $); const now = root.innerHTML; if (now === seen) return;
-      if (direct) { await new Promise((ok) => { c.addEventListener('paint', ok, { once: true }); c.requestPaint(); }); g.clearRect(0, 0, c.width, c.height); g.drawElementImage(el, 0, 0, c.width, c.height, { preserveElementGeometry: true }); }
+      if (direct) for (const end = performance.now() + 20000; ;) {        // the paint event may come before this element has been painted (several films loading at once, as in the Studio): wait for the next one
+        await new Promise((ok) => { c.addEventListener('paint', ok, { once: true }); c.requestPaint(); });
+        try { g.clearRect(0, 0, c.width, c.height); g.drawElementImage(el, 0, 0, c.width, c.height, { preserveElementGeometry: true }); break; } catch (e) { if (e.name !== 'InvalidStateError' || performance.now() > end) throw e; await new Promise((ok) => setTimeout(ok, 16)); }
+      }
       else await shoot(async () => { el.style.display = 'block'; const i = new Image(); i.src = window.shootElement ? 'data:image/png;base64,' + await window.shootElement(el.id) : await picture(root, files, w, h, k); await i.decode(); el.style.display = 'none'; g.clearRect(0, 0, c.width, c.height); g.drawImage(i, 0, 0, c.width, c.height); });
       seen = now; u.version++;
     } };
