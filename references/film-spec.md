@@ -73,7 +73,7 @@ Between the header and the first shot. Most of the strong prompts we studied spe
 - Motion: arrive 0.36 s, land 0.18 s with 4 % overshoot, leave 0.2 s
 - Sound: wet clicks and glass, never a whoosh
 ```
-`Build` needs three sizes and two colours, `Layers` and `Motion` three numbers each. An edit of real footage has no sheet.
+`Build` needs three sizes and two colours, `Layers` and `Motion` three numbers each. An edit of real footage has no sheet. A whole one in use: `examples/specs/studio-liquid-glass.spec.md` (not in the Claude app version).
 
 ## 3. The shots
 `### start-end · Name`, no gaps. One shot per sentence, or per few sentences that belong together; one new picture per sentence, all equally long, is a slideshow.

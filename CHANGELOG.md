@@ -9,10 +9,12 @@ Notable user-facing changes are recorded here. Versions and dates are added only
 - **Shots with a start and an end.** The thread's size and the camera have two values (`push 1.00 -> 1.08`), and every event names its cause (`by: the tap`).
 - **Filler is refused.** `spec_check.py --strict` passed a film whose events read "the note moves a little" seven times. It now fails vague events, repeated events and missing causes.
 - **`liquidGlass`** in `film/parts.js`: clear glass that bends what is behind it at the rim.
+- An event marked `sound: none` no longer needs a cue in `cues.json`.
+- **First film with these rules:** Synthixx Studio, liquid glass, 15 s, all seven steps in `Mode: auto`. Five frames: `docs/results/studio-liquid-glass.jpg`; its sheet and shots: `examples/specs/studio-liquid-glass.spec.md`. `variety_check.py` found one layout filling 68 % of the draft; after shot 2 was changed to a full frame it was 50 %.
 
 A film whose shots had their yes under v15.7.0 goes on as it was; edits of real footage need no sheet.
 
-Known limits: no whole film has been made with these rules yet, and the blind comparison with v15.7.0 has not been run. A stricter spec is more exact; whether the films are better is still to be seen. The style picture is a set of 2D sketches (4 and 12 use a frame of Barish); clay and real 3D need Blender.
+Known limits: one film has been made with these rules, judged by the same model that made it, and the blind comparison with v15.7.0 has not been run. The style picture is a set of 2D sketches (4 and 12 use a frame of Barish); clay and real 3D need Blender.
 
 ## v15.7.0 (one step at a time, always moving)
 

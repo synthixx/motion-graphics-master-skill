@@ -185,7 +185,7 @@ def check(text, cues=None, strict=False, script=None, exact=False):
     if cues is not None:
         c = [q["t"] for q in cues.get("cues", [])]
         for t, l in events:
-            if "sound:" in l and not any(abs(q - t) <= .16 for q in c): err.append(f"no cue in cues.json within 0.16 s of {t}: {l[:60]}")
+            if re.search(r"sound:(?!\s*none\b)", l) and not any(abs(q - t) <= .16 for q in c): err.append(f"no cue in cues.json within 0.16 s of {t}: {l[:60]}")
         for q in c:
             if not any(q - t >= -.1 and q - t <= .7 for t in ts): warn.append(f"the cue at {q} belongs to no event in the spec")
     if "World" not in head: warn.append("no `- World:` line: ground, material, type, camera, law of motion, sound family. Compare the six with the last three films")

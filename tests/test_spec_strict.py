@@ -117,6 +117,10 @@ class StrictSpec(unittest.TestCase):
         self.assertEqual(self.judged(t.replace("push 1.00 -> 1.08", "still", 1)), []); self.assertEqual(self.judged(t.replace("1.00 -> 1.08", "x 540 → 760", 1)), [])
         self.one(self.judged(self.exact(sheet="")), "no `## Sheet`")
 
+    def test_a_silent_event_needs_no_cue(self):
+        t = self.exact(); times = [float(x) for x in re.findall(r"^- ([\d.]+) ", t, re.M)]; cues = {"cues": [{"t": x} for x in times[1:]]}; judge = lambda s: [e for e in S.check(s, cues, True, "\n".join(SAYS), True)[0] if "no cue" in e]
+        loud = re.sub(r"(?m)^(- [\d.]+ .*?)( · sound: .*)?$", r"\1 · sound: tap", t); self.assertEqual(len(judge(loud)), 1); self.assertEqual(judge(loud.replace("sound: tap", "sound: none", 1)), [])
+
     def test_who_needs_the_sheet(self):
         with tempfile.TemporaryDirectory() as d:
             f = Path(d); self.assertTrue(S.exact(f, film())); (f / "gates.json").write_text(json.dumps({"shots": [{"by": "user", "verdict": "pass"}]})); self.assertFalse(S.exact(f, film())); self.assertTrue(S.exact(f, self.SHEET))
