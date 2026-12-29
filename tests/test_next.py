@@ -18,7 +18,7 @@ import spec_check
 import start
 import step_check
 
-CARDS = ("brief", "prompt", "story", "script", "visuals", "sheet", "shots", "edit", "narration", "stills", "motion", "finish", "producer")
+CARDS = ("brief", "prompt", "story", "script", "score", "visuals", "sheet", "shots", "edit", "narration", "stills", "motion", "finish", "producer")
 STEPS = (ROOT / "references/steps.md").read_text(encoding="utf-8") if (ROOT / "references/steps.md").is_file() else ""
 TEXT = dict(zip(*[iter(re.split(r"^## ([a-z]+)\n", STEPS, flags=re.M)[1:])] * 2))
 BRIEF = {"Input": "topic", "Given": '"a short film about Tally, my app that adds up the day"', "Mode": "ask", "Viewer": "a shopkeeper who writes his accounts at night", "Problem": "he is still adding when the street is dark",
@@ -68,6 +68,7 @@ SPEC = """# Film: Tally
 - {i * 2.4 + 1.2:.2f} b{i * 3 + 1.5:g} the words of {name} settle · `start` 0.3 s · by: {what}
 """ for i, (name, says, means, frame, cam, frm, what) in enumerate(SHOTS))
 CUES = {"dur": 12, "cues": [{"t": round(i * 2.4, 2), "file": "audio/click.wav", "db": -18} for i in range(5)]}
+SCORE = "# Score\n- Changed: <open>\n| 0.0-2.0 | one thing falls | |\n"
 FFMPEG = shutil.which("ffmpeg") and shutil.which("ffprobe")
 
 
@@ -106,7 +107,7 @@ class Next(Film):
         self.put("story.md", STORY); t = self.at(2, "producer"); self.assertIn("ask", t); self.assertIn("--gate story", t)
         self.yes("story", "producer"); t = self.at(2); self.assertIn("--by user", t); self.assertIn("--said", t)
         self.yes("story", "user"); self.at(3, "script")
-        self.put("script.txt", "\n".join(LINES)); t = self.at(4, "visuals"); self.assertIn("--step visuals", t); self.assertNotIn("Then the producer", t); self.put("visuals.md", VISUALS); self.at(4, "sheet")
+        self.put("script.txt", "\n".join(LINES)); t = self.at(4, "score"); self.assertIn("--step score", t); self.put("score.md", SCORE); self.assertIn("last column is empty", self.at(4, "score")); self.put("score.md", SCORE.replace("| |", "| the kettle tips over |").replace("<open>", "kettle")); t = self.at(4, "visuals"); self.assertIn("--step visuals", t); self.assertNotIn("Then the producer", t); self.put("visuals.md", VISUALS); self.at(4, "sheet")
         self.put("spec.md", SPEC.format(size="1080x1920").replace("- Cards: S2\n", "")); self.assertIn("no `- Cards:`", self.at(4, "shots")); self.put("spec.md", SPEC.format(size="1080x1920")); self.assertIn("storyboard.png", self.at(4, "shots").split("**One job.**")[0])
         self.put("storyboard.png", "png"); self.at(4, "producer"); self.yes("shots"); self.at(5, "stills")
         self.put("film.mjs", "export default {}"); [self.put(f"out/still_{i}.00.jpg", f"jpg{i}") for i in range(3)]; self.at(5, "producer"); self.yes("stills"); self.at(6, "motion")
@@ -236,7 +237,7 @@ class Next(Film):
     def test_a_film_from_before_the_prompt_goes_on(self):
         """no prompt.md beside a written story, no visuals.md after a yes to the shots: that film is older than both pages"""
         self.upto(5); [(self.d / n).unlink() for n in ("prompt.md", "visuals.md")]; self.at(5, "stills")
-        self.upto(4); (self.d / "prompt.md").unlink(); (self.d / "visuals.md").unlink(); (self.d / "gates.json").unlink(); self.yes("story"); self.at(4, "visuals")
+        self.upto(4); (self.d / "prompt.md").unlink(); (self.d / "visuals.md").unlink(); (self.d / "gates.json").unlink(); self.yes("story"); self.at(4, "score")
 
     def test_choose_from_three_is_not_a_look(self):
         self.brief(Look='"choose from three"'); t = self.at(1, "brief").split("**One job.**")[0]; self.assertIn("ideas.py --worlds 3", t); self.assertIn("the user", t); self.brief(Look="choose from three", Mode="auto"); self.assertIn("choose one yourself", self.at(1, "brief")); self.brief(); self.at(2, "story")

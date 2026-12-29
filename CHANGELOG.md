@@ -2,6 +2,15 @@
 
 Notable user-facing changes are recorded here. Versions and dates are added only when a release is actually cut.
 
+## Unreleased, v16.1.0 (no reference? The skill brings one)
+
+- **Every film starts from a measured rhythm.** 38 real product films and explainers were measured at 10 frames a second, picture and sound: `references/scores.json`. Ten of them and two of ours are written down beat by beat, as mechanisms, without names or pictures.
+- **`scripts/score.py`**: `pick` finds the ones that fit the film, `take` scales one to its length and leaves a column for the film's own things, `take <film> <video>` does the same with the user's reference, `compare` holds a draft against the measured films.
+- **New card `score`** in step 4, before the pictures. Films that already have `visuals.md` go on without it.
+- **What it found:** the test film of v16.0.0 is strong in 73 % of its half-seconds, the measured films in 18 to 47 %. Everything moved, so nothing counted.
+
+Not proven yet: no film has been made with this from start to end.
+
 ## v16.0.0 (a prompt, a picture for every sentence, a real stage)
 
 - **Your short wish becomes a director's prompt.** `prompt.md`: twelve exact lines, each marked as your words, seen in your link, or a guess. The riskiest guesses are asked.

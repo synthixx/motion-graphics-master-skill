@@ -28,7 +28,7 @@ Gates: `rhythm_check` (hold ≤ 0.7 s), `depth_check` (longest glide).
 One focal object, one or two supporting elements, lots of air, one accent colour, one clean sans. Small UI at real
 size inside a big frame, then the camera brings it close. Heavy = every card a thick glass slab with shadows, glows
 and particles, many layers at once, slow moves. Spend material (glass, depth, blur) on the hero moment only.
-Banned by default: crossfades, blur-ins, glows on UI text, particle bursts, bouncy easing, template look, motion that is
+Banned by default: crossfades, long blur-ins (a short one, 0.2-0.3 s, is the house look), glows on UI text, particle bursts, bouncy easing, template look, motion that is
 not connected to something already on screen.
 
 ## 5. Smooth = 60 fps + springs + blur that follows speed

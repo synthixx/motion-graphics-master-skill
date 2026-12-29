@@ -5,7 +5,7 @@ license: Synthixx Use License 1.0 (free to use, also commercially; the code may 
 compatibility: Agent Skills standard (Claude Code, Codex, Gemini CLI, Cursor…). Needs a shell, Node 18+, Python 3.10+, ffmpeg and Chrome. Synthixx Studio and Blender are optional downloads, only after the user's yes. Image input recommended for QA. No paid API required.
 metadata:
   author: Jawad Zaheer Kyani (Synthixx)
-  version: "16.0.0"
+  version: "16.1.0"
 ---
 
 # Motion graphics master
@@ -26,7 +26,7 @@ Once per computer, before the first film: `python S/film/start.py doctor --fix` 
 1. **Brief**: the user's wish on one page, with at most three questions and every guess said openly; then the whole director's prompt, `prompt.md`. The first question is the style: show `S/assets/styles.jpg`, twelve to choose from.
 2. **Story**: three ideas of three kinds, one chosen. The user says yes.
 3. **Script**: what the voice says, or the few words on screen.
-4. **Shots**: first a picture for every sentence in `visuals.md`, then the sheet (the object, light, depth and laws in numbers), then every size, time, camera value and cause in `spec.md`; the film is blocked out with plain bodies and `film/board.py` draws the storyboard from it. The user says yes to script and storyboard together. Raw footage and a voice over 30 s get their own page here.
+4. **Shots**: first the rhythm, `score.md`, from the user's reference or a measured professional film (`scripts/score.py`), filled with this film's own things; then a picture for every sentence in `visuals.md`, then the sheet (the object, light, depth and laws in numbers), then every size, time, camera value and cause in `spec.md`; the film is blocked out with plain bodies and `film/board.py` draws the storyboard from it. The user says yes to script and storyboard together. Raw footage and a voice over 30 s get their own page here.
 5. **Stills**: the opening, the strongest shot, the ending, finished; an interface in them is measured against the film's `design.json`. The user says yes.
 6. **Motion and sound**: every move has a cause, every hit a recorded sound; a small draft.
 7. **Finish**: watch it, repair the weakest shot, show the preview, render once.

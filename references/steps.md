@@ -173,11 +173,34 @@
 
 **Model.** Strong. `S/references/script.md` has more on hooks and long scripts.
 
+## score
+**One job.** Give the film the rhythm of a professional one before anything is drawn. A film without a reference went wrong here: everything moved at the same strength from start to end.
+
+**Do**
+1. The user sent a video to follow: `python S/scripts/score.py take <film> <their video.mp4>`, then look at it (`python S/scripts/ref_study.py <video> -o <film>/study`) and write into each row what moves, what causes it and how it hands over.
+2. They sent none: `python S/scripts/score.py pick <film>` shows three measured films that fit. Take the one whose climb fits the story: `take <film> <id> --with <another id>`. The rhythm comes from the first, handoffs and grounds from the second.
+3. Read the energy line aloud: 0 is nothing, 9 is everything. Where is it nearly empty, where is the one big moment, how long is the rest after it? That curve is what you take over.
+4. Fill the last column: which line of `script.txt`, which thing of this film. The biggest change of the picture stands on the lift of the music; a hard cut stands on a sound.
+5. `Changed`: another object, another ground, another direction than in both. You take over when and why, never what it looks like.
+
+**Form** `<film>/score.md`: `take` writes it. The last column and `Changed` are yours.
+
+**Good.** `| 16.4-18.5 | on the lift the object leaves its window, over the edge of the frame | line 5: the kettle's steam breaks the window and carries the bill away |`
+
+**Bad, and why.** `| 16.4-18.5 | ... | something exciting with the product |`. Nobody can draw it. Or the same glass cube as there: that is a copy.
+
+**Check**
+- Are there calm seconds before the big moment?
+- Is there one big moment, not five?
+- Would the maker of the measured film not recognise his film in yours?
+
+**Model.** Strong.
+
 ## visuals
 **One job.** Every sentence gets its own picture, before any shot has numbers.
 
 **Do**
-1. Read `S/references/motion-craft.md`. One card for each line of `script.txt`: its meaning · its group in `S/references/visual-devices.md` · your first idea, under `Not`, thrown away · one physical thing of this film's world that proves the meaning · start, change, end · how the next picture is made of this one.
+1. Read `S/references/motion-craft.md`; a card follows its row in `score.md`. One card for each line of `script.txt`: its meaning · its group in `S/references/visual-devices.md` · your first idea, under `Not`, thrown away · one physical thing of this film's world that proves the meaning · start, change, end · how the next picture is made of this one.
 2. `Words`: `none` if the picture says it alone. Else a few, small (2.2-4.5 % of the long side), living in the picture, another place and motion than next door. The top once at most.
 3. `Prompt`: exact enough to draw. `Real`: where each mark, icon, screen, photo and face is from. Nothing real? Build an object or leave it out; never an invented icon, logo or app.
 4. Three tests. Mute: hide the sentence, does the picture tell it? Noun: a clock for "time" fails. Neighbour: another picture than next door? Fails: make it again.
@@ -402,7 +425,7 @@
 3. House look: things arrive with a short blur and stop without a bounce; the click causes the next thing; no scene fades.
 4. Look at `node S/film/render.mjs <film> --sheet`, then every handoff frame by frame: `--strip 2.1-2.7`. Open `out/sheet.jpg` and `out/strip.jpg`. Let the user watch: `python S/scripts/engine.py open <film>`, or `--preview`.
 5. Sound: `python S/film/sounds.py find "soft click"`, `python S/film/sounds.py music --bpm 70-90`, then `python S/film/sounds.py get <id> --to <film>/audio`. `python S/film/sounds.py grid <music id> --at <s>` gives the `from` that puts the drop on the biggest change. One recorded sound per `sound:` in the spec, at the frame of contact. Then `python S/film/mix.py <film>`.
-6. `node S/film/render.mjs <film> --scale 0.1 --subs 1 --out <film>/out/draft.mp4`
+6. `node S/film/render.mjs <film> --scale 0.1 --subs 1 --out <film>/out/draft.mp4`, then `python S/scripts/score.py compare <film>` names what is flat, restless or late. Repair it.
 
 Leave `spec.md` and the approved stills alone: a change asks for that yes again. Did a time move while building? Write it in a copy, `spec-final.md`.
 

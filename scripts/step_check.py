@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """step_check.py: are the pages before the shots complete: brief.md, prompt.md, story.md, script.txt, visuals.md?
 
-  python step_check.py <film> --step brief|prompt|story|script|visuals      exit 0 = PASS, 1 = something to write
+  python step_check.py <film> --step brief|prompt|story|script|score|visuals      exit 0 = PASS, 1 = something to write
   python step_check.py --selfcheck
 
 brief: every field filled; one person as the viewer; the English voice only for English; the user's script keeps its words.
@@ -208,7 +208,13 @@ def visuals(d):
             if alike(a[1], b[1]) and alike(b[1], c[1]): note.append(f"{w}: S{n}, S{n + 1} and S{n + 2} look at the same thing. Change the distance or the side")
     return err, note
 
-STEPS = {"brief": brief, "prompt": prompt, "story": story, "script": script, "visuals": visuals}
+def score(d):
+    """the rhythm of a measured film, filled with the things of this one"""
+    import score as sc
+    if not (d / "score.md").is_file(): return ["score.md is missing: python S/scripts/score.py pick <film>, then take. The user sent a video? take <film> <their video>"], []
+    return sc.open_rows(d), []
+
+STEPS = {"brief": brief, "prompt": prompt, "story": story, "script": script, "score": score, "visuals": visuals}
 def look(folder, step):
     """(what must be written, notes)"""
     try: return STEPS[step](Path(folder))
