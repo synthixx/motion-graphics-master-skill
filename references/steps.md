@@ -11,17 +11,17 @@
 
 | They gave | You first | You may ask |
 |---|---|---|
-| topic | read up on it, 2 sources per fact | who watches and what they do after · where it runs, how long · which of three looks |
-| prompt | nothing | only what it leaves open |
-| script | keep every word | may words change · whose voice · where it runs |
-| voice | write down its words and times | where it runs · which look |
+| topic | read up on it, 2 sources per fact | style · who watches, what they do after · where it runs, how long |
+| prompt | nothing | what it leaves open |
+| script | keep every word | style · may words change · whose voice |
+| voice | write down its words and times | style · where it runs |
 | footage | watch all of it | what it is for · shorter or whole · captions and graphics: none, light, full |
 | sketch, reference | read its panels, or measure it | what must stay · what must change |
 
-3. At most 3 questions, in one message, each with your guess: "yes" answers all. Then wait. "Do everything yourself" = `Mode: auto`: ask nothing.
-4. Every other open point is a guess: "I assumed X. Say so if not."
+3. At most 3 questions, in one message, each with your guess. **The style comes first**, unless they named one: show the picture `S/assets/styles.jpg` (twelve, numbered), name the 2-3 that fit and why. Then wait. "Do everything yourself" = `Mode: auto`: ask nothing.
+4. Other open points are guesses: "I assumed X."
 5. Voice: English topic or script `am_liam`; product film `none` (words on screen, music); other languages `user`, else `none`.
-6. Look: product, app, software, business = the house look: near-white ground, one drifting glow, one clean sans, one accent, real screens. Others: a world made of the subject's own material.
+6. Look in auto: products = 1, others the subject's own material. Light ground unless they want dark. `S/references/design-styles.md` says how each is built.
 
 **Form** `<film>/brief.md`, each field in one line
 ```
@@ -35,7 +35,7 @@
 - Length: <seconds> s
 - Voice: am_liam | user | none
 - Language: <language>
-- Look: <the world in one line, or "choose from three">
+- Look: <the style they chose, in one line, with its hue>
 - Real: <links, screens, logos, photos, numbers with their source, or none>
 - Keep: <words or pictures that may not change, or none; a script: every word>
 - Guessed: <the fields above that the user did not say, or none>
@@ -43,7 +43,7 @@
 
 **Good.** `Viewer: a shopkeeper who writes his accounts by hand every night`
 
-**Bad, and why.** `Viewer: small shops`. A crowd has no evening, so there is nothing to show.
+**Bad, and why.** `Viewer: small shops`. A crowd has no evening to show.
 
 **Check**
 - Is every word in `Given` the user's?
@@ -133,15 +133,48 @@
 
 **Model.** Strong. `S/references/script.md` has more on hooks and long scripts.
 
+## sheet
+**One job.** How the film is built, before any shot: the object, the light, the depth, the laws.
+
+**Do**
+1. No `spec.md` yet: `python S/film/start.py new <film> --bpm 80 --dur <length> --size <WxH>`. A voice-over: its own length. Fill in the header, then `## Sheet`.
+2. `Style`: the one the user chose. Its row in "The style menu" of `S/references/design-styles.md` gives material, light and motion; keep the kind, choose your own hue, objects and idea.
+3. `Build`: describe the thread so exactly that two people would draw the same one: outline and proportions, at least three sizes, the lit and the shadow colour as hex, what it does when it is hit. A real thing keeps its real measures.
+4. `Light`: one light, its side, the length and softness of the shadow, the only things that glow. `Layers`: far, middle, near, each with its speed; the near one is fastest.
+5. `Motion`: how things arrive, land and leave, in numbers that hold in every shot. `Sound`: one family of recordings.
+6. The user sent a long prompt? Its numbers win: carry every one over, and fill only what it leaves open.
+
+**Form**, in `<film>/spec.md` above the shots
+```
+## Sheet
+- Style: <name from the menu, or the user's words>
+- Build: <the object: outline, three sizes, lit #…, shade #…, what it does when hit>
+- Light: <from where, shadow length and blur, what glows>
+- Layers: <far ... 0.3 · middle ... 1 · near ... 1.6>
+- Motion: <arrive ... s, land ... s, leave ... s, overshoot ... %>
+- Sound: <the family, and what is never heard>
+```
+
+**Good.** `Build: glass disc 270 px, rim 54 px bends the picture behind it, light edge #FFFFFF, shade #1E183C at 22 %, squeezes 6 % when tapped and is round again in 0.3 s`
+
+**Bad, and why.** `Build: a modern glass button`. Everybody draws another one, and the model falls back on its habit.
+
+**Check**
+- Could somebody draw the object without asking you?
+- Do light and shadow come from one side?
+- Is it unlike the last film in hue, object and idea?
+
+**Model.** Strong. Every shot stands on it.
+
 ## shots
 **One job.** Every size, time and cause decided before any code, and one page of sketches.
 
 **Do**
-1. No `spec.md` yet: `python S/film/start.py new <film> --bpm 80 --dur <length> --size <WxH>`. Fill in its header and write one block like the form per sentence, or per few that belong together. Unequal lengths, no gaps.
+1. In `spec.md`, under the sheet, write one block like the form per sentence, or per few that belong together. Unequal lengths, no gaps. `->` = start and end: a size, a place, the camera.
 2. `Frame`, a new kind each time where you can: `macro` one detail, 80 % of the width · `full-bleed` a place, edge to edge · `off-centre` subject at a third, real space beside it · `top-down` things on a surface · `split` one event in two halves · `grid-of-many` 20+ of the same · `small-in-wide` · `through` something near the lens · `path` a route leaving the frame · `in-hand` held or used · `type-only` words that act · `headline-over-object`.
 3. `Camera`: `punch` look here · `crash` shock · `whip` meanwhile · `glide` onward · `push` thought · `follow` being guided · `still`. Another one when the feeling changes.
-4. House look (products): a word shot and a screen shot take turns; the accent sweeps through words as they land; screens lean and settle flat; one object changes through all shots (a button in the sentence grows, is clicked, opens a card, becomes the logo). It ends on mark and name.
-5. An event at least every 1.5 s, most on sixteenths of the beat, each with a curve (`start`, `drop`, `move`, `pop`, `leave`). No fades. A hard cut has `- Cut: <what carries across>` instead of `- From:`.
+4. House look (products): word shot and screen shot take turns; one object changes through all (a button in the sentence is clicked, opens a card, becomes the logo). It ends on mark and name.
+5. About two events a second when lively, on sixteenths of the beat, each with a curve (`start`, `drop`, `move`, `pop`, `leave`) and `by:`, its cause. None twice. No fades. A hard cut has `- Cut: <what carries across>` instead of `- From:`.
 6. Draw `<film>/storyboard.html`: one rough panel per shot, plain shapes, the real words. Then `node S/film/node_modules/playwright-core/cli.js screenshot --channel chrome --full-page <film>/storyboard.html <film>/storyboard.png`
 
 **Form**, for each shot
@@ -150,11 +183,11 @@
 - Says: <its lines of script.txt, word for word, or none>
 - Means: <what the viewer should understand>
 - Frame: <one name>
-- Picture: <the thread and three sizes or places in px or %>
+- Picture: <the thread> 620 -> 940 px wide; <two more sizes or places in px or %>
 - Moves: lead <what> (0.36 s) -> follow <what> 3 f later -> rest while <what keeps moving>
-- Camera: <one name>
+- Camera: <one name> 1.00 -> 1.08
 - From: <what of the last shot it grows out of>
-- 0.75 b1 <what happens> · `drop` 0.36 s · sound: <what>
+- 0.75 b1 <what happens> · `drop` 0.36 s · by: <its cause> · sound: <what>
 ```
 
 **Good.** Says "The shopkeeper writes his accounts by hand every night." Means: his day ends hours after the shop does. Frame: top-down. The pen writes, a shutter's shadow drops, the lamp dims.
@@ -211,7 +244,7 @@
 **Do**
 1. Read `words.json`: it holds the second of every word. The voice is the clock.
 2. Group the lines by what they mean: one shot may carry one to four lines, and one long line may need two. Mark the hook, the turn and the end; they get the most room.
-3. `python S/film/start.py new <film> --bpm 80 --dur <length> --size <WxH>`, with the length of the voice. In `spec.md` write one block like the form per group.
+3. In `spec.md`, under the sheet, write one block like the form per group. `->` = start and end; `by:` = the cause.
 4. In each shot find the named word: the thing, number or act you can see. The picture changes there, on the nearest sixteenth (0.19 s at 80 BPM), never at the start of the sentence by habit. Something new at least every 1.5 s.
 5. One world for the whole film, one thread in every shot. Frames: `macro`, `full-bleed`, `off-centre`, `top-down`, `split`, `grid-of-many`, `small-in-wide`, `through`, `path`, `in-hand`, `type-only`; a new kind each time where you can. On screen at most five of the spoken words.
 6. One sketch per shot in `<film>/storyboard.html`, then `node S/film/node_modules/playwright-core/cli.js screenshot --channel chrome --full-page <film>/storyboard.html <film>/storyboard.png`
@@ -222,11 +255,11 @@
 - Says: <its lines of script.txt, word for word>
 - Means: <what the viewer should understand>
 - Frame: <one name>
-- Picture: <the thread and three sizes or places in px or %>
+- Picture: <the thread> 620 -> 940 px wide; <two more sizes or places in px or %>
 - Moves: lead <what> (0.36 s) -> follow <what> 3 f later -> rest while <what keeps moving>
-- Camera: <punch, crash, whip, glide, push, follow or still>
+- Camera: <punch, crash, whip, glide, push, follow or still> 1.00 -> 1.08
 - From: <what of the last shot it grows out of>
-- 0.75 b1 on "<the word>" <what changes> · `drop` 0.36 s · sound: <what>
+- 0.75 b1 on "<the word>" <what changes> · `drop` 0.36 s · by: <its cause> · sound: <what>
 ```
 
 **Good.** "The shopkeeper writes his accounts by hand every night." The pen writes from the first word; the shutter's shadow drops on "night".

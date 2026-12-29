@@ -2,6 +2,20 @@
 
 Notable user-facing changes are recorded here. Versions and dates are added only when a release is actually cut.
 
+## v15.8.0 (choose the style, build the hero first)
+
+- **The first question is the style.** Twelve styles in one picture (`assets/styles.jpg`): clean product, liquid glass, soft 3D clay, real 3D, living blob, moving type, bento grid, paper cut-out, sketch to real, bold blocks, little city, photo collage. The skill names the two or three that fit and waits; `next` does not go on while the look is only a guess, unless the user leaves it to the skill or asked for `Mode: auto`.
+- **The sheet.** Before any shot, `spec.md` says how the film is built: the object with its sizes and colours, one light, three layers with speeds, the laws of motion, the sounds (`references/steps.md`, card `sheet`).
+- **Shots with a start and an end.** The thread's size and the camera have two values (`push 1.00 -> 1.08`), and every event names its cause (`by: the tap`).
+- **Filler is refused.** `spec_check.py --strict` passed a film whose events read "the note moves a little" seven times. It now fails vague events, repeated events and missing causes.
+- **`liquidGlass`** in `film/parts.js`: clear glass that bends what is behind it at the rim.
+- An event marked `sound: none` no longer needs a cue in `cues.json`.
+- **First film with these rules:** Synthixx Studio, liquid glass, 15 s, all seven steps in `Mode: auto`. Five frames: `docs/results/studio-liquid-glass.jpg`; its sheet and shots: `examples/specs/studio-liquid-glass.spec.md`. `variety_check.py` found one layout filling 68 % of the draft; after shot 2 was changed to a full frame it was 50 %.
+
+A film whose shots had their yes under v15.7.0 goes on as it was; edits of real footage need no sheet.
+
+Known limits: one film has been made with these rules, judged by the same model that made it, and the blind comparison with v15.7.0 has not been run. The style picture is a set of 2D sketches (4 and 12 use a frame of Barish); clay and real 3D need Blender.
+
 ## v15.7.0 (one step at a time, always moving)
 
 - **Seven steps, one card at a time.** `python film/start.py next <film>` works out from the files where a film stands and prints one card: the job, the form, a good and a bad example, the check. A small model can follow it. There are cards for footage and for narration too (`references/steps.md`), and `SKILL.md` is now a short page.

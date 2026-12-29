@@ -14,7 +14,7 @@ already said; never ask twice. If they do not answer or say "you decide", take t
 | **Who is it for, and what goes wrong for them today?** One person, one moment | the most common user of that kind of product |
 | **2D, 3D or a mix?** Say what each costs on this computer (`machine` gives the minutes) | what `machine` answers; 2D for software |
 | **Where will it run, and how long?** 9:16 Reels, Shorts, TikTok · 16:9 YouTube, website · 1:1 feed | 9:16, 15 s; a website or launch film 16:9, 20-30 s |
-| **What should it look like?** Offer the house look (`design-styles.md`) with three ideas for it, or a video they like | the house look in the brand's own hue |
+| **Which style?** Always asked first, with the picture `assets/styles.jpg` and the two or three that fit (`design-styles.md`), or a video they like | style 1 in the brand's own hue |
 | **What real things may I use?** Link, screenshots or a screen recording, logo file, photos, one true number and its source | their public page and logo; no invented numbers |
 | **Voice or words on screen, and in which language?** | words on screen, music, no voice; the user's own language |
 | **How should it feel, how fast?** Two of warm, funny, calm, bold, playful, precise | warm and precise, lively |
@@ -62,6 +62,19 @@ storyboard: keep its panels, order and words, and ask only about what you cannot
 | `Real` | what is captured, photographed or path-traced, with real dimensions; where logos, screens and photos come from |
 | `Never` | this film's bans: name the defaults you feel coming |
 
+## 2b. The sheet
+Between the header and the first shot. Most of the strong prompts we studied spend a fifth or more of their words here: the object, the light, the depth and the laws of motion are fixed once, so no shot has to guess them.
+```
+## Sheet
+- Style: liquid glass
+- Build: glass disc 270 px, rim 54 px bends the picture behind it, light edge #FFFFFF, shade #1E183C at 22 %, squeezes 6 % when tapped and is round again in 0.3 s
+- Light: from 10 o'clock, shadow 16 px down and 60 px soft; only the rim shines
+- Layers: far colour shapes 0.3 · middle the disc 1 · near two drops out of focus 1.6
+- Motion: arrive 0.36 s, land 0.18 s with 4 % overshoot, leave 0.2 s
+- Sound: wet clicks and glass, never a whoosh
+```
+`Build` needs three sizes and two colours, `Layers` and `Motion` three numbers each. An edit of real footage has no sheet. A whole one in use: `examples/specs/studio-liquid-glass.spec.md` (not in the Claude app version).
+
 ## 3. The shots
 `### start-end · Name`, no gaps. One shot per sentence, or per few sentences that belong together; one new picture per sentence, all equally long, is a slideshow.
 ```
@@ -69,11 +82,11 @@ storyboard: keep its panels, order and words, and ask only about what you cannot
 - Says: The shopkeeper writes his accounts by hand every night.
 - Means: his day ends hours after the shop does
 - Frame: top-down
-- Picture: ledger 980 px wide at y 1000; pen 420 px; lamp pool 700 px, upper left
+- Picture: ledger 900 -> 980 px wide at y 1000; pen 420 px; lamp pool 700 px, upper left
 - Moves: lead the pen writes a line (0.36 s) -> follow a shutter's shadow drops 3 f later, the lamp dims 5 f later -> rest while the camera pushes on
-- Camera: push
+- Camera: push 1.00 -> 1.08
 - From: the lamp of the last shot, same place, same size
-- 2.25 b3 the shadow lands · `drop` 0.36 s · sound: shutter
+- 2.25 b3 the shadow lands · `drop` 0.36 s · by: the shutter outside · sound: shutter
 ```
 The weak version, "a man writing in a register, cinematic, premium", repeats the sentence and has no frame, no cause and no reason to exist.
 - `Says:` its lines of `script.txt` (the voice, or the words on screen), word for word and in order. A long sentence may run on into the next shot. `none` when nothing is said.
@@ -82,9 +95,10 @@ The weak version, "a man writing in a register, cinematic, premium", repeats the
   real space beside it · `top-down` things on a surface · `split` two halves, one event in both · `grid-of-many` 20+ of the same · `small-in-wide` a small subject in a big world · `through` something near the lens,
   the subject behind · `path` a route that leaves the frame · `in-hand` held or used · `type-only` words that act out their meaning · `headline-over-object` once per film at most.
 - `Moves:` one thing leads and has a cause; followers start 2-5 frames later, unevenly; then the lead rests while something else keeps moving: write what.
-- `Camera:` a name from section 4, chosen by feeling.
-- `Picture:` sizes and places in px or % of the frame. The subject covers 45-90 % of the width, unless the `Frame:` wants it small.
+- `Camera:` a name from section 4, chosen by feeling, with its value at the start and at the end of the shot: `push 1.00 -> 1.08`. Only `still` has none.
+- `Picture:` sizes and places in px or % of the frame; the thread with its start and its end, `620 -> 940 px`. The subject covers 45-90 % of the width, unless the `Frame:` wants it small.
 - `From:` what in the last shot this grows out of (same thing, same place, same size), or `Cut:` what carries across (a sound, a colour, a direction, a word).
+- every event names its cause (`by: the tap`) and is new: "it moves a little", or the same line twice, fails.
 - events: `- 0.75 b1 what happens · \`curve\` duration · sound: what`.
 
 **Pace, on slow music.** The music may be slow; the picture is not. Small landings sit on sixteenths, a new picture comes every beat or beat and a half, the ground or the place changes on a bar.

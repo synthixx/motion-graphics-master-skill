@@ -89,6 +89,43 @@ class StrictSpec(unittest.TestCase):
             for change in (str.lower, str.upper): self.assertEqual(strict(re.sub(r"^- [A-Z]\w+:", lambda m: change(m[0]), t, flags=re.M)), strict(t))
         self.one(strict(film((1, "Camera", "push\n- camera: punch"))), "Ledger", "2 times")
 
+    # ---- the sheet, start and end, and causes
+    SHEET = """## Sheet
+- Style: sketch to real
+- Build: lamp 700 x 420 px, cord 6 px, lit #D9652B, shade #8E3A12, swings 4 degrees when hit
+- Light: from 10 o'clock, shadow 40 px
+- Layers: far window 0.3 · middle lamp 1 · near pen 1.6
+- Motion: arrive 0.36 s, land 0.18 s, leave 0.2 s
+- Sound: paper and wood, never a whoosh
+"""
+    def exact(self, *changes, sheet=None):
+        t = film(*changes).replace("## Beats\n", (self.SHEET if sheet is None else sheet) + "## Beats\n").replace("the lamp 700 px wide", "the lamp 640 -> 700 px wide"); n = iter(range(99))
+        t = re.sub(r"the lamp moves · `drop` 0.36 s", lambda m: f"the lamp lights page{next(n)} · `drop` 0.36 s · by: his hand", t); return re.sub(r"(?m)^(- Camera: \w+)$", r"\1 1.00 -> 1.08", t)
+    def judged(self, t): return S.check(t, strict=True, script="\n".join(SAYS), exact=True)[0]
+
+    def test_an_exact_film_passes(self): self.assertEqual(self.judged(self.exact()), [])
+
+    def test_filler_does_not_pass(self):
+        """a film whose every event read "the note moves a little" once passed"""
+        t = re.sub(r"the lamp lights page\d+", "the lamp moves a little", self.exact()); e = self.judged(t); self.assertEqual((sum('says "a little"' in x for x in e), sum("same event" in x for x in e)), (12, 11))
+
+    def test_every_missing_number_is_named(self):
+        t = self.exact()
+        for bad, word in ((t.replace(" · by: his hand", "", 1), "what caused it"), (t.replace("by: his hand", "by: <what>", 1), "what caused it"), (t.replace("640 -> 700", "700", 1), "nothing in Picture changes"), (t.replace("push 1.00 -> 1.08", "push", 1), "no start and end"),
+                          (t.replace(", shade #8E3A12", ""), "1 colours"), (t.replace("far window 0.3 · ", ""), "three speeds"), (t.replace("arrive 0.36 s, ", ""), "three numbers"), (t.replace("from 10 o'clock, shadow 40 px", "soft"), "Light has no number"), (t.replace("- Sound: paper and wood, never a whoosh\n", ""), "`- Sound:`")):
+            self.one(self.judged(bad), word)
+        self.assertEqual(self.judged(t.replace("push 1.00 -> 1.08", "still", 1)), []); self.assertEqual(self.judged(t.replace("1.00 -> 1.08", "x 540 → 760", 1)), [])
+        self.one(self.judged(self.exact(sheet="")), "no `## Sheet`")
+
+    def test_a_silent_event_needs_no_cue(self):
+        t = self.exact(); times = [float(x) for x in re.findall(r"^- ([\d.]+) ", t, re.M)]; cues = {"cues": [{"t": x} for x in times[1:]]}; judge = lambda s: [e for e in S.check(s, cues, True, "\n".join(SAYS), True)[0] if "no cue" in e]
+        loud = re.sub(r"(?m)^(- [\d.]+ .*?)( · sound: .*)?$", r"\1 · sound: tap", t); self.assertEqual(len(judge(loud)), 1); self.assertEqual(judge(loud.replace("sound: tap", "sound: none", 1)), [])
+
+    def test_who_needs_the_sheet(self):
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d); self.assertTrue(S.exact(f, film())); (f / "gates.json").write_text(json.dumps({"shots": [{"by": "user", "verdict": "pass"}]})); self.assertFalse(S.exact(f, film())); self.assertTrue(S.exact(f, self.SHEET))
+            (f / "gates.json").unlink(); (f / "brief.md").write_text("- Input: footage\n"); self.assertFalse(S.exact(f, film()))
+
     # ---- script line -> Says
     def test_a_missing_line_is_quoted(self):
         self.one(strict(film(), "\n".join([*SAYS, "Try it tonight."])), "line 5", "Try it tonight.")
@@ -233,7 +270,7 @@ class StrictSpec(unittest.TestCase):
 
     def test_a_script_in_utf16(self):
         with tempfile.TemporaryDirectory() as d:
-            f = Path(d); (f / "spec.md").write_text(film(), encoding="utf-8")
+            f = Path(d); (f / "spec.md").write_text(film(), encoding="utf-8"); (f / "brief.md").write_text("- Input: footage\n")
             for enc, bom in (("utf-16-le", b"\xff\xfe"), ("utf-16-be", b"\xfe\xff")):
                 (f / "script.txt").write_bytes(bom + "\r\n".join(SAYS).encode(enc)); c, out = cli(f / "spec.md", "--strict"); self.assertEqual(c, 0, out)
 
