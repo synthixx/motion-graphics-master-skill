@@ -36,7 +36,7 @@ Once per computer, before the first film: `python S/film/start.py doctor --fix` 
 
 **One sentence should change?** `python S/film/start.py redo <film> S4 "<what they want>"`, build it, then the same line without the wish: only that panel is drawn and only those seconds are rendered again.
 **They have a page?** `python S/film/start.py brand <film> <address>` measures its colours, typeface, mark and screens into `brand.json`; what it did not find it lists, and you ask.
-**They want to spend little?** `- Budget: low` in `brief.md`: one idea for each card, one sheet in each step, the producer only at the end.
+**They want to spend little?** `- Budget: low` in `brief.md`: one idea for each card, one sheet in each step, the producer only at the end (with `Mode: auto` at every gate).
 
 A small model can do most steps. Story, script, the meaning of each shot and the producer go to the strongest model you can start.
 

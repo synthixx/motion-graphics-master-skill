@@ -229,10 +229,11 @@ def guide(folder):
     voiced_film = voiced and not edit; page_length = lambda n: float((re.search(r"([\d.]*\d) s\b", sc.form(read(n)).get("Length", "") if has(n) else "") or [0, 0])[1])
     final = "spec-final.md" if has("spec-final.md") and not newer("spec.md", "spec-final.md") else "spec.md"; length = page_length(final) or (max(seconds, math.ceil(end + .5)) if voiced_film and end > seconds else seconds)      # the page decides; before it exists, the voice
     quote = lambda p: p if re.fullmatch(r"[\w:/.-]+", p) else f'"{p}"'
+    bpm = m[1] if (m := re.search(r"(\d{2,3}) ?BPM", read("prompt.md") if has("prompt.md") else "", re.I)) else "80"      # the tempo of the director's prompt
     def paste(t):
         """the short names of the cards become commands that run from anywhere"""
         app = str(browser() or "chrome") if "--channel chrome" in t else ""
-        for k, v in (("<length>", f"{length:g}"), ("<WxH>", size), (" --channel chrome", " --channel msedge" if "msedge" in app else "" if "ms-playwright" in app else " --channel chrome")): t = t.replace(k, v)
+        for k, v in (("<length>", f"{length:g}"), ("<BPM>", bpm), ("<WxH>", size), (" --channel chrome", " --channel msedge" if "msedge" in app else "" if "ms-playwright" in app else " --channel chrome")): t = t.replace(k, v)
         return re.sub(r"<film>((?:/[\w.*-]+)*)|(?<![\w/])S(/[\w./-]*\w)", lambda m: quote(S.as_posix() + m[2] if m[2] else d.as_posix() + m[1]), t)
     def card(name): return paste(re.search(rf"^## {name}\n(.*?)(?=^## [a-z]+\n|\Z)", (S / "references/steps.md").read_text(encoding="utf-8"), re.S | re.M)[1].strip())
     def standing(name): return [f"{name}: `{m[0]}` is still the text of the form: write your own words there" for l in read(name).splitlines() if not l.startswith("- Says:") and (m := re.search(r"<(?!https?:)[^\W\d_][^<>\n]*>", l))][:3]
@@ -261,11 +262,11 @@ def guide(folder):
         return [("" if edit else "is this video the footage to edit? Then first: ") + x for x in out]
     def sheet():
         """the page before the shots: how the film is built. Empty when it is done, or when this film does not need one"""
-        if not has("spec.md"): return [] if edit else [paste("spec.md is missing: python S/film/start.py new <film> --bpm 80 --dur <length> --size <WxH>")]
+        if not has("spec.md"): return [] if edit else [paste("spec.md is missing: python S/film/start.py new <film> --bpm <BPM> --dur <length> --size <WxH>")]
         t = read("spec.md"); return ([f"spec.md: `{m[0]}` is still the text of the form: write your own words there" for l in t.split("\n### ")[0].splitlines() if (m := re.search(r"<(?!https?:)[^\W\d_][^<>\n]*>", l)) and "sheet" not in l] if re.search(r"^## Sheet", t, re.M) else []) + spec_check.sheet_check(t) if spec_check.exact(d, t) else []
     def shots():
         if building: out = building
-        elif not has("spec.md"): out = [paste("spec.md is missing: python S/film/start.py new <film> --bpm 80 --dur <length> --size <WxH>")]
+        elif not has("spec.md"): out = [paste("spec.md is missing: python S/film/start.py new <film> --bpm <BPM> --dur <length> --size <WxH>")]
         else: t = read("spec.md"); out = standing("spec.md") + spec_check.check(t, strict=True, script=read("script.txt"), exact=spec_check.exact(d, t), cards=spec_check.cards_in(d))[0] + ([] if size in t else [f"spec.md: the brief says {size}: write it in `- Length:`"]) + own("shots")
         if voiced_film and (L := page_length(final)) and end > L + .05: out.append(f"the voice ends at {end:g} s (words.json) and the film at {L:g} s, so its end would be cut off: make `- Length:` longer and give the shots that time" + (", in the copy spec-final.md: the approved spec.md stays as it is" if gl.last(gl.load(d), "shots", "producer")[1] else " in spec.md"))
         if voiced_film and low("Input") != "voice" and newer("script.txt", "words.json"): out.append(paste(f"script.txt changed after words.json was made, so the voice may still say the old words: {make}"))
@@ -312,7 +313,7 @@ def guide(folder):
     work = (lambda: brief() or thin, lambda: form("story"), words, shots, stills, motion, finish); gates = {"story": "story", "shots": "shots", "stills": "stills", "finish": "film"}
     again = paste("python S/film/start.py next <film>")
     for n, (step, todo) in enumerate(zip(STEPS, work), 1):
-        head = f"Step {n} of 7 · {step.capitalize()}\nFilm: {d.as_posix()}{'' if d.is_dir() else ' (a new folder: make it)'}\n" + (f"Done: {', '.join(STEPS[:n - 1])}\n" if n > 1 else "") + (LOW if gl.low(d) else "")
+        head = f"Step {n} of 7 · {step.capitalize()}\nFilm: {d.as_posix()}{'' if d.is_dir() else ' (a new folder: make it)'}\n" + (f"Done: {', '.join(STEPS[:n - 1])}\n" if n > 1 else "") + ((LOW.replace("The producer looks once, at the finished film.", "`Mode: auto`: nobody else says yes, so the producer looks at every gate.") if (sc.read_form(d / "brief.md").get("Mode", "").lower() == "auto") else LOW) if gl.low(d) else "")
         if todo := todo(): who, say = "maker", "\n".join(["To do now:", *(f"- {x}" for x in todo[:10]), *([f"- and {len(todo) - 10} more"] if len(todo) > 10 else [])])
         elif step in gates: who, say = turn(gates[step])
         else: who = None

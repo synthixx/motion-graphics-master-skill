@@ -2,14 +2,17 @@
 
 Notable user-facing changes are recorded here. Versions and dates are added only when a release is actually cut.
 
-## Unreleased, v16.1.0 (no reference? The skill brings one)
+## v16.1.0 (no reference? The skill brings one)
 
 - **Every film starts from a measured rhythm.** 38 real product films and explainers were measured at 10 frames a second, picture and sound: `references/scores.json`. Ten of them and two of ours are written down beat by beat, as mechanisms, without names or pictures.
 - **`scripts/score.py`**: `pick` finds the ones that fit the film, `take` scales one to its length and leaves a column for the film's own things, `take <film> <video>` does the same with the user's reference, `compare` holds a draft against the measured films.
 - **New card `score`** in step 4, before the pictures. Films that already have `visuals.md` go on without it.
 - **What it found:** the test film of v16.0.0 is strong in 73 % of its half-seconds, the measured films in 18 to 47 %. Everything moved, so nothing counted.
 
-Not proven yet: no film has been made with this from start to end.
+- **`compare` also looks at the score you took**: it prints both lines under each other and names the seconds that are strong where the taken score is calm.
+- **The first film from one line, without a reference**, was made with it: a 15 s film for a barber's phone app. What that film found is repaired here: "skin fade" and the words of the script are no longer taken for a transition; a calm beat must hold one large thing; the lift of the music is chosen with the score; the tempo of the scaffold comes from `prompt.md`; `Budget: low` with `Mode: auto` says that the producer looks at every gate; words on the next picture and bookings in the past are on the check list.
+
+Known limits: one film, by one strong model, judged by its maker; nobody listened to its sound by ear, and it was watched as a preview and a small draft, not as a full render.
 
 ## v16.0.0 (a prompt, a picture for every sentence, a real stage)
 

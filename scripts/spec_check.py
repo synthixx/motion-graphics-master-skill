@@ -185,7 +185,8 @@ def check(text, cues=None, strict=False, script=None, exact=False, cards=None):
         if len(off) > len(ts) / 3: err.append(f"{len(off)} of {len(ts)} event times are off the sixteenth grid: {off[:6]}")
     body = "\n".join(l for l in text.splitlines() if not l.startswith("- Never"))
     if w := sorted({x.lower() for x in re.findall(MOOD, body, re.I)}): err.append("mood words tell the builder nothing; replace with a measure: " + ", ".join(w))
-    if re.search(r"\b(fades?|crossfades?|dissolves?)\b", body, re.I): err.append("a fade: make it grow from something, leave past an edge, or be covered")
+    ours = re.sub(r"\"[^\"\n]*\"|“[^”\n]*”|\b(skin|low|mid|high|taper|drop|burst) fades?\b|\bfade haircuts?\b", "", "\n".join(l for l in body.splitlines() if not re.match(r"- (Says|Story|Means):", l)), flags=re.I)   # the script's words and a barber's fade are no transition
+    if re.search(r"\b(fades?|crossfades?|dissolves?)\b", ours, re.I): err.append("a fade: make it grow from something, leave past an edge, or be covered")
     if strict: e, w = strict_check(shown, L or prev or 1, head.get("Pace", ""), script); err += e; warn += w
     if strict and exact: err += exact_check(text, shown)
     if strict and cards is not None:

@@ -101,11 +101,19 @@ def spread(key):
 SAY = {"area": ("the part of the frame that moves", "too small or too quiet: go closer, let the camera travel, let the ground take part", "too much at once: hold the ground still while the one thing moves"),
        "peaks": ("share of strong half-seconds", "no big moment: one flight, one change of colour, one thing that comes at the lens", "restless: strong all the time, so nothing is strong. Calm the seconds before the big moment"),
        "swing": ("difference between calm and strong", "everything has the same strength. Make the calm calmer and the climb higher", "")}
-def compare(video):
+def loud_calm(ours, taken):
+    """half-seconds where the taken score is calm (a third of its strongest or less) and ours is strong; both lines run over the whole film"""
+    top = max(map(int, taken)); return [i / 2 for i, c in enumerate(ours) if int(taken[min(len(taken) - 1, int((i + .5) * len(taken) / len(ours)))]) * 3 <= top and int(c) >= 6]
+
+def compare(video, d=None):
     s = measure(video); f = facts(s); out = [f"{Path(video).name}: {s['len']:g} s, {len(s['cuts'])} hard cuts", f"energy {s['motion']}", f"sound  {s['sound'] or 'none'}"]; weak = 0
+    m = re.search(r"^- Energy[^`\n]*`(\d+)`", (d / "score.md").read_text(encoding="utf-8"), re.M) if d and (d / "score.md").is_file() else None
+    if m:
+        loud = loud_calm(s["motion"], m[1]); weak += len(loud) > 2; n = len(s["motion"])
+        out += ["taken  " + "".join(m[1][min(len(m[1]) - 1, int((i + .5) * len(m[1]) / n))] for i in range(n)), f"{'LOOK' if len(loud) > 2 else 'ok  '} calm where the taken score is calm" + (f": strong at {', '.join(f'{x:g}' for x in loud)} s. Calm them, or say in score.md why the beat moved" if len(loud) > 2 else "")]
     for k, (name, little, much) in SAY.items():
         lo, mid, hi = spread(k); cure = little if f[k] < lo else much if f[k] > hi else ""; weak += bool(cure)
-        out.append(f"{'LOOK' if cure else 'ok  '} {name}: {f[k]:g}, measured films {lo:g} to {hi:g}" + (f". {cure}" if cure else ""))
+        out.append(f"{'LOOK' if cure else 'ok  '} {name}: {f[k]:g}, measured films {lo:g} to {hi:g}" + (", more than most, which is no fault" if f[k] > hi and not much else "") + (f". {cure}" if cure else ""))
     lo, mid, hi = spread("rest"); long = f["rest"] > max(hi, 1); weak += long
     out.append(f"{'LOOK' if long else 'ok  '} longest rest: {f['rest']:g} s at {f['rest_at']:g} s, measured films up to {hi:g} s" + (". Something has to happen there, or cut it" if long else ""))
     if s["drop"]:
@@ -118,6 +126,7 @@ def selfcheck():
     for s in load()["scores"]:
         assert s["len"] > 0 and re.fullmatch(r"\d+", s["motion"]), s["id"]
         for a, b in zip(s.get("beats", []), s.get("beats", [])[1:]): assert a[1] <= b[0] + .05 and a[0] < a[1], (s["id"], a)
+    assert loud_calm("9199", "1199") == [0.0] and loud_calm("1199", "1199") == []
     with tempfile.TemporaryDirectory() as t:
         d = Path(t) / "film"; d.mkdir(); (d / "brief.md").write_text("- Length: 20 s\n", encoding="utf-8"); first = pick(d)[0]
         text = take(d, first["id"]); assert f"-{first['beats'][-1][1] * 20 / first['len']:.1f} |" in text and open_rows(d), text
@@ -142,5 +151,5 @@ if __name__ == "__main__":
         else:
             v = Path(a.video) if a.video else next((d / "out" / n for n in ("draft.mp4", "film.mp4") if (d / "out" / n).is_file()), None)
             if not v: raise ValueError(f"no {d / 'out/draft.mp4'} yet: render a small draft first")
-            print("\n".join(compare(v)))
+            print("\n".join(compare(v, d)))
     except (ValueError, FileNotFoundError, subprocess.CalledProcessError) as e: sys.exit(f"score.py: {e}")

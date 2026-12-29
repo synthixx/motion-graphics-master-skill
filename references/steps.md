@@ -180,8 +180,9 @@
 1. The user sent a video to follow: `python S/scripts/score.py take <film> <their video.mp4>`, then look at it (`python S/scripts/ref_study.py <video> -o <film>/study`) and write into each row what moves, what causes it and how it hands over.
 2. They sent none: `python S/scripts/score.py pick <film>` shows three measured films that fit. Take the one whose climb fits the story: `take <film> <id> --with <another id>`. The rhythm comes from the first, handoffs and grounds from the second.
 3. Read the energy line aloud: 0 is nothing, 9 is everything. Where is it nearly empty, where is the one big moment, how long is the rest after it? That curve is what you take over.
-4. Fill the last column: which line of `script.txt`, which thing of this film. The biggest change of the picture stands on the lift of the music; a hard cut stands on a sound.
+4. Fill the last column: which line of `script.txt`, which thing of this film. The biggest change of the picture stands on the lift of the music; a hard cut stands on a sound. No lift there (`none`)? Choose the track now (`python S/film/sounds.py music --bpm 70-90`, then `sounds.py grid <id> --at <s>`) and write the second of its lift into the row.
 5. `Changed`: another object, another ground, another direction than in both. You take over when and why, never what it looks like.
+6. A calm beat is not an empty one. One thing stands there large (45 % of the width or more) and changes slowly; two small lines on a bare ground are the weakest shot of the film.
 
 **Form** `<film>/score.md`: `take` writes it. The last column and `Changed` are yours.
 
@@ -242,7 +243,7 @@
 **One job.** How the film is built, before any shot: the object, the light, the depth, the laws.
 
 **Do**
-1. No `spec.md` yet: `python S/film/start.py new <film> --bpm 80 --dur <length> --size <WxH>`. A voice-over: its own length. Fill in the header, then `## Sheet`.
+1. No `spec.md` yet: `python S/film/start.py new <film> --bpm <BPM> --dur <length> --size <WxH>`. A voice-over: its own length. Fill in the header, then `## Sheet`.
 2. `Style`: the one the user chose. Its row in "The style menu" of `S/references/design-styles.md` gives material, light and motion; keep the kind, choose your own hue, objects and idea.
 3. `Build`: describe the thread so exactly that two people would draw the same one: outline and proportions, at least three sizes, the lit and the shadow colour as hex, what it does when it is hit. A real thing keeps its real measures.
 4. `Light`: one light, its side, the length and softness of the shadow, the only things that glow. `Layers`: far, middle, near, each with its speed; the near one is fastest.
@@ -318,7 +319,7 @@
 **Do**
 1. Watch first: `raw_sheet*.jpg`, `review/review.md`, then the clip. Write down the best line and its second.
 2. Cut or keep whole, as the brief says. Shorter: the best line first, then what supports it. Whole: keep it running, lips in sync, and work on top.
-3. `python S/film/start.py new <film> --bpm 80 --dur <length> --size <WxH>`. In `spec.md` write one block like the form per thought. The thread is the speaker, or the thing filmed. `Says` holds the words of `script.txt`, which lists only the lines you keep, in the order of the cut; without speech `none`.
+3. `python S/film/start.py new <film> --bpm <BPM> --dur <length> --size <WxH>`. In `spec.md` write one block like the form per thought. The thread is the speaker, or the thing filmed. `Says` holds the words of `script.txt`, which lists only the lines you keep, in the order of the cut; without speech `none`.
 4. Vary the frame: `off-centre` speaker at a third, graphic beside · `macro` close on the face · `split` speaker and cutaway · `full-bleed` the place · `in-hand` the thing itself. A graphic shows a number, name, list or place the words mention. Nothing over eyes or mouth.
 5. Put each event on the sixteenth (0.19 s at 80 BPM) nearest to its word, something new at least every 1.5 s.
 6. One page of stills with your graphics sketched on them: `<film>/storyboard.html`, then `node S/film/node_modules/playwright-core/cli.js screenshot --channel chrome --full-page <film>/storyboard.html <film>/storyboard.png`. The tools for cutting, captions and sound: `S/references/creator-raw-motion-edit.md`.
@@ -395,7 +396,7 @@
 3. Draw these three shots at their moment of rest. Strongest first, half of the time on it.
 4. Light, ground and material as `prompt.md` and the sheet say, not as the last film had them: one light, a ground that takes part, something nearer and something farther. Glass: `S/references/motion-craft.md`, part 6.
 5. `node S/film/render.mjs <film> --still <s> --still <s> --still <s>`. Open each picture at full size, then small like on a phone.
-6. An interface in it: `python S/scripts/design_check.py <film>` until PASS. Say in one sentence per picture what a stranger sees. Repair, render again, delete the older stills.
+6. An interface in it: `python S/scripts/design_check.py <film>` until PASS (it measures `ui/*.html`; an interface drawn in `film.mjs` gives NOT RUN: hold its sizes and colours against `design.json` yourself). Say in one sentence per picture what a stranger sees. Repair, render again, delete the older stills.
 
 **Form**, one line per still, for yourself
 ```
@@ -421,13 +422,13 @@
 
 **Do**
 1. Build shot after shot from `spec.md` in `film.mjs`. Followers `cascade(n, at)`, times `go(t, at, ...WEIGHT.card)`.
-2. **Always moving**, from the first frame to the last: while one thing rests, the camera, the ground, a neighbour or the light goes on. Never a frozen picture. Then seven rules. **Cause**: every hit has one. **Lead, follow, rest**: one leads, others start 2-5 frames later, unevenly; then the lead rests, the picture does not. **Weight**: light 0.18 s, card 0.36 s, heavy 0.62 s; leaving takes 0.65 of arriving. **Gather**: heavy things first go 5 % back, `anticipate`. **Bend**: over 300 px on an `arc`. **Contrast**: big beside small, busy beside empty. **Camera**: only for the reason in the spec.
+2. **Always moving**, from the first frame to the last: while one thing rests, the camera, the ground, a neighbour or the light goes on. Then seven rules. **Cause**: every hit has one. **Lead, follow, rest**: one leads, others start 2-5 frames later, unevenly. **Weight**: light 0.18 s, card 0.36 s, heavy 0.62 s; leaving takes 0.65 of arriving. **Gather**: heavy things first go 5 % back, `anticipate`. **Bend**: over 300 px on an `arc`. **Contrast**: big beside small, busy beside empty. **Camera**: only for the reason in the spec.
 3. House look: things arrive with a short blur and stop without a bounce; the click causes the next thing; no scene fades.
 4. Look at `node S/film/render.mjs <film> --sheet`, then every handoff frame by frame: `--strip 2.1-2.7`. Open `out/sheet.jpg` and `out/strip.jpg`. Let the user watch: `python S/scripts/engine.py open <film>`, or `--preview`.
 5. Sound: `python S/film/sounds.py find "soft click"`, `python S/film/sounds.py music --bpm 70-90`, then `python S/film/sounds.py get <id> --to <film>/audio`. `python S/film/sounds.py grid <music id> --at <s>` gives the `from` that puts the drop on the biggest change. One recorded sound per `sound:` in the spec, at the frame of contact. Then `python S/film/mix.py <film>`.
 6. `node S/film/render.mjs <film> --scale 0.1 --subs 1 --out <film>/out/draft.mp4`, then `python S/scripts/score.py compare <film>` names what is flat, restless or late. Repair it.
 
-Leave `spec.md` and the approved stills alone: a change asks for that yes again. Did a time move while building? Write it in a copy, `spec-final.md`.
+Leave `spec.md` and the approved stills alone: a change asks for that yes again. A time moved, or `compare` wants a stronger moment? Write it in a copy, `spec-final.md`: no new yes.
 
 **Form** `<film>/cues.json`; no voice: leave its line out
 ```
@@ -437,16 +438,16 @@ Leave `spec.md` and the approved stills alone: a change asks for that yes again.
   "cues": [ {"t": 0.75, "file": "audio/<sound>", "db": -18, "why": "<what lands>"} ] }
 ```
 
-**Good.** The pen writes a line; three frames later a shutter's shadow drops; two frames after that the lamp dims. The hand rests; the camera pushes on and the ink still spreads.
+**Good.** The pen writes a line; three frames later a shutter's shadow drops; two frames after that the lamp dims. The camera pushes on and the ink still spreads.
 
-**Bad, and why.** Pen, shadow and lamp start together and all glide for a second. No cause, no weight. Or: all of it lands, and two seconds stand still.
+**Bad, and why.** Pen, shadow and lamp start together and all glide for a second. Or: all of it lands, and two seconds stand still.
 
 **Check**
-- Can you name what caused every move?
-- Does one thing lead each time?
+- What caused every move, what leads it?
 - Does each hit have its sound?
-- Is something moving at every moment, also in the first two seconds?
-- On the strips: does nothing pop, freeze or jump?
+- Is something always moving, also in the first two seconds?
+- On the strips: does nothing pop, freeze or jump, and do no words lie on the next picture?
+- Is the interface right in time: today, order of days, nothing booked in the past?
 
 **Model.** Small builds; strong looks at the strips.
 
@@ -454,7 +455,7 @@ Leave `spec.md` and the approved stills alone: a change asks for that yes again.
 **One job.** Find what is weak, repair it, and render once.
 
 **Do**
-1. Pace and variety: `python S/scripts/rhythm_check.py <film>/out/draft.mp4 --pace` and `python S/scripts/variety_check.py <film>/out/draft.mp4`. They name seconds: add a new state there, unless the spec planned calm.
+1. Pace and variety: `python S/scripts/rhythm_check.py <film>/out/draft.mp4 --pace` and `python S/scripts/variety_check.py <film>/out/draft.mp4`. They name seconds: add a new state there, unless the spec planned calm. `rhythm_check` calls a film SLOW that `score.py compare` finds in order? Then `compare` wins: it knows the calm of real films.
 2. Look at a fresh `node S/film/render.mjs <film> --sheet`. Name the weakest shot and repair it. Only that one, then look again; three rounds at most.
 3. Preview before any full render: in Synthixx Studio through its MCP tools (`python S/scripts/engine.py open <film>`), else `node S/film/render.mjs <film> --preview`. Ask what to change, and change it (`Mode: auto`: look yourself, tell, ask nothing).
 4. The whole film, once: `node S/film/render.mjs <film>`. Many users like to start it themselves: give them the command. Did they move things by hand in the Studio? Then they press Export there, and the file goes to `<film>/out/film.mp4`.
