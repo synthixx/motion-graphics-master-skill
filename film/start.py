@@ -74,10 +74,11 @@ def machine(again=False):
 def doctor(fix, want3d=False):
     npm, npx = shutil.which("npm"), shutil.which("npx"); need = []; opt = []
     def pw(): return (HERE / "node_modules/playwright-core").exists() or bool(shutil.which("node")) and run("node", "-e", "require.resolve('playwright-core')", cwd=HERE).returncode == 0
+    def three(): return (HERE / "node_modules/three/build/three.module.js").exists()
     if fix:
         if not importlib.util.find_spec("numpy"): print("installing numpy"); subprocess.run([sys.executable, "-m", "pip", "install", "numpy", *(["--break-system-packages"] if os.name != "nt" and sys.prefix == sys.base_prefix else [])])
         if want3d and not blender(): install_bpy()
-        if npm and not pw(): print("installing playwright-core"); subprocess.run([npm, "install", "--no-audit", "--no-fund"], cwd=HERE)
+        if npm and not (pw() and three()): print("installing playwright-core and three"); subprocess.run([npm, "install", "--no-audit", "--no-fund"], cwd=HERE)
         if npx and not browser(): print("installing a browser"); subprocess.run([npx, "playwright-core", "install", "chromium"], cwd=HERE)
         importlib.invalidate_caches()
     def line(ok, name, how, required=True):
@@ -85,8 +86,9 @@ def doctor(fix, want3d=False):
     v = run("node", "-v").stdout.strip() if shutil.which("node") else ""
     line(bool(v) and int(re.match(r"v(\d+)", v)[1]) >= 18, f"Node 18+ {v}", "nodejs.org"); line(bool(shutil.which("ffmpeg")), "ffmpeg", "Windows: winget install ffmpeg · Mac: brew install ffmpeg · Linux: apt install ffmpeg")
     line(pw(), "playwright-core", f"cd {HERE} && npm install"); line(bool(browser()), "Chrome or Chromium", "install Chrome, or: npx playwright-core install chromium"); line(bool(importlib.util.find_spec("numpy")), "numpy", "pip install numpy")
+    line(three(), "three.js for film/stage.js", "only for slabs, light and depth: python start.py doctor --fix", required=False)
     bl = blender(); line(bool(bl), f"Blender for the 3D shot {bl[0] if bl else ''}", "only for 3D: blender.org (5.0 or newer), or after the user's yes (350 MB): python start.py doctor --fix --3d", required=want3d)
-    print("\nready" if not need else f"\nnot ready: {', '.join(need)}", "" if not opt else "(2D films work; 3D shots will not work yet)"); return bool(need)
+    print("\nready" if not need else f"\nnot ready: {', '.join(need)}", "" if not opt else "(plain 2D films work; what is missing above will not work yet)"); return bool(need)
 
 SPEC = '''# Film: {name}
 

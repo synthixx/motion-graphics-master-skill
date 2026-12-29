@@ -129,6 +129,10 @@ A.store(s, { name, dev, icon, shots, u });      A.editor(s, { w, h, t, tree, tab
 
 **Motion blur is automatic**: 1 to 16 sub-frames per frame depending on how much changes, averaged in linear light. Never fake it with a blur filter.
 
+## Real interface and a 3D stage (`film/ui.js`, `film/stage.js`)
+An `.html` file (`<film>/ui/`) laid out by Chrome, on thick slabs under soft light. The film says `live: true` and `prepare: (t, q) => S.prepare(t, q)`; the header of each file shows how. Example: `film/stage-demo/`.
+State comes only from t. Chrome 157 or newer; an older one takes pictures of the interface instead, slower. three.js comes with `start.py doctor --fix`.
+
 ## 3D plates (`film/plate.py`, Blender Cycles)
 `Stage(size, samples)`, `lathe` (cups, bottles, knobs), `tube`, `box`, `ball`, `Liquid` + `rings`, materials (`ceramic`, `brass`, `steel`, `glass`,
 `material(...)`, `bumpy`), `sun` + `sky` or `softbox`, `camera(lambda t: Orbit(...))`, `animate(obj, fn)`, `still(...)`, `track(name, fn)`.

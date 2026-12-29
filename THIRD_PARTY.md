@@ -54,4 +54,5 @@ Studied in 2026-12; everything below is written in our own words and code unless
   [Robj1925/free-sfx-library](https://github.com/Robj1925/free-sfx-library); per file in `film/karak/audio/CREDITS.md`.
 - Music: "Something In the Air" by HoliznaCC0, CC0, with its cue file from [seyedpouramir/alvana-audio](https://github.com/seyedpouramir/alvana-audio).
 - Blender (`bpy`, GPL) and playwright-core (Apache-2.0) are installed by the user, not included.
+- [three.js](https://threejs.org) (MIT), used by `film/stage.js`: not bundled, `film/start.py doctor --fix` installs it from npm. A film opened in the Studio carries a copy.
 - Method learned from six prompts the owner supplied and from the public catalogue of Miles Holden; no text, frame, asset or composition of his is included.

@@ -3,5 +3,5 @@
   "private": true,
   "type": "module",
   "scripts": { "karak": "node render.mjs karak" },
-  "dependencies": { "playwright-core": "^1.49.1" }
+  "dependencies": { "playwright-core": "^1.49.1", "three": "^0.188.0" }
 }
