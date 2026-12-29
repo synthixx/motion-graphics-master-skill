@@ -28,7 +28,7 @@ presented as documentary evidence (if you use generated art, label it as illustr
 ## SFX
 Local first: your own library (`add … --license own` or the licence it came with), then `media.py search openverse
 audio "<physical event>"` (paper slide, card flip, cable click, low thump). Listen before placing: preview the mp3,
-reject anything with music, voices, room noise or a long tail. Rules for WHEN to place sounds: `sound.md`.
+reject anything with music, voices, room noise or a long tail. Rules for WHEN to place sounds: `references/sound.md`.
 AI-generated SFX (earshot etc.) are allowed, but check them the same way and record `--license own --source earshot`.
 Paid libraries (Soundly, Artlist, Epidemic, Splice…): fine for the user's own videos under their subscription, never
 committed to a public repo; record the licence name in the manifest.

@@ -7,6 +7,11 @@
   python start.py machine [--again]  how much 3D this computer can carry: times a few real frames once, then remembers. Plan the film to its answer
   python start.py new <dir> [--bpm 80] [--dur 13.5] [--size 1080x1920] [--fps 30]
                                      a film folder that already renders: spec.md to fill in, film.mjs, plate_hero.py, cues.json
+  python start.py redo <dir> S4 "<what to change>"
+                                     change one sentence: writes the wish on its card and says where to build it. Run it again without the wish:
+                                     it draws that panel only and renders only the seconds of that shot; every other shot keeps its frames
+  python start.py brand <dir> <address>
+                                     the user's own page → brand.json: ground, ink, accent, typeface, mark, screens. What was not found stays empty
 """
 import argparse, importlib.util, os, re, shutil, subprocess, sys
 from pathlib import Path
@@ -171,7 +176,41 @@ def new(a):
         (d / f).write_text(t, encoding="utf-8"); print("created", d / f)
     if not edit: print(f"\nlook: node {HERE / 'render.mjs'} {d} --sheet")
 
-STEPS = ("brief", "story", "script", "shots", "stills", "motion and sound", "finish"); VIDEO = (".mp4", ".mov", ".m4v", ".mkv", ".webm", ".avi", ".mts")
+def redo(folder, card, wish=None):
+    """one sentence of a finished film: note the wish, or show it and render its seconds again"""
+    sys.path[:0] = [str(HERE), str(HERE.parent / "scripts")]; import board, spec_check
+    d, card = Path(folder).resolve(), card.upper(); f = d / "visuals.md"; text = spec_check.read(f); name = "spec-final.md" if (d / "spec-final.md").is_file() else "spec.md"
+    if not (m := re.search(rf"^## {re.escape(card)}\b.*?(?=^## |\Z)", text, re.S | re.M)): raise ValueError(f"visuals.md has no card {card}: it has {', '.join(re.findall(r'^## (S[0-9]+)', text, re.M))}")
+    on = [s for s in board.shots(spec_check.read(d / name)) if re.search(rf"\b{card}\b", s["Cards"])]
+    if not on: raise ValueError(f"no shot of {name} shows {card}")
+    a, b, me = on[0]["a"], on[-1]["b"], f'python "{HERE / "start.py"}" redo "{d}" {card}'
+    if wish:
+        new = re.sub(r"^- Change:.*\n", "", m[0], flags=re.M).rstrip() + f"\n- Change: {' '.join(wish.split())}\n\n"; f.write_text(text[:m.start()] + new + text[m.end():], encoding="utf-8")
+        print(f"{card} stands at {a:g}-{b:g} s ({', '.join(s['name'] for s in on)}). The wish is on its card in visuals.md.\n1. Write it into the lines of the card it changes (Event, Words, Prompt).\n2. Build it in film.mjs, only between {a:g} and {b:g} s; a new sound goes into cues.json, then film/mix.py.\n3. {me}   shows the panel and renders these seconds again"); return
+    print(board.board(d, card), flush=True)
+    if not (d / "out/film.mp4").is_file(): print("no finished film yet: only the panel was drawn"); return
+    return subprocess.run(["node", str(HERE / "render.mjs"), str(d), "--redo", f"{a}-{b}"]).returncode
+def brand(folder, address):
+    """what a page really shows, never a guess: capture.mjs measures it, logo.py fetches the mark"""
+    import json; from collections import Counter; from urllib.parse import urlparse
+    d = Path(folder).resolve(); d.mkdir(parents=True, exist_ok=True); address = address if "://" in address else "https://" + address; host = urlparse(address).hostname; shot = f"brand-{re.sub('[^a-z0-9]+', '-', host.lower())}"
+    r = subprocess.run(["node", str(HERE / "capture.mjs"), address, str(d), "--name", shot, "--desktop"], capture_output=True, text=True, encoding="utf-8")
+    if r.returncode: raise ValueError(r.stderr.strip() or r.stdout.strip())
+    page = json.loads((d / "assets" / shot / "parts.json").read_text(encoding="utf-8")); ground, ink, loud, face = Counter(), Counter(), Counter(), Counter()
+    def rgb(c): return tuple(int(float(x)) for x in re.findall(r"[\d.]+", c)[:3]) if c and c.startswith("rgb") else None
+    for q in page["parts"]:
+        letters = len(q["text"]); area = q["w"] * q["h"]
+        if c := rgb(q.get("behind")): ground[c] += area
+        if letters and q["tag"] not in ("img", "svg"): face[q["font"]] += letters
+        if letters and (c := rgb(q.get("color"))) and not q.get("background"): ink[c] += letters
+        for c in (rgb(q.get("background")), rgb(q.get("color"))):
+            if c and max(c) - min(c) > 60: loud[c] += 1
+    hexa = lambda c: "#" + "".join(f"{x:02X}" for x in c[0][0]) if (c := c.most_common(1)) else None
+    r = subprocess.run([sys.executable, str(HERE.parent / "scripts/logo.py"), str(d), "--site", host], capture_output=True, text=True, encoding="utf-8"); logos = sorted(p.relative_to(d).as_posix() for p in (d / "public/logos").glob("*.*") if p.suffix in (".svg", ".png", ".webp")) if r.returncode == 0 else []
+    out = {"source": page["source"], "title": page["title"], "colour": {"ground": hexa(ground), "ink": hexa(ink), "accent": hexa(loud)}, "face": (face.most_common(1) or [[None]])[0][0], "mark": logos[0] if logos else None, "screens": f"assets/{shot}/index.jpg"}
+    out["ask"] = [k for k, v in {**out["colour"], "face": out["face"], "mark": out["mark"]}.items() if not v]; (d / "brand.json").write_text(json.dumps(out, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"); print((d / "brand.json").read_text(encoding="utf-8"))
+    print((f"Not found: {', '.join(out['ask'])}. Ask the user, never guess. " if out["ask"] else "") + f"Open {out['screens']} and compare. design.json starts from these; a typeface needs its licence and its file")
+STEPS = ("brief", "story", "script", "shots", "stills", "motion and sound", "finish"); LOW = "Budget low: one idea for each card, look at one sheet in this step, no second repair round. The producer looks once, at the finished film.\n"; VIDEO = (".mp4", ".mov", ".m4v", ".mkv", ".webm", ".avi", ".mts")
 def probe(p):
     """(width, height, seconds) of a video, or None when ffprobe is missing or cannot read it"""
     import json
@@ -235,7 +274,7 @@ def guide(folder):
         """films with prompt.md: the small signs in parts.js were drawn for old films. Here a sign comes from the product, or from one icon family as a file"""
         names = dict.fromkeys(re.findall(r"""\b(?:icon|tile|badge)\([^;\n]*?['"]([a-z][a-z-]+)['"]""", read("film.mjs"))) if has("prompt.md") else (); own_signs = (S / "film/parts.js").read_text(encoding="utf-8").partition("ICONS = {")[2].partition("/**")[0]
         return [f"film.mjs draws the built-in sign{'s' if len(bad) > 1 else ''} {', '.join(bad)}: use the product's own, or the same family as files (S/references/motion-craft.md, part 1), or show the thing itself"] if (bad := [n for n in names if re.search(rf"\b{n}:", own_signs)]) else []
-    def stills(): return ([] if edit else ["film.mjs is missing: " + paste("python S/film/start.py new <film> --dur <length> --size <WxH>")] if not has("film.mjs") else ["film.mjs still draws the placeholder of start.py: draw the three shots of the spec in it"] if "/* PLACEHOLDER" in read("film.mjs") else drawn_icons()) + (own("stills") or ["these stills are older than spec.md, which has changed: " + ", ".join(old) + ". Show the change in them, render them again, and delete the old ones"] if (old := [p.name for p in sorted(d.glob("out/still_*.jpg")) if newer("spec.md", f"out/{p.name}")]) else own("stills"))
+    def stills(): return ([] if edit else ["film.mjs is missing: " + paste("python S/film/start.py new <film> --dur <length> --size <WxH>")] if not has("film.mjs") else ["film.mjs still draws the placeholder of start.py: draw the three shots of the spec in it"] if "/* PLACEHOLDER" in read("film.mjs") else drawn_icons() + ([paste("design.json is missing: the interface in ui/ has no laws yet (its form: S/references/steps.md, the card `sheet`), then python S/scripts/design_check.py <film>")] if has("prompt.md") and any(d.glob("ui/*.html")) and not has("design.json") else [])) + (own("stills") or ["these stills are older than spec.md, which has changed: " + ", ".join(old) + ". Show the change in them, render them again, and delete the old ones"] if (old := [p.name for p in sorted(d.glob("out/still_*.jpg")) if newer("spec.md", f"out/{p.name}")]) else own("stills"))
     def motion():
         out = []
         if not edit:
@@ -272,7 +311,7 @@ def guide(folder):
     work = (lambda: brief() or thin, lambda: form("story"), words, shots, stills, motion, finish); gates = {"story": "story", "shots": "shots", "stills": "stills", "finish": "film"}
     again = paste("python S/film/start.py next <film>")
     for n, (step, todo) in enumerate(zip(STEPS, work), 1):
-        head = f"Step {n} of 7 · {step.capitalize()}\nFilm: {d.as_posix()}{'' if d.is_dir() else ' (a new folder: make it)'}\n" + (f"Done: {', '.join(STEPS[:n - 1])}\n" if n > 1 else "")
+        head = f"Step {n} of 7 · {step.capitalize()}\nFilm: {d.as_posix()}{'' if d.is_dir() else ' (a new folder: make it)'}\n" + (f"Done: {', '.join(STEPS[:n - 1])}\n" if n > 1 else "") + (LOW if gl.low(d) else "")
         if todo := todo(): who, say = "maker", "\n".join(["To do now:", *(f"- {x}" for x in todo[:10]), *([f"- and {len(todo) - 10} more"] if len(todo) > 10 else [])])
         elif step in gates: who, say = turn(gates[step])
         else: who = None
@@ -287,9 +326,9 @@ def guide(folder):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); s = p.add_subparsers(dest="cmd", required=True); q = s.add_parser("doctor"); q.add_argument("--fix", action="store_true"); q.add_argument("--3d", dest="d3", action="store_true")
-    q = s.add_parser("machine"); q.add_argument("--again", action="store_true"); q = s.add_parser("new"); q.add_argument("dir"); q.add_argument("--bpm", type=float, default=80); q.add_argument("--dur", type=float, default=13.5); q.add_argument("--size", default="1080x1920"); q.add_argument("--fps", type=int, default=30); q = s.add_parser("next"); q.add_argument("dir"); a = p.parse_args()
-    if a.cmd == "next":
+    q = s.add_parser("machine"); q.add_argument("--again", action="store_true"); q = s.add_parser("new"); q.add_argument("dir"); q.add_argument("--bpm", type=float, default=80); q.add_argument("--dur", type=float, default=13.5); q.add_argument("--size", default="1080x1920"); q.add_argument("--fps", type=int, default=30); q = s.add_parser("next"); q.add_argument("dir"); q = s.add_parser("redo"); q.add_argument("dir"); q.add_argument("card"); q.add_argument("wish", nargs="?"); q = s.add_parser("brand"); q.add_argument("dir"); q.add_argument("address"); a = p.parse_args()
+    if a.cmd in ("next", "redo", "brand"):
         sys.stdout.reconfigure(encoding="utf-8")
-        try: print(guide(a.dir)); sys.exit()
+        try: sys.exit(print(guide(a.dir)) if a.cmd == "next" else redo(a.dir, a.card, a.wish) if a.cmd == "redo" else brand(a.dir, a.address))
         except ValueError as e: print("FAIL", e); sys.exit(1)
     sys.exit(doctor(a.fix, a.d3) if a.cmd == "doctor" else machine(a.again) if a.cmd == "machine" else new(a))

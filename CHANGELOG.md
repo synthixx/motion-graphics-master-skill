@@ -2,6 +2,22 @@
 
 Notable user-facing changes are recorded here. Versions and dates are added only when a release is actually cut.
 
+## v16.0.0 (a prompt, a picture for every sentence, a real stage)
+
+- **Your short wish becomes a director's prompt.** `prompt.md`: twelve exact lines, each marked as your words, seen in your link, or a guess. The riskiest guesses are asked.
+- **A picture for every sentence.** `visuals.md`: one card for each line of the script with its meaning, one real thing, what changes, where the words live, and three tests. A card names the source of every mark, icon and photo; invented ones are refused.
+- **Words are part of the picture.** Small, never always on top, another place and motion each time, some shots without any.
+- **Real interface on a real stage.** `film/ui.js` puts live HTML on `film/stage.js`: soft light, shadows, lens, ceramic, steel and glass that bends what is behind it, with motion blur.
+- **The film's own design system.** `design.json`: few sizes, few colours, each with a job. `scripts/design_check.py` measures the built interface against it.
+- **The storyboard is drawn by the film.** `film/board.py`: every shot with its first, middle and last picture; `--thumbs` for three arrangements, `--animatic` to see the times. No more hand-made sketch page.
+- **One sentence again.** `start.py redo <film> S4 "<wish>"` changes one card and renders only its seconds.
+- **Your page, measured.** `start.py brand <film> <address>` writes colours, typeface, mark and screens to `brand.json`, and asks for what it did not find.
+- **`Budget: low`** in `brief.md`: one idea for each card and one look by the producer, at the end.
+- **Tidied up.** The pipeline from before v15 and the second skill `storymotion` moved to `legacy/`. Nothing was deleted. 13 guides stay on the main road.
+- **`references/motion-craft.md`**: how 35 strong product films work. Methods only.
+
+Films that were started before v16 go on as they were. Known limits: one 15 s film was made with all of this (`film/studio-v16`), by one strong model; nobody listened to its sound by ear before the release; the blind comparison with v15.8.0, small models, long films and export from the Studio have not been run. The twelve styles have no finished packs.
+
 ## v15.8.0 (choose the style, build the hero first)
 
 - **The first question is the style.** Twelve styles in one picture (`assets/styles.jpg`): clean product, liquid glass, soft 3D clay, real 3D, living blob, moving type, bento grid, paper cut-out, sketch to real, bold blocks, little city, photo collage. The skill names the two or three that fit and waits; `next` does not go on while the look is only a guess, unless the user leaves it to the skill or asked for `Mode: auto`.

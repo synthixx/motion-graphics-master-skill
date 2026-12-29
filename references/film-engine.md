@@ -14,6 +14,8 @@ New film: `python S/film/start.py new <dir> --bpm 80 --dur 13.5` writes a spec t
 4. **Sound**: `cues.json` from the spec's `sound:` lines → `python S/film/mix.py <dir>`.
 5. Fix, then the whole film once: `node S/film/render.mjs <dir>`. Then `smooth_check.py`, `mix_check.py`, `motion_check.py`, and look again at a sheet
    taken from the finished mp4. Write what is wrong with frame times, fix, re-render only what changed. Two to four rounds is normal; none is not.
+6. **One sentence should change**: `python S/film/start.py redo <dir> S4 "<wish>"` writes the wish on its card; build it, then the same line without the wish draws the panel and renders only those seconds
+   (`render.mjs --redo a-b`; the other frames come from the last full render, so a change to light, colour or a shared part needs the whole film again).
 
 ## film.mjs
 ```js
@@ -108,6 +110,8 @@ A.store(s, { name, dev, icon, shots, u });      A.editor(s, { w, h, t, tree, tab
 
 ## Real interface and a 3D stage (`film/ui.js`, `film/stage.js`)
 An `.html` file (`<film>/ui/`) laid out by Chrome, on thick slabs under soft light. The film says `live: true` and `prepare: (t, q) => S.prepare(t, q)`; the header of each file shows how. Example: `film/stage-demo/`.
+Its laws are `<film>/design.json` (form: the card `sheet`): `ui.js` hands its colours and typeface to every `.html` as CSS variables, `python S/scripts/design_check.py <film>` measures the built interface against it.
+Glass that bends the real scene: `S.clear`. A picture that lies on a body and lets light through: `S.print`. Example of a whole film: `film/studio-v16/` (not in the Claude app version).
 State comes only from t. Chrome 157 or newer; an older one takes pictures of the interface instead, slower. three.js comes with `start.py doctor --fix`.
 
 ## 3D plates (`film/plate.py`, Blender Cycles)

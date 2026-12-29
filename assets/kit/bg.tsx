@@ -1,4 +1,4 @@
-// bg.tsx: V6 backdrops. A designed ground, never a flat swatch (references/art-direction.md §Backgrounds).
+// bg.tsx: V6 backdrops. A designed ground, never a flat swatch (legacy/guides/art-direction.md §Backgrounds).
 // All soft light is radial-gradient (no CSS blur filter): smooth, banding hidden by grain, and cheap enough that
 // Remotion Studio previews at full speed on a 4 GB GPU. Every kind drifts slowly so holds never look frozen.
 import React from 'react';

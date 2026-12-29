@@ -12,3 +12,9 @@ engine/
 # film engine: rendered 3D frames and films are rebuilt from source
 film/*/plates/
 film/package-lock.json
+
+# clips come from film/studio-v16/footage.py: their licence allows the film, not the raw files here
+film/studio-v16/clips/
+film/studio-v16/footage/
+# frames of other people's films, for learning only: they never go into a public repo
+taste/board/

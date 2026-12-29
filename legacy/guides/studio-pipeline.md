@@ -8,12 +8,12 @@ and they must agree with `plan.md`. They do not replace it.
 
 ## 0. Orchestration, references and the stage ledger (step 0)
 
-Before creating or resuming a project, read `references/production-orchestration.md`. Also read `references/REFERENCE_TO_MOTION.md` when references, visual style or shot design matter; validate completed timestamped annotations and generate a reusable visual grammar with `python S/scripts/reference_grammar.py <profile.json> --summary-out <grammar.json> --markdown-out <STYLE_GRAMMAR.md>`. Run `python S/scripts/film_lint.py <project>` on visible film copy; resolve every FAIL; a WARN needs its reason written in NOTE.md. This linter is a mechanical guard, never a creative-quality approval. Keep the ordered `production_stages` ledger in `studio-project.json`: run `python S/scripts/pipeline_state.py init studio-project.json` for older projects, then use `next`, `set`, `check`, and `invalidate` after each stage or upstream change. Record real evidence, explicitly explain `not_run` stages, resume from the first unfinished stage, and never mark final delivery passed before user approval.
+Before creating or resuming a project, read `legacy/guides/production-orchestration.md`. Also read `legacy/guides/REFERENCE_TO_MOTION.md` when references, visual style or shot design matter; validate completed timestamped annotations and generate a reusable visual grammar with `python S/scripts/reference_grammar.py <profile.json> --summary-out <grammar.json> --markdown-out <STYLE_GRAMMAR.md>`. Run `python S/scripts/film_lint.py <project>` on visible film copy; resolve every FAIL; a WARN needs its reason written in NOTE.md. This linter is a mechanical guard, never a creative-quality approval. Keep the ordered `production_stages` ledger in `studio-project.json`: run `python S/scripts/pipeline_state.py init studio-project.json` for older projects, then use `next`, `set`, `check`, and `invalidate` after each stage or upstream change. Record real evidence, explicitly explain `not_run` stages, resume from the first unfinished stage, and never mark final delivery passed before user approval.
 
 ## 1. Route, voice and beats (step 0 and 2)
 
 For every new request, first run `python S/scripts/route.py` with the one primary input. Read
-`references/director.md` and follow its ten stages. The user's input wins: supplied voice owns timing;
+`legacy/guides/director.md` and follow its ten stages. The user's input wins: supplied voice owns timing;
 a supplied script is preserved word-for-word; optional script alongside voice corrects display spelling only.
 Topic-only work may be drafted and researched automatically; after the script exists, run `python S/scripts/voice.py script.txt --voice am_liam` to synthesize and align. This requires Kokoro, faster-whisper, soundfile, numpy and ffmpeg locally. Do not invent a voice file or timestamps.
 For supplied voice files, run `python S/scripts/align.py vo.wav --script script.txt -o words.json` (omit `--script` if none). If local Kokoro/TTS or alignment is unavailable, report the exact missing capability and produce only a
@@ -29,7 +29,7 @@ conservative and can flag false positives; add `Ignore: <word> — <reason>` to 
 a meaningful spoken beat. Pixel change is not proof of semantic correctness: inspect the actual shot and
 verify the right object/action, not merely that something moved.
 
-Use `references/agents/*.md` for narrow specialist briefs. The Director alone owns `plan.md` and
+Use `legacy/guides/agents/*.md` for narrow specialist briefs. The Director alone owns `plan.md` and
 `src/Film.tsx`. Choose a style pack from `styles/*.json` by topic mood and audience; default to a light
 palette unless the story or user explicitly calls for a darker look. Brand kit values override the pack.
 
@@ -44,19 +44,19 @@ vision as shipped until all four phase gates pass on topic, script and user-voic
 
 ## 2. Studio contracts: concept routes, Visual Bible, manifest, rights, critic (steps 3, 5, 7, 8)
 
-For new films, use `references/director.md` as the production order. Before writing scene code:
-1. Read `references/creative-intelligence.md`; create five distinct concept routes, score each, select one and record at least two rejected routes.
-2. Read `references/visual-worlds.md`; lock palette, type, materials, lighting, camera, depth, motion personality, ground, captions and transitions.
-3. Read `references/visual-worlds.md`; select 2D, 2.5D or selected 3D per scene. Use `assets/kit/worlds.tsx` for deterministic 2D/2.5D staging foundations. Do not add a 3D dependency without matching Remotion versions and a verified render fixture.
+For new films, use `legacy/guides/director.md` as the production order. Before writing scene code:
+1. Read `legacy/guides/creative-intelligence.md`; create five distinct concept routes, score each, select one and record at least two rejected routes.
+2. Read `legacy/guides/visual-worlds.md`; lock palette, type, materials, lighting, camera, depth, motion personality, ground, captions and transitions.
+3. Read `legacy/guides/visual-worlds.md`; select 2D, 2.5D or selected 3D per scene. Use `assets/kit/worlds.tsx` for deterministic 2D/2.5D staging foundations. Do not add a 3D dependency without matching Remotion versions and a verified render fixture.
 4. Create a machine-readable `studio-project.json` following `schemas/studio-project.schema.json`. The manifest is the source of truth; the human-readable plan is its production view.
 5. Map every retained key beat to a timed storyboard event and run:
 ```bash
 python S/scripts/studio_check.py studio-project.json
 python S/scripts/storyboard_check.py beats.json studio-project.json --tolerance 3
 ```
-6. Track every external asset's source and licence using `references/asset-factory.md`. Unknown rights block public/commercial delivery.
+6. Track every external asset's source and licence using `legacy/guides/asset-factory.md`. Unknown rights block public/commercial delivery.
 7. Design voice, music and SFX as separate buses using `references/sound.md`. Measure the final rendered master; never claim target compliance without measurements.
-8. Inspect the actual draft render using `references/critic.md`. Pixel difference is not semantic proof. Record critic scores and frame/time evidence in a report, then run:
+8. Inspect the actual draft render using `legacy/guides/critic.md`. Pixel difference is not semantic proof. Record critic scores and frame/time evidence in a report, then run:
 ```bash
 python S/scripts/critic_check.py critic-report.json
 ```
@@ -69,12 +69,12 @@ V3 tooling validates project contracts and QA declarations. It does not itself g
 V4 turns the visual plan into a structured design and object-level animation contract. The Director still owns meaning, concept selection, final scene code and QA decisions; validators do not understand natural language or judge beauty.
 
 Before scene code:
-1. Read `references/visual-compilation.md`, `references/motion-choreography.md` and `references/reference-lab.md`.
+1. Read `legacy/guides/visual-compilation.md`, `legacy/guides/motion-choreography.md` and `legacy/guides/reference-lab.md`.
 2. For supplied reference videos, run `python S/scripts/reference_lab.py ref.mp4 -o study/<name> --sample-fps 10 --flow-every 3`. For short hero passages, sample source FPS with `--max-frames`; use `--no-flow` for dense samples on slower machines. Keep source footage and extracted frames private. Flow and scene-change outputs are review signals, never verified camera/object identities.
 3. Break the script into semantic beats by meaning, actions, entities, contrast and emotional intent. Do not equate one sentence with one shot. Preserve supplied wording and use actual voice timing when available.
 4. Explore several genuinely different visual concepts for important beats. Read `references/creative-patterns.json` and shortlist at least three mechanisms from two or more families for each key beat. Adapt the chosen idea to this film's Visual Bible; the catalog is a source of concepts, not a set of fixed templates or prebuilt components. Record `creative_pattern_id` and `creative_pattern_reason` in the scene object, or use `custom` when a better original idea exists. Select for meaning, clarity, originality, continuity and feasibility; record why rejected alternatives are weaker. Never default to a template, card, icon or literal text label when a designed object or visual mechanism explains the idea better.
 5. Create `visual-plan.json` using `schemas/visual-plan.schema.json` and `examples/visual-plan.example.json`. Design each scene before animating it: focal hierarchy, silhouette, construction/geometry, materials, surface details, lighting response, depth, negative space and camera intent. Describe the object itself, not merely what it represents.
-5a. Add a concrete `design.render` descriptor to every visible object using `references/visual-rendering.md`. Choose the closest supported construction (`paper-sheet`, `glass-panel`, `metallic-orb`, `route-line`, `editorial-type`, `device-frame`, `data-bars`, `process-node` or `image-cutout`); do not treat prose-only geometry notes as a renderable asset. The descriptor must agree with the designed silhouette, material and role.
+5a. Add a concrete `design.render` descriptor to every visible object using `legacy/guides/visual-rendering.md`. Choose the closest supported construction (`paper-sheet`, `glass-panel`, `metallic-orb`, `route-line`, `editorial-type`, `device-frame`, `data-bars`, `process-node` or `image-cutout`); do not treat prose-only geometry notes as a renderable asset. The descriptor must agree with the designed silhouette, material and role.
 6. Give every meaningful object an initial state and separate property tracks. Specify position, rotation, scale, opacity, focus/material/shadow channels as needed. Choreograph meaningful actions with anticipation, primary action, follow-through, secondary motion, settle, hold and/or exit; do not force every phase into every move.
 7. Specify camera tracks independently from object tracks. Screen-space text/UI and world-space objects must remain in their intended coordinate systems. Plan transition continuity across both sides of a seam.
 8. Map sound events to visual actions. A sound effect needs a physical, UI or emotional reason; do not add a generic whoosh to every entrance.

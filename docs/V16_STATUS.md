@@ -5,13 +5,37 @@ refuses that name while the older local branch `v16` exists). It starts from `or
 
 **Owner, 2026-12-29: Barish is finished with. New films only; do not use it as a test, an example or a source of pictures.**
 
+**State: ready. v16.0.0 waits in a pull request from `v16-build` to `main`; the owner merges it. No tag and no release were made.**
+
 | Session | State |
 |---|---|
-| 1. UI and stage | done 2026-12-29, waits for the owner's word on the still |
-| 2. Prompt engine and sentence visuals | done 2026-12-29, waits for the owner's word on the five cards |
-| 3. Design system, pack 1, storyboard | needs a yes on session 2 and pictures in `taste/board/` |
-| 4. Test film | |
-| 5. Release v16.0.0 | |
+| 1. UI and stage | done 2026-12-29 |
+| 2. Prompt engine and sentence visuals | done 2026-12-29 |
+| 3. Design system, storyboard | done 2026-12-29; no style pack (owner: no fixed templates), no `taste/board/` pictures (he has no Reel, Pinterest pictures belong to others) |
+| 4. Test film | done 2026-12-29, producer: pass |
+| 5. Release v16.0.0 | pull request open |
+
+## Sessions 3 to 5: what exists
+- `design.json` for each film, `scripts/design_check.py` (Chrome measures, the script judges), `film/board.py` (`storyboard.png`, `--shot`, `--thumbs`, `--animatic`). The hand-made `storyboard.html` is gone from the road; only an edit of real footage still sketches on its stills.
+- `stage.js`: clear glass that bends the real scene, pictures printed on bodies. `mix.py`: rests in the music.
+- `start.py redo` and `render.mjs --redo a-b`, `start.py brand`, `- Budget: low`.
+- `legacy/`: 21 guides of the pipeline from before v15 and `storymotion`. 13 guides on the main road.
+- The film: `film/studio-v16/`, 15 s. Its clips are Mixkit recordings, fetched by `footage.py`, not in git. Old and new side by side: `docs/results/studio-v15-v16.jpg`.
+
+## What the producer and the director said
+- Shots: redo first (the ending did not answer the opening, sentence 3 was not on screen, 1 and 2 looked alike), rebuilt, then pass. Stills: redo first (small words at 3.7 s, too much sky), repaired, then pass. Film: pass, judged by picture only.
+- Old against new, sentence by sentence: the new one each time, the ending narrowly.
+- **Weakest sentence: "Say it once.", at 4.9 s.** The typed command is small under an empty upper third and little else moves for 1.5 s. The size he proposed (72 px) does not fit the field.
+- Small: at 7.6 s the tag "Captions" covers one letter for a moment; the mark sits high on its slab.
+
+## Checked
+Whole suite once: 48 files, 453 tests, all pass. Film: smooth, mix (-14.6 LUFS, -1.0 dBTP), motion, flashes, design: pass; one planned hit at 13.5 s counts as a jump. Pack: exactly 200 files. A fresh install in an empty folder runs `start.py next` for a new film: it prints step 1. Full render 1080x1920: 450 frames in 7 min 54 s with 3 workers (GTX 970).
+
+## NOT RUN
+- Nobody has heard the sound or watched the film at full speed; levels were measured, pictures were looked at.
+- Export from the Studio (the film opens there; export needs the owner's approval).
+- `start.py redo` on the big film; it was tested on a small one, where the other parts stayed byte for byte the same.
+- A blind comparison with v15.8.0 by people; small models; a film over 30 s; macOS and Linux with the stage; Codex, Gemini CLI, Cursor.
 
 ## Session 1: what exists
 - `film/ui.js`: an `.html` file becomes a canvas; its state comes only from t. Chrome 157+: `drawElementImage`. Older: a playwright screenshot while
@@ -57,11 +81,3 @@ refuses that name while the older local branch `v16` exists). It starts from `or
 ### Not done, or not known
 - One long lesson was watched as pictures from start to end; its voice and music could not be read from the page. Nothing here was learned by ear.
 - Sheets of frames were looked at (up to 40 a film), single moments closer. Nobody watched at full speed.
-
-## Notes for the next sessions
-- Session 3 needs **real glass** in `stage.js` (transmission, frosted middle, rim, coloured shadow): cards S2-S4 ask for it. `liquidGlass` in parts.js bends only the rim and is too weak over a pale ground.
-- Session 3 also: the headline on top of `film/stage-demo` breaks the rule about words; it has to go.
-- Before session 4: a real Reel of the owner as `film/studio-v16/footage/reel.mp4` (not in git), and the Studio's own page through `film/capture.mjs`.
-- The Claude app version holds exactly 200 files. `plate_lane.py` and the model credits of Barish left it to make room for ui.js and stage.js; every new file needs another place.
-- Not built because nothing needs it yet: a design.json for ui.js (session 3), materials other than ceramic, several stages in one shot.
-- Tests run: stage, engine_open, film_engine, next, install_skill, skill_md: all pass. The rest of the suite: NOT RUN.

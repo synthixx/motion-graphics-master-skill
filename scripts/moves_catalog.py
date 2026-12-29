@@ -1,7 +1,7 @@
-"""Move library catalog: reads assets/kit/moves/*.tsx (meta + header comment) -> references/moves.md.
+"""Move library catalog: reads assets/kit/moves/*.tsx (meta + header comment) -> legacy/guides/moves.md.
 
-    python moves_catalog.py            # rewrite references/moves.md
-    python moves_catalog.py --check    # fail if a move is unregistered, lacks meta/demo/default, or moves.md is stale
+    python moves_catalog.py            # rewrite legacy/guides/moves.md
+    python moves_catalog.py --check    # fail if a move is unregistered, lacks meta/demo/default, or legacy/guides/moves.md is stale
     python moves_catalog.py --selfcheck
 """
 import argparse, json, re, sys
@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 MOVES = ROOT / "assets/kit/moves"
-OUT = ROOT / "references/moves.md"
+OUT = ROOT / "legacy/guides/moves.md"
 JSON = ROOT / "gallery/moves.json"   # the static gallery reads this
 META = re.compile(r"export const meta = \{ id: '([^']+)', family: '([^']+)', dur: (\d+), energy: '([^']+)', meaning: \[([^\]]*)\] \}")
 
@@ -86,7 +86,7 @@ def main(argv=None) -> int:
     text = render(rows)
     if a.check:
         ok = OUT.exists() and OUT.read_text(encoding="utf-8") == text and JSON.exists() and json.loads(JSON.read_text(encoding="utf-8")) == rows
-        print("PASS" if ok else "FAIL references/moves.md or gallery/moves.json is stale: run python scripts/moves_catalog.py")
+        print("PASS" if ok else "FAIL legacy/guides/moves.md or gallery/moves.json is stale: run python scripts/moves_catalog.py")
         return 0 if ok else 1
     OUT.write_text(text, encoding="utf-8", newline="\n")
     JSON.write_text(json.dumps(rows, indent=1, ensure_ascii=False), encoding="utf-8", newline="\n")

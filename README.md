@@ -4,12 +4,12 @@
 
 A free, autonomous **master skill**: your AI agent makes SaaS explainer videos, app promos, product launch films and Reels, with sound, as a finished MP4.
 
-<a href="docs/results/intro.mp4"><img src="docs/results/intro.webp" width="360" alt="Motion Graphics Master intro film: a typed line becomes a dial that times the computer, a pencil that sketches the storyboard, a timeline, a finished film and the Synthixx mark"></a>
+<a href="docs/results/intro.mp4"><img src="docs/results/intro.webp" width="360" alt="A film made with Motion Graphics Master: a white ceramic timeline, a steel blade, a glass text field that says Cut the pauses, glass blocks that wait for a yes, and the Synthixx mark"></a>
 
 ### One line in. A finished film out, made in front of you.
 
 It asks once, then plans, animates, adds the sound and checks the film by itself, in **Synthixx Studio**, the video editor your AI drives while you watch.
-[Watch with sound (MP4)](docs/results/intro.mp4). Music: "Vintage" by HoliznaCC0 (CC0).
+[Watch with sound (MP4)](docs/results/intro.mp4). Music: "Laundry On The Wire" by HoliznaCC0 (CC0). Pottery clips: Mixkit.
 
 [![Release](https://img.shields.io/github/v/release/synthixx/motion-graphics-master-skill?color=D97757&label=release)](https://github.com/synthixx/motion-graphics-master-skill/releases)
 [![License: free to use](https://img.shields.io/badge/license-free_to_use,_code_reserved-red)](LICENSE)
@@ -31,7 +31,7 @@ Then say what you want, in your own words:
 Make a 15 s promo for my app Tally, a shared shopping list for flatmates.
 ```
 
-You get one message of questions with the guesses filled in (2D or 3D, format, length, style, real screens, voice or text), a sketch, a film that is built in front of you, and the file.
+You get one message of questions with the guesses filled in (2D or 3D, format, length, style, real screens, voice or text), a storyboard, a film that is built in front of you, and the file.
 
 Made by [Jawad Zaheer Kyani](docs/FOUNDER.md), founder of [Synthixx](https://www.synthixx.com). Want the film without the work? [Synthixx makes it for you](#hire-us).
 
@@ -67,9 +67,9 @@ Words that roll, type, turn and write themselves, on the beat of real CC0 music,
 ### Urdu and Arabic motion graphics
 Right-to-left text is supported in the film engine, with an Urdu phone keyboard. The built-in synthetic voice speaks English only; for Urdu or Arabic, bring your own recording.
 
-<img src="docs/results/barish.jpg" width="760" alt="Six frames of Barish, an AI motion graphics short: a rain warning on a phone, a yellow umbrella that opens, a photoreal wet lane with a walking woman, roofs from above, a chat bubble and the name">
+<img src="docs/results/studio-v15-v16.jpg" width="760" alt="The same five sentences filmed twice. Above, version 15.8: headlines on top of flat coloured cards. Below, version 16: the words live on a ceramic timeline with steel and glass">
 
-"Barish", 12 s: 2D with one 3D shot of 2.3 s, because that is what a graphics card from 2014 can carry. [Its spec](film/barish/spec.md). Barish is a made-up app; music "Laundry On The Wire" by HoliznaCC0 (CC0).
+The same five sentences, with v15.8 above and v16 below. 15 s, drawn in Chrome on a graphics card from 2014 in about 8 minutes. [Its spec](film/studio-v16/spec.md) and [its storyboard](film/studio-v16/storyboard.png).
 
 ## Install
 
@@ -103,7 +103,7 @@ Then call it with `$motion-graphics-master`.
 gemini skills install https://github.com/synthixx/motion-graphics-master-skill --scope user
 ```
 
-Check it with `/skills list`. Use `--scope workspace` for one project only. Gemini may also pick up `storymotion`, the second skill in this repo; `gemini skills uninstall storymotion --scope user` removes it.
+Check it with `/skills list`. Use `--scope workspace` for one project only. Gemini may also pick up `storymotion`, the second skill in this repo (`legacy/storymotion/`); `gemini skills uninstall storymotion --scope user` removes it.
 
 ### Install in Cursor
 
@@ -133,18 +133,19 @@ No paid API key is needed.
 1. **It looks at your computer** and answers 2D, 2D with one 3D shot, or 3D. With Blender installed it times a few real frames and says how many minutes 3D would cost you.
 2. **It asks once**, with guesses, so "yes" is a full answer.
 3. **It works in seven steps**: brief, story, script, shots, stills, motion with sound, finish. Each step is one short card with a form, an example and a check, so smaller models can follow it too. `spec_check.py` refuses vague words.
-4. **You say yes three times**: to the story, to the sketched shots, to three finished stills. Changes are cheap there. A second agent looks at each one first. Say "do everything yourself" and it goes on alone.
+4. **You say yes three times**: to the story, to the storyboard, to three finished stills. The storyboard is drawn by the film itself. Changes are cheap there. A second agent looks at each one first. Say "do everything yourself" and it goes on alone.
 5. **It fetches the real things**: your page cut into moving parts, true logos, the interfaces of well-known apps, CC0 surfaces, props, sounds and slow music with beat maps.
 6. **It builds while you watch**, in Synthixx Studio: one clip per shot, one per sound. Move something by hand and it stays where you put it.
 7. **It keeps the picture moving**, from the first frame to the last, and names the seconds that drag.
 8. **You say OK**, then the final file is rendered once, with true motion blur and sound at -14 LUFS.
+9. **You change your mind about one sentence**: say what, and only its seconds are rendered again.
 
 ### Synthixx Studio: the AI video editor with an MCP server
 Your AI edits a real timeline in your browser, with its own named cursor, and you can take over at any moment. The skill asks before it installs it (free, about 115 MB, runs only on your computer) and connects it to your AI through MCP. Your agent runs these commands for you; to run them yourself, first go to the skill's folder (for Claude Code `~/.claude/skills/motion-graphics-master`).
 
 ```bash
 python scripts/engine.py setup --for claude    # once; or codex, gemini, cursor
-python scripts/engine.py open film/barish
+python scripts/engine.py open <film>
 python scripts/engine.py stop
 ```
 
@@ -180,7 +181,9 @@ Ask an agent for "a motion graphics video" and you usually get cards popping in 
 - **3D is slow.** 8 s of one simple 3D object took about 25 minutes on a GTX 970 graphics card; a whole street takes about five times as long. 2D needs no graphics card.
 - **Tested mostly in one place.** Films in the Studio were made from Claude Code on Windows 10. For Codex, Gemini CLI and Cursor we check the skill format and the install folders, but we have not yet run the skill live in them. Our automatic checks run on Linux; macOS has not been tried.
 - **It is not one click.** It waits for your OK on the story, the shots, the stills and the finished film, unless you tell it to do everything itself.
-- **The seven steps are new.** We have tried them on two short films so far, and not yet compared small and large models side by side.
+- **Version 16 is new.** One 15 s film was made with it from start to end, by one strong model that worked alone; its judge was the same model without the maker's notes. Small models, long films and a blind comparison have not been tried.
+- **There are no finished style packs.** The twelve styles are descriptions; every film builds its own design, which takes longer than a template.
+- **The new 3D stage needs Chrome 157 or newer** for full speed, and a computer with some kind of graphics card. A whole film of it is about 1 s of work for each frame here.
 
 ## FAQ
 
@@ -253,7 +256,7 @@ He builds software, AI agents, websites and films, and wrote this skill from the
 <details>
 <summary>Storymotion reels</summary>
 
-Also in this repo: [`storymotion/`](storymotion/), a second skill for calm one-phrase-per-card voice reels. `npx skills add` does not install it: copy the folder to `.claude/skills/storymotion/`.
+Also in this repo: [`legacy/storymotion/`](legacy/storymotion/), a second skill for calm one-phrase-per-card voice reels. `npx skills add` does not install it: copy the folder to `.claude/skills/storymotion/`.
 
 | AI insaan | Attention |
 |---|---|
@@ -266,10 +269,11 @@ Click a poster to play.
 
 ```
 SKILL.md      the steps the agent follows
-film/         the film engine: curves, camera, UI parts, app interfaces, renderer, 3D, sound, examples
-references/   questions and spec, engine guide, SaaS films, worlds, motion, sound, taste
+film/         the film engine: curves, camera, live interface on a 3D stage, app interfaces, storyboard, renderer, sound, examples
+references/   the cards of the seven steps, engine guide, motion craft, SaaS films, styles, sound, taste
 scripts/      Studio bridge, ideas, memory, logos, every check, the installer
 assets/       open-licence fonts, UI sounds, a Remotion kit for the narrated pipeline
+legacy/       the pipeline from before v15 and a second skill, kept for older projects
 tests/        unit tests and render fixtures run in CI
 ```
 

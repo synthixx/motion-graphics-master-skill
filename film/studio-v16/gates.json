@@ -1,0 +1,114 @@
+{
+ "story": [
+  {
+   "by": "producer",
+   "verdict": "pass",
+   "why": "One person, one job, one clear turn: a tired Reel maker stops cutting nine pauses by hand, says one sentence, and every cut hangs see-through until she says yes; retellable and tied to how this editor works",
+   "weakest": "Midnight and the deadline live only in the brief, not in the five sentences: the first second must show the nine gaps and the blade so clearly that someone who does not edit video feels the chore",
+   "evidence": {
+    "brief.md": "aa7993ab059582367b8d693de9dfa7f64189a2542eb0847af69def4782a48cc7",
+    "story.md": "9f621f27ca87e7a1237ff44c3d554ffc9d8abcdf826c88bc7bcc55f9d8a299cc"
+   }
+  }
+ ],
+ "shots": [
+  {
+   "by": "producer",
+   "verdict": "redo",
+   "why": "The last picture does not answer the first: we open on a row of clips with gaps and end on a lone white slab with a logo, no clip, no closed row in any S5 picture, although the approved idea ends on the closed track whose last piece is the mark",
+   "weakest": "Sentence 3, Your AI edits the timeline, has no place in the spec and is on none of its three board pictures, in a film without a voice; S1 and S2 are also the same view with the blade on top and a word strip in the middle",
+   "evidence": {
+    "brief.md": "aa7993ab059582367b8d693de9dfa7f64189a2542eb0847af69def4782a48cc7",
+    "story.md": "9f621f27ca87e7a1237ff44c3d554ffc9d8abcdf826c88bc7bcc55f9d8a299cc",
+    "script.txt": "55d8a5018ca5f925cf09486851e091cc773653cdfeaaa6e4ca8d0f2b37fed937",
+    "spec.md": "6ed31596067676c0625f60f72d13ece871c1c7a85282d73d47741e44fd640cd7",
+    "storyboard.png": "1e20c7ea4098e9ce474e2ce28a2b08c868f6240fe5b778438b702161c77ca4f1"
+   }
+  },
+  {
+   "by": "producer",
+   "verdict": "pass",
+   "why": "The last picture now answers the first: the gapped row she cut by hand comes back shut and captioned and runs to the foot of the mark; sentence 3 is on screen and S2 has its own side view without the blade",
+   "weakest": "Sentence 3 is short-lived: at 7.90 its last word is still missing and at 8.70 it is already fading, with timeline. touching the right edge; S3 and S4 remain the closest neighbours",
+   "evidence": {
+    "brief.md": "aa7993ab059582367b8d693de9dfa7f64189a2542eb0847af69def4782a48cc7",
+    "story.md": "9f621f27ca87e7a1237ff44c3d554ffc9d8abcdf826c88bc7bcc55f9d8a299cc",
+    "script.txt": "55d8a5018ca5f925cf09486851e091cc773653cdfeaaa6e4ca8d0f2b37fed937",
+    "spec.md": "24e8e2b7df0d53486562938e199cae361bde81ffe59f37a5404b746fa6556d6f",
+    "storyboard.png": "152fcc993726261bf4ccdefc4b0a67f8932e83554df3da56ea128f831087cf46"
+   }
+  },
+  {
+   "by": "producer",
+   "verdict": "pass",
+   "why": "Every shot moves the story on, each has its own angle, sentence 3 now stands complete from 7.90 to 8.70, and the shut row at the foot of the mark answers the gapped row of the opening",
+   "weakest": "The word timeline. runs right up against the right edge at 7.90 and 8.70; S3 and S4 remain the closest neighbours",
+   "evidence": {
+    "brief.md": "aa7993ab059582367b8d693de9dfa7f64189a2542eb0847af69def4782a48cc7",
+    "story.md": "9f621f27ca87e7a1237ff44c3d554ffc9d8abcdf826c88bc7bcc55f9d8a299cc",
+    "script.txt": "55d8a5018ca5f925cf09486851e091cc773653cdfeaaa6e4ca8d0f2b37fed937",
+    "spec.md": "c19e3faccf146c921dc7453ca3b2c4ac4381ece0a3507be91e73dc021b4a6715",
+    "storyboard.png": "8294a7f8c5daf0440d08dc587c4b553c040c382f003c672fc33a096beaec5457"
+   }
+  }
+ ],
+ "stills": [
+  {
+   "by": "producer",
+   "verdict": "redo",
+   "why": "Four of five stills would stop me, 3.70 would not: Say it once., the turn of the film, is thin grey type only 255 px wide on grey glass, under an empty sky that takes the upper 45 percent, with a blurred foreground",
+   "weakest": "still_3.70: set Say it once. at about 130 px, roughly 640 px wide, in solid ink #17171B inside the bar, and tilt the camera down so the empty sky is at most 25 percent of the height",
+   "evidence": {
+    "brief.md": "aa7993ab059582367b8d693de9dfa7f64189a2542eb0847af69def4782a48cc7",
+    "story.md": "9f621f27ca87e7a1237ff44c3d554ffc9d8abcdf826c88bc7bcc55f9d8a299cc",
+    "script.txt": "55d8a5018ca5f925cf09486851e091cc773653cdfeaaa6e4ca8d0f2b37fed937",
+    "spec.md": "24e8e2b7df0d53486562938e199cae361bde81ffe59f37a5404b746fa6556d6f",
+    "storyboard.png": "152fcc993726261bf4ccdefc4b0a67f8932e83554df3da56ea128f831087cf46",
+    "out/still_0.40.jpg": "091f90a4eb5ceccf2d2403f3bd208944596de568f8af7464e214501ae24c75ac",
+    "out/still_10.40.jpg": "ba01bc30d54c34012e06f69e87eb9af1d84213303a75bd0acafe38f0490d248c",
+    "out/still_14.70.jpg": "5c16c5cb696ac7cb37a896cfc9368f13fcc29be760c7001dfee126b6f144b687",
+    "out/still_3.70.jpg": "17a4d44652f24a32a19cd43f3481ce34f601ec8f21e3aa61ab647d050d42020e",
+    "out/still_8.40.jpg": "488d6733d0a7f0ac255e4e666ed88edcc49dbcba0e7c856ac3d9df3c64abedd8"
+   }
+  },
+  {
+   "by": "producer",
+   "verdict": "pass",
+   "why": "All five would stop me now: Say it once. reads at a glance in solid ink inside the glass, and the set holds one light, ceramic and glass as real surfaces, one red, and nothing in common with the last film",
+   "weakest": "still_14.70: mark and name sit high on the slab with about 315 px of blank white under the name; move both down about 125 px so they stand in the middle of the visible slab",
+   "evidence": {
+    "brief.md": "aa7993ab059582367b8d693de9dfa7f64189a2542eb0847af69def4782a48cc7",
+    "story.md": "9f621f27ca87e7a1237ff44c3d554ffc9d8abcdf826c88bc7bcc55f9d8a299cc",
+    "script.txt": "55d8a5018ca5f925cf09486851e091cc773653cdfeaaa6e4ca8d0f2b37fed937",
+    "spec.md": "c19e3faccf146c921dc7453ca3b2c4ac4381ece0a3507be91e73dc021b4a6715",
+    "storyboard.png": "8294a7f8c5daf0440d08dc587c4b553c040c382f003c672fc33a096beaec5457",
+    "out/still_0.40.jpg": "be3b53d5945b9805be1f9aa568013628ab214c751458ab97bc57984f18aa60a1",
+    "out/still_10.40.jpg": "94d2bfb873dcf8eb72a92e4152218b61df8b9bd1df817e6deba36b7b6dd07de8",
+    "out/still_14.70.jpg": "8ab8f382b4549c1511fc8b6238d38a6bb1851e6d889b13d8678050616c8a9a0a",
+    "out/still_3.70.jpg": "10d442e92db7b99604be9d295b388db62ebce378ad0c86031478b38ca93412bc",
+    "out/still_8.40.jpg": "0ee34c6baaac23439231161486a27f99326a800a5cc5ee0a3cc7255ee32d3fdb"
+   }
+  }
+ ],
+ "film": [
+  {
+   "by": "producer",
+   "verdict": "pass",
+   "why": "one clear chain from chore to sentence to waiting to yes to result, and the ending answers the opening; judged by picture only, without sound",
+   "weakest": "4.9 s: the typed command is small under an empty upper third, and little else moves for 1.5 s",
+   "evidence": {
+    "brief.md": "aa7993ab059582367b8d693de9dfa7f64189a2542eb0847af69def4782a48cc7",
+    "story.md": "9f621f27ca87e7a1237ff44c3d554ffc9d8abcdf826c88bc7bcc55f9d8a299cc",
+    "script.txt": "55d8a5018ca5f925cf09486851e091cc773653cdfeaaa6e4ca8d0f2b37fed937",
+    "spec.md": "c19e3faccf146c921dc7453ca3b2c4ac4381ece0a3507be91e73dc021b4a6715",
+    "storyboard.png": "8294a7f8c5daf0440d08dc587c4b553c040c382f003c672fc33a096beaec5457",
+    "out/still_0.40.jpg": "be3b53d5945b9805be1f9aa568013628ab214c751458ab97bc57984f18aa60a1",
+    "out/still_10.40.jpg": "94d2bfb873dcf8eb72a92e4152218b61df8b9bd1df817e6deba36b7b6dd07de8",
+    "out/still_14.70.jpg": "8ab8f382b4549c1511fc8b6238d38a6bb1851e6d889b13d8678050616c8a9a0a",
+    "out/still_3.70.jpg": "10d442e92db7b99604be9d295b388db62ebce378ad0c86031478b38ca93412bc",
+    "out/still_8.40.jpg": "0ee34c6baaac23439231161486a27f99326a800a5cc5ee0a3cc7255ee32d3fdb",
+    "out/film.mp4": "2356eb38d3b21ec090d486cc3e6b6b6804e4f6354c7afc31cec033873f6179d6"
+   }
+  }
+ ]
+}

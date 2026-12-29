@@ -50,7 +50,7 @@ The prose design remains important: the descriptor is a concrete renderer recipe
 
 ## Entrances (`render.enter`)
 
-Every kind enters the same way unless told otherwise. The default `scale` grows the object from 0.9 to 1 with `M.softLand`, and its opacity is full after 35 % of the reveal. `from` makes the object arrive from where it was born: `"from": { "dx": -300, "dy": 120, "scale": 0.4 }` gives an offset in px and a start scale (default 0.6). `rise` is the old slide-up, and you must opt in to get it. `none` places the object at once. A body that only slides up says "template". Prefer `from` pointing at the parent object, or a `SharedElement` (references/continuity.md).
+Every kind enters the same way unless told otherwise. The default `scale` grows the object from 0.9 to 1 with `M.softLand`, and its opacity is full after 35 % of the reveal. `from` makes the object arrive from where it was born: `"from": { "dx": -300, "dy": 120, "scale": 0.4 }` gives an offset in px and a start scale (default 0.6). `rise` is the old slide-up, and you must opt in to get it. `none` places the object at once. A body that only slides up says "template". Prefer `from` pointing at the parent object, or a `SharedElement` (legacy/guides/continuity.md).
 
 ## Runtime
 

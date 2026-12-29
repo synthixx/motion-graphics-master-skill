@@ -1,0 +1,21 @@
+# Sound credits
+
+- laundry-on-the-wire.mp3: "Laundry On The Wire" by HoliznaCC0, CC0-1.0, via alvana-audio
+- 100-CC0-SFX_metal_02.ogg: sounds/lavender-cc0-sounds/100-CC0-SFX/metal_02.ogg, CC0 / public domain, via free-sfx-library
+- 100-CC0-SFX_metal_03.ogg: sounds/lavender-cc0-sounds/100-CC0-SFX/metal_03.ogg, CC0 / public domain, via free-sfx-library
+- bb_-_Smol_Mechanisms_May_2021__Jagged_Scissors_2.wav: sounds/lavender-cc0-sounds/bb - Smol Mechanisms (May 2021)/Jagged Scissors 2.wav, CC0 / public domain, via free-sfx-library
+- bb_-_Smol_Mechanisms_May_2021__Spring_Loaded_Blade_2.wav: sounds/lavender-cc0-sounds/bb - Smol Mechanisms (May 2021)/Spring Loaded Blade 2.wav, CC0 / public domain, via free-sfx-library
+- BB_Retail_Therapy_Sample_Pack_Ceramic_Bowl_2.wav: sounds/lavender-cc0-sounds/BB_Retail Therapy Sample Pack/Ceramic Bowl 2.wav, CC0 / public domain, via free-sfx-library
+- BB_Retail_Therapy_Sample_Pack_Ceramic_Bowl_1.wav: sounds/lavender-cc0-sounds/BB_Retail Therapy Sample Pack/Ceramic Bowl 1.wav, CC0 / public domain, via free-sfx-library
+- BB_Retail_Therapy_Sample_Pack_Ceramic_Bowl_5.wav: sounds/lavender-cc0-sounds/BB_Retail Therapy Sample Pack/Ceramic Bowl 5.wav, CC0 / public domain, via free-sfx-library
+- bb_-_Keyboard_Sounds_Mar_2021__Keyboard_-_Typing_1.wav: sounds/lavender-cc0-sounds/bb - Keyboard Sounds (Mar 2021)/Keyboard - Typing 1.wav, CC0 / public domain, via free-sfx-library
+- bb_-_Keyboard_Sounds_Mar_2021__Button_-_Push_2.wav: sounds/lavender-cc0-sounds/bb - Keyboard Sounds (Mar 2021)/Button - Push 2.wav, CC0 / public domain, via free-sfx-library
+- 100-CC0-SFX_glass_04.ogg: sounds/lavender-cc0-sounds/100-CC0-SFX/glass_04.ogg, CC0 / public domain, via free-sfx-library
+- 100-CC0-SFX_glass_01.ogg: sounds/lavender-cc0-sounds/100-CC0-SFX/glass_01.ogg, CC0 / public domain, via free-sfx-library
+- pop_kenney-interface-drop-002.ogg: sounds/barty-motion-graphics/pop/kenney-interface-drop-002.ogg, CC0 / public domain, via free-sfx-library
+- 100-cc0-sfx-2_sfx100v2_wood_02.ogg: sounds/lavender-cc0-sounds/100-cc0-sfx-2/sfx100v2_wood_02.ogg, CC0 / public domain, via free-sfx-library
+- 100-cc0-sfx-2_sfx100v2_wood_04.ogg: sounds/lavender-cc0-sounds/100-cc0-sfx-2/sfx100v2_wood_04.ogg, CC0 / public domain, via free-sfx-library
+- 100-cc0-sfx-2_sfx100v2_stones_02.ogg: sounds/lavender-cc0-sounds/100-cc0-sfx-2/sfx100v2_stones_02.ogg, CC0 / public domain, via free-sfx-library
+- tick_fs384187.ogg: sounds/barty-motion-graphics/tick/fs384187.ogg, CC0 / public domain, via free-sfx-library
+- tick_fs528561.ogg: sounds/barty-motion-graphics/tick/fs528561.ogg, CC0 / public domain, via free-sfx-library
+- key1.wav ... key5.wav: single keys cut out of "Keyboard - Typing 1.wav" above

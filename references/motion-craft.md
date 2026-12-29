@@ -99,7 +99,7 @@ They were made by hand, key by key. These are ruled out by hand and possible her
 10. **Sound moves matter.** The drum bends the ground, the voice opens the letters, from the real wave of the recording.
 
 How to make it hold: play it at a quarter of the speed and look at every frame. Every body starts and stops by its own weight, light and shadow follow, the busiest 0.3 s still have one place to look at.
-Then it lands, and there is silence for half a second: without the rest nobody has seen it. What this engine has for it: `stage.js` (bodies, light, lens, sub-frame blur), `ui.js` (live interface on a surface), `film.js` `cut`, `pieces`, `join`, `camera`, `parts.js` `liquidGlass`; what is missing is built for this film.
+Then it lands, and there is silence for half a second: without the rest nobody has seen it. What this engine has for it: `stage.js` (bodies, light, lens, sub-frame blur), `ui.js` (live interface on a surface), `S.clear` (real glass) and `S.print` (a picture on a body), `film.js` `cut`, `pieces`, `join`, `camera`, `parts.js` `liquidGlass`; what is missing is built for this film.
 
 ## 9. Last look
 - Point at each thing on the screen: where is it from? "I drew it so that something is there": take it out.

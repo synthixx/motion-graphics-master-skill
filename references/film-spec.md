@@ -45,9 +45,13 @@ Write eight short blocks: **Person · Pressure · Turn · Proof** (real things o
 **World = six choices:** ground, material, type, camera, law of motion, sound family. Default: the modern house look of `design-styles.md`; a craft world (paper, paint, clay) only when the
 story or the user asks. `python S/scripts/memory.py` remembers the last films: the hue, light, objects, camera and idea must be new, unless it is a series.
 
-## 1b. Sketch it
-Draw the pictures as one page of rough line panels, plain shapes and the few words, before the spec has numbers. If the user sends a photo of their own pencil sketch, that is the
-storyboard: keep its panels, order and words, and ask only about what you cannot read. Export your page as `storyboard.png` and send it with the story.
+## 1b. The storyboard is the film, blocked out
+Nothing is drawn twice. Put plain bodies in their true places into `film.mjs`, with `marks` (two or three moments a shot), then:
+- `python S/film/board.py <film>` → `storyboard.png`: each shot's first, middle and last picture with seconds, camera, sound and meaning. `--shot S4` = one card again.
+- `--thumbs` → `out/thumbs.png`: hook, turn and ending in three arrangements each, small and grey. `film.mjs` reads `film.option` (0, 1, 2) for them; choose, then delete the other two.
+- `--animatic` → `out/animatic.mp4`: the same pictures at their real times, with the sound there is.
+
+If the user sends a photo of their own pencil sketch, that is the storyboard: keep its panels, order and words, and ask only about what you cannot read.
 
 ## 2. The header
 | Line | Holds |

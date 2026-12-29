@@ -5,7 +5,7 @@
 
 cues.json
 { "dur": 13.5,
-  "music": {"file": "audio/bed.mp3", "from": 8.983, "db": 0, "fade_out": 0.9},
+  "music": {"file": "audio/bed.mp3", "from": 8.983, "db": 0, "fade_out": 0.9, "rests": [[9.98, 10.5]]},     (rests: the music holds its breath from .. to)
   "voice": {"file": "audio/vo.wav", "at": 0.4},                                   (optional: the music then sits 14 dB under it)
   "cues": [ {"t": 0.75, "file": "audio/drop.wav", "db": -14, "pan": 0, "semi": 0, "hp": 160, "why": "the drop lands"} ] }
 `t` is when the SOUND'S LOUDEST MOMENT is heard, so give the frame of contact, not a start time. `db` is the level of that moment
@@ -50,6 +50,7 @@ def main(d):
     if m := c.get("music"):
         a = load(d / m["file"]); a = a[int(m.get("from", 0) * SR):][:N]; place(music, a, m.get("at", 0)); I, _ = loud(music); music *= 10 ** ((-17 + m.get("db", 0) - I) / 20)
         f = int(m.get("fade_in", .01) * SR); music[:f] *= np.linspace(0, 1, f)[:, None]; f = int(m.get("fade_out", .8) * SR); music[-f:] *= (np.cos(np.linspace(0, np.pi, f)) * .5 + .5)[:, None]
+        for x, y in m.get("rests", []): x, y, f = int(x * SR), int(y * SR), int(.05 * SR); music[x:y] *= np.pad(np.linspace(1, 0, f), (0, max(0, y - x - f)))[:y - x, None]
     if v := c.get("voice"):
         a = load(d / v["file"]); I, _ = loud(a); place(voice, a * 10 ** ((-16 - I) / 20), v.get("at", 0)); e = rms_env(voice, .35); talk = np.convolve((e > .01).astype(float), np.ones(4800) / 4800, "same"); music *= (10 ** (-14 * talk / 20))[:, None]
     dip = np.ones(N); last = {}

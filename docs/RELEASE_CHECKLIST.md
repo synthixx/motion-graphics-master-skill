@@ -10,7 +10,7 @@ Use this before tagging a public release. A checkbox is complete only when evide
 - [ ] The 11-stage production ledger enforces order, evidence, approval blocks, safe resume and downstream invalidation with history.
 - [ ] Curated installer passes in temporary user and workspace destinations.
 - [ ] Existing installs are protected by default; `--update` creates a backup.
-- [ ] `storymotion/` is unchanged and excluded from the root installer payload.
+- [ ] `legacy/storymotion/` is unchanged and excluded from the root installer payload.
 - [ ] Host paths and verification steps are documented.
 
 ## Build and technical checks

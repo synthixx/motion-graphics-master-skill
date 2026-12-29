@@ -9,13 +9,16 @@ const RULES = '*,*::before,*::after{animation:none!important;transition:none!imp
 import { loaded } from './film.js';
 let made = 0;
 
-/** w, h = CSS size of the interface; k = pixels per CSS pixel of the canvas you get */
+/** <film>/design.json as CSS variables: --ground, --ink … from `colour`, --face from `type`, --space. A film without the file has none */
+let kit = null; const design = () => kit ??= fetch('/design.json').then((r) => r.ok ? r.json() : null).catch(() => null).then((d) => d ? [...Object.entries(d.colour ?? {}).map(([k, v]) => [k, v.hex]), ['face', d.type?.face], ['space', `${d.space}px`]].map(([k, v]) => `--${k}:${v};`).join('') : '');
+
+/** w, h = CSS size of the interface; k = pixels per CSS pixel of the canvas you get. Colours and typeface come from the film's design.json: color: var(--ink) */
 export async function ui(src, { w, h, k = 2, state } = {}) {
   const r = await fetch(src); if (!r.ok) throw new Error('missing interface ' + src);
   const c = document.createElement('canvas'), el = document.createElement('div'), root = el.attachShadow({ mode: 'open' }), files = new Map(), doc = new DOMParser().parseFromString(await r.text(), 'text/html');
   await Promise.all([...doc.images].map(async (i) => { const p = new URL(i.getAttribute('src'), r.url), q = await fetch(p); if (!q.ok) throw new Error(`missing picture ${p.pathname} in ${src}`); const b = await q.blob(); i.src = URL.createObjectURL(b); files.set(i.src, b); }));   // a blob is always same-origin: a foreign picture would be left out of the drawing
   const css = document.createElement('style'); css.textContent = RULES; root.append(...doc.querySelectorAll('head style'), ...doc.body.childNodes, css);
-  c.width = w * k; c.height = h * k; const g = c.getContext('2d'), size = `width:${w}px;height:${h}px;`; el.id = `ui${++made}`;
+  c.width = w * k; c.height = h * k; const g = c.getContext('2d'), size = `width:${w}px;height:${h}px;${await design()}`; el.id = `ui${++made}`; el.dataset.src = src;
   c.setAttribute('content', 'drawable'); const direct = c.content === 'drawable' && !!g.drawElementImage;
   if (direct) { el.setAttribute('drawable', ''); el.style.cssText = size + 'overflow:hidden'; c.style.cssText = `position:fixed;left:0;top:0;z-index:-1;pointer-events:none;${size}`; c.append(el); document.documentElement.append(c); }   // beside <body>: the player replaces what is in it
   else { console.warn(NEEDS + '; taking pictures of it instead, slower'); el.style.cssText = `position:absolute;left:0;top:0;overflow:hidden;zoom:${k};display:none;${size}`; document.documentElement.append(el); }

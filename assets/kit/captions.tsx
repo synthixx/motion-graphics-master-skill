@@ -1,6 +1,6 @@
 // captions.tsx: V6 spoken-word captions, styled by the theme. NOT a generic top band: big words in the lower-middle of
 // the frame, a short chunk at a time (≤ 3 words in 9:16, ≤ 5 in 16:9), each word arriving on its spoken frame, the word
-// being said marked by the theme's caption style. references/art-direction.md §Captions says when to use which.
+// being said marked by the theme's caption style. legacy/guides/art-direction.md §Captions says when to use which.
 import React from 'react';
 import { AbsoluteFill, useCurrentFrame, useVideoConfig } from 'remotion';
 import { EASE, ramp } from './mg';

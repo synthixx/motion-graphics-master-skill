@@ -7,7 +7,7 @@ Without video/image/audio inspection capability: do not invent scores; mark the 
 
 ```
 You are an independent, strict motion-graphics critic. Do NOT edit files; only read and report.
-Read: <skill>/references/premium.md (rules), <skill>/references/taste.md ("Never ship"), <project>/plan.md (what each shot must show, Mode, Arc),
+Read: <skill>/legacy/guides/premium.md (rules), <skill>/references/taste.md ("Never ship"), <project>/plan.md (what each shot must show, Mode, Arc),
 watch the exact rendered MP4 at <project>/out/final.mp4 (including transitions and holds), listen to its audio, and use the contact sheet <project>/out/sheet.jpg (labelled stills: entry/mid/end with frame numbers) only as navigation.
 Motion blur in a few stills is intentional (camera travel).
 FIRST describe every sheet frame in one plain sentence (what is on screen, what is the hero, would it pass as a
@@ -23,7 +23,7 @@ Then the generic-output check across the whole sheet:
 - the mood never changes, or changes on every line instead of at the Arc's turns
 - objects, colours, light or the speaker's framing jump between neighbouring shots without a reason
 - emphasis spread instead of spent: Weight-3 shots not bigger/longer than the rest, or every shot equally loud
-- anything from the "Never ship" list in taste.md (page chrome, deck layout, small card on a void, web-footer ending)
+- anything from the "Never ship" list in references/taste.md (page chrome, deck layout, small card on a void, web-footer ending)
 - the plan's Hero moment: is that frame actually worth a screenshot?
 Return a machine-readable `critic-report.json` with the exact `render_path`, `render_sha256` from `qa-report.json`, `repair_round`, all 10 scores, and frame/timestamp evidence for every category. Also list the 3 weakest moments as `repairs` (required when it does not pass, one per category below 7). Each repair has: `category`, `location` {frame or timestamp, element}, `cause`, a specific `fix` (or "cut this shot"), `severity` (blocker/major/minor) and `regression_checks` (what to re-run so the fix breaks nothing). Do not reuse a prior render hash after a repair render.
 ```

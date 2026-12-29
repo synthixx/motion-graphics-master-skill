@@ -72,5 +72,5 @@ every row is testable. All motion is code (Remotion); the AI image only supplies
 4. Look at the board; any DRIFT/LOW is fixed in the card that causes it, not by averaging.
 
 ### If an asset sheet is not available
-Same map applies: the "visual kind" becomes a code-built object or a legal stock cut-out (references/media.md). The recipe and the review
+Same map applies: the "visual kind" becomes a code-built object or a legal stock cut-out (legacy/guides/media.md). The recipe and the review
 do not change.

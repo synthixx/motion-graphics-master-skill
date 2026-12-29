@@ -22,6 +22,7 @@ The user picks from a picture: `assets/styles.jpg`, one play button in twelve lo
 | 11 | **Little city** | a small world seen from above at an angle | delivery, property, travel, logistics | three tones per block (top, left, right), one sun | blocks drop and settle, a route runs through | 2D for flat blocks, 3D for real ones | it has no path to follow |
 | 12 | **Photo collage** | cut-out photos, tape, marker lines | founders, shops, history, fashion | the user's own or licensed photos, one print colour | pieces are placed by hand, uneven | 2D | stock faces stand in for real people |
 
+There are no finished packs behind these twelve, on purpose: a pack makes every film look like the last one. The row gives the kind; the film's own `design.json`, sheet and objects are made new each time.
 The picture is a sketch of each look, not a template: `film/styles/film.mjs` draws it. Styles 3 and 4 need Blender for a real shot; say what that costs here (`start.py machine`) before the user decides.
 
 ## The house look, style 1 (names in backticks are in `film/grounds.js` and `film/parts.js`)

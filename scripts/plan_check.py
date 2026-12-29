@@ -10,8 +10,8 @@ V4 (V2 plans): `- Idea: <chosen> — rejected: <A>; <B>`, `- Hero moment: <shot>
 (1 connective, 2 supporting, 3 the point): at least one 3, at most a quarter of the shots are 3.
 V6 (V2 plans): `- Theme: <themes.json name or custom: ...>`, `- Background: <mesh|studio|edge|grid|paper|dots|footage>`,
 `- Assets: <real logos/screens/photos>`; every brand the script SAYS must appear in Assets as its real mark, never as a
-text badge (art-direction.md, Logos). `- Captions: <style> at <where>` only when the user asked (V13: off by default; never top).
-V11: `- Handoff: <object> → <object>` = the shot's hero is born from an object of the previous shot (continuity.md);
+text badge (legacy/guides/art-direction.md, Logos). `- Captions: <style> at <where>` only when the user asked (V13: off by default; never top).
+V11: `- Handoff: <object> → <object>` = the shot's hero is born from an object of the previous shot (legacy/guides/continuity.md);
 its left side must be named in the previous shot. V13: every V2 plan needs a Handoff on every shot after the first
 (the next scene is born from the previous one); `- Mode: ui-promo` also allows a cut only as `In: cut — masked: …` (hidden at the peak of a move). On PASS the continuity chain is printed.
 V11 (V2 plans): `- Treatment: <lead>[ + <second>]` (typography, object, ui, data, environment, character, abstract,
@@ -34,8 +34,8 @@ BRANDS = {"chatgpt": "openai", "openai": "openai", "claude": "claude", "anthropi
           "facebook": "facebook", "linkedin": "linkedin", "zapier": "zapier", "canva": "canva", "paypal": "paypal"}
 THEMES = Path(__file__).resolve().parents[1] / "assets" / "kit" / "themes.json"
 CATALOG = Path(__file__).resolve().parents[1] / "references" / "visual-devices.md"
-MOVE_LIB = CATALOG.with_name("moves.md")
-MODES_FILE = CATALOG.with_name("modes.md")  # V3 move library ids are valid devices too
+MOVE_LIB = CATALOG.parents[1] / "legacy/guides/moves.md"
+MODES_FILE = CATALOG.parents[1] / "legacy/guides/modes.md"  # V3 move library ids are valid devices too
 
 
 CONCEPT_KINDS = {"literal", "demonstration", "metaphor", "data", "typography", "character", "environment", "contrast",
@@ -92,7 +92,7 @@ def norm(s):
 
 
 def known_modes() -> set[str]:
-    """the **mode** names of the modes.md table (explainer, documentary, ui-promo, ...)"""
+    """the **mode** names of the legacy/guides/modes.md table (explainer, documentary, ui-promo, ...)"""
     return set(re.findall(r"^\|[^|\n]*\| \*\*([a-z-]+)\*\* \|", MODES_FILE.read_text(encoding="utf-8"), re.M)) if MODES_FILE.exists() else set()
 
 
@@ -141,7 +141,7 @@ def check(plan: str, script_lines: list[str], ids: set[str]) -> list[str]:
             errs.append("World header: '- Idea: <chosen> — rejected: <A>; <B>' (two other ideas of a different kind, so the first idea isn't the only one)")
         for k in ("Theme", "Background", "Assets"):  # V13: Captions is optional, missing = off (on only when the user asks)
             if not re.search(rf"^- {k}:\s*\S", plan, re.M):
-                errs.append(f"World header (V6): '- {k}:' missing (art-direction.md: theme, ground, captions and real assets are designed, not defaults)")
+                errs.append(f"World header (V6): '- {k}:' missing (legacy/guides/art-direction.md: theme, ground, captions and real assets are designed, not defaults)")
         tm = re.search(r"^- Theme:\s*([\w-]+)", plan, re.M)
         if tm and tm.group(1).lower() != "custom" and THEMES.exists():
             names = {k for k in json.loads(THEMES.read_text(encoding="utf-8")) if not k.startswith("_")}
@@ -160,7 +160,7 @@ def check(plan: str, script_lines: list[str], ids: set[str]) -> list[str]:
         mo = re.search(r"^- Mode:[ \t]*([a-z-]+)", plan, re.M)
         modes = known_modes()
         if mo and modes and mo.group(1) not in modes:
-            errs.append(f"Mode '{mo.group(1)}' is not a mode in modes.md ({', '.join(sorted(modes))}); hybrids name the lead mode")
+            errs.append(f"Mode '{mo.group(1)}' is not a mode in legacy/guides/modes.md ({', '.join(sorted(modes))}); hybrids name the lead mode")
         tr = re.search(r"^- Treatment:[ \t]*(.*)$", plan, re.M)
         kinds = [x.split()[0] for x in re.split(r"\s*\+\s*", re.split(r"\s+[—–-]\s+", tr.group(1).strip().lower())[0]) if x.split()] if tr else []
         if not kinds:
@@ -169,7 +169,7 @@ def check(plan: str, script_lines: list[str], ids: set[str]) -> list[str]:
             errs.append(f"Treatment '{tr.group(1).strip()}': use one or two of " + ", ".join(sorted(TREATMENTS)))
         sm = re.search(r"^- System:(.*)$", plan, re.M)
         if sm and not re.search(r"\b(shutter|smear|crisp)\b", sm.group(1)):
-            errs.append("World header: System needs ONE blur grammar: shutter, smear or crisp (premium.md)")
+            errs.append("World header: System needs ONE blur grammar: shutter, smear or crisp (legacy/guides/premium.md)")
     blocks = re.split(r"^### ", plan, flags=re.M)[1:]
     if not v2 and len(blocks) != len(script_lines):
         errs.append(f"{len(blocks)} scene blocks for {len(script_lines)} script lines (need one per line)")
@@ -216,7 +216,7 @@ def check(plan: str, script_lines: list[str], ids: set[str]) -> list[str]:
                 continue
             pid = "custom" if part.startswith("custom:") else part.split()[0].strip("`")
             if pid != "custom" and pid not in ids and not user:
-                errs.append(f"{tag}: unknown device '{pid}' (use an id from visual-devices.md / moves.md or 'custom: …')")
+                errs.append(f"{tag}: unknown device '{pid}' (use an id from visual-devices.md / legacy/guides/moves.md or 'custom: …')")
             first = first or (part if pid == "custom" else pid)
         devs.append(first)
         w = f.get("Words", "")
@@ -243,7 +243,7 @@ def check(plan: str, script_lines: list[str], ids: set[str]) -> list[str]:
                 if lost:
                     errs.append(f"{tag}: Handoff starts from '{h[0]}', which the previous shot never shows (born from an object of the previous shot)")
         elif v2 and n > 1 and not user:
-            errs.append(f"{tag}: 'Handoff:' missing (V13, every mode: the next shot is born from an object of the previous shot, continuity.md)")
+            errs.append(f"{tag}: 'Handoff:' missing (V13, every mode: the next shot is born from an object of the previous shot, legacy/guides/continuity.md)")
         if not user and len([x for x in re.split(r"\s+/\s+", f.get("Depth", "")) if x.strip()]) < 3:
             errs.append(f"{tag}: Depth needs ≥ 3 layers separated by ' / '")
         t = f.get("Tests", "")

@@ -57,7 +57,7 @@ The first question matters most. "Two flatmates buy the same milk" makes a film.
 
 You get the story in one line, a rough sketch page and one short line per shot. Change things now: a sentence costs nothing, a finished shot does.
 
-Behind it the skill writes a spec with sizes, colours, beats, curves and sounds. Here is a real one: [Barish, 12 seconds](../../film/barish/spec.md).
+Behind it the skill writes a spec with sizes, colours, beats, curves and sounds. Here is a real one: [Synthixx Studio, 15 seconds](../../film/studio-v16/spec.md).
 
 ## 5. Watch it being built
 

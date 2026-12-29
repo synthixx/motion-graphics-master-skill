@@ -12,7 +12,7 @@ All modes converge on:
 - `plan.md`, `beats.json`, project source, QA outputs and final deliverables
 
 ## Ten stages
-1. **Route** — classify input, format, language, duration and timing authority. Decide the mode yourself (`modes.md`); what only the user knows is asked once, in the brief (`film-spec.md` §0).
+1. **Route** — classify input, format, language, duration and timing authority. Decide the mode yourself (`modes.md`); what only the user knows is asked once, in the brief (`references/film-spec.md` §0).
 2. **Research** — for topic mode, verify every factual claim with two independent sources. Save claim/source pairs to `research.md`; mark uncertain claims and omit unsupported numbers.
 3. **Write / preserve** — topic: hook, clear problem, turn, solution, concrete payoff, CTA. Script: preserve every word. Voice: transcribe/align; optional script fixes spelling only. Footage: preserve the creator's best continuous takes unless a cut is clearly needed.
 4. **Voice + timing** — synthesize only topic/script mode when a supported local TTS engine is actually available. Otherwise stop at a clearly labelled voice-needed gate or use estimated timing only for a non-final animatic. Never call estimated timing real word alignment.

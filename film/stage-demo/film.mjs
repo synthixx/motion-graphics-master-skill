@@ -1,5 +1,5 @@
-// Stage demo: "Nothing moves without your yes." 2.8 s, 1080x1920. Shot S4 of docs/V16_PLAN.md. Look: node film/render.mjs film/stage-demo --sheet
-import { clamp, mix, curve, go, hash, TAU, fonts, roll, width } from '/lib/film.js';
+// Stage demo: five clips land when the button is pressed. 2.8 s, 1080x1920, no headline: the picture says it. Look: node film/render.mjs film/stage-demo --sheet
+import { clamp, mix, curve, go, hash, TAU, fonts } from '/lib/film.js';
 import { ui } from '/lib/ui.js';
 import { stage } from '/lib/stage.js';
 const W = 1080, H = 1920, INK = '#17171B', RED = '#D8141C', PRESS = 1.3;
@@ -12,7 +12,7 @@ const length = (t) => 42 - PAUSES.reduce((a, p, j) => a + p * shut(j, t), 0);
 const left = (i, t) => at0[i] - PAUSES.slice(0, i).reduce((a, p, j) => a + (p * U - SEAM) * shut(j, t), 0);
 const height = (i, t) => HOVER * (1 - clamp((t - TOUCH[i] + .27) / .27) ** 2.3) + .016 * Math.sin(TAU * (t * .55 + i * .19)) * (1 - go(t, PRESS - .25, .25, 'sine'));   // it falls and stops dead: weight, no bounce
 const down = (t) => .75 * go(t, PRESS - .07, .07, 'leave') + .25 * go(t, PRESS, .1, 'start') - .55 * go(t, PRESS + .16, .3, 'move');
-let S, size;
+let S;
 
 export default {
   w: W, h: H, fps: 30, dur: 2.8, live: true, marks: [0, .4, 1.2, 1.33, 1.6, 1.8, 2.0, 2.2, 2.75],
@@ -46,7 +46,6 @@ export default {
   },
   prepare: (t, q) => S.prepare(t, q),
   draw(g, t) {
-    S.draw(g); const o = { family: 'Geist', weight: 600, track: -.045, color: INK }; size ??= Math.floor(100 * (W - 2 * 64) / width(g, 'without your yes.', { ...o, size: 100 }));
-    ['Nothing moves', 'without your yes.'].forEach((s, i) => roll(g, s, 64, 214 + i * size * 1.02, { ...o, size }, t, -.12 + i * .16));
+    S.draw(g);
   },
 };

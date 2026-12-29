@@ -16,10 +16,10 @@
   Find a peak: `ffmpeg -i preview.mp4 -af "asetnsamples=4800,astats=metadata=1:reset=1,ametadata=print:key=lavfi.astats.Overall.Peak_level" -f null -`.
 - No TTS available: `scripts/est_timing.py` makes a placeholder `words.json`; say so to the user, and re-time when the voice exists.
 
-## 2. Music (on by default for most modes: `modes.md`)
+## 2. Music (on by default for most modes: `legacy/guides/modes.md`)
 Quiet: −24 to −26 dB under the voice (Remotion `volume` ≈ 0.06–0.09). Pro motion videos are music-led; most cuts get NO effect.
 Use the kit's `musicBed(f, words, FPS, TOTAL)` as the volume: low under speech, up in pauses, fades. Where to get a
-legal track, and how to record it: `media.md`. Check the real mix on a preview render with `scripts/mix_check.py`
+legal track, and how to record it: `legacy/guides/media.md`. Check the real mix on a preview render with `scripts/mix_check.py`
 (13 of 13 studied reference reels sit at −14 to −17.5 LUFS; 12 at −14 ± 0.4).
 
 > Film engine (`film-engine.md`): one recorded sound per visible contact, and quiet air (-21 to -28 dB) only when the whole frame changes. The table and the

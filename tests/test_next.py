@@ -160,11 +160,11 @@ class Next(Film):
 
     def test_commands_can_be_pasted(self):
         self.brief(Format="1920x1080", Length="20 s"); self.put("story.md", STORY); self.yes("story"); self.put("script.txt", "\n".join(LINES)); self.put("visuals.md", VISUALS); t = self.at(4, "sheet")
-        self.assertIn(f'"{(ROOT / "film/start.py").as_posix()}"' if " " in str(ROOT) else (ROOT / "film/start.py").as_posix(), t); self.assertIn(f'new "{self.d.as_posix()}" --bpm 80 --dur 20 --size 1920x1080', t); self.put("spec.md", SPEC.format(size="1920x1080")); self.assertIn(f'"{self.d.as_posix()}/storyboard.png"', self.at(4, "shots")); (self.d / "spec.md").unlink()
+        self.assertIn(f'"{(ROOT / "film/start.py").as_posix()}"' if " " in str(ROOT) else (ROOT / "film/start.py").as_posix(), t); self.assertIn(f'new "{self.d.as_posix()}" --bpm 80 --dur 20 --size 1920x1080', t); self.put("spec.md", SPEC.format(size="1920x1080")); self.assertIn(f'board.py "{self.d.as_posix()}"', self.at(4, "shots")); (self.d / "spec.md").unlink()
         self.assertNotRegex(t, r"(?<![\w/])S/"); (self.d.parent / "x S").mkdir(); self.d = self.d.rename(self.d.parent / "x S/film"); self.assertIn(f'new "{self.d.as_posix()}" --bpm', self.next()); t = t; self.assertNotIn("<film>", t); self.assertNotIn('" /', t)
 
     def test_the_sketch_command_fits_the_browser_of_this_computer(self):
-        self.upto(4); self.put("spec.md", SPEC.format(size="1080x1920")); old = start.browser; self.addCleanup(setattr, start, "browser", old)
+        self.upto(4, Input="footage"); self.put("raw_sheet.jpg", "jpg"); self.put("spec.md", SPEC.format(size="1080x1920")); old = start.browser; self.addCleanup(setattr, start, "browser", old)
         for found, want in (("C:/x/chrome.exe", "--channel chrome --full-page"), ("C:/x/msedge.exe", "--channel msedge --full-page"), ("/home/x/.cache/ms-playwright", "screenshot --full-page")): start.browser = lambda: found; self.assertIn(want, self.next())
 
     def test_the_wrong_shape_is_named(self):
@@ -300,8 +300,8 @@ class Footage(Film):
 
 class Cards(unittest.TestCase):
     def test_the_toolboxes_send_you_back_to_the_road(self):
-        for n in ("classic-pipeline.md", "creator-raw-motion-edit.md"):
-            head = "\n".join((ROOT / "references" / n).read_text(encoding="utf-8").splitlines()[:14]); self.assertIn("start.py next", head, n); self.assertIn("steps.md", head, n)
+        for n in ("legacy/guides/classic-pipeline.md", "references/creator-raw-motion-edit.md"):
+            head = "\n".join((ROOT / n).read_text(encoding="utf-8").splitlines()[:14]); self.assertIn("start.py next", head, n); self.assertIn("steps.md", head, n)
 
     PARTS = ["**One job.**", "**Do**", "**Form**", "**Good.**", "**Bad, and why.**", "**Check**", "**Model.**"]
 
@@ -325,10 +325,10 @@ class Cards(unittest.TestCase):
     def form(self, card): return re.search(r"\*\*Form\*\*.*?```\n(.*?)```", TEXT[card], re.S)[1]
 
     def test_the_brief_form_passes_once_filled_in(self):
-        form = self.form("brief"); self.assertEqual(re.findall(r"^- (\w+):", form, re.M), list(step_check.BRIEF))
+        form = self.form("brief"); self.assertEqual(re.findall(r"^- (\w+):", form, re.M), [*list(step_check.BRIEF)[:8], "Budget", *list(step_check.BRIEF)[8:]])
         with tempfile.TemporaryDirectory() as t:
-            fill = {k: BRIEF[k] for k in BRIEF}; (Path(t) / "brief.md").write_text(re.sub(r"^- (\w+): .*", lambda m: f"- {m[1]}: {fill[m[1]]}", form, flags=re.M), encoding="utf-8"); self.assertEqual(step_check.check(t, "brief"), [])
-            (Path(t) / "brief.md").write_text(form, encoding="utf-8"); self.assertEqual(len([e for e in step_check.check(t, "brief") if "not filled in" in e or "must be one of" in e or "Length" in e]), 14, step_check.check(t, "brief"))
+            fill = {**BRIEF, "Budget": "low"}; (Path(t) / "brief.md").write_text(re.sub(r"^- (\w+): .*", lambda m: f"- {m[1]}: {fill[m[1]]}", form, flags=re.M), encoding="utf-8"); self.assertEqual(step_check.check(t, "brief"), [])
+            (Path(t) / "brief.md").write_text(form, encoding="utf-8"); self.assertEqual(len([e for e in step_check.check(t, "brief") if "not filled in" in e or "must be one of" in e or "Length" in e]), 15, step_check.check(t, "brief"))
 
     def test_the_prompt_and_visuals_forms_are_what_the_checker_reads(self):
         self.assertEqual(re.findall(r"^- ([A-Z][\w ]*):", self.form("prompt"), re.M), list(step_check.PROMPT)); self.assertEqual(re.findall(r"^- ([A-Z][\w ]*):", self.form("visuals"), re.M), [*step_check.CARD, *step_check.OPTIONS, *step_check.SHOW])

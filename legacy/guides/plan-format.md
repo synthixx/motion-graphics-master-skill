@@ -14,7 +14,7 @@
 
 ### S1 · "<sentence 1 exactly as in script.txt>"
 - Gets: after this line the viewer knows ___
-- Device: <id from visual-devices.md or a move id from moves.md> (+ <id> for a sub-beat)
+- Device: <id from references/visual-devices.md or a move id from moves.md> (+ <id> for a sub-beat)
 - Picture: concrete frame description; sub-beats with their spoken word ("on 'ten percent' the slice lifts out")
 - Focal: the one object + its size (e.g. pie 65 % width)
 - Motion: what moves, how many frames, which easing; the hold
@@ -48,7 +48,7 @@ Plan the story before the shots: read the whole script, mark the hook, the turns
 - World: … (as above)
 - Hero: <name> — <how it travels>      (or `- Hero: none — talking head` / `none — B-roll led`)
 - Look: … · - Type: … · - Sound: …     (one line each, as above)
-- Mode: documentary                     (references/modes.md)
+- Mode: documentary                     (legacy/guides/modes.md)
 - Arc: curious → uneasy → surprised → sure
 - Profile: none                         (or the STYLE_PROFILE.md path)
 - Idea: <the chosen idea in one line> — rejected: <another idea>; <a third, of a different KIND>
@@ -73,7 +73,7 @@ Plan the story before the shots: read the whole script, mark the hook, the turns
   the first look, the second look and the payoff. Size, contrast and motion follow that order. Two things that both
   shout means there is no first look.
 - `- Handoff: icon → composer` (any shot; required after the first shot in `Mode: ui-promo`) names the object in the
-  previous shot that this shot's hero is born from (`references/continuity.md`). The left side must be named in the
+  previous shot that this shot's hero is born from (`legacy/guides/continuity.md`). The left side must be named in the
   previous shot. On PASS, plan_check prints the chain (`Continuity: icon → composer → card → bubble`), which is the
   film's spine at a glance. In ui-promo a cut is only `In: cut — masked: <the fast move it hides in>`.
 - `- Variants: a the card shrinks into the bubble; b the bubble swallows the card` (optional, Weight-3 shots only, 2–3

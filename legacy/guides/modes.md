@@ -51,7 +51,7 @@ moment on `peak`.
 Format: 9:16 for Shorts/Reels/TikTok (safe zone y 240–1600), 16:9 for YouTube long-form, 1:1 only if asked.
 Long-form (> 90 s): split the script into sequences of 20–60 s, each with its own small world and an `Arc`; the
 hero may change between sequences: say it in the first shot of the new sequence (`- In: travel — new sequence: the lab`).
-Long-form build: make the first 30 s fully (it is the style sample: type size, pace, look), show it, then build the rest. Shared looks, colours and helpers live in one common file all sequences import, so parallel builders never align by copying each other. Each sequence ends on the question the next answers (`script.md` §4b).
+Long-form build: make the first 30 s fully (it is the style sample: type size, pace, look), show it, then build the rest. Shared looks, colours and helpers live in one common file all sequences import, so parallel builders never align by copying each other. Each sequence ends on the question the next answers (`references/script.md` §4b).
 
 ## Mood → treatment (per beat, only at a turn)
 | Mood | Light / colour | Motion | Sound |

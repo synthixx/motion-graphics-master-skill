@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG = ROOT / "references" / "creative-patterns.json"
-MOVES_DOC = ROOT / "references" / "moves.md"
+MOVES_DOC = ROOT / "legacy/guides/moves.md"
 REQUIRED = ("id", "family", "use_when", "visual_mechanism", "motion_sequence",
             "camera_intent", "sound_design", "component_hint", "avoid")
 ID_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
@@ -17,7 +17,7 @@ ID_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 
 def known_moves() -> set[str]:
     if not MOVES_DOC.is_file():
-        raise ValueError("Missing references/moves.md; cannot verify component hints")
+        raise ValueError("Missing legacy/guides/moves.md; cannot verify component hints")
     return set(re.findall(r"^\|\s*\x60([^\x60]+)\x60\s*\|\s*\x60[^\x60]+\x60", MOVES_DOC.read_text(encoding="utf-8"), re.M))
 
 

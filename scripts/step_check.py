@@ -22,7 +22,7 @@ BRIEF = {"Input": " | ".join(INPUTS), "Given": '"<the user\'s own words, unchang
          "Look": '<the world in one line, or "choose from three">', "Real": "<links, screens, logos, photos, numbers with their source, or none>",
          "Keep": "<words or pictures that may not change, or none>", "Guessed": "<the fields above that the user did not say, or none>"}
 IDEA = {"Person": "<who, in one moment>", "Pressure": "<what is at stake>", "Turn": "<what changes it>", "Last picture": "<what we see at the end>", "Only here": "<why it could not be about a competitor or another subject>"}
-FIELDS = {*BRIEF, *IDEA, "Chosen", "Facts"}; NONE_OK = ("Real", "Keep", "Guessed", "Voice", "Facts", "Words"); QUOTES = '"\u201c\u201d'
+FIELDS = {*BRIEF, *IDEA, "Budget", "Chosen", "Facts"}; NONE_OK = ("Real", "Keep", "Guessed", "Voice", "Facts", "Words"); QUOTES = '"\u201c\u201d'
 SIZE = r"\d\s?(?:%|px)"; SECOND = r"\d\s?s\b"; NUMBER = r"#[0-9a-f]{6}\b|\d+(?:[.,:]\d+)*"; QUOTED = r'["\u201c]([^"\u201c\u201d]+)["\u201d]'
 CROWD = r"(?:(?:all|the|any|most|many|some|general|young|busy|other)\s+)*(?:every(?:one|body)|any(?:one|body)|people|users|customers|viewers|audience|public|folks|all)\b"
 MARKS = "[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]"        # invisible direction marks: Urdu text copied from a chat has them around its quotes
@@ -62,6 +62,7 @@ def brief(d):
     err = fields(f, BRIEF, w); ok = {k: v for k, v in f.items() if not any(f"`- {k}:`" in e for e in err)}; low = lambda k: ok[k].lower()
     for k, choice in (("Input", INPUTS), ("Mode", ("ask", "auto")), ("Format", ("1080x1920", "1920x1080", "1080x1080")), ("Voice", ("am_liam", "user", "none"))):
         if k in ok and low(k) not in choice: err.append(f"{w}: `- {k}: {ok[k][:60]}` must be one of: {', '.join(choice)}")
+    if f.get("Budget") and f["Budget"].lower() not in ("low", "normal"): err.append(f"{w}: `- Budget: {f['Budget'][:60]}` must be one of: low, normal")
     if "Length" in ok and not (re.fullmatch(r"\d+(\.\d+)? ?s", ok["Length"]) and float(ok["Length"].rstrip(" s"))): err.append(f"{w}: `- Length: {ok['Length'][:60]}` must be one number of seconds: `- Length: 15 s`")
     if "Viewer" in ok and re.match(CROWD, low("Viewer")): err.append(f"{w}: `- Viewer: {ok['Viewer'][:60]}` is a crowd: name one person, like `a shopkeeper who writes his accounts at night`")
     if ok.get("Voice", "").lower() == "am_liam" and "Language" in ok and not english(ok["Language"]): err.append(f"{w}: `- Voice: am_liam` only reads English; {ok['Language'][:40]} needs the user's voice or none: write `- Voice: user` or `- Voice: none`")
@@ -162,10 +163,11 @@ def visuals(d):
         if int(m[1]) in cards: err.append(f"{w}: two cards are called S{m[1]}: keep the better one, its rival goes under `- Option B:`")
         cards[int(m[1])] = (m[2], form(b))
     for n in sorted(set(cards) - set(range(1, len(lines) + 1))): err.append(f"{w}: S{n} belongs to no line: script.txt has {len(lines)} lines")
+    thrifty = (d / "brief.md").is_file() and read_form(d / "brief.md").get("Budget", "").lower() == "low"      # one idea for each card
     shown = {}      # card -> (where its words live, how they move)
     for n, l in enumerate(lines, 1):
         if n not in cards: err.append(f"{w}: line {n} of script.txt has no card: write `## S{n} · \"{l}\"`"); continue
-        head, f = cards[n]; s = f"{w}: S{n}"; err += fields(f, CARD if 1 < n < len(lines) and not OPTIONS.keys() & f.keys() else {**CARD, **OPTIONS}, s); ok = {k: v for k, v in f.items() if not empty(k, v)}
+        head, f = cards[n]; s = f"{w}: S{n}"; err += fields(f, CARD if thrifty or 1 < n < len(lines) and not OPTIONS.keys() & f.keys() else {**CARD, **OPTIONS}, s); ok = {k: v for k, v in f.items() if not empty(k, v)}
         if tokens(head) != tokens(l): err.append(f"{s}: the heading says {head[:50]}, line {n} of script.txt says \"{l[:50]}\": copy the line word for word")
         for k in ok:
             if k != "Not" and (m := moods(ok[k])): err.append(f"{s}: `- {k}:` says {', '.join(m)}: nobody can draw that. Write a size, a colour or an object")
@@ -194,7 +196,7 @@ def visuals(d):
     if len(lines) > 3 and len(shown) == len(lines):
         b = read_form(d / "brief.md") if (d / "brief.md").is_file() else {}; asked = b.get("Voice", "").lower() == "none" and "every word" in b.get("Keep", "").lower()
         (note if asked else err).append(f"{w}: every card shows words. Which picture says its line alone? Write `- Words: none` there")
-    if len(lines) > 2 and len(cards) >= len(lines) and not any(all(k in cards[n][1] for k in OPTIONS) for n in range(2, len(lines)) if n in cards): err.append(f"{w}: no card between the first and the last has `- Option B:` and `- Option C:`: find the turn of the film and give it two more ideas")
+    if not thrifty and len(lines) > 2 and len(cards) >= len(lines) and not any(all(k in cards[n][1] for k in OPTIONS) for n in range(2, len(lines)) if n in cards): err.append(f"{w}: no card between the first and the last has `- Option B:` and `- Option C:`: find the turn of the film and give it two more ideas")
     show = [n for n, c in cards.items() if "Showpiece" in c[1] and not empty("Showpiece", c[1]["Showpiece"])]
     if len(lines) > 2 and len(cards) >= len(lines) and not show: err.append(f"{w}: no card has `- Showpiece:`: which picture will make people stop and ask how it was made? S/references/motion-craft.md, part 8")
     if len(show) > 1: note.append(f"{w}: a Showpiece in S{', S'.join(map(str, show))}: can you finish more than one? A half-made one is worse than none")

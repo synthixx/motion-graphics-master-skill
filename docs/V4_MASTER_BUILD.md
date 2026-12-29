@@ -44,7 +44,7 @@ skill.
 
 ## Reference-to-motion operating method
 
-See [REFERENCE_TO_MOTION.md](../references/REFERENCE_TO_MOTION.md). Each reference shot must yield timestamped
+See [REFERENCE_TO_MOTION.md](../legacy/guides/REFERENCE_TO_MOTION.md). Each reference shot must yield timestamped
 observations for composition, depth, materials, lighting, camera, choreography, typography, transition and sound.
 Every important script beat gets a visual job and at least three distinct concept routes before the Director selects
 one. Scenes can span multiple sentences or split a sentence when the meaning changes.

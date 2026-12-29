@@ -91,7 +91,7 @@ Cut on motion: shots start already moving on frame 0; no crossfades between scen
 
 ## Type
 - ≤ 5 words per beat, on the spoken word; one keyword restyled (size, or the accent colour on arrival, then ink). Emphasis by size, then colour, then isolation; weight last.
-- Words are small and exact: 2.2–4.5 % of the frame's long side, weight 500–600; many shots have none, and no two neighbours the same place or motion (`visual-devices.md`, "Words in the picture"). One big type moment in a film (a word or a hero number at 9–29 %); below 2 % is texture.
+- Words are small and exact: 2.2–4.5 % of the frame's long side, weight 500–600; many shots have none, and no two neighbours the same place or motion (`references/visual-devices.md`, "Words in the picture"). One big type moment in a film (a word or a hero number at 9–29 %); below 2 % is texture.
 - **Act out the ONE key word** once per film: "split" splits, "wider" widens its own tracking, "only the important part" leaves every word but one.
 - Kinetic vocabulary to pick from (one per film as a signature, not all): word swap in the same slot, tracking collapse into a lockup, scramble-decode for a code/ID, an accent echo trail on one fast word, keyword at 2–4× the filler size with filler words thin and quiet.
 - **How each word arrives**: the line lands word by word out of a short blur (~7 f) while the accent sweeps through it and leaves ink; small supporting words simply cut on (1 frame). No masked rise-from-below. Several things never start on the same frame: a lead, then uneven reactions (0, 4, 9, 15, 22 f).
