@@ -4,12 +4,15 @@
 
 A free, autonomous **master skill**: your AI agent makes SaaS explainer videos, app promos, product launch films and Reels, with sound, as a finished MP4.
 
-<a href="docs/results/intro.mp4"><img src="docs/results/intro.webp" width="360" alt="A film made with Motion Graphics Master: a white ceramic timeline, a steel blade, a glass text field that says Cut the pauses, glass blocks that wait for a yes, and the Synthixx mark"></a>
+<a href="docs/results/skill.mp4"><img src="docs/results/skill.webp" width="300" alt="Claude's chat box: three pencil sketches become three films, then the watch bursts and gym things fly out of the frame"></a>
+<a href="docs/results/watch.mp4"><img src="docs/results/watch.webp" width="300" alt="A 3D watch in three rooms, orange, blue and pink; in each it bursts into the things of that life and folds together again"></a>
+
+Two films made with this skill and Claude Opus 5.6. Watch with sound: [the skill, 24 s](docs/results/skill.mp4) · [the watch, 12 s](docs/results/watch.mp4).
 
 ### One line in. A finished film out, made in front of you.
 
 It asks once, then plans, animates, adds the sound and checks the film by itself, in **Synthixx Studio**, the video editor your AI drives while you watch.
-[Watch with sound (MP4)](docs/results/intro.mp4). Music: "Laundry On The Wire" by HoliznaCC0 (CC0). Pottery clips: Mixkit.
+Music in the two films: "Back In The 80s" and "Sleep" by HoliznaCC0 (CC0).
 
 [![Release](https://img.shields.io/github/v/release/synthixx/motion-graphics-master-skill?color=D97757&label=release)](https://github.com/synthixx/motion-graphics-master-skill/releases)
 [![License: free to use](https://img.shields.io/badge/license-free_to_use,_code_reserved-red)](LICENSE)
@@ -66,6 +69,10 @@ Words that roll, type, turn and write themselves, on the beat of real CC0 music,
 
 ### Urdu and Arabic motion graphics
 Right-to-left text is supported in the film engine, with an Urdu phone keyboard. The built-in synthetic voice speaks English only; for Urdu or Arabic, bring your own recording.
+
+<a href="docs/results/intro.mp4"><img src="docs/results/intro.webp" width="300" alt="A film made with Motion Graphics Master: a white ceramic timeline, a steel blade, a glass text field that says Cut the pauses, glass blocks that wait for a yes, and the Synthixx mark"></a>
+
+The film about Synthixx Studio. [Watch with sound (MP4)](docs/results/intro.mp4). Music: "Laundry On The Wire" by HoliznaCC0 (CC0). Pottery clips: Mixkit.
 
 <img src="docs/results/studio-v15-v16.jpg" width="760" alt="The same five sentences filmed twice. Above, version 15.8: headlines on top of flat coloured cards. Below, version 16: the words live on a ceramic timeline with steel and glass">
 

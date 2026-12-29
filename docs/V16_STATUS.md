@@ -5,7 +5,7 @@ refuses that name while the older local branch `v16` exists). It starts from `or
 
 **Owner, 2026-12-29: Barish is finished with. New films only; do not use it as a test, an example or a source of pictures.**
 
-**State: ready. v16.0.0 waits in a pull request from `v16-build` to `main`; the owner merges it. No tag and no release were made.**
+**State: released as v16.0.0 on 2026-12-30.**
 
 | Session | State |
 |---|---|
@@ -13,7 +13,7 @@ refuses that name while the older local branch `v16` exists). It starts from `or
 | 2. Prompt engine and sentence visuals | done 2026-12-29 |
 | 3. Design system, storyboard | done 2026-12-29; no style pack (owner: no fixed templates), no `taste/board/` pictures (he has no Reel, Pinterest pictures belong to others) |
 | 4. Test film | done 2026-12-29, producer: pass |
-| 5. Release v16.0.0 | pull request open |
+| 5. Release v16.0.0 | done |
 
 ## Sessions 3 to 5: what exists
 - `design.json` for each film, `scripts/design_check.py` (Chrome measures, the script judges), `film/board.py` (`storyboard.png`, `--shot`, `--thumbs`, `--animatic`). The hand-made `storyboard.html` is gone from the road; only an edit of real footage still sketches on its stills.
