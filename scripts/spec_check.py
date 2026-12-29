@@ -8,7 +8,7 @@ FAIL: a missing header line, a gap or overlap between shots, a shot with neither
 `Cut:` line says what carries across), no event for longer than two beats (or 1.5 s), fewer than two thirds of the events on the beat grid, an event with no curve or cause, a Picture with
 fewer than three measures, mood words instead of measures, a fade. With --cues: an event that names a sound but has no cue near it.
 With --strict (`auto`: only when brief.md is beside the spec) also: a line of script.txt that no shot says, `Says` with words the script does not have, a shot without `Says`, `Means`, `Frame`, `Moves` or `Camera`,
-a meaning that repeats the sentence, a move with no lead or follower.
+a meaning that repeats the sentence, a move with no lead or follower. With a visuals.md beside the spec: a shot without `Cards: S2, S3`, a card that no shot shows.
 And, for a film with a `## Sheet` or one whose shots were not approved before the sheet existed (not for an edit of real footage): a sheet line that is missing or has no measures,
 a Picture in which nothing changes size or place (`620 -> 940 px`), a Camera without its two values (`push 1.00 -> 1.08`), an event that does not say what caused it (`by: the tap`), says
 only that something moves "a little", or says the same as an earlier one.
@@ -29,7 +29,7 @@ SHEET = {"Style": "its name in the style menu of references/design-styles.md, or
 CHANGE = r"\d[\d.,]*\s?(?:[a-z%°]+\s?)?(?:->|→)\s?-?\d"      # 620 -> 940 px, 620 px -> 940 px, 1.00 → 1.08
 VAGUE = r"\b(a little|a bit|slightly|somewhat|somehow|moves? around|animates?|comes? alive)\b"
 VALUE = r"(.*(?:\n(?!- |#|[^\S\n]*$).+)*)"      # a value may run on to the next lines
-KEYS = "|".join((*HEAD, "Hero", "World", "Pace", "From", "Cut", "Picture", *FIELDS, *SHEET))
+KEYS = "|".join((*HEAD, "Hero", "World", "Pace", "From", "Cut", "Picture", "Cards", *FIELDS, *SHEET))
 UNFILLED = r"<[^<>]+>|\btbd\b|^\W*(?:none|n/?a|todo)?\W*$"
 LETTERS = str.maketrans("يىكهةۀۂ", "ییکہہہہ")      # the same Urdu letter from an Arabic keyboard
 STOP = set("""a an the and or but so if of to in on at by for from with as is are was were be been am do does did has have had will would can could not no it its he she they we you i his her their our your my
@@ -62,14 +62,20 @@ def in_order(lines, said):
     chain = max(best)[2]; taken = {k for i, at in chain for k in range(at, at + len(lines[i]))}
     return {i for i, _ in chain}, {i for i, at in spots if taken.isdisjoint(range(at, at + len(lines[i])))}
 
+def approved(folder):
+    """did the shots of this film ever get a yes?"""
+    try: said = json.loads((Path(folder) / "gates.json").read_text(encoding="utf-8")).get("shots", [])
+    except (OSError, ValueError, AttributeError): return False
+    return any(v.get("verdict") == "pass" for v in said if isinstance(v, dict))
+def cards_in(folder):
+    """the numbers of the cards in visuals.md, or None when the film has none"""
+    f = Path(folder) / "visuals.md"; return {int(n) for n in re.findall(r"^## S(\d+)\b", read(f), re.M)} if f.is_file() else None
 def exact(folder, text):
     """must this spec have the sheet and the exact shots? Not an edit of real footage, and not a film whose shots had their yes before the sheet existed"""
     if re.search(r"^## Sheet\b", text, re.M | re.I): return True
     d = Path(folder); b = d / "brief.md"
     if b.is_file() and re.search(r"^- Input:\s*footage\b", read(b), re.M | re.I): return False
-    try: said = json.loads((d / "gates.json").read_text(encoding="utf-8")).get("shots", [])
-    except (OSError, ValueError, AttributeError): return True
-    return not any(v.get("verdict") == "pass" for v in said if isinstance(v, dict))
+    return not approved(d)
 def sheet_check(text):
     """`## Sheet`: how the film is built, written before any shot"""
     err = []; m = re.search(r"^## Sheet\b[^\n]*\n(.*?)(?=^#{2,3} |\Z)", text, re.M | re.S | re.I)
@@ -137,7 +143,7 @@ def strict_check(shots, length, pace, script):
             if old & set(words(f["Says"])): err.append(f'{f["name"]}: Says "{f["Says"]}" has words that are not in script.txt: {", ".join(w for w in words(f["Says"]) if w in old)}. Copy the line from script.txt, or write `none` if it was taken out')
     return err, note
 
-def check(text, cues=None, strict=False, script=None, exact=False):
+def check(text, cues=None, strict=False, script=None, exact=False, cards=None):
     text = re.sub(rf"^- ({KEYS}):", lambda m: f"- {m[1].capitalize()}:", text, flags=re.M | re.I)      # `- says:` is `- Says:`
     blocks = re.split(r"^### ", text, flags=re.M)[1:]; text = re.sub(rf"^- (Says|Means):{VALUE}\n?", "", text, flags=re.M)      # the script's own words are not the builder's: no mood words there, and saying the thread is not showing it
     err, warn = [], []; shown = []; head = {m[1]: m[2] for m in re.finditer(r"^- (\w+): (.+)$", text.split("\n## ")[0], re.M)}
@@ -182,6 +188,11 @@ def check(text, cues=None, strict=False, script=None, exact=False):
     if re.search(r"\b(fades?|crossfades?|dissolves?)\b", body, re.I): err.append("a fade: make it grow from something, leave past an edge, or be covered")
     if strict: e, w = strict_check(shown, L or prev or 1, head.get("Pace", ""), script); err += e; warn += w
     if strict and exact: err += exact_check(text, shown)
+    if strict and cards is not None:
+        named = {name: {int(n) for n in re.findall(r"\bS(\d+)\b", " ".join(re.findall(rf"^- Cards:{VALUE}", s, re.M)))} if re.search(r"^- Cards:", s, re.M) else None for name, _, _, s in shown}; used = set().union(*filter(None, named.values()))
+        err += [f"{name}: no `- Cards:`: name the cards of visuals.md it shows, `- Cards: S2, S3`, or `none`" for name, n in named.items() if n is None]
+        if gone := sorted(used - cards): err.append(f"visuals.md has no card S{', S'.join(map(str, gone))}")
+        if left := sorted(cards - used): err.append(f"no shot shows card S{', S'.join(map(str, left))}: name it in the `- Cards:` of its shot")
     if cues is not None:
         c = [q["t"] for q in cues.get("cues", [])]
         for t, l in events:
@@ -231,6 +242,7 @@ def selfcheck():
         e, w = check(soft.replace("calm because it is a test", "3 pictures"), strict=True, script=line); assert not e and any(want in x for x in w), (want, e, w)
     filler = full.replace("## Beats", "## Sheet\n- Style: clean product\n- Build: disc 200 px, rim 6 px, lit #F28A4B, shade #C9481F, dips 8 % when hit\n- Light: from 10 o'clock, shadow 40 px\n- Layers: far glow 0.3 · middle dot 1 · near dust 1.6\n- Motion: arrive 0.3 s, land 0.36 s, leave 0.2 s\n- Sound: wood, never a whoosh\n\n## Beats")
     e = " | ".join(check(filler, strict=True, script=line, exact=True)[0]); assert "sheet" not in e and all(w in e for w in ("nothing in Picture changes", "Camera has no start", "what caused it")), e
+    e = " | ".join(check(filler.replace("- Means: something", "- Cards: S1, S9\n- Means: something"), strict=True, script=line, cards={1, 2})[0]); assert all(w in e for w in ("Two: no `- Cards:`", "no card S9", "shows card S2")), e
     print("PASS spec_check.py selfcheck")
 
 if __name__ == "__main__":
@@ -243,7 +255,7 @@ if __name__ == "__main__":
     d = Path(a.spec).parent; strict = a.strict == "on" or a.strict == "auto" and (d / "brief.md").is_file(); script = d / "script.txt"
     try: spec, cues, said = read(a.spec), read(a.cues) if a.cues else None, read(script) if strict and script.is_file() else None
     except ValueError as x: print("FAIL", x); sys.exit(1)
-    e, w = check(spec, json.loads(cues) if a.cues else None, strict, said, bool(strict) and exact(d, spec))
+    e, w = check(spec, json.loads(cues) if a.cues else None, strict, said, bool(strict) and exact(d, spec), cards_in(d) if strict else None)
     if a.strict and not strict: w.append("strict: off (no brief.md beside the spec)")
     for x in e: print("FAIL", x)
     for x in w: print("note", x)

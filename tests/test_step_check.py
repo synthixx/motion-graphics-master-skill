@@ -132,6 +132,80 @@ class Story(Folder):
         for x in ("  and nothing else", "\nfree notes"): self.put("story.md", loose(x)); self.assertEqual(sc.check(self.d, "story"), [], x)
 
 
+class Prompt(Folder):
+    F = {**{k: "a workbench under one lamp" for k in sc.PROMPT}, "Colour": "ground #F4F1EA, brass #C9A24B, ink #1B1712 only for the hands", "Type": "Geist 600, 3 % of the long side, cut into the brass", "Motion": "lands in 0.36 s"}
+    def errs(self, mark=" [guess]", brief_=None, **over):
+        self.put("brief.md", brief(**(brief_ or {}))); self.put("prompt.md", "".join(f"- {k}: {v}{mark}\n" for k, v in {**self.F, **over}.items() if v is not None)); return self.errors("prompt")
+
+    def test_twelve_marked_lines_pass(self):
+        for m in (" [guess]", " [real]", " [user]", " [Guess]."): self.assertEqual(self.errs(m), "", m)
+
+    def test_what_is_missing_is_named(self):
+        self.assertIn("`- World:` is missing", self.errs(World=None)); self.assertIn("not filled in", self.errs(World="<the place>")); self.assertIn("has no mark", self.errs(""))
+        self.assertIn("three colours", self.errs(Colour="warm brass #C9A24B")); self.assertIn("a size", self.errs(Type="Geist, small")); self.assertIn("a time", self.errs(Motion="soft"))
+
+    def test_mood_words_are_a_hole(self):
+        for m in ("premium", "cinematic", "modern", "sleek"): self.assertIn(m, self.errs(Look=f"a {m} workbench"))
+        self.assertEqual(self.errs(Never="a sleek glow", Keep='the line "a modern watch"'), "")
+        self.assertEqual(self.errs(" [user]", Look="premium"), ""); self.assertIn("premium", " ".join(sc.look(self.d, "prompt")[1]))      # their word stays; it is only told
+
+    def test_the_numbers_of_a_long_prompt_are_carried_over(self):
+        b = {"Input": "prompt", "Given": '"a 15 s film, dial 640 px, #C9A24B, see https://a.com/77"'}; self.assertIn("640", e := self.errs(brief_=b)); self.assertNotIn("77", e); self.assertNotIn("15,", e); self.assertEqual(self.errs(brief_=b, World="a dial of 640 px"), "")
+
+
+class Visuals(Folder):
+    LINES = ("The watch stopped.", "The bus is leaving.", "One drop of oil.", "It runs again.")
+    WORDS = ('"stopped" · engraved on the dial · 3 % · freezes with the hand, 0.2 s', "none", '"One drop" · beside the oil can · 2.8 % · slides down the hairline, 0.5 s', "none")
+    def errs(self, n=1, **over):
+        out = ""
+        for i, l in enumerate(self.LINES, 1):
+            f = {"Sense": "he will be late", "See": ("a dial", "a bus", "an oil can", "the street")[i - 1], "Event": "it runs -> the hand sticks -> it stands", "Words": self.WORDS[i - 1], "Tie": "the hand points on", "Not": "a cinematic clock", "Prompt": "dial 60 % wide, brass #C9A24B, stops in 0.3 s",
+                 "Real": "built: brass and glass", "Mute": "pass, it stops", "Noun": "pass, no clock face", "Neighbour": "pass, nearer", **({"Showpiece": "400 parts fly into the case · it can be mended"} if i == 3 else {}), **({} if i == 2 else {"Option B": "a door shuts", "Option C": "a lamp goes out"}), **(over if i == n else {})}
+            out += f'## S{i} · "{f.pop("head", l)}"\n' + "".join(f"- {k}: {v}\n" for k, v in f.items() if v is not None) + "\n"
+        self.put("brief.md", brief()); self.put("script.txt", "\n".join(self.LINES)); self.put("visuals.md", out); return self.errors("visuals")
+
+    def test_a_card_for_each_line_passes(self): self.assertEqual(self.errs(), "")
+
+    def test_an_event_changes_something(self):
+        for e, want in (("the dial moves a little", "a little"), ("the dial turns", "no change"), ("it stands -> it stands -> it stands", "no change"), ("it runs -> it stands", "no change")): self.assertIn(want, self.errs(Event=e), e)
+
+    def test_what_is_missing_is_named(self):
+        self.assertIn("S2: `- Tie:` is missing", self.errs(2, Tie=None)); self.assertIn("Option C", self.errs(1, **{"Option C": None})); self.assertIn("the turn", self.errs(3, **{"Option B": None, "Option C": None})); self.assertIn("copy the line", self.errs(2, head="The bus left."))
+        self.errs(); self.put("script.txt", "\n".join((*self.LINES, "Go."))); self.assertIn("line 5 of script.txt has no card", self.errors("visuals")); self.put("script.txt", "\n".join(self.LINES[:3])); self.assertIn("S4 belongs to no line", self.errors("visuals"))
+
+    def test_a_prompt_can_be_drawn(self):
+        self.assertIn("a colour as hex", self.errs(Prompt="dial 60 % wide, brass, 0.3 s")); self.assertIn("a size", self.errs(Prompt="dial, #C9A24B, 0.3 s")); self.assertIn("a time", self.errs(Prompt="dial 60 % wide, #C9A24B")); self.assertIn("sleek", self.errs(See="a sleek dial"))
+        self.assertIn("pass, <why>", self.errs(Noun="it shows a clock"))
+
+    def test_nothing_on_the_screen_is_made_up(self):
+        p = "dial 60 % wide, #C9A24B, 0.3 s, {}"; self.assertIn('has "icon"', self.errs(Prompt=p.format("a bell icon beside it"))); self.assertEqual(self.errs(Prompt=p.format("a bell icon beside it"), Real="https://unpkg.com/lucide-static/icons/bell.svg"), ""); self.assertEqual(self.errs(Prompt=p.format("no icon, no logo")), "")
+        self.assertIn('"placeholder" is a stand-in', self.errs(Prompt=p.format("a placeholder photo"), Real="a.jpg")); self.assertIn("`- Real:` is missing", self.errs(Real=None))
+
+    def test_one_card_is_the_showpiece(self):
+        self.assertIn("no card has `- Showpiece:`", self.errs(3, Showpiece=None)); self.errs(1, Showpiece="the hand melts · time is soft"); self.assertIn("Showpiece in S1, S3", " ".join(sc.look(self.d, "visuals")[1]))
+
+    def test_words_are_part_of_the_picture(self):
+        w = lambda n, t: self.errs(n, Words=t)
+        self.assertIn("all four parts", w(1, '"stopped" · on the dial · big')); self.assertIn("not in the line", w(1, '"Always late" · on the dial · 3 % · freezes, 0.2 s')); self.assertIn("cannot be read", w(1, '"stopped" · on the dial · 1.2 % · freezes, 0.2 s'))
+        self.assertIn("same place", w(2, '"leaving" · engraved on the dial · 3 % · drives off, 0.4 s')); self.assertIn("move the same way", w(2, '"leaving" · on the bus door · 3 % · freezes with the hand, 0.2 s'))
+        self.assertEqual(w(1, '"stopped" · at the top · 3 % · freezes, 0.2 s'), "")
+
+    def test_a_headline_on_every_picture_is_a_slide(self):
+        old = self.WORDS
+        try:
+            self.WORDS = ('"stopped" · top left · 3 % · freezes, 0.2 s', "none", '"oil" · upper third · 3 % · drips, 0.5 s', "none"); self.assertIn("at the top in S1, S3", self.errs())
+            self.WORDS = ('"stopped" · on the dial · 9 % · freezes, 0.2 s', "none", '"oil" · beside the can · 8 % · drips, 0.5 s', "none"); self.assertIn("one big type moment", self.errs())
+            self.WORDS = ('"stopped" · on the dial · 3 % · freezes, 0.2 s', '"leaving" · along the bus · 3 % · drives off, 0.4 s', '"oil" · beside the can · 3 % · drips, 0.5 s', '"again" · in the street · 3 % · ticks, 0.3 s'); self.assertIn("every card shows words", self.errs())
+            self.put("brief.md", brief(Keep="every word")); self.assertEqual(self.errors("visuals"), "")      # the user wants all of it on screen: only a note
+        finally: self.WORDS = old
+
+    def test_the_same_camera_three_times_is_only_a_note(self):
+        self.errs(); t = (self.d / "visuals.md").read_text(encoding="utf-8").replace("dial 60 %", "the camera pushes in on a dial 60 %"); self.put("visuals.md", t); e, n = sc.look(self.d, "visuals"); self.assertEqual(e, []); self.assertIn("`push`", " ".join(n))
+
+    def test_the_test_film_of_v16_passes(self):
+        for s in sc.STEPS: self.assertEqual(sc.check(ROOT / "film/studio-v16", s), [], s)
+
+
 UR = ["\u062f\u06a9\u0627\u0646 \u062f\u0627\u0631 \u0631\u0627\u062a \u06a9\u0648 \u062d\u0633\u0627\u0628 \u0644\u06a9\u06be\u062a\u0627 \u06c1\u06d2\u06d4", "\u06a9\u06cc\u0627 \u0622\u067e \u0628\u06be\u06cc\u061f", "\u0627\u0628 app \u06a9\u06be\u0648\u0644\u06cc\u06ba\u06d4"]
 
 

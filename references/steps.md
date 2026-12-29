@@ -52,6 +52,45 @@
 
 **Model.** Small is enough.
 
+## prompt
+**One job.** The short wish becomes a whole director's prompt, so exact that nobody has to guess.
+
+**Do**
+1. Twelve lines from `brief.md` and from everything they sent, in English. Open the links and files: what you saw there is `[real]`.
+2. Each line ends with its mark: `[user]` their words, not improved · `[real]` seen in a link or file · `[guess]` you decided.
+3. They wrote a long prompt? It wins. Carry over every number, colour and word, and fill only what is open.
+4. Test each line: would two designers who never met build the same thing from it? No: put in a hex, a size, a second, an object. A mood word (premium, modern) is a hole; write what makes it so.
+5. `Type` is this film's own idea of how words live in the picture and move, small, never a headline on top of every shot. `Look` and `World` come from the subject; unlike the last films (`python S/scripts/memory.py recall`).
+6. Tell the user the film in five lines in their language. Of the three questions of step 1, ask those that are left, the riskiest guess first, and wait. None left, or `Mode: auto`: go on. The story may change a line later: write it here too.
+
+**Form** `<film>/prompt.md`, each line with its mark
+```
+- Viewer: <one person, one moment, what goes wrong> [guess]
+- Promise: <what they can do afterwards> [guess]
+- Only here: <the one thing nobody else has> [real]
+- Arc: <first picture> > <the turn> > <last picture> [guess]
+- Look: <the style, and what it becomes for this subject> [user]
+- World: <the place, its surface, the light and its side, what stands there> [guess]
+- Colour: <ground #…, surface #…, ink #…, accent #… and the only thing it is for> [guess]
+- Type: <font, weight, size in % of the long side, how this film's words live and move> [guess]
+- Motion: <how things arrive and stop, in seconds; what the camera follows> [guess]
+- Sound: <recorded things, music, BPM> [guess]
+- Keep: <their logo, words, pictures, or nothing> [user]
+- Never: <the defaults you feel coming> [guess]
+```
+
+**Good.** `Type: Geist 600, 3 % of the long side; words are cut into the clips and leave with them [guess]`
+
+**Bad, and why.** `Type: modern bold headline`. It is on top, it is big, and it was in the last film too.
+
+**Check**
+- Is every word marked `[user]` really theirs?
+- Would two designers build the same world from it?
+- Could a competitor use it unchanged?
+- Does the user know the riskiest guesses?
+
+**Model.** Strong. Every later page stands on it.
+
 ## story
 **One job.** Three ideas of three kinds, one chosen.
 
@@ -104,7 +143,7 @@
 **Model.** Strong: give this step to the strongest model you have.
 
 ## script
-**One job.** The words: what a voice says, or what stands on the screen.
+**One job.** The words: what a voice says, or what the film tells.
 
 **Do**
 1. The user's own script or voice: copy every word, one sentence per line. Tell them what the checker notes; change nothing. Footage: only the lines you keep, each word for word, in the order of the cut.
@@ -132,6 +171,48 @@
 - Is every fact in it from `story.md` or the user?
 
 **Model.** Strong. `S/references/script.md` has more on hooks and long scripts.
+
+## visuals
+**One job.** Every sentence gets its own picture, before any shot has numbers.
+
+**Do**
+1. Read `S/references/motion-craft.md`. One card for each line of `script.txt`: its meaning · its group in `S/references/visual-devices.md` · your first idea, under `Not`, thrown away · one physical thing of this film's world that proves the meaning · start, change, end · how the next picture is made of this one.
+2. `Words`: `none` if the picture says it alone. Else a few, small (2.2-4.5 % of the long side), living in the picture, another place and motion than next door. The top once at most.
+3. `Prompt`: exact enough to draw. `Real`: where each mark, icon, screen, photo and face is from. Nothing real? Build an object or leave it out; never an invented icon, logo or app.
+4. Three tests. Mute: hide the sentence, does the picture tell it? Noun: a clock for "time" fails. Neighbour: another picture than next door? Fails: make it again.
+5. Hook, turn and ending get two more ideas, `Option B` and `C`. One card of the film is the `Showpiece`: what no hand could animate, and it proves its sentence.
+6. A sentence is not a cut. Cards may share one running shot, but each changes the picture.
+
+**Form** `<film>/visuals.md`, for each line
+```
+## S1 · "<the line, word for word>"
+- Sense: <what it means under its words>
+- See: <the thing the camera sees>
+- Event: <start> -> <change> -> <end>
+- Words: "<words of the line>" · <where they live> · <size> % · <how they come, act and leave, in s>
+- Tie: <from the last card, to the next>
+- Not: <the first idea>
+- Prompt: <place; camera, angle; sizes %; light; material; #… for what; motion s; sound>
+- Real: <each mark, icon, screen, photo, face: file or address; or built: material>
+- Mute: pass, <why>
+- Noun: pass, <why>
+- Neighbour: pass, <why>
+- Option B: <another thing and event>
+- Option C: <a third one>
+- Showpiece: <what no hand could animate> · <what it proves>
+```
+
+**Good.** "Nothing moves without your yes." Five clips hang over their track -> she presses Accept -> they land one by one.
+
+**Bad, and why.** A padlock with the sentence above it. It shows the noun, nothing changes, and it is a slide.
+
+**Check**
+- Does something change in every card?
+- Is at least one card without words?
+- Would the film miss each card, and could no two swap their pictures?
+- Do all cards stand in one world?
+
+**Model.** Strong: this page decides whether the film is worth watching.
 
 ## sheet
 **One job.** How the film is built, before any shot: the object, the light, the depth, the laws.
@@ -170,10 +251,10 @@
 **One job.** Every size, time and cause decided before any code, and one page of sketches.
 
 **Do**
-1. In `spec.md`, under the sheet, write one block like the form per sentence, or per few that belong together. Unequal lengths, no gaps. `->` = start and end: a size, a place, the camera.
-2. `Frame`, a new kind each time where you can: `macro` one detail, 80 % of the width · `full-bleed` a place, edge to edge · `off-centre` subject at a third, real space beside it · `top-down` things on a surface · `split` one event in two halves · `grid-of-many` 20+ of the same · `small-in-wide` · `through` something near the lens · `path` a route leaving the frame · `in-hand` held or used · `type-only` words that act · `headline-over-object`.
+1. In `spec.md`, under the sheet, turn the cards of `visuals.md` into blocks like the form, one card or a few in a running shot. Unequal lengths, no gaps. `->` = start and end: a size, a place, the camera.
+2. `Frame`, a new kind each time: `macro` one detail, 80 % of the width · `full-bleed` a place, edge to edge · `off-centre` subject at a third, real space beside it · `top-down` things on a surface · `split` one event in two halves · `grid-of-many` 20+ of the same · `small-in-wide` · `through` something near the lens · `path` a route leaving the frame · `in-hand` held or used · `type-only` words that act · `headline-over-object`.
 3. `Camera`: `punch` look here · `crash` shock · `whip` meanwhile · `glide` onward · `push` thought · `follow` being guided · `still`. Another one when the feeling changes.
-4. House look (products): word shot and screen shot take turns; one object changes through all (a button in the sentence is clicked, opens a card, becomes the logo). It ends on mark and name.
+4. House look (products): one object changes through all (a button is clicked, opens a card, becomes the logo). It ends on mark and name. Words only as their card says.
 5. About two events a second when lively, on sixteenths of the beat, each with a curve (`start`, `drop`, `move`, `pop`, `leave`) and `by:`, its cause. None twice. No fades. A hard cut has `- Cut: <what carries across>` instead of `- From:`.
 6. Draw `<film>/storyboard.html`: one rough panel per shot, plain shapes, the real words. Then `node S/film/node_modules/playwright-core/cli.js screenshot --channel chrome --full-page <film>/storyboard.html <film>/storyboard.png`
 
@@ -181,6 +262,7 @@
 ```
 ### 0.00-1.50 · <name>
 - Says: <its lines of script.txt, word for word, or none>
+- Cards: <S1, S2>
 - Means: <what the viewer should understand>
 - Frame: <one name>
 - Picture: <the thread> 620 -> 940 px wide; <two more sizes or places in px or %>
@@ -244,15 +326,16 @@
 **Do**
 1. Read `words.json`: it holds the second of every word. The voice is the clock.
 2. Group the lines by what they mean: one shot may carry one to four lines, and one long line may need two. Mark the hook, the turn and the end; they get the most room.
-3. In `spec.md`, under the sheet, write one block like the form per group. `->` = start and end; `by:` = the cause.
+3. In `spec.md`, under the sheet, write one block like the form per group, from its cards in `visuals.md`. `->` = start and end; `by:` = the cause.
 4. In each shot find the named word: the thing, number or act you can see. The picture changes there, on the nearest sixteenth (0.19 s at 80 BPM), never at the start of the sentence by habit. Something new at least every 1.5 s.
-5. One world for the whole film, one thread in every shot. Frames: `macro`, `full-bleed`, `off-centre`, `top-down`, `split`, `grid-of-many`, `small-in-wide`, `through`, `path`, `in-hand`, `type-only`; a new kind each time where you can. On screen at most five of the spoken words.
+5. One world for the whole film, one thread in every shot. Frames: `macro`, `full-bleed`, `off-centre`, `top-down`, `split`, `grid-of-many`, `small-in-wide`, `through`, `path`, `in-hand`, `type-only`; a new kind each time where you can. Words on screen only as the card says.
 6. One sketch per shot in `<film>/storyboard.html`, then `node S/film/node_modules/playwright-core/cli.js screenshot --channel chrome --full-page <film>/storyboard.html <film>/storyboard.png`
 
 **Form**, for each shot
 ```
 ### 0.00-4.50 · <name>
 - Says: <its lines of script.txt, word for word>
+- Cards: <S1, S2>
 - Means: <what the viewer should understand>
 - Frame: <one name>
 - Picture: <the thread> 620 -> 940 px wide; <two more sizes or places in px or %>
@@ -278,10 +361,10 @@
 **One job.** Three finished pictures: the opening, the strongest shot, the ending.
 
 **Do**
-1. No `film.mjs` yet: `python S/film/start.py new <film> --dur <length> --size <WxH>`. Read "Ready parts", "Whole shots" and "Real apps" in `S/references/film-engine.md`.
+1. No `film.mjs` yet: `python S/film/start.py new <film> --dur <length> --size <WxH>`. Read "Ready parts" and "Real apps" in `S/references/film-engine.md`.
 2. Real things first: the user's page `node S/film/capture.mjs <address> <film>`, known apps `S/film/apps.js`, logos `python S/scripts/logo.py <film> <brand>`.
 3. Draw these three shots at their moment of rest. Strongest first, half of the time on it.
-4. Clean light and depth: near-white ground with one or two large soft glows of one hue (`ground`); white pieces with a thin edge and a soft shadow tinted by the accent (`sheet`, it can lean); words with the accent running through (`sweep`); one light; something nearer and something farther. Another world in the brief: its own light, the same care.
+4. Light, ground and material as `prompt.md` and the sheet say, not as the last film had them: one light, a ground that takes part, something nearer and something farther. Glass: `S/references/motion-craft.md`, part 6.
 5. `node S/film/render.mjs <film> --still <s> --still <s> --still <s>`. Open each picture at full size, then small like on a phone.
 6. Say in one sentence per picture what a stranger sees. Repair, render again, delete the older stills.
 
@@ -296,10 +379,10 @@
 
 **Check**
 - Is one thing clearly the subject, 45-90 % of the width, unless its `Frame` wants it small?
-- Are words real, few, inside the safe area (tall film: x 60-1020, y 240-1600), at least 60 px?
+- Are words real, few, small but readable (42 px or more), part of the picture, inside the safe area (tall film: x 60-1020, y 240-1600)?
 - Is there one light, a real screen or object, and one accent?
 - Would you stop scrolling at each?
-- Is it better than a slide?
+- Is every mark, icon and screen from a file, and nothing drawn to stand for an idea?
 - Is it unlike the last film?
 
 **Model.** Strong looks; small may build.

@@ -42,7 +42,7 @@ sees **afterwards**. "Smart", "powerful", "seamless" are not answers: ask what a
 9. **Handoffs by shape:** a button writes its own label and becomes the bar; a selection square walks to the next symbol and becomes the recorder; a ring of cards closes into the mark; the messy pile becomes the ordered window.
 10. **The end mirrors the start**: the noise that piled up at the beginning comes back quiet.
 
-**Readable on a phone.** Words that must be read are at least 4 % of the frame height (16:9: 43 px, 9:16: 60 px+). A whole 16:9 window inside a 9:16 frame is never readable: crop to one card 85-90 % wide.
+**Readable on a phone.** Words that must be read are at least 42 px high in 1080x1920 and in 1920x1080 (about 15 points on a phone); they stand in the interface or beside it, not as a headline above it. A whole 16:9 window inside a 9:16 frame is never readable: crop to one card 85-90 % wide.
 Captions never lie over the interface. In a split picture the product is on top, the face below, and the face leaves when the product needs the room.
 
 ## 4. Real screens, in this order

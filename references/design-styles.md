@@ -93,8 +93,8 @@ reference UI reels and fixed until every gate passed. What moved the numbers (mo
    and the planes, 63 % / 75 %.
 3. **One object, many states.** Notification → list card, prompt box → storyboard → gate sheet → phone
    (`SharedElement`, 22 f soft in-out); the cursor clicks, the target answers within 2–3 f.
-4. **Headlines at the top, UI below.** A typed 2-line headline at y ≈ 110–330 px per message; the card fills ~87 % of
-   the width below it (fill median 0.87, small frames 5 %).
+4. **The UI fills the frame** (~87 % of the width, fill median 0.87). These two reels held a headline above it in every shot;
+   do not copy that, it reads as a slide. Where words live instead: `visual-devices.md`, "Words in the picture".
 5. **The end card stays alive and short.** Lens reveal from the last UI part, icon lands with rings that keep
    expanding, slow push, wordmark + one line; ≤ 1.4 s after the last landing (a 3.2 s hold failed rhythm and motion).
 6. **Sound per event, quieter than you think.** Music 0.72, every SFX × 0.85: −14.8 LUFS, −1.5 dBTP (0.85 music

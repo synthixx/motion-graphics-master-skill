@@ -23,10 +23,10 @@ the same command again. It works out the step from the files, so it is also the 
 Once per computer, before the first film: `python S/film/start.py doctor --fix` (small tools only).
 
 ## The seven steps
-1. **Brief**: the user's wish on one page, with at most three questions and every guess said openly. The first question is the style: show `S/assets/styles.jpg`, twelve to choose from.
+1. **Brief**: the user's wish on one page, with at most three questions and every guess said openly; then the whole director's prompt, `prompt.md`. The first question is the style: show `S/assets/styles.jpg`, twelve to choose from.
 2. **Story**: three ideas of three kinds, one chosen. The user says yes.
 3. **Script**: what the voice says, or the few words on screen.
-4. **Shots**: first the sheet (the object, light, depth and laws in numbers), then every size, time, camera value and cause in `spec.md`, and a sketch page. The user says yes to script and sketches together. Raw footage and a voice over 30 s get their own page here.
+4. **Shots**: first a picture for every sentence in `visuals.md`, then the sheet (the object, light, depth and laws in numbers), then every size, time, camera value and cause in `spec.md`, and a sketch page. The user says yes to script and sketches together. Raw footage and a voice over 30 s get their own page here.
 5. **Stills**: the opening, the strongest shot, the ending, finished. The user says yes.
 6. **Motion and sound**: every move has a cause, every hit a recorded sound; a small draft.
 7. **Finish**: watch it, repair the weakest shot, show the preview, render once.
@@ -39,7 +39,7 @@ A small model can do most steps. Story, script, the meaning of each shot and the
 ## The look when nobody chose another
 Product, app, software and business films look like modern product films: a clean near-white ground with one or two large soft glows of one hue that drift; one clean sans in medium weight; the
 accent colour sweeps through words as they land; real interface pieces, large enough to read, white, thin edge, soft tinted shadow, leaning in space and settling flat. One object carries through
-all shots by changing: a button in a sentence grows, is clicked, opens a card, becomes the logo. Things arrive with a short blur and no bounce; no scene fades; something always moves, from the first frame to the last; the film ends on mark and name.
+all shots by changing: a button in a sentence grows, is clicked, opens a card, becomes the logo. **Words are small and part of the picture**: another place and another motion each time, many shots without any, never a headline on top of every shot. Things arrive with a short blur and no bounce; no scene fades; something always moves, from the first frame to the last; the film ends on mark and name.
 Liquid glass, clay, real 3D, a living blob, moving type and six more: `references/design-styles.md`. Light ground unless they want dark.
 
 ## Studio, preview, render
@@ -64,8 +64,8 @@ Liquid glass, clay, real 3D, a living blob, moving type and six more: `reference
 - Remotion by name, a classic Studio project, a before/after showcase: `references/classic-pipeline.md`, also the toolbox for voices, footage, media and all other checks.
 
 ## More, when a page is not enough
-`references/film-engine.md` (how to draw and move: API, parts, whole shots, real apps, 3D, repairs) · `saas-video.md` (software films) · `script.md` · `motion-language.md` · `sound.md` ·
-`taste.md` (what looks AI-made) · `style-profile.md` (learn a look from references). Complete example: `film/barish/`.
+`references/film-engine.md` (how to draw and move: API, parts, real apps, 3D, repairs) · `motion-craft.md` (how strong product films, long ones and liquid glass work) · `saas-video.md` (software films) · `script.md` · `motion-language.md` · `sound.md` ·
+`taste.md` (what looks AI-made) · `style-profile.md` (learn a look from references).
 
 ## When something is missing
 | Missing | Do instead |

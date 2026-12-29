@@ -8,7 +8,7 @@ refuses that name while the older local branch `v16` exists). It starts from `or
 | Session | State |
 |---|---|
 | 1. UI and stage | done 2026-12-29, waits for the owner's word on the still |
-| 2. Prompt engine and sentence visuals | next |
+| 2. Prompt engine and sentence visuals | done 2026-12-29, waits for the owner's word on the five cards |
 | 3. Design system, pack 1, storyboard | needs a yes on session 2 and pictures in `taste/board/` |
 | 4. Test film | |
 | 5. Release v16.0.0 | |
@@ -43,7 +43,25 @@ refuses that name while the older local branch `v16` exists). It starts from `or
 - The ground is empty on the lower right. Only ceramic exists; glass, metal, film and paper do not.
 - Sound is one click and five wooden taps without music: `mix.py` says FAIL on loudness (-19.3 LUFS). Session 4 brings the music.
 
+## Session 2: what exists
+- `prompt.md` (12 lines, each marked user, real or guess) is the end of step 1; `visuals.md` (one card for each line of the script) is the start of step 4. Cards in `references/steps.md`, checks in `scripts/step_check.py`, both shown by `start.py next`. Older films, edits and films whose shots were approved go on without them.
+- `spec.md`: every shot names its `- Cards:`.
+- Words: small, living in the picture, never twice in the same place or motion, some cards without. The old "headline on top" rules are gone from all references.
+- `references/motion-craft.md`: what 35 product films, explainers and interface pieces do (12 of them 1-9 minutes long): real things only, ground, handoffs, words, camera, liquid glass and other materials, the form of long films, ten things only code can do. Method only; no picture, name or text of them is in the repo.
+- **No finished shots for new films**: `shots.js` is not offered any more and stays only for old films.
+- **No invented signs**: a card names the file or address of every mark, icon, screen, photo and face (`- Real:`); a film.mjs with the small signs of parts.js fails at the stills step. Each film has one `- Showpiece:`.
+- `film/studio-v16/`: the test film as pages only. All five step checks pass. The producer has **not** judged its story yet, so `next` stops at step 2.
+
+- Tests: the whole suite passes (47 files). Pack for the Claude app: 200 files, `film/barish/spec.md` left it to make room.
+
+### Not done, or not known
+- One long lesson was watched as pictures from start to end; its voice and music could not be read from the page. Nothing here was learned by ear.
+- Sheets of frames were looked at (up to 40 a film), single moments closer. Nobody watched at full speed.
+
 ## Notes for the next sessions
+- Session 3 needs **real glass** in `stage.js` (transmission, frosted middle, rim, coloured shadow): cards S2-S4 ask for it. `liquidGlass` in parts.js bends only the rim and is too weak over a pale ground.
+- Session 3 also: the headline on top of `film/stage-demo` breaks the rule about words; it has to go.
+- Before session 4: a real Reel of the owner as `film/studio-v16/footage/reel.mp4` (not in git), and the Studio's own page through `film/capture.mjs`.
 - The Claude app version holds exactly 200 files. `plate_lane.py` and the model credits of Barish left it to make room for ui.js and stage.js; every new file needs another place.
 - Not built because nothing needs it yet: a design.json for ui.js (session 3), materials other than ceramic, several stages in one shot.
 - Tests run: stage, engine_open, film_engine, next, install_skill, skill_md: all pass. The rest of the suite: NOT RUN.

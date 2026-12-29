@@ -34,7 +34,7 @@ off-black and an off-white, as the themes do.
   - Loud promo: Syne 800 or Anton.
   - Calm lifestyle: DM Serif Display + Manrope.
 - Weight in motion: display ≥ 600. No hairlines (< 300) on anything that moves: they shimmer and break up.
-- Sizes for 1080 wide: the hero word 140–260 px, captions 72–90 px, labels 30–44 px, never under 26 px.
+- Sizes for 1080 wide: words 42–86 px, one hero word in the whole film 140–260 px, captions 72–90 px, labels 30–44 px, never under 26 px.
 - Kinetic type IS the narrative in modern promos. The key word of a beat can be the picture: big, centred, built
   letter by letter (`kinetic.tsx`). Then the caption steps aside (`hide` window).
 

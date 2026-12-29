@@ -1,0 +1,14 @@
+- Input: script
+- Given: "Still cutting out pauses? Say it once. Your AI edits the timeline. Nothing moves without your yes. Synthixx Studio"
+- Mode: ask
+- Viewer: a Reel maker at midnight, cutting the pauses out of her own video by hand
+- Problem: she has closed two of nine pauses, and the third is already under her blade
+- After: she wants to give that job away and still have the last word
+- Format: 1080x1920
+- Length: 15 s
+- Voice: none
+- Language: English
+- Look: interface architecture, her timeline is a white ceramic track that the camera travels along, one red
+- Real: docs/brand/synthixx-mark.svg, docs/brand/synthixx-wordmark.svg; see-through edits, Accept and helpers with name tags are how the Studio works
+- Keep: every word, the logo
+- Guessed: Viewer, Problem, After
