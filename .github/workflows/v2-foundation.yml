@@ -23,6 +23,7 @@ jobs:
           python scripts/pattern_catalog.py --check --plan examples/visual-plan.example.json --require-patterns
           python scripts/pipeline_state.py --selfcheck
           python scripts/film_lint.py --selfcheck
+          python scripts/score.py --selfcheck
           python scripts/fill_check.py --selfcheck
           python scripts/depth_check.py --selfcheck
           python scripts/lexicon.py --selfcheck
