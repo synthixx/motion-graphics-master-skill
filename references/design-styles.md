@@ -22,6 +22,7 @@ The user picks from a picture: `assets/styles.jpg`, one play button in twelve lo
 | 11 | **Little city** | a small world seen from above at an angle | delivery, property, travel, logistics | three tones per block (top, left, right), one sun | blocks drop and settle, a route runs through | 2D for flat blocks, 3D for real ones | it has no path to follow |
 | 12 | **Photo collage** | cut-out photos, tape, marker lines | founders, shops, history, fashion | the user's own or licensed photos, one print colour | pieces are placed by hand, uneven | 2D | stock faces stand in for real people |
 
+There are no finished packs behind these twelve, on purpose: a pack makes every film look like the last one. The row gives the kind; the film's own `design.json`, sheet and objects are made new each time.
 The picture is a sketch of each look, not a template: `film/styles/film.mjs` draws it. Styles 3 and 4 need Blender for a real shot; say what that costs here (`start.py machine`) before the user decides.
 
 ## The house look, style 1 (names in backticks are in `film/grounds.js` and `film/parts.js`)
@@ -93,8 +94,8 @@ reference UI reels and fixed until every gate passed. What moved the numbers (mo
    and the planes, 63 % / 75 %.
 3. **One object, many states.** Notification → list card, prompt box → storyboard → gate sheet → phone
    (`SharedElement`, 22 f soft in-out); the cursor clicks, the target answers within 2–3 f.
-4. **Headlines at the top, UI below.** A typed 2-line headline at y ≈ 110–330 px per message; the card fills ~87 % of
-   the width below it (fill median 0.87, small frames 5 %).
+4. **The UI fills the frame** (~87 % of the width, fill median 0.87). These two reels held a headline above it in every shot;
+   do not copy that, it reads as a slide. Where words live instead: `visual-devices.md`, "Words in the picture".
 5. **The end card stays alive and short.** Lens reveal from the last UI part, icon lands with rings that keep
    expanding, slow push, wordmark + one line; ≤ 1.4 s after the last landing (a 3.2 s hold failed rhythm and motion).
 6. **Sound per event, quieter than you think.** Music 0.72, every SFX × 0.85: −14.8 LUFS, −1.5 dBTP (0.85 music

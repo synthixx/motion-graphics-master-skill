@@ -6,7 +6,7 @@ Copyright Tejas Makwana. https://github.com/Tejashmakwana/motionmaxxing
 V4 adapts from it, in our own words and code:
 - the 12 measured ease curves and their median frame counts (`assets/kit/mg.tsx`: `M`, `MF`), ported from
   `runtime/motion.js` to TypeScript;
-- measured durations, camera, overshoot, transition and type numbers summarised in `references/premium.md`;
+- measured durations, camera, overshoot, transition and type numbers summarised in `legacy/guides/premium.md`;
 - the "Never ship" list, the default-mind questions and the "when a tell is right" conditions (`references/taste.md`);
 - the render gates G0/G2/G3 (`scripts/motion_check.py`), the page-chrome lint idea (`scripts/film_lint.py`), the
   importance budget (`Weight`), the idea/hero-moment/system plan lines and the honest NOTE.md report.
@@ -18,9 +18,9 @@ Studied in 2026-12; everything below is written in our own words and code unless
 
 | Source | Licence | What V5 took |
 |---|---|---|
-| [nexu-io/openmotion](https://github.com/nexu-io/openmotion) | Apache-2.0 | section-timing statistics measured from 119 of its catalog's Motion.md breakdowns (`references/plan-format.md` § Film structure); the Keep / Replace idea for reference-driven films; the five divergent bias-check briefs (`benchmark/README.md`). No catalog text is copied. |
+| [nexu-io/openmotion](https://github.com/nexu-io/openmotion) | Apache-2.0 | section-timing statistics measured from 119 of its catalog's Motion.md breakdowns (`legacy/guides/plan-format.md` § Film structure); the Keep / Replace idea for reference-driven films; the five divergent bias-check briefs (`benchmark/README.md`). No catalog text is copied. |
 | [hughminhphan/motion-kit](https://github.com/hughminhphan/motion-kit) | MIT | the duration-from-distance formula (`durFor` in `assets/kit/mg.tsx`); the "agent default look" diagnosis (even staggers, everything fading or blurring in) |
-| [alchaincyf/huashu-motion](https://github.com/alchaincyf/huashu-motion) | MIT | the empty-poster and flat-opening thresholds (`scripts/motion_check.py`), the three tests in failure order and the director's notes (`references/critic.md`), the slide test and its five ways out, measured launch-film rhythm (`references/modes.md`), verdict kinds (preference / observed / verified) |
+| [alchaincyf/huashu-motion](https://github.com/alchaincyf/huashu-motion) | MIT | the empty-poster and flat-opening thresholds (`scripts/motion_check.py`), the three tests in failure order and the director's notes (`legacy/guides/critic.md`), the slide test and its five ways out, measured launch-film rhythm (`legacy/guides/modes.md`), verdict kinds (preference / observed / verified) |
 | [alexgreensh/anidoodle](https://github.com/alexgreensh/anidoodle) | Apache-2.0 | confirmation of "prove the hardest frame first" (already in V4) |
 | [vincentsch/explainroo](https://github.com/vincentsch/explainroo) | MIT | the filler-word warning in `scripts/script_check.py` |
 | [feitangyuan/onetake](https://github.com/feitangyuan/onetake) | PolyForm Noncommercial | ideas only, no text or code: shot-length variety as a check (our `sync_check.py` cadence), carry at every boundary, no stock MG clip-art, sparse scoring of music-led films, the operator camera |
@@ -54,4 +54,5 @@ Studied in 2026-12; everything below is written in our own words and code unless
   [Robj1925/free-sfx-library](https://github.com/Robj1925/free-sfx-library); per file in `film/karak/audio/CREDITS.md`.
 - Music: "Something In the Air" by HoliznaCC0, CC0, with its cue file from [seyedpouramir/alvana-audio](https://github.com/seyedpouramir/alvana-audio).
 - Blender (`bpy`, GPL) and playwright-core (Apache-2.0) are installed by the user, not included.
+- [three.js](https://threejs.org) (MIT), used by `film/stage.js`: not bundled, `film/start.py doctor --fix` installs it from npm. A film opened in the Studio carries a copy.
 - Method learned from six prompts the owner supplied and from the public catalogue of Miles Holden; no text, frame, asset or composition of his is included.

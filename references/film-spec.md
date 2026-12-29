@@ -2,7 +2,7 @@
 
 A line like "premium 15 s promo, smooth, modern" leaves every decision to the model's defaults, and defaults look like AI. A spec
 removes those decisions: how big, where, which colour, on which beat, along which curve, born from what. Two people building from
-the same spec should end up with nearly the same film. The worked example is `film/barish/spec.md` (12 s, one page).
+the same spec should end up with nearly the same film.
 
 ## 0. Ask first, once, with your guesses filled in
 Before any design, read what the user already gave (the line, link, files) and run `start.py machine`. Then send ONE message with only the open questions, each
@@ -40,14 +40,18 @@ Write eight short blocks: **Person · Pressure · Turn · Proof** (real things o
 3. **Three ideas of different kinds, keep one.** An object's journey; a day compressed; a machine that builds the answer; the thing seen from inside; a map that becomes a place;
    words that act. Reject the first association (a rocket for launch, a brain for AI), and whatever your last film did.
 4. **One shot people would screenshot**, in any medium: spend half the work there. 3D only if the story wants a place or a surface and the computer can carry it.
-5. **Few words.** A hook of 2-5 words in the first second, the name, one line. Everything else is picture.
+5. **Few words, small, never always in one place.** A hook of 2-5 words, the name, one line; some shots have none. Everything else is picture (`visual-devices.md`, "Words in the picture").
 
 **World = six choices:** ground, material, type, camera, law of motion, sound family. Default: the modern house look of `design-styles.md`; a craft world (paper, paint, clay) only when the
 story or the user asks. `python S/scripts/memory.py` remembers the last films: the hue, light, objects, camera and idea must be new, unless it is a series.
 
-## 1b. Sketch it
-Draw the pictures as one page of rough line panels, plain shapes and the few words, before the spec has numbers. If the user sends a photo of their own pencil sketch, that is the
-storyboard: keep its panels, order and words, and ask only about what you cannot read. Export your page as `storyboard.png` and send it with the story.
+## 1b. The storyboard is the film, blocked out
+Nothing is drawn twice. Put plain bodies in their true places into `film.mjs`, with `marks` (two or three moments a shot), then:
+- `python S/film/board.py <film>` → `storyboard.png`: each shot's first, middle and last picture with seconds, camera, sound and meaning. `--shot S4` = one card again.
+- `--thumbs` → `out/thumbs.png`: hook, turn and ending in three arrangements each, small and grey. `film.mjs` reads `film.option` (0, 1, 2) for them; choose, then delete the other two.
+- `--animatic` → `out/animatic.mp4`: the same pictures at their real times, with the sound there is.
+
+If the user sends a photo of their own pencil sketch, that is the storyboard: keep its panels, order and words, and ask only about what you cannot read.
 
 ## 2. The header
 | Line | Holds |
@@ -80,6 +84,7 @@ Between the header and the first shot. Most of the strong prompts we studied spe
 ```
 ### 1.50-3.00 · The ledger
 - Says: The shopkeeper writes his accounts by hand every night.
+- Cards: S2
 - Means: his day ends hours after the shop does
 - Frame: top-down
 - Picture: ledger 900 -> 980 px wide at y 1000; pen 420 px; lamp pool 700 px, upper left
@@ -89,7 +94,8 @@ Between the header and the first shot. Most of the strong prompts we studied spe
 - 2.25 b3 the shadow lands · `drop` 0.36 s · by: the shutter outside · sound: shutter
 ```
 The weak version, "a man writing in a register, cinematic, premium", repeats the sentence and has no frame, no cause and no reason to exist.
-- `Says:` its lines of `script.txt` (the voice, or the words on screen), word for word and in order. A long sentence may run on into the next shot. `none` when nothing is said.
+- `Says:` its lines of `script.txt`, word for word and in order: what the voice says or what the shot tells. A long sentence may run on into the next shot. `none` when nothing is said. Whether they stand on the screen, where, how small and how they move is decided in `visuals.md` under `Words`.
+- `Cards:` the cards of `visuals.md` this shot shows, `S2, S3`. A sentence is not a cut: two or three cards may share one running shot, but each of them changes the picture.
 - `Means:` what the viewer should understand. Here weak films fail: if it is the sentence in other words, think again.
 - `Frame:` the kind of picture, a new kind each time where you can: `macro` one detail, 80 %+ of the width · `full-bleed` a place, edge to edge · `off-centre` the subject at a third,
   real space beside it · `top-down` things on a surface · `split` two halves, one event in both · `grid-of-many` 20+ of the same · `small-in-wide` a small subject in a big world · `through` something near the lens,

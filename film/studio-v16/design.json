@@ -1,0 +1,17 @@
+{
+  "idea": "Her timeline is a white ceramic road, and nothing on it is solid until she says yes",
+  "colour": {
+    "ground": { "hex": "#DCE4EE", "job": "the room; #A9B7C8 while she still works by hand" },
+    "surface": { "hex": "#FBFCFE", "job": "ceramic: the road, clips, controls" },
+    "shade": { "hex": "#B9C6D8", "job": "the floor of a gap nobody has marked yet" },
+    "ink": { "hex": "#17171B", "job": "words, the send key, one pointer" },
+    "quiet": { "hex": "#566171", "job": "seconds, the ruler" },
+    "accent": { "hex": "#D8141C", "job": "a cut or a yes, nothing else" }
+  },
+  "type": { "face": "Geist", "weights": [500, 600], "scale": [34, 60, 72, 130, 150], "on_frame": "2.2-3.6 % of the long side, one line 6 %" },
+  "space": 4,
+  "radius": { "rule": "clips and controls 14 px, a key or field is fully round", "px": [14, 999] },
+  "material": { "surface": "ceramic, rough .34, thin clear coat", "waiting": "clear glass, ior 1.5, its shadow carries the picture's colours", "blade": "brushed steel" },
+  "light": { "lamp": "one softbox from the upper left behind the camera", "before": "low and cold", "after": "full, from the moment the sentence is sent" },
+  "motion": { "bpm": 80, "arrive": 0.36, "land": 0.18, "bounce": 0, "push": "what lands moves its neighbour 4 px" }
+}

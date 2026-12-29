@@ -1,5 +1,5 @@
 {
-  "_doc": "V6 look library (references/art-direction.md). 60-30-10: bg/bg2 = the calm 60 %, surface/ink = the 30 % subject, accent = the 10 % that marks the ONE thing. blobs = the 2-3 light colours of the backdrop. display/text/mono = keys of FONT in fonts.ts. captions = a style id of captions.tsx. Checked by scripts/theme_check.py (contrast: ink/bg >= 7, mute/bg >= 3, onAccent/accent >= 4.5 or display-size 3).",
+  "_doc": "V6 look library (legacy/guides/art-direction.md). 60-30-10: bg/bg2 = the calm 60 %, surface/ink = the 30 % subject, accent = the 10 % that marks the ONE thing. blobs = the 2-3 light colours of the backdrop. display/text/mono = keys of FONT in fonts.ts. captions = a style id of captions.tsx. Checked by scripts/theme_check.py (contrast: ink/bg >= 7, mute/bg >= 3, onAccent/accent >= 4.5 or display-size 3).",
   "signal": {
     "mood": ["tech", "explainer", "editorial"], "dark": false,
     "bg": "#EEEBE4", "bg2": "#E6E2D9", "surface": "#FBF9F4", "line": "rgba(27,28,32,0.12)",

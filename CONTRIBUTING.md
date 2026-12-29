@@ -8,7 +8,7 @@ reliable or easier to install—not merely add movement for its own sake.
 1. Read `SKILL.md`, the relevant `references/` brief and the implementation-status document.
 2. Preserve user scripts and media; never fabricate claims, timestamps, asset rights or QA results.
 3. Keep Remotion dependencies pinned. Add a real fixture before introducing a renderer or dependency.
-4. Do not modify the separate `storymotion/` skill as part of a root Motion Graphics Master change.
+4. Do not modify the separate `legacy/storymotion/` skill as part of a root Motion Graphics Master change.
 5. Add or update tests and record what was actually rendered and inspected.
 
 ## Local checks

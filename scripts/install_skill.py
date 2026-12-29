@@ -11,8 +11,8 @@ from pathlib import Path
 SKILL_NAME = "motion-graphics-master"
 AGENTS = ("claude-code", "codex", "gemini-cli", "cursor")
 PAYLOAD_FILES = ("SKILL.md", "LICENSE", "THIRD_PARTY.md")
-PAYLOAD_DIRS = ("agents", "assets", "examples", "film", "gallery", "references", "schemas", "scripts", "styles", "taste")
-IGNORE = shutil.ignore_patterns(".git", "node_modules", "__pycache__", "*.pyc", ".DS_Store", "plates", "out")
+PAYLOAD_DIRS = ("agents", "assets", "examples", "film", "gallery", "legacy", "references", "schemas", "scripts", "styles", "taste")
+IGNORE = shutil.ignore_patterns(".git", "node_modules", "__pycache__", "*.pyc", ".DS_Store", "plates", "clips", "footage", "out", "storymotion")
 
 
 def destination_for(base: Path, agent: str, scope: str) -> Path:
@@ -59,7 +59,7 @@ def copy_payload(source_root: Path, staged: Path) -> None:
 
 
 PACK_LIMIT = 200  # the Claude app refuses a skill with more files, or with a .zip inside
-PACK_LEAVES_OUT = ("gallery", "docs", "agents", "examples", "film/parts", "film/shots", "film/karak", "film/styles", "film/package-lock.json",
+PACK_LEAVES_OUT = ("gallery", "docs", "agents", "examples", "film/parts", "film/shots", "film/karak", "film/styles", "film/stage-demo", "film/studio-v16", "film/barish/plate_lane.py", "film/barish/CREDITS.md", "film/barish/spec.md", "film/barish/film.mjs", "film/barish/cues.json", "legacy/README.md", "film/package-lock.json",
                    "scripts/install_skill.py", "scripts/moves_catalog.py", "scripts/shot_find.py", "schemas/critic-report.schema.json")
 PACK_BUNDLES = ("assets/kit/moves", "assets/template")  # source text only; new_project.py writes the files back out
 

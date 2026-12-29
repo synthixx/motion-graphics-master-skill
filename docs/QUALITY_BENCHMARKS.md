@@ -34,7 +34,7 @@ These are checked-in inventory counts, not proof that every combination has been
 ## Release gates
 
 1. Package metadata, license and installation docs exist.
-2. Installer selfcheck passes; existing installs are not silently overwritten; `storymotion/` is excluded.
+2. Installer selfcheck passes; existing installs are not silently overwritten; `legacy/storymotion/` is excluded.
 3. Python compilation, selfchecks, schemas, examples and Remotion typecheck pass.
 4. Smoke and golden benchmark MP4s exist and ffprobe can inspect them.
 5. Chunk cache reuses verified work and invalidates changed inputs.

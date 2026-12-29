@@ -1,7 +1,7 @@
 # Move gallery
 
 - `index.html` + `moves.json`: a static page listing every move (search, family filter, 9:16 / 16:9, copy id).
-  `moves.json` is generated: `python scripts/moves_catalog.py` (also writes `references/moves.md`).
+  `moves.json` is generated: `python scripts/moves_catalog.py` (also writes `legacy/guides/moves.md`).
 - `lab/`: a Remotion project with every move as `<id>-v` (1080×1920) and `<id>-h` (1920×1080), using its demo props.
   - QA sheets: `node gallery/lab/stills.mjs card-deal,stat-punch auto:4` → `out/lab/<comp>/sheet.jpg`
   - Studio: `npx remotion studio gallery/lab/index.ts --public-dir assets`

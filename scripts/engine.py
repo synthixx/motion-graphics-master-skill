@@ -173,12 +173,14 @@ let film, g, acc, pg, last = -1; const c = document.getElementById("c"), EXPORT 
 const noise = (() => { const n = new Float32Array(65536); let s = 1234567; const r = () => ((s = Math.imul(s ^ (s >>> 15), 2246822519) + 1 | 0) >>> 0) / 4294967296; for (let i = 0; i < n.length; i++) n[i] = r() + r() + r() - 1.5; return n; })();
 window.ready = import("./film.mjs").then(async m => { film = m.default; await film.load?.(); c.width = film.w; c.height = film.h; g = c.getContext("2d", { willReadFrequently: EXPORT, alpha: false }); pg = new OffscreenCanvas(90, 160).getContext("2d", { willReadFrequently: true }); });
 const one = t => { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = "source-over"; g.filter = "none"; film.draw(g, t); }, small = () => { pg.drawImage(c, 0, 0, 90, 160); return pg.getImageData(0, 0, 90, 160).data; };
+/* a live film (ui.js, stage.js) is prepared for every sub-frame, as in film/render.mjs */
+const live = (t, all, s = 0, n = 1) => { const count = Math.ceil(all / n); return film.prepare(t, { k: 1, from: s * count, count, of: n * count }); };
 /* watching: one drawing at the exact time. Exporting: the same frames, blur and grain as film/render.mjs */
 window.seek = async t => { await window.ready; /* a film that did not load says why */ if (!EXPORT) { await film.prepare?.(t); return one(t); }
-  const f = Math.floor(t * film.fps + 1e-3); if (f === last) return; last = f; t = f / film.fps; await film.prepare?.(t);
-  const W = c.width, H = c.height, sh = (film.shutter ?? .5) / film.fps; one(t); const a = small(); one(t + sh); const b = small(); let d = 0, m = 0; for (let i = 0; i < a.length; i += 4) { const e = Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]); d += e; if (e > m) m = e; } d /= a.length / 4;
+  const f = Math.floor(t * film.fps + 1e-3); if (f === last) return; last = f; t = f / film.fps; if (!film.live) await film.prepare?.(t);
+  const W = c.width, H = c.height, sh = (film.shutter ?? .5) / film.fps; if (film.live) await live(t, 4); one(t); const a = small(); if (film.live) await live(t + sh, 4); one(t + sh); const b = small(); let d = 0, m = 0; for (let i = 0; i < a.length; i += 4) { const e = Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]); d += e; if (e > m) m = e; } d /= a.length / 4;
   let n = m < 2 ? 1 : d < .12 ? 4 : d < .7 ? 8 : MAX; n = Math.max(n, Math.min(MAX, film.subs?.(t) || 1)); acc ||= new Float32Array(W * H * 3); acc.fill(0);
-  for (let s = 0; s < n; s++) { one(n === 1 ? t : t + (s + .5) / n * sh); const q = g.getImageData(0, 0, W, H).data; for (let i = 0, j = 0; i < q.length; i += 4, j += 3) { acc[j] += SQ[q[i]]; acc[j + 1] += SQ[q[i + 1]]; acc[j + 2] += SQ[q[i + 2]]; } }
+  for (let s = 0; s < n; s++) { const at = n === 1 ? t : t + (s + .5) / n * sh; if (film.live) await live(at, 64, s, n); one(at); const q = g.getImageData(0, 0, W, H).data; for (let i = 0, j = 0; i < q.length; i += 4, j += 3) { acc[j] += SQ[q[i]]; acc[j + 1] += SQ[q[i + 1]]; acc[j + 2] += SQ[q[i + 2]]; } }
   const o = g.createImageData(W, H), q = o.data, gr = film.grain ?? 1.6, ox = f * 7919 % 65536; for (let i = 0, j = 0, p = 0; i < q.length; i += 4, j += 3, p++) { const z = noise[(p * 3 + (p >> 8) * 17 + ox) & 65535] * gr; q[i] = Math.sqrt(acc[j] / n) + z + .5; q[i + 1] = Math.sqrt(acc[j + 1] / n) + z + .5; q[i + 2] = Math.sqrt(acc[j + 2] / n) + z + .5; q[i + 3] = 255; }
   g.setTransform(1, 0, 0, 1, 0, 0); g.putImageData(o, 0, 0); };
 </script>
@@ -353,6 +355,12 @@ def bring_files(film, assets):
     for d in [p for p in (film / "plates").glob("*") if p.is_dir()]:
         for p in [*d.glob("*.json"), *([*d.glob("*.jpg"), *d.glob("*.png")] if (d / "track.json").exists() else [])]:
             n += bring(p, assets / "plates" / d.name / p.name, link=p.suffix != ".json")
+    if "/lib/stage.js" in code:
+        three = SKILL / "film/node_modules/three/build"
+        if not three.exists():
+            sys.exit(f"this film uses film/stage.js, which needs three.js: python {SKILL / 'film/start.py'} doctor --fix")
+        for name in ("three.module.js", "three.core.js"):
+            n += bring(three / name, assets / "lib/node_modules/three/build" / name)
     late = []
     for p in sorted(film.rglob("*")):
         r = p.relative_to(film)

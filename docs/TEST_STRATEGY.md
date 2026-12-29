@@ -7,7 +7,7 @@ destination mapping for Claude Code, Codex, Gemini CLI and Cursor. This is a str
 of each proprietary host application. The historical end-to-end plan-following test was run in Claude Code; Codex,
 Gemini CLI and Cursor remain **not live-tested** until a maintainer records a real host session.
 
-The installer test verifies that the root skill payload is copied, `storymotion/` is excluded, an existing install is
+The installer test verifies that the root skill payload is copied, `legacy/storymotion/` is excluded, an existing install is
 never overwritten without `--update`, and an update keeps a recoverable backup.
 
 What was tested, how, and what actually happened. Benchmark projects live outside the repo (they hold
@@ -54,7 +54,7 @@ instead of guessing. Each fix went into `references/sound.md`, so the next run a
 
 ## 5. Not tested (honest gaps)
 
-- Long-form 16:9 (> 3 min): mode exists in `references/modes.md`, no full benchmark.
+- Long-form 16:9 (> 3 min): mode exists in `legacy/guides/modes.md`, no full benchmark.
 - Urdu / Hindi or any non-English voice in the V2 loop (no claim of accuracy is made).
 - Live runs in Codex, Gemini CLI or Cursor: install paths follow the Agent Skills standard; only Claude
   Code and a Haiku subagent were run.

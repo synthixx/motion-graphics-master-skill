@@ -140,7 +140,8 @@ export const typed = (g, s, x, y, o, t, times, { caret = '#D9652B', hold = 1e9 }
   if (caret && t < hold) { const last = n ? times[n - 1] : t, on = t - last < .35 ? 1 : .5 + .5 * Math.sign(Math.cos((t - last - .35) * TAU / 1)); g.fillStyle = caret; if (on > .5) g.fillRect(x + L.x0 + (n ? (L.xs[n] ?? L.w) : 0) + o.size * .05, y - o.size * .82, o.size * .075, o.size * 1.02); } };
 
 /* ---------- assets ---------- */
-export const fonts = (list) => Promise.all(Object.entries(list).map(async ([family, src]) => { const f = new FontFace(family, `url(${src})`, { weight: '100 900' }); document.fonts.add(await f.load()); }));
+export const loaded = {};                                             // family -> file, for ui.js
+export const fonts = (list) => (Object.assign(loaded, list), Promise.all(Object.entries(list).map(async ([family, src]) => { const f = new FontFace(family, `url(${src})`, { weight: '100 900' }); document.fonts.add(await f.load()); })));
 export const image = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('missing image ' + src)); i.src = src; });
 /** numbered JPEGs + track.json rendered by plate.py. draw(g, t, W, H) and project([x, y, z], t) → [px, py, depth] */
 export class Plate {

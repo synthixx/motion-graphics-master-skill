@@ -5,7 +5,7 @@ license: Synthixx Use License 1.0 (free to use, also commercially; the code may 
 compatibility: Agent Skills standard (Claude Code, Codex, Gemini CLI, Cursor…). Needs a shell, Node 18+, Python 3.10+, ffmpeg and Chrome. Synthixx Studio and Blender are optional downloads, only after the user's yes. Image input recommended for QA. No paid API required.
 metadata:
   author: Jawad Zaheer Kyani (Synthixx)
-  version: "15.8.0"
+  version: "16.0.0"
 ---
 
 # Motion graphics master
@@ -23,23 +23,27 @@ the same command again. It works out the step from the files, so it is also the 
 Once per computer, before the first film: `python S/film/start.py doctor --fix` (small tools only).
 
 ## The seven steps
-1. **Brief**: the user's wish on one page, with at most three questions and every guess said openly. The first question is the style: show `S/assets/styles.jpg`, twelve to choose from.
+1. **Brief**: the user's wish on one page, with at most three questions and every guess said openly; then the whole director's prompt, `prompt.md`. The first question is the style: show `S/assets/styles.jpg`, twelve to choose from.
 2. **Story**: three ideas of three kinds, one chosen. The user says yes.
 3. **Script**: what the voice says, or the few words on screen.
-4. **Shots**: first the sheet (the object, light, depth and laws in numbers), then every size, time, camera value and cause in `spec.md`, and a sketch page. The user says yes to script and sketches together. Raw footage and a voice over 30 s get their own page here.
-5. **Stills**: the opening, the strongest shot, the ending, finished. The user says yes.
+4. **Shots**: first a picture for every sentence in `visuals.md`, then the sheet (the object, light, depth and laws in numbers), then every size, time, camera value and cause in `spec.md`; the film is blocked out with plain bodies and `film/board.py` draws the storyboard from it. The user says yes to script and storyboard together. Raw footage and a voice over 30 s get their own page here.
+5. **Stills**: the opening, the strongest shot, the ending, finished; an interface in them is measured against the film's `design.json`. The user says yes.
 6. **Motion and sound**: every move has a cause, every hit a recorded sound; a small draft.
 7. **Finish**: watch it, repair the weakest shot, show the preview, render once.
 
 **Who says yes.** The user three times (2, 4, 5). Before each of them, and for the finished film, a producer looks: a fresh agent on the strongest model you have, who sees only the files
 (`S/scripts/greenlight.py`). "Do everything yourself" = `Mode: auto` in `brief.md`: the producer's yes is enough. Never answer for the user. A page that changes after a yes needs that yes again.
 
+**One sentence should change?** `python S/film/start.py redo <film> S4 "<what they want>"`, build it, then the same line without the wish: only that panel is drawn and only those seconds are rendered again.
+**They have a page?** `python S/film/start.py brand <film> <address>` measures its colours, typeface, mark and screens into `brand.json`; what it did not find it lists, and you ask.
+**They want to spend little?** `- Budget: low` in `brief.md`: one idea for each card, one sheet in each step, the producer only at the end.
+
 A small model can do most steps. Story, script, the meaning of each shot and the producer go to the strongest model you can start.
 
 ## The look when nobody chose another
 Product, app, software and business films look like modern product films: a clean near-white ground with one or two large soft glows of one hue that drift; one clean sans in medium weight; the
 accent colour sweeps through words as they land; real interface pieces, large enough to read, white, thin edge, soft tinted shadow, leaning in space and settling flat. One object carries through
-all shots by changing: a button in a sentence grows, is clicked, opens a card, becomes the logo. Things arrive with a short blur and no bounce; no scene fades; something always moves, from the first frame to the last; the film ends on mark and name.
+all shots by changing: a button in a sentence grows, is clicked, opens a card, becomes the logo. **Words are small and part of the picture**: another place and another motion each time, many shots without any, never a headline on top of every shot. Things arrive with a short blur and no bounce; no scene fades; something always moves, from the first frame to the last; the film ends on mark and name.
 Liquid glass, clay, real 3D, a living blob, moving type and six more: `references/design-styles.md`. Light ground unless they want dark.
 
 ## Studio, preview, render
@@ -61,11 +65,11 @@ Liquid glass, clay, real 3D, a living blob, moving type and six more: `reference
 
 ## Other roads
 - A film folder without `brief.md` is an older film: it works as before, without steps. Its format: `references/film-spec.md`.
-- Remotion by name, a classic Studio project, a before/after showcase: `references/classic-pipeline.md`, also the toolbox for voices, footage, media and all other checks.
+- Remotion by name, a classic Studio project, a before/after showcase: `legacy/guides/classic-pipeline.md`, also the toolbox for voices, footage, media and all other checks.
 
 ## More, when a page is not enough
-`references/film-engine.md` (how to draw and move: API, parts, whole shots, real apps, 3D, repairs) · `saas-video.md` (software films) · `script.md` · `motion-language.md` · `sound.md` ·
-`taste.md` (what looks AI-made) · `style-profile.md` (learn a look from references). Complete example: `film/barish/`.
+`references/film-engine.md` (how to draw and move: API, parts, real interface on a 3D stage, real apps, 3D, repairs) · `motion-craft.md` (how strong product films, long ones and liquid glass work) · `saas-video.md` (software films) · `script.md` · `motion-language.md` · `sound.md` ·
+`taste.md` (what looks AI-made) · `style-profile.md` (learn a look from references).
 
 ## When something is missing
 | Missing | Do instead |

@@ -7,6 +7,11 @@
   python start.py machine [--again]  how much 3D this computer can carry: times a few real frames once, then remembers. Plan the film to its answer
   python start.py new <dir> [--bpm 80] [--dur 13.5] [--size 1080x1920] [--fps 30]
                                      a film folder that already renders: spec.md to fill in, film.mjs, plate_hero.py, cues.json
+  python start.py redo <dir> S4 "<what to change>"
+                                     change one sentence: writes the wish on its card and says where to build it. Run it again without the wish:
+                                     it draws that panel only and renders only the seconds of that shot; every other shot keeps its frames
+  python start.py brand <dir> <address>
+                                     the user's own page → brand.json: ground, ink, accent, typeface, mark, screens. What was not found stays empty
 """
 import argparse, importlib.util, os, re, shutil, subprocess, sys
 from pathlib import Path
@@ -74,10 +79,11 @@ def machine(again=False):
 def doctor(fix, want3d=False):
     npm, npx = shutil.which("npm"), shutil.which("npx"); need = []; opt = []
     def pw(): return (HERE / "node_modules/playwright-core").exists() or bool(shutil.which("node")) and run("node", "-e", "require.resolve('playwright-core')", cwd=HERE).returncode == 0
+    def three(): return (HERE / "node_modules/three/build/three.module.js").exists()
     if fix:
         if not importlib.util.find_spec("numpy"): print("installing numpy"); subprocess.run([sys.executable, "-m", "pip", "install", "numpy", *(["--break-system-packages"] if os.name != "nt" and sys.prefix == sys.base_prefix else [])])
         if want3d and not blender(): install_bpy()
-        if npm and not pw(): print("installing playwright-core"); subprocess.run([npm, "install", "--no-audit", "--no-fund"], cwd=HERE)
+        if npm and not (pw() and three()): print("installing playwright-core and three"); subprocess.run([npm, "install", "--no-audit", "--no-fund"], cwd=HERE)
         if npx and not browser(): print("installing a browser"); subprocess.run([npx, "playwright-core", "install", "chromium"], cwd=HERE)
         importlib.invalidate_caches()
     def line(ok, name, how, required=True):
@@ -85,8 +91,9 @@ def doctor(fix, want3d=False):
     v = run("node", "-v").stdout.strip() if shutil.which("node") else ""
     line(bool(v) and int(re.match(r"v(\d+)", v)[1]) >= 18, f"Node 18+ {v}", "nodejs.org"); line(bool(shutil.which("ffmpeg")), "ffmpeg", "Windows: winget install ffmpeg · Mac: brew install ffmpeg · Linux: apt install ffmpeg")
     line(pw(), "playwright-core", f"cd {HERE} && npm install"); line(bool(browser()), "Chrome or Chromium", "install Chrome, or: npx playwright-core install chromium"); line(bool(importlib.util.find_spec("numpy")), "numpy", "pip install numpy")
+    line(three(), "three.js for film/stage.js", "only for slabs, light and depth: python start.py doctor --fix", required=False)
     bl = blender(); line(bool(bl), f"Blender for the 3D shot {bl[0] if bl else ''}", "only for 3D: blender.org (5.0 or newer), or after the user's yes (350 MB): python start.py doctor --fix --3d", required=want3d)
-    print("\nready" if not need else f"\nnot ready: {', '.join(need)}", "" if not opt else "(2D films work; 3D shots will not work yet)"); return bool(need)
+    print("\nready" if not need else f"\nnot ready: {', '.join(need)}", "" if not opt else "(plain 2D films work; what is missing above will not work yet)"); return bool(need)
 
 SPEC = '''# Film: {name}
 
@@ -130,7 +137,7 @@ const N = 12, T = (i) => b(Math.round(i * {dur} / b(1) / N * 2) / 2), S = Math.m
 const SHAPES = [[.16, .16, .08], [.5, .5, .12], [.86, .3, .15], [.86, .9, .06], [.3, .3, .15], [.9, .9, .45], [.62, .92, .1], [.9, .24, .12], [.4, .4, .2], [.86, .7, .05], [.9, .4, .2], [.34, .34, .09]];
 const hero = P.morph(SHAPES.map(([w, h, r], i) => ({{ t: T(i), x: CX, y: CY, w: S * w, h: S * h, r: S * r, color: i % 3 === 2 ? '#FFFFFF' : i % 3 ? INK : HERO }})), {{ hz: 3.8 }});
 const cam = camera(SHAPES.map((_, i) => [T(i) + .2, {{ x: CX + (i % 2 ? -.05 : .05) * W, y: CY, zoom: i % 4 === 3 ? 1.16 : 1 }}, 'punch']));
-const WORDS = ['Your', 'words', 'land', 'here,', 'one', 'at', 'a', 'time,', 'on', 'the', 'beat', '.'];
+const WORDS = ['Your', 'words', '', 'live', 'in the', 'picture,', '', 'small,', 'never', 'in one', 'place', ''], PLACES = H > W ? [[.5, .8], [.27, .84], [.7, .21], [.36, .79]] : [[.13, .5], [.87, .64], [.13, .72], [.87, .38]];   // '' = the picture says it alone
 
 export default {{
   w: W, h: H, fps: {fps}, dur: {dur}, plates: [],
@@ -138,11 +145,11 @@ export default {{
   async load() {{ await fonts({{ Geist: '/fonts/Geist-VF.ttf' }}); ground = P.windowLight(W, H); }},
   prepare: (t) => null,                       // hero3d.ready(t)
   draw(g, t) {{
-    let i = 0; while (i < N - 1 && t >= T(i + 1)) i++; const c = cam(t), s = hero(t), size = S * .17;
+    let i = 0; while (i < N - 1 && t >= T(i + 1)) i++; const c = cam(t), s = hero(t), [wx, wy] = PLACES[i % 4], size = S * .06;
     g.drawImage(ground, -120, -120, W + 240, H + 240);
     if (i) {{ const R = Math.hypot(W, H) * .52 * go(t, T(i), .4), G = (n) => ['#F1ECE3', '#BFE0CC', '#CFE0F2', '#FBD75B'][n % 4]; g.fillStyle = G(i - 1); g.fillRect(0, 0, W, H); g.fillStyle = G(i); disc(g, CX, CY, R); g.fill(); }}      // the next ground opens from behind the shape
     layer(g, W, H, c, 1, () => {{ box(g, s.x, s.y, s.w, s.h, s.r); fillShadow(g, s.color); }});                                                              // the subject
-    layer(g, W, H, c, 1.5, () => roll(g, WORDS[i], CX, H * .2, {{ size, weight: 700, color: INK, align: 'center', track: -.045 }}, t, T(i) + .05, T(i + 1) - .18, {{ out: .16 }}));   // nearer: it travels more
+    layer(g, W, H, c, 1.5, () => roll(g, WORDS[i], W * wx, H * wy, {{ size, weight: 600, color: INK, align: 'center', track: -.03 }}, t, T(i) + .05, T(i + 1) - .18, {{ out: .16 }}));   // nearer: it travels more
   }},
 }};
 '''
@@ -169,7 +176,41 @@ def new(a):
         (d / f).write_text(t, encoding="utf-8"); print("created", d / f)
     if not edit: print(f"\nlook: node {HERE / 'render.mjs'} {d} --sheet")
 
-STEPS = ("brief", "story", "script", "shots", "stills", "motion and sound", "finish"); VIDEO = (".mp4", ".mov", ".m4v", ".mkv", ".webm", ".avi", ".mts")
+def redo(folder, card, wish=None):
+    """one sentence of a finished film: note the wish, or show it and render its seconds again"""
+    sys.path[:0] = [str(HERE), str(HERE.parent / "scripts")]; import board, spec_check
+    d, card = Path(folder).resolve(), card.upper(); f = d / "visuals.md"; text = spec_check.read(f); name = "spec-final.md" if (d / "spec-final.md").is_file() else "spec.md"
+    if not (m := re.search(rf"^## {re.escape(card)}\b.*?(?=^## |\Z)", text, re.S | re.M)): raise ValueError(f"visuals.md has no card {card}: it has {', '.join(re.findall(r'^## (S[0-9]+)', text, re.M))}")
+    on = [s for s in board.shots(spec_check.read(d / name)) if re.search(rf"\b{card}\b", s["Cards"])]
+    if not on: raise ValueError(f"no shot of {name} shows {card}")
+    a, b, me = on[0]["a"], on[-1]["b"], f'python "{HERE / "start.py"}" redo "{d}" {card}'
+    if wish:
+        new = re.sub(r"^- Change:.*\n", "", m[0], flags=re.M).rstrip() + f"\n- Change: {' '.join(wish.split())}\n\n"; f.write_text(text[:m.start()] + new + text[m.end():], encoding="utf-8")
+        print(f"{card} stands at {a:g}-{b:g} s ({', '.join(s['name'] for s in on)}). The wish is on its card in visuals.md.\n1. Write it into the lines of the card it changes (Event, Words, Prompt).\n2. Build it in film.mjs, only between {a:g} and {b:g} s; a new sound goes into cues.json, then film/mix.py.\n3. {me}   shows the panel and renders these seconds again"); return
+    print(board.board(d, card), flush=True)
+    if not (d / "out/film.mp4").is_file(): print("no finished film yet: only the panel was drawn"); return
+    return subprocess.run(["node", str(HERE / "render.mjs"), str(d), "--redo", f"{a}-{b}"]).returncode
+def brand(folder, address):
+    """what a page really shows, never a guess: capture.mjs measures it, logo.py fetches the mark"""
+    import json; from collections import Counter; from urllib.parse import urlparse
+    d = Path(folder).resolve(); d.mkdir(parents=True, exist_ok=True); address = address if "://" in address else "https://" + address; host = urlparse(address).hostname; shot = f"brand-{re.sub('[^a-z0-9]+', '-', host.lower())}"
+    r = subprocess.run(["node", str(HERE / "capture.mjs"), address, str(d), "--name", shot, "--desktop"], capture_output=True, text=True, encoding="utf-8")
+    if r.returncode: raise ValueError(r.stderr.strip() or r.stdout.strip())
+    page = json.loads((d / "assets" / shot / "parts.json").read_text(encoding="utf-8")); ground, ink, loud, face = Counter(), Counter(), Counter(), Counter()
+    def rgb(c): return tuple(int(float(x)) for x in re.findall(r"[\d.]+", c)[:3]) if c and c.startswith("rgb") else None
+    for q in page["parts"]:
+        letters = len(q["text"]); area = q["w"] * q["h"]
+        if c := rgb(q.get("behind")): ground[c] += area
+        if letters and q["tag"] not in ("img", "svg"): face[q["font"]] += letters
+        if letters and (c := rgb(q.get("color"))) and not q.get("background"): ink[c] += letters
+        for c in (rgb(q.get("background")), rgb(q.get("color"))):
+            if c and max(c) - min(c) > 60: loud[c] += 1
+    hexa = lambda c: "#" + "".join(f"{x:02X}" for x in c[0][0]) if (c := c.most_common(1)) else None
+    r = subprocess.run([sys.executable, str(HERE.parent / "scripts/logo.py"), str(d), "--site", host], capture_output=True, text=True, encoding="utf-8"); logos = sorted(p.relative_to(d).as_posix() for p in (d / "public/logos").glob("*.*") if p.suffix in (".svg", ".png", ".webp")) if r.returncode == 0 else []
+    out = {"source": page["source"], "title": page["title"], "colour": {"ground": hexa(ground), "ink": hexa(ink), "accent": hexa(loud)}, "face": (face.most_common(1) or [[None]])[0][0], "mark": logos[0] if logos else None, "screens": f"assets/{shot}/index.jpg"}
+    out["ask"] = [k for k, v in {**out["colour"], "face": out["face"], "mark": out["mark"]}.items() if not v]; (d / "brand.json").write_text(json.dumps(out, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"); print((d / "brand.json").read_text(encoding="utf-8"))
+    print((f"Not found: {', '.join(out['ask'])}. Ask the user, never guess. " if out["ask"] else "") + f"Open {out['screens']} and compare. design.json starts from these; a typeface needs its licence and its file")
+STEPS = ("brief", "story", "script", "shots", "stills", "motion and sound", "finish"); LOW = "Budget low: one idea for each card, look at one sheet in this step, no second repair round. The producer looks once, at the finished film.\n"; VIDEO = (".mp4", ".mov", ".m4v", ".mkv", ".webm", ".avi", ".mts")
 def probe(p):
     """(width, height, seconds) of a video, or None when ffprobe is missing or cannot read it"""
     import json
@@ -225,11 +266,15 @@ def guide(folder):
     def shots():
         if building: out = building
         elif not has("spec.md"): out = [paste("spec.md is missing: python S/film/start.py new <film> --bpm 80 --dur <length> --size <WxH>")]
-        else: t = read("spec.md"); out = standing("spec.md") + spec_check.check(t, strict=True, script=read("script.txt"), exact=spec_check.exact(d, t))[0] + ([] if size in t else [f"spec.md: the brief says {size}: write it in `- Length:`"]) + own("shots")
+        else: t = read("spec.md"); out = standing("spec.md") + spec_check.check(t, strict=True, script=read("script.txt"), exact=spec_check.exact(d, t), cards=spec_check.cards_in(d))[0] + ([] if size in t else [f"spec.md: the brief says {size}: write it in `- Length:`"]) + own("shots")
         if voiced_film and (L := page_length(final)) and end > L + .05: out.append(f"the voice ends at {end:g} s (words.json) and the film at {L:g} s, so its end would be cut off: make `- Length:` longer and give the shots that time" + (", in the copy spec-final.md: the approved spec.md stays as it is" if gl.last(gl.load(d), "shots", "producer")[1] else " in spec.md"))
         if voiced_film and low("Input") != "voice" and newer("script.txt", "words.json"): out.append(paste(f"script.txt changed after words.json was made, so the voice may still say the old words: {make}"))
         return ([paste(f"words.json is missing, and the voice is the clock of the shots: {make}   (no voice yet: python S/scripts/est_timing.py <film>/script.txt -o <film>/words.json, and tell the user the times are a guess)")] if voiced_film and not has("words.json") else []) + out
-    def stills(): return ([] if edit else ["film.mjs is missing: " + paste("python S/film/start.py new <film> --dur <length> --size <WxH>")] if not has("film.mjs") else ["film.mjs still draws the placeholder of start.py: draw the three shots of the spec in it"] if "/* PLACEHOLDER" in read("film.mjs") else []) + (own("stills") or ["these stills are older than spec.md, which has changed: " + ", ".join(old) + ". Show the change in them, render them again, and delete the old ones"] if (old := [p.name for p in sorted(d.glob("out/still_*.jpg")) if newer("spec.md", f"out/{p.name}")]) else own("stills"))
+    def drawn_icons():
+        """films with prompt.md: the small signs in parts.js were drawn for old films. Here a sign comes from the product, or from one icon family as a file"""
+        names = dict.fromkeys(re.findall(r"""\b(?:icon|tile|badge)\([^;\n]*?['"]([a-z][a-z-]+)['"]""", read("film.mjs"))) if has("prompt.md") else (); own_signs = (S / "film/parts.js").read_text(encoding="utf-8").partition("ICONS = {")[2].partition("/**")[0]
+        return [f"film.mjs draws the built-in sign{'s' if len(bad) > 1 else ''} {', '.join(bad)}: use the product's own, or the same family as files (S/references/motion-craft.md, part 1), or show the thing itself"] if (bad := [n for n in names if re.search(rf"\b{n}:", own_signs)]) else []
+    def stills(): return ([] if edit else ["film.mjs is missing: " + paste("python S/film/start.py new <film> --dur <length> --size <WxH>")] if not has("film.mjs") else ["film.mjs still draws the placeholder of start.py: draw the three shots of the spec in it"] if "/* PLACEHOLDER" in read("film.mjs") else drawn_icons() + ([paste("design.json is missing: the interface in ui/ has no laws yet (its form: S/references/steps.md, the card `sheet`), then python S/scripts/design_check.py <film>")] if has("prompt.md") and any(d.glob("ui/*.html")) and not has("design.json") else [])) + (own("stills") or ["these stills are older than spec.md, which has changed: " + ", ".join(old) + ". Show the change in them, render them again, and delete the old ones"] if (old := [p.name for p in sorted(d.glob("out/still_*.jpg")) if newer("spec.md", f"out/{p.name}")]) else own("stills"))
     def motion():
         out = []
         if not edit:
@@ -256,21 +301,24 @@ def guide(folder):
         log = gl.load(d); (pi, p), (ui, u) = gl.last(log, gate, "producer"), gl.last(log, gate, "user"); v = u if ui > pi else p
         if v and v["verdict"] == "redo": return ("maker" if all(v["evidence"].get(x.relative_to(d).as_posix()) == gl.sha256_file(x) for x in gl.files(d, gate)) else "producer"), e[0]
         return ("producer" if gl.check(d, gate, "producer") else "user"), e[0]
-    building = sheet(); waits = voiced_film and not has("words.json"); page = {"shots": "edit" if edit else "sheet" if building and not waits else "narration" if voiced and seconds > 30 else "shots", "motion and sound": "motion"}
+    # films made before prompt.md and visuals.md go on without them: a story that is already written, shots that once had their yes
+    thin = [] if edit or has("story.md") and not has("prompt.md") or brief() else sc.check(d, "prompt")
+    unseen = [] if edit or not has("script.txt") or spec_check.approved(d) and not has("visuals.md") else sc.check(d, "visuals")
+    building = unseen or sheet(); waits = voiced_film and not has("words.json"); page = {**({"brief": "prompt"} if thin else {}), "shots": "edit" if edit else "visuals" if unseen and not waits else "sheet" if building and not waits else "narration" if voiced and seconds > 30 else "shots", "motion and sound": "motion"}
     form = lambda k: sc.check(d, k); check = {**{k: f"python S/scripts/step_check.py <film> --step {k}" for k in STEPS[:3]}, "shots": "python S/scripts/spec_check.py <film>/spec.md --strict", "motion and sound": f"python S/scripts/spec_check.py <film>/{final} --strict --cues <film>/cues.json"}
     if edit: check.pop("motion and sound")
-    work = (brief, lambda: form("story"), words, shots, stills, motion, finish); gates = {"story": "story", "shots": "shots", "stills": "stills", "finish": "film"}
+    if thin: check["brief"] = "python S/scripts/step_check.py <film> --step prompt"
+    work = (lambda: brief() or thin, lambda: form("story"), words, shots, stills, motion, finish); gates = {"story": "story", "shots": "shots", "stills": "stills", "finish": "film"}
     again = paste("python S/film/start.py next <film>")
     for n, (step, todo) in enumerate(zip(STEPS, work), 1):
-        head = f"Step {n} of 7 · {step.capitalize()}\nFilm: {d.as_posix()}{'' if d.is_dir() else ' (a new folder: make it)'}\n" + (f"Done: {', '.join(STEPS[:n - 1])}\n" if n > 1 else "")
+        head = f"Step {n} of 7 · {step.capitalize()}\nFilm: {d.as_posix()}{'' if d.is_dir() else ' (a new folder: make it)'}\n" + (f"Done: {', '.join(STEPS[:n - 1])}\n" if n > 1 else "") + (LOW if gl.low(d) else "")
         if todo := todo(): who, say = "maker", "\n".join(["To do now:", *(f"- {x}" for x in todo[:10]), *([f"- and {len(todo) - 10} more"] if len(todo) > 10 else [])])
         elif step in gates: who, say = turn(gates[step])
         else: who = None
         if who == "maker":
             real = paste("\nThis film is an edit of real footage: where the card says film.mjs, cues.json or render.mjs, use the tool you cut it with (S/references/creator-raw-motion-edit.md). It leaves the same files: three stills as <film>/out/still_<second>.jpg (ffmpeg -ss <second> -i <the cut> -frames:v 1 ...), a small <film>/out/draft.mp4, and <film>/out/film.mp4.\n") if edit and n > 4 else ""
-            ready = "\nReady shots (film/shots.js): " + " · ".join(f"{a} ({c} s): {b}" for a, b, c in shelf) + "\n" if n == 4 and not edit and not building and (shelf := re.findall(r"^\| `([\w-]+)` \| ([^|]+?) \|.*\| ([\d.]+-[\d.]+) \|\s*$", (S / "references/film-engine.md").read_text(encoding="utf-8").partition("### Whole shots")[2].partition("\n###")[0], re.M)) else ""
-            if n == 4 and voiced_film and end: ready = f"\nThe voice is the clock: words.json holds the second of every word, and it ends at {end:g} s. Put each event on its word, on the nearest sixteenth.\n" + ready
-            return f"{head}\n{say}\n{real}\n{card(page.get(step, step))}\n{ready}\n" + ("Check: the list above is empty when you run it again. The shots come after it\n" if n == 4 and building and not waits else f"Check: {paste(check[step])}\n" if step in check else "") + f"When it is done: {again}" + (f"\nThen the producer looks at it{first}." if step in gates and not (n == 4 and building) else "")
+            ready = f"\nThe voice is the clock: words.json holds the second of every word, and it ends at {end:g} s. Put each event on its word, on the nearest sixteenth.\n" if n == 4 and voiced_film and end else ""
+            return f"{head}\n{say}\n{real}\n{card(page.get(step, step))}\n{ready}\n" + ("Check: " + (paste("python S/scripts/step_check.py <film> --step visuals") if unseen else "the list above is empty when you run it again") + ". The shots come after it\n" if n == 4 and building and not waits else f"Check: {paste(check[step])}\n" if step in check else "") + f"When it is done: {again}" + (f"\nThen the producer looks at it{first}." if step in gates and not (n == 4 and building) else "")
         if who == "producer": return f"{head}\nYour work is complete. Now the producer looks{first}.\n{say}\n\n{card('producer').replace('<gate>', gates[step])}\n\nAfter the verdict: {again}"
         if who == "user": return f"{head}\n{say}\n\nShow it in the user's language: the pictures or one short line per idea or shot, what you would choose, and one question: \"Shall I go on?\" Then wait. Never answer for them.\nAfter their answer: {again}"
     weak = gl.last(gl.load(d), "film", "producer")[1]["weakest"]
@@ -278,9 +326,9 @@ def guide(folder):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); s = p.add_subparsers(dest="cmd", required=True); q = s.add_parser("doctor"); q.add_argument("--fix", action="store_true"); q.add_argument("--3d", dest="d3", action="store_true")
-    q = s.add_parser("machine"); q.add_argument("--again", action="store_true"); q = s.add_parser("new"); q.add_argument("dir"); q.add_argument("--bpm", type=float, default=80); q.add_argument("--dur", type=float, default=13.5); q.add_argument("--size", default="1080x1920"); q.add_argument("--fps", type=int, default=30); q = s.add_parser("next"); q.add_argument("dir"); a = p.parse_args()
-    if a.cmd == "next":
+    q = s.add_parser("machine"); q.add_argument("--again", action="store_true"); q = s.add_parser("new"); q.add_argument("dir"); q.add_argument("--bpm", type=float, default=80); q.add_argument("--dur", type=float, default=13.5); q.add_argument("--size", default="1080x1920"); q.add_argument("--fps", type=int, default=30); q = s.add_parser("next"); q.add_argument("dir"); q = s.add_parser("redo"); q.add_argument("dir"); q.add_argument("card"); q.add_argument("wish", nargs="?"); q = s.add_parser("brand"); q.add_argument("dir"); q.add_argument("address"); a = p.parse_args()
+    if a.cmd in ("next", "redo", "brand"):
         sys.stdout.reconfigure(encoding="utf-8")
-        try: print(guide(a.dir)); sys.exit()
+        try: sys.exit(print(guide(a.dir)) if a.cmd == "next" else redo(a.dir, a.card, a.wish) if a.cmd == "redo" else brand(a.dir, a.address))
         except ValueError as e: print("FAIL", e); sys.exit(1)
     sys.exit(doctor(a.fix, a.d3) if a.cmd == "doctor" else machine(a.again) if a.cmd == "machine" else new(a))

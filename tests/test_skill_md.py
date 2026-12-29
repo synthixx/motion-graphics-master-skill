@@ -22,7 +22,7 @@ FROZEN = [
     "creative-patterns.json", "studio-project.schema.json", "visual-plan.schema.json", "visual-plan.example.json",
     "visual-plan-player.ts", "visual-plan-renderer.tsx", "motion-spec.ts", "worlds.tsx", "continuity.tsx", "kinetic.tsx",
     "V2_IMPLEMENTATION_STATUS.md", "V4_MASTER_BUILD.md", "V4_USER_TEST_PROTOCOL.md", "V4_AUTONOMOUS_MOTION_DESIGN.md",
-    "verdicts.md", "styles/*.json", "references/agents/*.md",
+    "verdicts.md", "styles/*.json", "legacy/guides/agents/*.md",
     "memory.py", "best_of.py",  # V11 M5
     "format_check.py", "a11y_check.py", "locale_check.py",  # V11 M6
 ]
@@ -31,7 +31,7 @@ FROZEN = [
 def linked_refs(text):
     out = []
     for name in set(re.findall(r"\b([A-Za-z0-9_-]+\.md)\b", text)):
-        for d in ("references", "references/agents"):
+        for d in ("references", "legacy/guides", "legacy/guides/agents"):
             if (ROOT / d / name).is_file():
                 out.append(ROOT / d / name)
     return out
@@ -63,7 +63,7 @@ class SkillMdTest(unittest.TestCase):
 
     def test_no_tool_became_unreachable(self):
         # V15: SKILL.md routes voice-led work to classic-pipeline.md, which names the rest
-        classic = (ROOT / "references" / "classic-pipeline.md").read_text(encoding="utf-8")
+        classic = (ROOT / "legacy/guides/classic-pipeline.md").read_text(encoding="utf-8")
         self.assertIn("classic-pipeline.md", self.text)
         hop = self.text + "".join(p.read_text(encoding="utf-8") for p in linked_refs(self.text + classic))
         lost = [x for x in FROZEN if x not in hop]
@@ -74,8 +74,11 @@ class SkillMdTest(unittest.TestCase):
             self.assertTrue((ROOT / "film" / f).is_file(), f)
         for s in set(re.findall(r"S/scripts/([a-z_]+\.py)", self.text)):
             self.assertTrue((ROOT / "scripts" / s).is_file(), s)
-        for r in set(re.findall(r"references/([A-Za-z0-9_/-]+\.md)", self.text)):
-            self.assertTrue((ROOT / "references" / r).is_file(), r)
+        for r in set(re.findall(r"(?:references|legacy/guides)/[A-Za-z0-9_/-]+\.md", self.text)):
+            self.assertTrue((ROOT / r).is_file(), r)
+
+    def test_the_main_road_is_short(self):
+        self.assertLessEqual(len(list((ROOT / "references").glob("*.md"))), 13, "one guide too many: merge it, or it belongs in legacy/guides")
 
 
 if __name__ == "__main__":

@@ -14,6 +14,8 @@ New film: `python S/film/start.py new <dir> --bpm 80 --dur 13.5` writes a spec t
 4. **Sound**: `cues.json` from the spec's `sound:` lines → `python S/film/mix.py <dir>`.
 5. Fix, then the whole film once: `node S/film/render.mjs <dir>`. Then `smooth_check.py`, `mix_check.py`, `motion_check.py`, and look again at a sheet
    taken from the finished mp4. Write what is wrong with frame times, fix, re-render only what changed. Two to four rounds is normal; none is not.
+6. **One sentence should change**: `python S/film/start.py redo <dir> S4 "<wish>"` writes the wish on its card; build it, then the same line without the wish draws the panel and renders only those seconds
+   (`render.mjs --redo a-b`; the other frames come from the last full render, so a change to light, colour or a shared part needs the whole film again).
 
 ## film.mjs
 ```js
@@ -66,36 +68,13 @@ Photographed surfaces also render faster than noise materials. Tint them to the 
 | a captured screen | `C = await P.captured('/assets/<name>')`, then `P.pieces(g, C, (name, i) => ({ dy, lift, a }))` builds the page from its parts, `P.cut(g, C.parts.card, { lift, zoom, hole: true })` lifts one out |
 | windows and hands | `win` (opens out of its icon), `keys` (phone keyboard, English or `rtl` Urdu, same times as `typed`), `island`, `menu`, `carry` (drag one row to a new place), `glass` (blurs what is behind it; slow, one or two at a time), `liquidGlass` (clear, bends what is behind it at the rim; needs colour behind it, and `blur: 9` with a dark `tint` under words) |
 | small life | `swap` (one word changes, the line closes up), `typing`, `reaction`, `tag` (a number riding on `plot`) |
-| marks and data | `icon` (29 built in, or your own path data; strokes on with `u`), `badge`, `ring`, `bars`, `plot` (returns the pen's position), `reticle`, `orbit`, `drum` |
+| marks and data | `icon` (path data from the product or from one icon family; strokes on with `u`; the 29 names built in are for old films), `badge`, `ring`, `bars`, `plot` (returns the pen's position), `reticle`, `orbit`, `drum` |
 | paint | `stroke(g, pts, color, { w, u, press })` lays one stroke, `brush` at `tip(pts, u)` is the tool, `under(g, pts, { w, u, extra }, fn)` lets letters write themselves (use the path a hand takes; dots go in `extra`; draw the word whole once it is done), `along(g, frame(x, y, w, h, r), gap, fn, { closed: true })` repeats an ornament round a frame |
 | words, pictures, ground | `para` (wraps; `rtl: true` for Urdu), `photo` (cover-fit, slow zoom), `windowLight` |
 Parts are a start, not a look: change colour, size and content to the spec. If a part is on screen by itself for a second, the camera or the hero should be doing something with it.
 
-### Whole shots (`film/shots.js`; see them: `node S/film/render.mjs S/film/shots --sheet`, not in the Claude app version)
-An idea with its own frame, order of events, camera and rest, in the house look. You bring the words, the drawn things and the world; it works tall, square and wide.
-| Shot | Say it when | Give it | Seconds |
-|---|---|---|---|
-| `touch` | someone acts, a decision | `text`, `answer` | 1.9-4 |
-| `pullback` | it is bigger than you thought | `thing`, `others: [draw, …]`, `text` | 2.2-5 |
-| `one-of-many` | this one matters | `item`, `text`, `count?` (40-200), `pick?` (from 0, row by row) | 2.3-5 |
-| `pile` | burden, too much | `items: ['Rent', …]` (up to 9, the first lies lowest; they come round again until the stack leaves the frame), `under`, `seat?` (0-1: how far below the top of its square the stack sits) | 2.2-5 |
-| `clear` | relief, solved | `thing` (what is left), `clutter: [draw, …]`, `text` | 2.5-5 |
-| `two-truths` | before and after, us and them | `thing`, `text` (it breaks), `answer` (it holds), `holds?` (another drawing for the good side) | 2.4-5 |
-| `word-acts` | a claim, a turn | `text`, `word`, `act?`: `'falls'`, `'grows'`, `'splits'` | 2-4 |
-| `route` | a process, a journey | `thing` (the traveller), `items` (2-7 places; needs 1.2 s + .4 s each) | 2.8-8 |
-| `through` | discovery | `near` (what is in the way), `thing`, `text` | 2.4-5 |
-| `hand-over` | passing it on, proof | `thing`, `text` | 2.4-5 |
-| `weigh` | a number that matters | `number`, `text`, `unit?`, `max?` (end of the scale) | 2.4-5 |
-| `still` | feeling, an ending | `thing`, `text` | 1.6-8 |
-```js
-const F = play([{ shot: 'pile', dur: 3, items: ['Rent', 'Gas'], under: laptop }, { shot: 'touch', dur: 2.3, text: 'Pay', answer: 'Paid' }], { W, H, world });  // in load(), after the fonts
-F.draw(g, t);  F.dur;  F.hits;   // hits = [{ t, sound }]: one recorded sound for each in cues.json
-```
-`world = { ground, ink, accent, paper, family, second?, weight? }`; `ground` is a name from `grounds.js`, `second` another soft light. A shot may bring its own `world`. A drawn thing is `(g, s, { t, i, color }) => …` round 0,0 inside `s` x `s`: use `color`, and draw real interface or a clean icon.
-`cut` says how a shot begins: `'open'` (the hero before it grows into the next picture), `'dive'` (into that hero until it fills the frame) or `'hard'`; left out, they take turns.
-With a voice, `cue: 1.6` puts the turning point (the touch, the pull, the hit) that many seconds after the shot begins: on its word. `pile`, `route` and `still` have none.
-A shot of your own goes in the same list: `shot: { make: (o) => ({ draw(g, t), hero(t), hits }) }`, with `o.at` and `o.dur`.
-Colours are `#rrggbb`. Urdu and Arabic are set from the right by themselves. A missing or wrong slot stops in `load()` with a message that names it.
+### Whole shots (`film/shots.js`): only to open old films
+Twelve finished shots from before v16. They look the same in every film, so a new film does not use them: its shots come from its own `visuals.md`.
 
 ### Real apps (`import * as A from '/lib/apps.js'`; in `load()`: `await A.load()`)
 Claude, ChatGPT, Codex, Claude Code and Codex in a terminal, Google, WhatsApp, YouTube, Instagram, X, Gmail, Slack, Notion, a store page and a code editor, as they looked in December 2026, light and `dark: true`. Look at the app again before a big film. English, left to right.
@@ -128,6 +107,12 @@ A.store(s, { name, dev, icon, shots, u });      A.editor(s, { w, h, t, tree, tab
 **Honest use.** Show only what the app really does, with the user's own words. No invented results, numbers, reviews or ranks, no login, payment or password screen, no hint that the brand endorses the film. A concept is labelled as one.
 
 **Motion blur is automatic**: 1 to 16 sub-frames per frame depending on how much changes, averaged in linear light. Never fake it with a blur filter.
+
+## Real interface and a 3D stage (`film/ui.js`, `film/stage.js`)
+An `.html` file (`<film>/ui/`) laid out by Chrome, on thick slabs under soft light. The film says `live: true` and `prepare: (t, q) => S.prepare(t, q)`; the header of each file shows how. Example: `film/stage-demo/`.
+Its laws are `<film>/design.json` (form: the card `sheet`): `ui.js` hands its colours and typeface to every `.html` as CSS variables, `python S/scripts/design_check.py <film>` measures the built interface against it.
+Glass that bends the real scene: `S.clear`. A picture that lies on a body and lets light through: `S.print`. Example of a whole film: `film/studio-v16/` (not in the Claude app version).
+State comes only from t. Chrome 157 or newer; an older one takes pictures of the interface instead, slower. three.js comes with `start.py doctor --fix`.
 
 ## 3D plates (`film/plate.py`, Blender Cycles)
 `Stage(size, samples)`, `lathe` (cups, bottles, knobs), `tube`, `box`, `ball`, `Liquid` + `rings`, materials (`ceramic`, `brass`, `steel`, `glass`,

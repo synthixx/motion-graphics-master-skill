@@ -2,7 +2,7 @@
 
 usage: python theme_check.py [themes.json] [--theme name]     (default: the skill's own library)
        python theme_check.py --selfcheck
-Rules (references/art-direction.md, WCAG 2.2 ratios; video text is large, so 3:1 is the floor for display words):
+Rules (legacy/guides/art-direction.md, WCAG 2.2 ratios; video text is large, so 3:1 is the floor for display words):
   ink on bg >= 7 · ink on bg2 >= 6 · mute on bg >= 3 · onAccent on accent >= 4.5 (3 allowed: display-size only, WARN)
   accent on bg >= 2.5 (the 10 % must still read as a shape) · fonts exist in fonts.ts FONT keys
 """

@@ -51,11 +51,17 @@ def changed(d, gate, v):
     seen = v.get("evidence", {}); need = [n for g in ORDER[:ORDER.index(gate) + 1] for n in GATES[g][0] if "*" not in n]
     return [n for n in dict.fromkeys([*need, *seen]) if n not in seen or not (d / n).is_file() or sha256_file(d / n) != seen[n]]
 
+def low(d):
+    """`- Budget: low`: the producer looks once, at the finished film. The user still says yes; with `Mode: auto` nobody else does, so there the producer stays"""
+    f = step_check.read_form(d / "brief.md") if (d / "brief.md").is_file() else {}; return f.get("Budget", "").lower() == "low"
 def closed(d, gate, log, by="user"):
     """why this gate alone is closed, or None. by="producer" asks only for the producer's half"""
     ask = f"python \"{ME}\" ask \"{d}\" --gate {gate}"; w = f"gate {gate} is closed: "; pi, p = last(log, gate, "producer"); ui, u = last(log, gate, "user")
     try: files(d, gate)
     except ValueError as e: return str(e)
+    if low(d) and gate != "film" and step_check.read_form(d / "brief.md").get("Mode", "").lower() == "ask":
+        if by == "producer" or u and u["verdict"] == "pass" and not changed(d, gate, u): return None
+        return f"{w}the user said redo: \"{u['said']}\". Fix that and show it again" if u and u["verdict"] != "pass" else f"{w}the user must see {', '.join(f.name for f in files(d, gate))}. After their answer: python \"{ME}\" record \"{d}\" --gate {gate} --by user --verdict \"pass or redo\" --said \"<their words>\""
     if not p: return f"{w}the producer has not looked yet: {ask}"
     if p["verdict"] != "pass": return f"{w}the producer said redo: {p['why']} (weakest: {p['weakest']}). Fix that, then: {ask}"
     if by == "user" and u and ui > pi and u["verdict"] != "pass": return f"{w}the user said redo: \"{u['said']}\". Fix that, then: {ask}"
@@ -84,7 +90,7 @@ def record(folder, gate, by, verdict, why=None, weakest=None, said=None):
         if not given(why): raise ValueError("--why is missing: one reason in one sentence, `--why \"...\"`")
         if not given(weakest): raise ValueError("--weakest is missing: name the weakest point, also when it is a pass, `--weakest \"...\"`")
         if verdict == "redo" and redos(log, gate) >= 2: raise ValueError(REDOS + ": --verdict pass --weakest \"<what is weak>\"")
-    i = ORDER.index(gate); prior = last(log, ORDER[i - 1], "producer")[1]["evidence"] if i else {}
+    i = ORDER.index(gate); prior = (last(log, ORDER[i - 1], "producer")[1] or last(log, ORDER[i - 1], "user")[1])["evidence"] if i else {}
     v = {"by": by, "verdict": verdict, "why": why, "weakest": weakest, "said": said, "evidence": {**prior, **{f.relative_to(d).as_posix(): sha256_file(f) for f in own}}}
     log.setdefault(gate, []).append({k: x for k, x in v.items() if x is not None}); (d / "gates.json").write_text(json.dumps(log, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 
@@ -120,6 +126,8 @@ def selfcheck():
         assert "producer" in check(d, "story")[0]
         for g in ORDER[:3]: record(d, g, **p); assert "--said" in check(d, g)[0]; record(d, g, **u); assert not check(d, g), check(d, g)
         (d / "spec.md").write_text("new"); assert not check(d, "story") and all("spec.md" in check(d, g)[0] for g in ("shots", "stills", "film"))
+        (d / "gates.json").unlink(); (d / "brief.md").write_text("- Mode: ask\n- Budget: low\n"); record(d, "story", **u); assert not check(d, "story") and "user must see" in check(d, "shots")[0]; record(d, "shots", **u); record(d, "stills", **u); (d / "out/film.mp4").write_text("x"); assert "producer has not looked" in check(d, "film")[0]
+        (d / "gates.json").unlink(); (d / "brief.md").write_text("- Mode: ask\n"); record(d, "story", **p); record(d, "story", **u)
         for g, k, want in (("story", {**u, "said": ""}, "--said"), ("story", {**p, "weakest": ""}, "--weakest"), ("stills", p, "comes after shots")):
             try: record(d, g, **k); raise AssertionError(want)
             except ValueError as e: assert want in str(e), e

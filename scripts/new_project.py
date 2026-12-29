@@ -1,7 +1,7 @@
 """new_project.py: scaffold a Remotion motion-graphics project for motion-graphics-master. No look is copied.
 
 usage: python new_project.py <project dir> --words words.json [--audio vo.wav] [--size 1080x1920] [--fps 30] [--profile ui-promo]
-                             --profile sets fps/size from references/modes.md "Genre profiles" (ui-promo = 60 fps); --fps/--size win
+                             --profile sets fps/size from legacy/guides/modes.md "Genre profiles" (ui-promo = 60 fps); --fps/--size win
                              [--node-modules <existing node_modules to link>]   (else runs `npm install`)
        music-led (no voice): python new_project.py <dir> --music track.mp3 --beats beats.json [--len 20] [--bars 2]
                              shots = every --bars bars from beats.json's suggested start; timeline gets BEAT + beatF(n)
