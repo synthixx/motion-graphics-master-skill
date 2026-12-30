@@ -174,6 +174,10 @@ Ask an agent for "a motion graphics video" and you usually get cards popping in 
 | `film_lint.py` | fake placeholder UI, HUD counters, emoji, whoosh SFX | |
 | `rhythm_check.py --pace` | one picture that stays too long, too few hits (a note, never a block) | 12 professional UI films |
 
+## Continue development with another AI agent
+
+The full project plan, architecture notes, task roadmap, decision log and strict Claude Code continuation prompt are maintained in [`docs/MASTER_PLAN.md`](docs/MASTER_PLAN.md) and [`docs/continuation/`](docs/continuation/). Any model continuing development should start with [`AGENTS.md`](AGENTS.md) and [`AI_HANDOFF.md`](docs/continuation/AI_HANDOFF.md). This keeps the project context and engineering rules in GitHub rather than in a single chat.
+
 ## Guides
 
 - [How to make motion graphics with Claude Code, step by step](docs/guides/motion-graphics-with-claude-code.md)
