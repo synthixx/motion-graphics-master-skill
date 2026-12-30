@@ -57,6 +57,26 @@ def validate(profile: Any) -> list[str]:
                 elif not isinstance(value, (str, list)):
                     errors.append(f"{sl}.observed.{field} must be a string or a list of strings")
             if confidence=="unknown" and not str(shot.get("notes","")).strip(): errors.append(f"{sl}: unknown confidence needs a note explaining what could not be verified")
+        techniques=ref.get("techniques", [])
+        if not isinstance(techniques, list): errors.append(f"{label}.techniques must be an array")
+        else:
+            technique_ids=set()
+            for ti, technique in enumerate(techniques):
+                tl=f"{label}.techniques[{ti}]"
+                if not isinstance(technique, dict): errors.append(f"{tl} must be an object"); continue
+                tid=technique.get("id")
+                if not isinstance(tid,str) or not tid.strip(): errors.append(f"{tl}.id is required")
+                elif tid in technique_ids: errors.append(f"{label}: duplicate technique id {tid}")
+                else: technique_ids.add(tid)
+                for field in ("category","name","evidence","mechanism","implementation","originality_note"):
+                    if not isinstance(technique.get(field),str) or not technique[field].strip(): errors.append(f"{tl}.{field} is required")
+                start,end=technique.get("start_s"),technique.get("end_s")
+                valid=(isinstance(start,(int,float)) and not isinstance(start,bool) and math.isfinite(float(start)) and isinstance(end,(int,float)) and not isinstance(end,bool) and math.isfinite(float(end)) and start>=0 and end>start)
+                if not valid: errors.append(f"{tl} needs a valid increasing start_s/end_s")
+                elif isinstance(duration,(int,float)) and end>duration+0.05: errors.append(f"{tl} ends beyond reference duration")
+                if technique.get("confidence") not in CONFIDENCE: errors.append(f"{tl}.confidence must be observed, inferred or unknown")
+                if technique.get("confidence")=="unknown" and not str(technique.get("notes","")).strip():
+                    errors.append(f"{tl}: unknown confidence needs a note explaining what could not be verified")
     return errors
 def summarize(profile: dict) -> dict:
     shots=[s for r in profile["references"] for s in r["shots"]]
@@ -69,9 +89,12 @@ def summarize(profile: dict) -> dict:
             for item in value if isinstance(value,list) else [value]: counts[str(item)]+=1
         distributions[field]=dict(sorted(counts.items(),key=lambda item:(-item[1],item[0])))
     confidence_counts = Counter(shot["confidence"] for shot in shots)
+    techniques=[t for ref in profile["references"] for t in ref.get("techniques", [])]
+    technique_categories=Counter(t["category"] for t in techniques)
     return {"schema_version":1,"profile_name":profile["profile_name"],"reference_count":len(profile["references"]),
             "shot_count":len(shots),"confidence_distribution":{key:confidence_counts.get(key,0) for key in sorted(CONFIDENCE)},
             "shot_duration_s":{"min":min(durations),"median":round(statistics.median(durations),3),"max":max(durations),"samples":durations},
+            "technique_count":len(techniques),"technique_categories":dict(sorted(technique_categories.items())),
             "observed_grammar":distributions,"interpretation_limit":"Counts summarize annotations only; they do not prove causation, object identity or visual quality."}
 def render_markdown(profile: dict, summary: dict) -> str:
     lines = [
@@ -99,6 +122,19 @@ def render_markdown(profile: dict, summary: dict) -> str:
                 lines.append(f"- **{field.replace('_', ' ').title()}:** {value}")
             if shot.get("notes"):
                 lines.append(f"- **Notes:** {shot['notes']}")
+            lines.append("")
+    techniques=[(ref,t) for ref in profile["references"] for t in ref.get("techniques", [])]
+    lines.extend(["## Technique inventory", "", f"- Extracted techniques: {len(techniques)}", ""])
+    for ref in profile["references"]:
+        items=ref.get("techniques", [])
+        if not items: continue
+        lines.extend([f"### {ref['id']} — {ref['source']}", ""])
+        for t in items:
+            lines.extend([f"#### {t['name']} · {t['start_s']:.3f}–{t['end_s']:.3f} s · {t['confidence']}", "",
+                          f"- **Category:** {t['category']}", f"- **Evidence:** {t['evidence']}",
+                          f"- **Mechanism:** {t['mechanism']}", f"- **Original implementation:** {t['implementation']}",
+                          f"- **Originality boundary:** {t['originality_note']}"])
+            if t.get("notes"): lines.append(f"- **Notes:** {t['notes']}")
             lines.append("")
     lines.extend(["## Repeated observations", ""])
     for field, counts in summary["observed_grammar"].items():
@@ -128,6 +164,15 @@ def selfcheck():
     if not any("confidence must be" in e for e in validate(bad)): raise AssertionError("invalid confidence was not rejected")
     bad=json.loads(json.dumps(profile)); bad["references"][0]["shots"][0]["start_s"]=float("nan")
     if not any("valid increasing start_s/end_s" in e for e in validate(bad)): raise AssertionError("non-finite timestamp was not rejected")
+    profile["references"][0]["techniques"]=[{"id":"T1","category":"typography","name":"Per-letter flip","start_s":0.5,"end_s":1.5,"confidence":"observed","evidence":"Letters rotate around vertical axes in sequence.","mechanism":"Staggered 3D rotation gives the phrase a directional reveal.","implementation":"Animate each glyph on a shared baseline with staggered timing and controlled perspective.","originality_note":"Use different copy, typeface, camera angle and timing."}]
+    if validate(profile): raise AssertionError(validate(profile))
+    result=summarize(profile)
+    if result["technique_count"]!=1 or result["technique_categories"]!={"typography":1}: raise AssertionError(result)
+    if "Per-letter flip" not in render_markdown(profile,result): raise AssertionError("technique inventory missing from Markdown")
+    bad=json.loads(json.dumps(profile)); bad["references"][0]["techniques"][0]["end_s"]=4.0
+    if not any("techniques[0] ends beyond" in e for e in validate(bad)): raise AssertionError("out-of-range technique was not rejected")
+    bad=json.loads(json.dumps(profile)); bad["references"][0]["techniques"][0]["confidence"]="guess"
+    if not any("techniques[0].confidence" in e for e in validate(bad)): raise AssertionError("invalid technique confidence was not rejected")
     bad=json.loads(json.dumps(profile)); bad["references"][0]["shots"][0]["end_s"]=4.0
     if not any("beyond reference duration" in e for e in validate(bad)): raise AssertionError("out-of-range shot was not rejected")
     bad=json.loads(json.dumps(profile)); bad["references"][0]["shots"].append(dict(shot,id="S2",start_s=2.0,end_s=2.8))
