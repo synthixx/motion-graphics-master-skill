@@ -7,6 +7,7 @@ on:
     paths:
       - "scripts/reference_grammar.py"
       - "schemas/reference-grammar.schema.json"
+      - "skill-training/examples/multi-technique-sample.json"
       - ".github/workflows/reference-grammar.yml"
   workflow_dispatch:
 
@@ -25,3 +26,5 @@ jobs:
         run: python -m json.tool schemas/reference-grammar.schema.json > /dev/null
       - name: Run reference grammar self-check
         run: python scripts/reference_grammar.py --selfcheck
+      - name: Validate multi-technique sample and render report
+        run: python scripts/reference_grammar.py skill-training/examples/multi-technique-sample.json --summary-out /tmp/reference-summary.json --markdown-out /tmp/reference-report.md
