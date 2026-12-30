@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate human/vision reference-shot annotations and summarize reusable visual grammar."""
+"""Validate shot annotations and multi-technique inventories; summarize reusable visual grammar."""
 from __future__ import annotations
 import argparse, json, math, statistics, sys
 from collections import Counter
@@ -164,10 +164,10 @@ def selfcheck():
     if not any("confidence must be" in e for e in validate(bad)): raise AssertionError("invalid confidence was not rejected")
     bad=json.loads(json.dumps(profile)); bad["references"][0]["shots"][0]["start_s"]=float("nan")
     if not any("valid increasing start_s/end_s" in e for e in validate(bad)): raise AssertionError("non-finite timestamp was not rejected")
-    profile["references"][0]["techniques"]=[{"id":"T1","category":"typography","name":"Per-letter flip","start_s":0.5,"end_s":1.5,"confidence":"observed","evidence":"Letters rotate around vertical axes in sequence.","mechanism":"Staggered 3D rotation gives the phrase a directional reveal.","implementation":"Animate each glyph on a shared baseline with staggered timing and controlled perspective.","originality_note":"Use different copy, typeface, camera angle and timing."}]
+    profile["references"][0]["techniques"]=[{"id":"T1","category":"typography","name":"Per-letter flip","start_s":0.5,"end_s":1.5,"confidence":"observed","evidence":"Letters rotate around vertical axes in sequence.","mechanism":"Staggered 3D rotation gives the phrase a directional reveal.","implementation":"Animate each glyph on a shared baseline with staggered timing and controlled perspective.","originality_note":"Use different copy, typeface, camera angle and timing."},{"id":"T2","category":"camera","name":"Short camera orbit","start_s":0.5,"end_s":1.5,"confidence":"inferred","evidence":"Perspective changes across the same time range.","mechanism":"A controlled orbit reveals depth while keeping the type as the focal subject.","implementation":"Animate camera position around a fixed focal point and keep type within the safe frame.","originality_note":"Choose a new orbit direction, arc, focal length and composition."}]
     if validate(profile): raise AssertionError(validate(profile))
     result=summarize(profile)
-    if result["technique_count"]!=1 or result["technique_categories"]!={"typography":1}: raise AssertionError(result)
+    if result["technique_count"]!=2 or result["technique_categories"]!={"camera":1,"typography":1}: raise AssertionError(result)
     if "Per-letter flip" not in render_markdown(profile,result): raise AssertionError("technique inventory missing from Markdown")
     bad=json.loads(json.dumps(profile)); bad["references"][0]["techniques"][0]["end_s"]=4.0
     if not any("techniques[0] ends beyond" in e for e in validate(bad)): raise AssertionError("out-of-range technique was not rejected")
