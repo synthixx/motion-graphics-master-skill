@@ -89,3 +89,24 @@ The user supplied these links because they liked the visual styles. Treat them a
 | U14 | Instagram | https://www.instagram.com/reel/Dhi1YHBhjQp/ | User liked this visual reference | UNAVAILABLE — reel page did not load in reader |
 | U15 | Instagram | https://www.instagram.com/reel/DhLfa1uBRmJ/ | User liked this visual reference | UNAVAILABLE — reel page did not load in reader |
 
+
+
+## Additional research leads — multi-technique case studies
+
+These sources were opened as public pages or search results. They are **DESCRIPTION-ONLY / CASE-STUDY-TEXT**, not verified full-speed video studies. Their written breakdowns are useful for selecting what to inspect next, but are not frame-level evidence.
+
+| Ref | Category | Source | Techniques explicitly described | Current evidence |
+|---|---|---|---|---|
+| R24 | Multi-technique vertical brand film | https://anshuman-patel-portfolio.vercel.app/work/codevibe-chaos-to-clarity — Anshuman Patel, “Chaos to Clarity” (2026) | Match-cut handoffs; a chaos-to-grid visual metaphor; many moving shapes on a camera rig; invert-flash freeze; trim-path grids; blocks morphing between web/browser/phone/network/cloud/UI; per-letter 3D flips; vector logo light sweep; cue-based impacts/snaps/whooshes | DESCRIPTION-ONLY — case-study text and still descriptions inspected |
+| R25 | Brand/product film production system | https://methodborne.com/work/captura — Methodborne, Captura case study | Brief → storyboard → final-resolution layered styleframes → annotated Figma review → animation; real UI/product demonstrations; AI-generated live-action plates composited and graded to match; logo construction; layered sound tied to pacing and story | DESCRIPTION-ONLY — case-study text and image descriptions inspected |
+| R26 | Client logo animation process | https://www.youtube.com/watch?v=aDcOGINWsoY — MotionbyAkash | Brand brief and concept selection; reject weak directions; Illustrator asset separation; camera/environment setup; butterfly path animation; keyframe/easing decisions; texture and lighting polish | DESCRIPTION-ONLY — creator's detailed timestamps/description inspected; playback not available |
+| R27 | 3D logo, procedural wave and materials | https://www.youtube.com/watch?v=D4X61Adz5FU — Daniel Koltsiuk | Logo extrusion; joint rigging; shader deformation; animated waves; material/HDRI reflection; particles; depth of field; render passes for compositing | DESCRIPTION-ONLY — creator description inspected; playback not available |
+| R28 | Script-to-render 3D agency workflow | https://www.linkedin.com/posts/motion-the-agency_3danimation-motiondesign-creativeworkflow-activity-7328033786225397760-j-wn — Motion The Agency | Figma direction and storyboard; 3D scene blockout; object-mode animation; materials and lighting; After Effects typography/transitions; sound design as final pass | DESCRIPTION-ONLY — public transcript inspected |
+
+### What this adds to the training plan
+
+- A single professional reference can contain a *bundle* of independent techniques. For example, R24's written breakdown names typography, camera rigging, morphing, transition design, logo finishing and sound cues; these must be catalogued separately rather than stored as one “style”.
+- Separate **technique inventory** from **shot grammar**. Shot grammar describes what is visible in a time range; technique inventory captures reusable mechanisms that may span shots or last only a few frames.
+- The implementation recipe must be engine-aware: state what the current Remotion/canvas/Three.js engine can build directly, what needs a new primitive, and what requires external software or assets. Never describe an effect as implemented until it exists and has a render test.
+- A good visual case study is not automatically a good style to copy. Extract the underlying mechanism, then change the subject, layout, type, timing, camera, palette and sound.
+
