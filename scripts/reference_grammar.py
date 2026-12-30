@@ -173,6 +173,12 @@ def selfcheck():
     if not any("techniques[0] ends beyond" in e for e in validate(bad)): raise AssertionError("out-of-range technique was not rejected")
     bad=json.loads(json.dumps(profile)); bad["references"][0]["techniques"][0]["confidence"]="guess"
     if not any("techniques[0].confidence" in e for e in validate(bad)): raise AssertionError("invalid technique confidence was not rejected")
+    bad=json.loads(json.dumps(profile)); bad["references"][0]["techniques"][1]["id"]="T1"
+    if not any("duplicate technique id" in e for e in validate(bad)): raise AssertionError("duplicate technique IDs were not rejected")
+    bad=json.loads(json.dumps(profile)); bad["references"][0]["techniques"][1]["confidence"]="unknown"
+    if not any("unknown confidence needs a note" in e for e in validate(bad)): raise AssertionError("unknown technique confidence without notes was not rejected")
+    bad=json.loads(json.dumps(profile)); bad["references"][0]["techniques"][1]["start_s"]=3.1
+    if not any("valid increasing start_s/end_s" in e or "ends beyond reference duration" in e for e in validate(bad)): raise AssertionError("invalid technique timestamp was not rejected")
     bad=json.loads(json.dumps(profile)); bad["references"][0]["shots"][0]["end_s"]=4.0
     if not any("beyond reference duration" in e for e in validate(bad)): raise AssertionError("out-of-range shot was not rejected")
     bad=json.loads(json.dumps(profile)); bad["references"][0]["shots"].append(dict(shot,id="S2",start_s=2.0,end_s=2.8))
