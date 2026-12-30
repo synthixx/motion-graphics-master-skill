@@ -138,7 +138,46 @@ Use exactly one label in research notes and implementation plans:
 
 Do not promote COMPOSABLE, NEW PRIMITIVE, EXTERNAL or NOT VERIFIED to NATIVE just because a model can describe the effect.
 
-## 10. Last look
+## 10. Visual quality gate: judge the frame, not the prompt
+
+Before a scene is accepted, inspect it at full resolution and at playback speed. Score each dimension 0–4 (0 = broken/absent, 1 = weak, 2 = usable, 3 = strong, 4 = exceptional). A scene is not ready if any critical dimension is below 2, even if its average is high.
+
+| Dimension | What to inspect | Common failure |
+|---|---|---|
+| Hierarchy | One clear primary focal point; supporting elements are subordinate | Everything is equally loud |
+| Typography | Legibility, line breaks, optical spacing, weight contrast, safe margins, correct glyph shaping | Text collides, wraps awkwardly, or animates before it can be read |
+| Composition | Balance, negative space, edge tension, alignment and intentional asymmetry | Generic centred stack or accidental tangencies |
+| Motion intent | Each movement communicates entry, emphasis, relation, transformation or exit | Motion exists only to look busy |
+| Timing | Anticipation, readable hold, acceleration, settle and transition overlap | Constant speed, premature cuts, endless bounce |
+| Depth and camera | Coherent perspective, parallax, scale and focus | Fake depth, camera motion without a reveal |
+| Materials and light | Material response, contact shadows, highlight control and light direction | Plastic-looking objects, floating elements, blown highlights |
+| Transitions | Visual cause-and-effect between outgoing and incoming scenes | Random zoom/blur/glitch used as a universal bridge |
+| Sound | Transients align with meaningful events; silence and tails are intentional | Every movement gets a whoosh; clipping or muddy mix |
+| Originality | New subject, layout, type, palette, timing, camera and sound choices | Recognisable recreation of a reference composition |
+
+### Typography and layout hard stops
+
+- Keep a safe margin around the title and all critical text; do not solve overflow by shrinking every line.
+- Use a deliberate type scale with a clear headline, support line and detail level. Avoid more than three competing text sizes in a single composition unless the design has a clear editorial system.
+- Measure text after font loading. Never assume a chosen font supports Urdu, Arabic or other scripts; check glyph coverage, shaping, ligatures and right-to-left order.
+- Treat Urdu/Arabic as shaped text, not reversed Latin. Preserve punctuation, numerals and mixed-script runs; test a real sentence before rendering a full video.
+- Animate text by meaningful units (word, phrase, line or glyph) only when the reading order remains clear. Never reveal a sentence letter-by-letter by default.
+- Check the longest actual line, not a short placeholder. Include descenders, diacritics and tall glyphs in the bounds.
+
+### Motion timing rules
+
+- Give a new visual enough hold time to be understood before asking the viewer to read another new visual.
+- Use overshoot only when the object's material and mass justify it. A UI panel, a metal block and a soft character should not share the same spring.
+- Use anticipation for large changes in direction or scale; use follow-through for flexible or articulated objects.
+- Stagger related elements to reveal structure, not as a default preset. If every element has the same stagger, the result becomes mechanical.
+- A cut can be more premium than a transition. Prefer a clean cut when the story changes subject or idea.
+- Sound should reinforce the physical event and rhythm, not disguise weak motion.
+
+### Deterministic render requirement
+
+Remotion scenes must be pure functions of the requested frame and stable inputs. Do not use wall-clock time, unseeded randomness, mutable module-level animation state, or frame-order assumptions. A frame rendered directly must match the same frame rendered as part of the complete sequence. Remotion's own guidance explains that render workers may request frames out of order and that animations must derive from `useCurrentFrame()`; spring and interpolation parameters must be bounded and intentional. (See the linked Remotion references in the research log.)
+
+## 11. Last look
 - Point at each thing on the screen: where is it from? "I drew it so that something is there": take it out.
 - Freeze any frame: would somebody ask how it was made?
 - Which two films of the last month does it resemble? Change what they share.
