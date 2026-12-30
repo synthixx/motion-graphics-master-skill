@@ -65,3 +65,27 @@ Do not copy finished assets, logos, compositions or shot sequences. Extract reus
 2. Prefer videos with breakdowns, timestamps, process notes or project case studies.
 3. Inspect actual playback where the available browser/player supports it; otherwise keep evidence status DESCRIPTION-ONLY and do not invent frame-level findings.
 4. After the first five fully inspected studies, write mechanism cards and twin-test candidates before editing core skill references.
+
+
+## User-provided visual references — inspection pending
+
+The user supplied these links because they liked the visual styles. Treat them as high-priority preference signals, but do not infer the actual technique or content from the URL alone. Short-link resolution and media playback were attempted; the current web reader could not access these pages. Keep them pending until the actual pin/reel content can be inspected.
+
+| Ref | Platform | Source | User signal | Current evidence |
+|---|---|---|---|---|
+| U01 | Pinterest | https://pin.it/707GF6ux5 | User liked this visual reference | UNAVAILABLE — short link did not resolve in reader |
+| U02 | Pinterest | https://pin.it/oz75bjfhe | User liked this visual reference | UNAVAILABLE — short link did not resolve in reader |
+| U03 | Pinterest | https://pin.it/1MyX4TTZF | User liked this visual reference | UNAVAILABLE — short link did not resolve in reader |
+| U04 | Pinterest | https://pin.it/1dGJ1uwq9 | User liked this visual reference | UNAVAILABLE — short link did not resolve in reader |
+| U05 | Pinterest | https://pin.it/506MMIOSf | User liked this visual reference | UNAVAILABLE — short link did not resolve in reader |
+| U06 | Pinterest | https://pin.it/5ua729AFO | User liked this visual reference | UNAVAILABLE — short link did not resolve in reader |
+| U07 | Pinterest | https://pin.it/5ZrADeyQ4 | User liked this visual reference | UNAVAILABLE — short link did not resolve in reader |
+| U08 | Pinterest | https://pin.it/1wH5AVnY1 | User liked this visual reference | UNAVAILABLE — short link did not resolve in reader |
+| U09 | Pinterest | https://pin.it/eLK06pyiG | User liked this visual reference | UNAVAILABLE — short link did not resolve in reader |
+| U10 | Pinterest | https://pin.it/3VVmJw4fX | User liked this visual reference | UNAVAILABLE — short link did not resolve in reader |
+| U11 | Pinterest | https://pin.it/3VeTLGWJS | User liked this visual reference | UNAVAILABLE — short link did not resolve in reader |
+| U12 | Pinterest | https://pin.it/1KtoZVeYz | User liked this visual reference | UNAVAILABLE — short link did not resolve in reader |
+| U13 | Pinterest | https://pin.it/rI1sdsQlG | User liked this visual reference | UNAVAILABLE — short link did not resolve in reader |
+| U14 | Instagram | https://www.instagram.com/reel/Dhi1YHBhjQp/ | User liked this visual reference | UNAVAILABLE — reel page did not load in reader |
+| U15 | Instagram | https://www.instagram.com/reel/DhLfa1uBRmJ/ | User liked this visual reference | UNAVAILABLE — reel page did not load in reader |
+
