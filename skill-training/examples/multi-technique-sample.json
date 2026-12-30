@@ -17,6 +17,9 @@
           "notes": "Synthetic test shot; all observations are illustrative.",
           "observed": {
             "shot_scale": "medium",
+            "focal_subject": "synthetic title text",
+            "composition": "single central focal point",
+            "depth": "title foreground with particles behind",
             "camera": "slow push",
             "movement": "typography rotates while particles drift",
             "materials": [
@@ -24,10 +27,11 @@
               "glass"
             ],
             "lighting": "soft key with rim",
+            "palette": "neutral silver with one cyan accent",
+            "typography": "bold sans-serif title",
             "transition": "match cut",
-            "composition": "single central focal point",
-            "text": "sample title",
-            "sound": "single impact cue"
+            "sound": "single impact cue",
+            "emotional_function": "build emphasis and reveal"
           }
         }
       ],
