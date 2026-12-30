@@ -62,6 +62,10 @@ Liquid glass, clay, real 3D, a living blob, moving type and six more: `reference
 - **Look at every frame you judge**, at full size: say what a stranger sees. Checks measure loudness, jumps and blur; only looking tells whether it is good.
 - **Honest checks.** A check that did not run is NOT RUN. Repair the film, never the limit. After three rounds stop and say what is weak.
 - **Original.** Learn how a reference works; never copy its pictures, words, characters or a paid prompt.
+- **Reference study.** When the user supplies or requests visual references, use `references/style-profile.md` and `scripts/reference_grammar.py`: one reference may contain many independent techniques, so build both a shot grammar and a timestamped technique inventory. Separate observed evidence from inference; unavailable playback is not an observation. Extract mechanisms, not a copied shot sequence.
+- **Technique before effect names.** Before building a requested look, consult the technique-to-engine map and capability labels in `references/motion-craft.md`. Reuse a native primitive only when its semantics match; otherwise label the work COMPOSABLE, NEW PRIMITIVE, EXTERNAL or NOT VERIFIED. Never tell the user an effect exists until it has a passing render test.
+- **Visual quality gate.** Judge hierarchy, typography, composition, motion intent, timing, depth, materials/light, transitions, sound and originality at full size and playback speed. Any critical dimension below 2/4 means the scene is not ready. Test long lines and real Urdu/RTL glyph shaping; never use character-by-character text reveals as the default.
+- **Deterministic animation.** Every rendered frame must be a pure function of frame number and stable inputs. No wall-clock animation, unseeded randomness, mutable module-level timeline state or assumptions that frames render in order. Test isolated frames against the same frames in a full render.
 
 ## Other roads
 - A film folder without `brief.md` is an older film: it works as before, without steps. Its format: `references/film-spec.md`.
