@@ -1,0 +1,27 @@
+name: Reference grammar checks
+
+on:
+  push:
+    branches:
+      - train/round-1
+    paths:
+      - "scripts/reference_grammar.py"
+      - "schemas/reference-grammar.schema.json"
+      - ".github/workflows/reference-grammar.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reference-grammar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Validate JSON schema syntax
+        run: python -m json.tool schemas/reference-grammar.schema.json > /dev/null
+      - name: Run reference grammar self-check
+        run: python scripts/reference_grammar.py --selfcheck
