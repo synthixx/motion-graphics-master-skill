@@ -43,6 +43,23 @@ Do not copy finished assets, logos, compositions or shot sequences. Extract reus
 - Sound: sync points, tactile foley, logo sound, dynamics
 - Storytelling: visual metaphor, pacing, reveal, continuity, CTA/end cards
 
+
+## Additional category-specific leads
+
+| Ref | Category | Source | What it can teach | Current evidence |
+|---|---|---|---|---|
+| R13 | Kinetic typography, rhythm, type blocks | https://vimeo.com/1140635240 — Kenichi Ishizawa, Kinetic Typography Reel | Text rhythm, block-type sequences, variation within one type system | DESCRIPTION-ONLY |
+| R14 | Kinetic typography, emotional pacing | https://vimeo.com/1161363002 — Sejal Vishwakarma | Meaning-led text movement, rhythm, clarity and smooth transitions | DESCRIPTION-ONLY |
+| R15 | Character acting, secondary motion, walk cycles | https://vimeo.com/252100870 — Crys Kirk 2D Character Animation Reel | Character interaction, walk cycles, roughs, breakdowns, cleanup | DESCRIPTION-ONLY |
+| R16 | 2D character, cut-out, lip sync, object interaction | https://vimeo.com/208615900 — Camille Sloan 2D Animation/Motion Graphics Reel | Multiple character production approaches and lip-sync examples | DESCRIPTION-ONLY |
+| R17 | Character rigging, 2D/3D hybrid, tracking and compositing | https://vimeo.com/914133270 — R2 Motion Design and Character Animation Reel 2024 | Rigging, character animation, tracking, composition, particles | DESCRIPTION-ONLY |
+| R18 | Abstract fluids, particles, live-action compositing | https://vimeo.com/59625841 — Josh Clos, Abstract Fluid Breakdown | Simulation, meshing, shading, lighting, compositing and practical particle footage | DESCRIPTION-ONLY |
+| R19 | Modern kinetic typography for short promos | https://vimeo.com/910152618 — Serhii Vrubel, Digital Deluxe | Voice/beat sync, type pacing, restrained transitions and distortion | DESCRIPTION-ONLY |
+| R20 | Typography as narrative and spatial transition | https://www.behance.net/gallery/243915717/Good-MorningKinetic-Typography — Yu Li | Direction, rhythm, gravity, gesture-based scene transitions and environmental sound | DESCRIPTION-ONLY |
+| R21 | FX simulation and procedural motion | https://vimeo.com/1166962000 — Gagan Sahu FX Showreel | Meteor/fire/smoke/debris, rigid-body destruction, particles, water | DESCRIPTION-ONLY |
+| R22 | Character rigging and facial performance | https://vimeo.com/1101171178 — Anastasia Kasatova, 2D Character Animation Full Scene | Facial expressions, full-body movement, environment integration, rigging | DESCRIPTION-ONLY |
+| R23 | Broad 2D/3D hybrid commercial motion | https://vimeo.com/1093484298 — Chandan Prajapat Motion Graphics Showreel 2025 | Animated branding, kinetic type, UI transitions, 2D/3D hybrid, AI-assisted workflow | DESCRIPTION-ONLY |
+
 ## Next research actions
 1. Expand each category with diverse independent creators and studios; avoid a single-creator style bias.
 2. Prefer videos with breakdowns, timestamps, process notes or project case studies.
