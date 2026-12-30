@@ -101,7 +101,44 @@ They were made by hand, key by key. These are ruled out by hand and possible her
 How to make it hold: play it at a quarter of the speed and look at every frame. Every body starts and stops by its own weight, light and shadow follow, the busiest 0.3 s still have one place to look at.
 Then it lands, and there is silence for half a second: without the rest nobody has seen it. What this engine has for it: `stage.js` (bodies, light, lens, sub-frame blur), `ui.js` (live interface on a surface), `S.clear` (real glass) and `S.print` (a picture on a body), `film.js` `cut`, `pieces`, `join`, `camera`, `parts.js` `liquidGlass`; what is missing is built for this film.
 
-## 9. Last look
+## 9. Technique-to-engine map: build what the engine can actually do
+
+A technique is not implemented because a prompt names it. Before selecting a reference technique, map it to an existing primitive, its inputs and its limits. Read the source before inventing a second version of something already present.
+
+| Technique family | Existing implementation surface | What it can do now | Boundary to state honestly |
+|---|---|---|---|
+| Shape morphs and elastic handoffs | `film/parts.js`: `morph`, `blend`, `inside`, `carry` | Spring-driven state changes, clipped contents, object-to-object handoffs and elastic travel | A rectangle-state morph is not arbitrary vector-path topology morphing. Match paths need a dedicated implementation and tests. |
+| Typography reveals and paint-on motion | `film/parts.js`: `sweep`, `under`, `stroke`, `along`, `brush` | Accent sweeps, path-masked reveals, bristle/paint strokes and repeated marks along a curve | These are not a universal per-glyph 3D type rig. If a reference needs per-letter rotation, extrusion or custom glyph deformation, implement and test that separately. |
+| Real UI and interface choreography | `film/parts.js`: `captured`, `pieces`, `menu`, `browser`, `toggle`, `button`, `cursor`, `finger`, `phone` | Animate captured interface layers and build interface interactions with real states | Do not fabricate a named product's UI. Captured layers must come from the real product or user-approved assets. |
+| Data and diagram motion | `film/parts.js`: `ring`, `bars`, `plot`, `orbit` | Animated rings, bars, curves, orbiting elements and data-led reveals | Values and axes must remain numerically correct; visual flourish never changes the data. |
+| 2D depth, material and atmosphere | `film/parts.js`: `lean`, `liquidGlass`, `windowLight`; `film/stage.js` | Perspective treatment for flat plates, refractive glass over detailed content, soft window light and physically lit slabs | A perspective-warped image is not a full 3D object. Glass needs something behind it to refract. |
+| 3D product/interface stage | `film/stage.js`: `stage()`, `S.slab()`, `S.print()`, `S.clear()`, `S.pose(t)` | Rounded slab geometry, real materials, printed UI/pictures, transmissive glass, shadows, camera, focus and depth of field | The native geometry shown here is a rounded slab and planes, not a general-purpose product modeller, character rig or simulation suite. |
+| Sound and tactile finish | `film/sounds.py`, `film/mix.py`, `scripts/mix_check.py` | Find licensed sound/music, place cues and measure the mix | A transient detector is not a human sound-design verdict; listen to the final film. |
+
+### Implementation contract for every new technique
+
+1. **Name the visible result.** What changes on screen, and what should the viewer understand?
+2. **Name the mechanism.** Geometry, masks, path sampling, camera, lighting, material, particles, deformation, timing or compositing—not a mood word.
+3. **Map the current primitive.** Reuse an existing function where its semantics match. Do not force an unrelated helper to imitate a new effect.
+4. **List required assets and dependencies.** Include licensing, format, dimensions, frame rate and any optional software. Do not silently add a paid service.
+5. **Define time behavior.** The output must be deterministic and seek-safe: rendering frame 90 directly must match frame 90 rendered after frame 0.
+6. **Define the fallback.** If a device is unavailable or too expensive on the user's machine, simplify the effect without changing the story.
+7. **Add a minimal render test.** A small fixture must render representative start, middle, end and boundary frames; verify no NaNs, missing assets, clipping or one-frame jumps.
+8. **Inspect the result.** Look at full-size stills and a real-time preview. A passing numerical check does not prove the technique looks good.
+
+### Capability labels
+
+Use exactly one label in research notes and implementation plans:
+
+- **NATIVE:** current code directly supports the mechanism; cite the function and a test.
+- **COMPOSABLE:** can be built from current primitives, but needs a new scene-specific composition and visual test.
+- **NEW PRIMITIVE:** the engine lacks the mechanism; implement it as a reusable helper before calling it supported.
+- **EXTERNAL:** requires an external app, asset, render or dependency; state cost and setup.
+- **NOT VERIFIED:** code path or visual quality has not been checked.
+
+Do not promote COMPOSABLE, NEW PRIMITIVE, EXTERNAL or NOT VERIFIED to NATIVE just because a model can describe the effect.
+
+## 10. Last look
 - Point at each thing on the screen: where is it from? "I drew it so that something is there": take it out.
 - Freeze any frame: would somebody ask how it was made?
 - Which two films of the last month does it resemble? Change what they share.
