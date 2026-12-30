@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "profile_name": "Synthetic multi-technique example — not a real reference",
+  "references": [
+    {
+      "id": "DEMO-01",
+      "source": "Synthetic fixture; no external video",
+      "provenance": "Created only to test multi-technique annotation; not a claim about any real video.",
+      "duration_s": 4,
+      "fps": 30,
+      "shots": [
+        {
+          "id": "S01",
+          "start_s": 0,
+          "end_s": 4,
+          "confidence": "observed",
+          "notes": "Synthetic test shot; all observations are illustrative.",
+          "observed": {
+            "shot_scale": "medium",
+            "camera": "slow push",
+            "movement": "typography rotates while particles drift",
+            "materials": [
+              "metal",
+              "glass"
+            ],
+            "lighting": "soft key with rim",
+            "transition": "match cut",
+            "composition": "single central focal point",
+            "text": "sample title",
+            "sound": "single impact cue"
+          }
+        }
+      ],
+      "techniques": [
+        {
+          "id": "T01",
+          "category": "typography",
+          "name": "Staggered glyph rotation",
+          "start_s": 0.6,
+          "end_s": 1.8,
+          "confidence": "observed",
+          "evidence": "Individual glyphs rotate in sequence on a shared baseline.",
+          "mechanism": "Staggered timing turns a static title into a directional reveal.",
+          "implementation": "Create per-glyph transforms, stagger by a small fixed frame offset, preserve baseline and readable hold.",
+          "originality_note": "Use original copy, typeface, camera, spacing and timing."
+        },
+        {
+          "id": "T02",
+          "category": "camera",
+          "name": "Controlled push-in",
+          "start_s": 0.6,
+          "end_s": 2.2,
+          "confidence": "observed",
+          "evidence": "The subject grows in frame while its perspective changes subtly.",
+          "mechanism": "A slow camera push increases emphasis without competing with the type reveal.",
+          "implementation": "Animate camera position toward a stable focal point with bounded easing; keep safe margins.",
+          "originality_note": "Choose a different focal length, path, subject scale and composition."
+        },
+        {
+          "id": "T03",
+          "category": "particles",
+          "name": "Low-density drifting particles",
+          "start_s": 1,
+          "end_s": 3.5,
+          "confidence": "inferred",
+          "evidence": "Small points move independently behind the title.",
+          "mechanism": "Sparse parallax adds depth while preserving title legibility.",
+          "implementation": "Use seeded positions and frame-derived motion; keep density low and particles behind text.",
+          "originality_note": "Change particle distribution, velocity field, palette and depth."
+        }
+      ]
+    }
+  ]
+}
