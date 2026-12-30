@@ -13,6 +13,18 @@ local and private; never commit someone else's footage.
 3. `python <skill>/scripts/ref_study.py --merge study -o STYLE_PROFILE.md` → measured medians + an art-direction
    template. Fill the template from the notes: what repeats across references is the style; what appears once is
    that creator's signature (leave it out).
+
+### Multi-technique extraction (one reference, many lessons)
+
+A reference is NOT one technique. One film can teach typography, camera, lighting, materials, transitions, compositing, sound and story structure at the same time. Build both a shot grammar and a **technique inventory**:
+
+1. After annotating the shots, list every distinct reusable technique seen anywhere in the reference. A technique may span multiple shots or occupy only a few frames; do not force one technique per shot.
+2. For each technique record: stable ID, category, short name, start/end time, confidence (observed, inferred, unknown), visible evidence, the underlying motion/design mechanism, an original implementation recipe, and an explicit originality boundary.
+3. Separate observation from interpretation. Example: “each glyph rotates around a vertical axis in a staggered sequence” is evidence; “staggering creates a directional reveal” is the mechanism. If the frame does not prove the rig or software, do not claim it.
+4. A single moment may carry several technique entries (e.g. 3D typography + camera orbit + rim lighting + per-letter timing + impact sound). Avoid merging them into a vague label such as “cool 3D animation”.
+5. The inventory is a library of skills, not a shot template. For a new film, select techniques by narrative purpose and re-design the subject, type, palette, camera path, timing and sound.
+6. Validate the profile with `reference_grammar.py`. Technique entries are optional for old profiles, so existing reference studies remain compatible.
+
 4. Show the user the filled "Always / Never" lines in one message; their corrections go straight into the file.
 
 ## Shot grammar extension (V4 — required for serious reference matching)
