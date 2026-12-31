@@ -69,7 +69,7 @@ Liquid glass, clay, real 3D, a living blob, moving type and six more: `reference
 
 ## More, when a page is not enough
 `references/film-engine.md` (how to draw and move: API, parts, real interface on a 3D stage, real apps, 3D, repairs) · `motion-craft.md` (how strong product films, long ones and liquid glass work) · `saas-video.md` (software films) · `script.md` · `motion-language.md` · `sound.md` ·
-`taste.md` (what looks AI-made) · `style-profile.md` (learn a look from references).
+`taste.md` (what looks AI-made) · `style-profile.md` (learn a look from references). · `docs/V16_1_CINETIC_INTEGRATION_PLAN.md` (selective typography, compositing, timing, QA and audio upgrades; existing workflow and engine stay in place).
 
 ## When something is missing
 | Missing | Do instead |
