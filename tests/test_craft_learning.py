@@ -21,7 +21,10 @@ class CraftLearningTests(unittest.TestCase):
         cl.attach(data, x["id"], "human_review", "brief-one", "Two words obscured", "00:03")
         cl.record_test(data, x["id"], "brief-one", "baseline", "Overlap present")
         cl.record_test(data, x["id"], "brief-one", "candidate", "Overlap removed")
-        cl.decide(data, x["id"], "accepted", "Human reviewer confirms hierarchy")
+        cl.record_test(data, x["id"], "brief-two", "baseline", "Overlap present in second brief")
+        cl.record_test(data, x["id"], "brief-two", "candidate", "Overlap removed in second brief")
+        cl.attach(data, x["id"], "human_review", "brief-two", "Reviewer confirms reading order")
+        cl.decide(data, x["id"], "accepted", "Human reviewer confirms hierarchy across two briefs")
         path = cl.ledger_path(self.project)
         cl.atomic_save(path, data)
         before = path.read_bytes()
@@ -41,12 +44,14 @@ class CraftLearningTests(unittest.TestCase):
         x = cl.add(data, "motion_physics", "craft", "Object lands", "Use damped settle", "Avoid mechanical stop")
         with self.assertRaises(ValueError):
             cl.decide(data, x["id"], "accepted", "Premature")
-        cl.attach(data, x["id"], "render_comparison", "brief-one", "Baseline felt abrupt")
+        cl.attach(data, x["id"], "human_review", "brief-one", "Baseline felt abrupt")
         cl.record_test(data, x["id"], "brief-one", "candidate", "Smoother")
-        with self.assertRaises(ValueError):
-            cl.decide(data, x["id"], "accepted", "Missing baseline")
         cl.record_test(data, x["id"], "brief-one", "baseline", "Abrupt")
-        cl.decide(data, x["id"], "accepted", "Controlled review passed")
+        with self.assertRaises(ValueError):
+            cl.decide(data, x["id"], "accepted", "Only one brief")
+        cl.record_test(data, x["id"], "brief-two", "candidate", "Smoother on second brief")
+        cl.record_test(data, x["id"], "brief-two", "baseline", "Abrupt on second brief")
+        cl.decide(data, x["id"], "accepted", "Controlled review passed on two briefs")
 
     def test_unknown_fields_survive_roundtrip(self):
         path = cl.ledger_path(self.project)
@@ -63,6 +68,10 @@ class CraftLearningTests(unittest.TestCase):
         self.assertEqual(r.returncode,0,r.stderr)
         r=subprocess.run(cmd+["list"],capture_output=True,text=True)
         self.assertIn("CL-0001",r.stdout)
+        r=subprocess.run(cmd+["evidence","CL-0001","--kind","human_review","--film","brief-one","--observation","Reviewer saw improved hierarchy"],capture_output=True,text=True)
+        self.assertEqual(r.returncode,0,r.stderr)
+        r=subprocess.run(cmd+["test","CL-0001","--brief","brief-one","--arm","baseline","--result","Overlap"],capture_output=True,text=True)
+        self.assertEqual(r.returncode,0,r.stderr)
 
     def test_selfcheck(self):
         r=subprocess.run([sys.executable,str(ROOT/"scripts/craft_learning.py"),"--selfcheck"],capture_output=True,text=True)
