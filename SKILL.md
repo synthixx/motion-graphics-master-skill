@@ -65,7 +65,7 @@ Liquid glass, clay, real 3D, a living blob, moving type and six more: `reference
 
 ## Optional extensions
 
-The core workflow and renderer remain unchanged. Advanced typography, scene transitions, word timing, audio audition and encoded-frame diagnostics are opt-in tools documented in `docs/V16_1_CINETIC_INTEGRATION_PLAN.md`.
+Advanced typography, scene transitions, word timing, audio audition and encoded-frame diagnostics are opt-in tools documented in `docs/V16_1_CINETIC_INTEGRATION_PLAN.md`.
 
 ## Other roads
 - A film folder without `brief.md` is an older film: it works as before, without steps. Its format: `references/film-spec.md`.
