@@ -194,3 +194,46 @@ python S/scripts/craft_learning.py --project <film> test CL-0001 --brief brief-a
 \`\`\`
 
 For a general craft lesson, repeat the baseline/candidate comparison on a second independent brief, attach human-review evidence, then use \`decide CL-0001 --outcome accepted --reason "..."\`. Acceptance is intentionally strict. Project and brand preferences remain scoped and cannot be promoted as universal craft rules. \`propose\` creates a review-only proposal; it never edits \`SKILL.md\` or references.
+
+
+## 3D worldbuilding: camera, light, matter and scale
+
+Use this when the idea genuinely benefits from depth. A 3D scene is not automatically more premium than a well-designed 2D composition.
+
+### Camera as a storytelling instrument
+- Choose the lens before animating. A restrained perspective keeps objects legible; a wider lens exaggerates proximity and scale and should be motivated by the story.
+- Define a subject, camera path and target relationship. A move should reveal a new spatial fact, change emotional distance or connect two visual states.
+- Compose foreground, subject and background at distinct depths. Let parallax clarify scale; do not add layers merely to manufacture movement.
+- Keep camera motion continuous across handoffs where possible. If the camera stops, make the stillness intentional and give the viewer a stable reading interval.
+- Use depth of field, fog and motion blur selectively. They must reinforce scale or focus, never conceal weak modelling or unreadable type.
+
+### Light as structure
+- Start with one motivated key, a restrained fill and a deliberate environment. Decide where the light comes from before choosing the material response.
+- Shadows need contact, direction and believable softness. Tighten shadow coverage around the set; enormous shadow maps and high samples are not a substitute for a designed lighting rig.
+- Reflections need something to reflect. Build a simple environment with large soft sources and dark negative areas rather than increasing metallic values until everything shines.
+- Separate silhouette from background with value, rim or atmosphere. Do not outline every object with a bright edge.
+
+### Material authorship
+- Give each hero material a concise physical brief: substrate, roughness, reflectivity, microstructure, wear and response to light.
+- Make procedural texture spatially coherent and seeded. Grain, pores, fibres, brushed direction, seams and relief should follow the object's construction and scale.
+- Use world-space or object-space coordinates intentionally. World-space marks can continue across adjoining surfaces; object-space marks travel with the object. UV seams and stretching must be inspected at delivery resolution.
+- Keep material variation subordinate to the focal hierarchy. A single convincing material family is stronger than a frame where every object has a different shader trick.
+
+### Procedural populations and transformations
+- Use instancing for large populations, but design their collective silhouette and negative space before adding individual variation.
+- Formation changes need a readable source and destination. Choose a meaningful reveal order (spatial, radial, semantic or seeded-random), and keep the random seed fixed for reproducibility.
+- Give trajectories a shared physical logic. Per-instance offsets may add life, but independent noise on every particle destroys the sense of one designed event.
+- Check the formation at its start, midpoint and final hold; the target must read as a shape, not merely a cloud of moving points.
+
+### Typography in 3D
+- Load the intended font before rendering any frame; never allow a fallback font to appear in a final export.
+- Preserve measured glyph spacing when animating letters independently. Recheck kerning, line breaks, perspective distortion and edge-on readability.
+- Decide whether type is a physical object receiving light or a graphic plane retaining exact colour. Mixing these models without intent causes inconsistent visual language.
+
+### Determinism and performance
+- Derive every animated transform from absolute frame/time, not accumulated per-frame mutation. Seeking directly to a frame must produce the same image as rendering sequentially.
+- Use analytic or seeded motion for repeatable renders. Avoid unseeded random values, wall-clock time and state that depends on render order.
+- Test representative close-ups and wide shots. Monitor overdraw, shadow cost, transparent sorting, texture memory and instanced geometry count before scaling a scene.
+- A still frame can pass while motion fails: inspect camera parallax, shadow stability, texture swimming, intersections and temporal aliasing across the whole move.
+
+These principles were informed by source-level study of the MIT-licensed [igorls/motion-graphics](https://github.com/igorls/motion-graphics) implementation (camera/light stage, procedural surfaces, glyph layout and deterministic instancing). This is an original craft summary, not copied source code. The reference repository's MIT licence applies if code is ever copied; this guide alone does not import its implementation.
