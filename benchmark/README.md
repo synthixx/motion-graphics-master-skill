@@ -77,3 +77,33 @@ For the two extended briefs, score each blind film from 1–5 on each dimension 
 | Technical | correct dimensions, duration, frame rate, export integrity and reproducibility |
 
 Do not declare a winner until the reviewer has watched every candidate with sound. The extended briefs are test specifications; they do not imply benchmark renders have already been produced. The new art-direction and motion-physics briefs specifically test whether the skill can leave familiar product/UI patterns behind when the subject demands another visual language.
+
+
+## Reviewer calibration and failure diagnosis
+
+The benchmark borrows two process ideas from the MIT-licensed [ECC](https://github.com/affaan-m/ECC) project: scores need observable evidence, and repeated failures should be captured and diagnosed before another blind retry. The adaptation below is specific to motion-design films; no ECC runtime, agent configuration or source code is imported.
+
+### Score each dimension independently
+For every arm and brief, use the same 1–5 anchors:
+- **1 — broken:** the requirement is absent, misleading or materially harms comprehension.
+- **2 — weak:** present but inconsistent, derivative or difficult to read.
+- **3 — competent:** works reliably but has no distinctive craft advantage.
+- **4 — strong:** clearly supports the brief with deliberate, controlled execution.
+- **5 — exceptional:** unusually clear, original and coherent; the reviewer can point to specific frames that prove it.
+
+Record a frame/time and a short reason for every score. Use N/A only when a dimension genuinely does not apply, and explain why. Do not calculate a single weighted winner score: it can hide a fatal weakness in story, typography, audio or brief fidelity. Keep the overall blind preference and its written reason separate from the diagnostic dimensions.
+
+### Keep evidence and opinion separate
+- **Observed:** what is visible or audible, with timestamp/frame.
+- **Impact:** how it affects comprehension, emotion, hierarchy or finish.
+- **Interpretation:** the likely design or implementation cause.
+- **Repair hypothesis:** the smallest change expected to improve it.
+- **Regression check:** what must remain correct after the repair.
+
+Do not score a film higher because its plan sounds sophisticated, its code is complex, or its render took longer. Do not let automated metrics certify originality, emotional fit or visual taste. A reviewer must watch the complete encoded film with sound before choosing.
+
+### Failure capture before retry
+When a render, QA gate or agent workflow fails repeatedly, record the exact command/step, error, last successful state, expected versus actual files, relevant environment assumptions and the failing brief. Classify the cause as design, logic, state, environment, resource or policy. Run one discriminating check, then make the smallest reversible correction. After a code change, rerun the narrow failing check and the relevant regression suite. Never repeat the same action with slightly different wording and call that progress.
+
+### Calibration discipline
+Before judging a batch, agree what each dimension means for that brief. Review all arms side by side only after individual notes are written. A 4 must mean the same level across candidates. Keep disagreements visible; do not average away a split between reviewers. Preserve the original notes and key so later revisions can be compared honestly.
