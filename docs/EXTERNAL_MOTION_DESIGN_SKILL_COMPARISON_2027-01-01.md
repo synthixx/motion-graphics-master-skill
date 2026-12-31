@@ -66,7 +66,7 @@ The effect pack gives concrete worked examples and strong data/brand integrity i
 
 ## Licences checked
 
-The inspected iart-ai motion-skills, LottieFiles, Charlie Hills, Kyle Zantos, akais-alt, SpaceZephyr, DesignTaste and Google Stitch repositories expose MIT or Apache-2.0 licence files at their roots. This phase imports no source code. Any future code reuse must preserve the relevant licence notices and be reviewed against the exact file's licence and dependencies.
+The inspected iart-ai motion-skills, LottieFiles, Charlie Hills, Kyle Zantos, akais-alt, SpaceZephyr and DesignTaste repositories expose MIT licence files; Google Stitch exposes Apache-2.0; FrankX exposes CC0 1.0. This phase imports no source code. Any future code reuse must preserve the relevant licence notices and be reviewed against the exact file's licence and dependencies.
 
 
 ### Strongest evaluation-method contribution: FrankX
