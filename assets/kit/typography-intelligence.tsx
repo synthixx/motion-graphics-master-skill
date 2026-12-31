@@ -74,15 +74,15 @@ export const textFitsSafeArea = (
 };
 
 export const PathText: React.FC<{
-  text: string; path: string; id: string; startOffset?: string | number; side?: 'left' | 'right';
+  text: string; path: string; id: string; startOffset?: string | number;
   fontFamily?: string; fontSize?: number; fontWeight?: number | string; fill?: string;
   letterSpacing?: number; style?: React.CSSProperties;
-}> = ({ text, path, id, startOffset = '50%', side = 'left', fontFamily = 'inherit', fontSize = 48,
+}> = ({ text, path, id, startOffset = '50%', fontFamily = 'inherit', fontSize = 48,
   fontWeight = 600, fill = 'currentColor', letterSpacing = 0, style }) => (
   <svg viewBox="0 0 1000 300" width="100%" height="100%" overflow="visible" style={style} aria-label={text}>
     <defs><path id={id} d={path} /></defs>
     <text fontFamily={fontFamily} fontSize={fontSize} fontWeight={fontWeight} fill={fill} letterSpacing={letterSpacing}>
-      <textPath href={`#${id}`} startOffset={startOffset} side={side} textAnchor="middle">{text}</textPath>
+      <textPath href={`#${id}`} startOffset={startOffset} textAnchor="middle">{text}</textPath>
     </text>
   </svg>
 );
@@ -102,7 +102,7 @@ export const FootageThroughType: React.FC<{
           fontWeight={fontWeight} fill="white">{text}</text>
       </mask></defs>
       <foreignObject width={width} height={height} mask={`url(#${maskId})`}>
-        <div xmlns="http://www.w3.org/1999/xhtml" style={{ width: '100%', height: '100%', overflow: 'hidden' }}>{children}</div>
+        <div style={{ width: '100%', height: '100%', overflow: 'hidden' }}>{children}</div>
       </foreignObject>
     </svg>
   );
