@@ -23,3 +23,8 @@ Exact on-screen copy:
 
 ## Failure conditions
 Constant motion, decorative particle noise, generic UI cards, unnecessary zooms, or a rushed ending. A quiet film is not a failed film because it has fewer motion events.
+
+
+## Rhythm evaluation note
+
+This is not a UI promo. Do not run the ui-promo rhythm profile as a pass/fail gate and do not impose its 0.7-second hold threshold. Measure the film if useful, but judge each hold by whether it supports reading, tension, atmosphere or emotional resolution. Human review decides whether the pacing feels intentional.
