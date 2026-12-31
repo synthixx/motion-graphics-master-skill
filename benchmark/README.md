@@ -15,7 +15,7 @@ Same model, same effort, a fresh session per film, the same voice file and `word
 the motion graphics differ). Record the minutes each film took.
 
 ## Briefs
-The core comparison uses `01-documentary.md` (history Short), `02-promo.md` (app promo), and `03-explainer.md` (how-it-works). Extended craft tests are `07-typography-transition.md` (measured type, path text, footage-through-type and designed handoffs) and `08-audio-timing-qa.md` (real word timing, phrase groups, music A/B and encoded-frame review). Paste each brief as the whole prompt and supply identical source assets to every arm.
+The core comparison uses `01-documentary.md` (history Short), `02-promo.md` (app promo), and `03-explainer.md` (how-it-works). Extended craft tests are `07-typography-transition.md` (measured type, path text, footage-through-type and designed handoffs) and `08-audio-timing-qa.md` (real word timing, phrase groups, music A/B and encoded-frame review), `09-original-art-direction.md` (three divergent non-template creative briefs), `10-advanced-motion-physics.md` (frame-deterministic physical responses and continuity), and `11-stillness-and-restraint.md` (restraint, holds and non-product visual language). Paste each brief as the whole prompt and supply identical source assets to every arm.
 
 Bias check (plan only, no build, ~2 min each): give each arm these five one-liners and read only the plans. A version
 that answers all five with the same world, devices and pace has a template bias, whatever its films look like.
@@ -76,4 +76,4 @@ For the two extended briefs, score each blind film from 1–5 on each dimension 
 | Story | clear idea, readable progression and memorable ending |
 | Technical | correct dimensions, duration, frame rate, export integrity and reproducibility |
 
-Do not declare a winner until the reviewer has watched every candidate with sound. The two new briefs are test specifications; they do not imply benchmark renders have already been produced.
+Do not declare a winner until the reviewer has watched every candidate with sound. The extended briefs are test specifications; they do not imply benchmark renders have already been produced. The new art-direction and motion-physics briefs specifically test whether the skill can leave familiar product/UI patterns behind when the subject demands another visual language.
