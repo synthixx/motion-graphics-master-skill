@@ -79,3 +79,21 @@ Self-check: swap the logo/topic and colours: is this the same film I'd make for 
 - [ ] glow in the ground or on a light source, never on text or lines
 - [ ] near-black ink, one accent, text contrast ≥ 4.5:1 over the glow
 - [ ] the frame still reads in greyscale (type contrast + layout carry it)
+
+
+## Independent critique and evidence-led repair
+
+Watch the complete encoded MP4 with sound before pausing. First write what the film actually communicated in one sentence. Then review at delivery size, phone size and full resolution. Every criticism must point to a frame/time and describe something visible; "make it premium" is not a repair.
+
+Score the existing critic categories with evidence: opening clarity, mute test, originality, focal hierarchy, story continuity, depth/composition, motion, typography, sound and payoff. Add human notes for brief fidelity, emotional fit, material/light quality and finish. Automated scores are diagnostic; they do not replace a human decision.
+
+Severity:
+- **Blocker:** wrong facts or words, broken export, unreadable essential copy, missing scene or severe brand violation.
+- **Major:** unclear message, broken hierarchy, distracting motion, poor continuity, masked speech or obvious visual mismatch.
+- **Minor:** local spacing, timing or finishing refinement.
+
+Every repair names category, frame/time, visible cause, concrete fix, severity and regression checks. Fix the cause; do not hide weak art direction by adding more glow, movement, grain, contrast or effects. After repair, rewatch the entire film because a local fix can damage continuity.
+
+Do not let the model that created the film be the sole judge of its quality. Use a fresh blind review and, for meaningful creative-quality claims, a human reviewer. Keep baseline and candidate arms hidden until the reviewer records a choice.
+
+Only turn a critique into a craft-learning candidate when it is specific, evidenced and testable. Project and brand preferences stay scoped. General craft lessons require human-review evidence and baseline/candidate comparisons on at least two independent briefs. The craft-learning ledger proposes changes; it never edits core skill guidance automatically.
