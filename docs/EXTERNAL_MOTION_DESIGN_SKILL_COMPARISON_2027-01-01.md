@@ -90,3 +90,13 @@ The most relevant new comparison is motionmaxxing. Its source contains unusually
 Its own known-limits file is unusually candid: the sample is genre-skewed toward 3–7 second SaaS launch moments; many rows in the precedent library are model-decoded and unverified; the prior blind taste history had one human rater; and the current generation has no A/B benchmark. Those caveats matter. The measurements are useful research leads, not universal timing laws.
 
 Synthixx already has its own blind review utility, frame-analysis and reference-grammar tooling, craft-learning ledger, and a broader production workflow. The competitor's blind-review page has a stronger reviewer experience (synchronized playback, frame stepping, separate soundtrack listening and media-mismatch warnings); Synthixx's existing utility is simpler. The selective improvement adopted here is the subject-owned concept test and emphasis budgeting—not the competitor's timing numbers, runtime, style or precedent database. This led to an additive upgrade of Synthixx's own benchmark/blind_review.py: synchronized play/pause/seek/speed, frame stepping from probed FPS, muted-first review, one-at-a-time soundtrack audition and metadata mismatch warnings. The original CLI and scoring contract remain intact; CI must validate the change.
+
+
+## Additional correction discovered during the comparison
+
+A source-level audit of Synthixx's own motion-language and plan checker found two over-generalized defaults:
+
+- The V2 plan checker required a shot-to-shot Handoff in every mode, even though the film spec described a thread as a creative choice. This has been corrected with explicit continuity modes: linked remains the backward-compatible default; episodic films may use independent cuts when the plan states the unifying thread and gives each cut a reason.
+- The motion-language prose discouraged holds longer than about one second, although the rhythm checker itself was calibrated to a specific UI-promo profile. The prose now treats holds as genre- and story-dependent. UI-promo thresholds remain scoped to UI promos; the stillness benchmark explicitly opts out of that profile.
+
+These are not changes to the renderer or a relaxation of QA. They prevent a narrow house style from being mistaken for a universal law.
