@@ -22,6 +22,8 @@
     "../../assets/kit/motion-spec.ts",
     "../../assets/kit/visual-plan-player.ts",
     "../../assets/kit/continuity.tsx",
-    "../../assets/kit/ui.tsx"
+    "../../assets/kit/ui.tsx",
+    "../../assets/kit/typography-intelligence.tsx",
+    "../../assets/kit/transition-compositor.tsx"
   ]
 }
