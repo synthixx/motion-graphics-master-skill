@@ -107,3 +107,18 @@ When a render, QA gate or agent workflow fails repeatedly, record the exact comm
 
 ### Calibration discipline
 Before judging a batch, agree what each dimension means for that brief. Review all arms side by side only after individual notes are written. A 4 must mean the same level across candidates. Keep disagreements visible; do not average away a split between reviewers. Preserve the original notes and key so later revisions can be compared honestly.
+
+
+## Repeated paired trials: does the instruction actually help?
+
+A passing renderer or a valid skill package proves that the machinery works. It does not prove that an agent follows the guidance or that viewers prefer the resulting film.
+
+For any meaningful claim that a new direction rule improves output:
+- Run at least **three independent paired attempts per brief**: baseline and candidate, each in fresh sessions. Use the same model identifier/configuration, effort, source assets, voice, prompt, tools, time budget and allowed dependencies within each pair.
+- Randomize or interleave which arm is generated first. Preserve raw prompts, outputs, failures, timing and costs before anonymizing.
+- Give the encoded films to a reviewer who did not build them. Hide the arm labels until the reviewer has recorded a preference and timestamped reasons.
+- Score each film independently against the brief. Keep category evidence and reviewer disagreement visible; do not reduce the result to one weighted number.
+- Record model ID when available, unknown fields honestly, tool calls, elapsed time, render duration, export validity, repair rounds and cost. If a run is interrupted or a tool is unavailable, preserve it as a failure/limitation rather than silently replacing it.
+- Keep code/package CI, skill-discovery checks, instruction-following checks and human visual preference as separate evidence layers.
+
+Three pairs are a minimum exploratory signal, not statistical proof. Repeat on independent briefs and reviewers before generalizing. If the candidate only improves one style or one subject, keep the learning scoped to that context. A new rule must not be promoted from a single attractive film.
