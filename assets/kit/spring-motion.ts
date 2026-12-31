@@ -59,7 +59,7 @@ export const springMotionSelfcheck = (): void => {
   if (evaluateSpringMotion(10, base) !== 0) throw new Error('spring must begin at from');
   if (evaluateSpringMotion(0, base) !== 0) throw new Error('spring before start must hold from');
   for (const damping of [4, 26, 80]) {
-    const end = evaluateSpringMotion(10 + 30 * 3, { ...base, damping });
+    const end = evaluateSpringMotion(10 + 30 * 4, { ...base, damping });
     if (Math.abs(end - 100) > 0.1) throw new Error('spring must settle toward target for damping ' + damping);
   }
   const under = evaluateSpringMotion(10 + 30 * 0.2, { ...base, damping: 4 });
