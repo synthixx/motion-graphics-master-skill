@@ -35,8 +35,7 @@ MY FILM
 Write eight short blocks: **Person · Pressure · Turn · Proof** (real things only) **· World** (six choices, below) **· Pictures** (12-18 short lines, one per new picture) **· Sound · Last frame** (it answers the first).
 1. **A small human problem inside a thing people know.** Not "our app has reminders" but one person, one object, one pressure: an email sent to the wrong
    person, running late for mum, a bag that must fit. The product's feature is the way out. If it works told in one sentence at dinner, it works as a film.
-2. **A thread, not a law.** Something runs through every shot so the film is one thing: an object that changes state, a person, a place, a sentence, a colour, a sound. One object
-   that becomes everything is the classic, and only one of the choices. A cut is allowed when something carries across it; name it.
+2. **Choose continuity for the story.** Linked: carry an object, person, place, sentence, colour, sound or action through the shots when it strengthens the idea. Episodic: use independent scenes, contrast, time jumps or separate examples, held together by a film-level theme, sound, colour, typography or rhythm. Do not invent a carrier just to satisfy a rule. For V2 plans, write Continuity: linked or Continuity: episodic — <the unifying thread>.
 3. **Three ideas of different kinds, keep one.** An object's journey; a day compressed; a machine that builds the answer; the thing seen from inside; a map that becomes a place;
    words that act. Reject the first association (a rocket for launch, a brain for AI), and whatever your last film did.
 4. **One shot people would screenshot**, in any medium: spend half the work there. 3D only if the story wants a place or a surface and the computer can carry it.
@@ -58,7 +57,8 @@ If the user sends a photo of their own pencil sketch, that is the storyboard: ke
 |---|---|
 | `Length` | `15 s · 1080x1920 · 30 fps`. 30 fps with true motion blur, 60 for dense UI |
 | `Story` | one sentence, no adjectives |
-| `Thread` | its short name first, then its states or what it does; it is in every shot |
+| `Continuity` | `linked` (default; shot-to-shot Handoffs) or `episodic — <unifying thread>` (independent scenes with justified cuts) |
+| `Thread` | optional in episodic mode; in linked mode, name the carrier and its states or what it does |
 | `World` | the six choices, one line |
 | `Pace` | how many new pictures, or `calm because ...` |
 | `Grid` | BPM, beat length, the track, the `from` that puts its drop on the biggest change, which second that is |
