@@ -3,26 +3,22 @@
 Read before writing `plan.md` and `Film.tsx`. Learned from ~45 top-rated AI motion prompts, frame sheets of 7 of their films and 12 professional reels
 (2026-12-18): what they share, in our own words. Each rule names the gate that checks it.
 
-## 1. The next scene is made from the previous one
-One element carries the film and changes shape instead of cutting: a dot becomes a pill, the pill a button, the button
-an iris that opens on a photo, the photo shrinks into a grid tile. Text rises out of a mask line; a shape floods the
-frame and contracts into the next scene. Nothing fades, blurs in or cuts on a still frame.
-A **carrier** (a dot, a ball, a card, a line, the product icon) routed through every scene is one way to hold a film together; a person, a
-place, a colour or a sound can do it too (`film-spec.md` §1). Never teleport it: show its path. A `Cut:` is allowed when something carries across it.
-Gate: `plan_check` needs `- Handoff: <object> → <object>` on every shot after the first, in every mode.
+## 1. Choose linked or episodic continuity
+A linked film can carry an object, person, place, colour, sound or visual action from shot to shot. Let it transform, travel or hand off when that makes the story clearer. Do not teleport a carrier if the viewer needs to understand its path.
 
-## 2. The camera serves the subject, in every direction
-The camera zooms in until each state fills the frame, pulls back to show context, dives, tilts, orbits, follows the
-carrier. Zoom in log space (equal ratios read as equal speed: `scale = a * (b / a) ** t`). A film whose camera only slides
-one way (a long scroll, a fall, a fly-over) reads as a scrolling web page, not motion graphics.
-Gate: `depth_check` FAILs a flat slide in > 35 % of camera moves, one direction > 20 %, or one glide > 0.75 s
-(professional reels: 0-30 %, 0-13 %, ≤ 0.5 s).
+An episodic film may use independent scenes, hard cuts, contrast, time jumps or separate examples. Give it a unifying thread at the film level—an idea, sound motif, colour logic, typographic system, recurring question or rhythm—but do not invent a physical carrier just to satisfy a rule. A deliberate cut can be stronger than a forced morph. The next shot does not always need to be born from the last shot.
 
-## 3. Something happens on every beat
-At ~120 BPM a beat is 0.5 s: every beat a state changes (a number ticks, a row lands, a toggle flips, a shape morphs).
-No hold over ~1 s, no glide with nothing landing. Moving is not the same as happening: a drifting camera over a still
-layout is "dead speed".
-Gates: `rhythm_check` (hold ≤ 0.7 s), `depth_check` (longest glide).
+Gate: V2 plans default to linked continuity and require Handoff on every later shot. Use Continuity: episodic — <why these scenes belong together> to opt into independent scenes; each later shot without Handoff must say In: cut — <why this independent scene belongs here>. UI-promo cuts must still be masked at a motion peak.
+
+## 2. The camera serves the subject
+The camera may move, hold or stay locked. Move only when it reveals scale, context, a new relationship or an emotional change. A stable camera can be the right choice for testimony, editorial typography, diagrams, still-life and quiet scenes. Avoid a monotonous one-way slide when the film needs spatial discovery; do not add orbits and dives as decoration. When a camera does move, choose the lens and path for the subject, and keep type readable.
+
+The depth_check ui-promo thresholds are specific to short UI promos. For documentaries, calm films, editorial sequences and other genres, use depth measurements as diagnostics and judge the camera against the brief; do not force a minimum camera-movement percentage.
+
+## 3. Give every beat a job; let stillness breathe
+A beat may reveal, demonstrate, turn, resolve, invite action—or deliberately hold. Movement is not the same as progress: a drifting camera over an unchanged layout can feel empty, but a quiet hold can build tension, protect reading time or let an emotional result land. There is no universal maximum hold length and no requirement that every musical beat changes the picture.
+
+The ui-promo rhythm profile is calibrated for short, high-information product promos only. Do not apply its 0.7 s hold or still-frame limits to documentaries, editorial films, contemplative pieces or user-directed slow pacing. Use rhythm_check --pace as a note when helpful; it is not a universal pass/fail judgement.
 
 ## 4. Light, not heavy
 One focal object, one or two supporting elements, lots of air, one accent colour, one clean sans. Small UI at real
