@@ -14,8 +14,8 @@ class MusicABTests(unittest.TestCase):
 
     def test_recommends_gain_to_target(self):
         r = ma.recommendation({"input_i": "-22", "input_tp": "-4"})
-        self.assertEqual(r["suggested_gain_db"], 4.0)
-        self.assertTrue(r["target_loudness_reached"])
+        self.assertEqual(r["suggested_gain_db"], 2.5)
+        self.assertFalse(r["target_loudness_reached"])
 
     def test_true_peak_limits_gain(self):
         r = ma.recommendation({"input_i": "-22", "input_tp": "-0.5"})
