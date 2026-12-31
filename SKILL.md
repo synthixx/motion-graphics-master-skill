@@ -63,20 +63,9 @@ Liquid glass, clay, real 3D, a living blob, moving type and six more: `reference
 - **Honest checks.** A check that did not run is NOT RUN. Repair the film, never the limit. After three rounds stop and say what is weak.
 - **Original.** Learn how a reference works; never copy its pictures, words, characters or a paid prompt.
 
-## New optional engineering primitives
+## Optional extensions
 
-The existing renderer and kit remain authoritative. For scenes that benefit from measured type or designed handoffs, the following opt-in primitives are available in `assets/kit/`:
-
-- `typography-intelligence.tsx`: `measureTextRun`, `fitMeasuredFont`, `phraseAlternateLayout`, `graphemeUnits`, `PathText`, `FootageThroughType`, and `AnchoredPhrase`. Use complete shaped text runs for measurement; preserve grapheme clusters, RTL text and mixed scripts. Keep a phrase's anchor fixed between alternates. Never split Urdu/Arabic into isolated glyph animations.
-- `transition-compositor.tsx`: `MatteTransition`, `CoarseCutTransition`, `HalftoneTransition`, and `InkTransfer`. All are frame-derived and endpoint-clamped. Choose one only when it carries the story; do not add transitions for decoration.
-
-These modules are scene-level additions, not a new renderer or timeline. Existing projects need not import them.
-
-### Audio and encoded-video diagnostics
-
-- Correct an existing `words.json` record without changing its transcript: `python scripts/word_timing.py <words.json> set <index> --start <seconds> --end <seconds>`. Phrase group metadata: `group --id <id> --start-index <first> --end-index <last>`; remove it with `ungroup <id>`. Every edit preserves the first `.bak` backup. Run `validate` before use.
-- Compare music candidates at matched loudness without altering them: `python scripts/music_ab.py candidate-a.mp3 candidate-b.mp3`. Listen to the candidates at the reported suggested gain; the tool does not choose music.
-- Inspect encoded-frame activity: `python scripts/activity_check.py final.mp4`. Quiet passages and high-change bursts are timestamps to review, never automatic failures.
+The core workflow and renderer remain unchanged. Advanced typography, scene transitions, word timing, audio audition and encoded-frame diagnostics are opt-in tools documented in `docs/V16_1_CINETIC_INTEGRATION_PLAN.md`.
 
 ## Other roads
 - A film folder without `brief.md` is an older film: it works as before, without steps. Its format: `references/film-spec.md`.
