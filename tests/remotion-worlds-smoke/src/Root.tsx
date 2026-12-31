@@ -11,6 +11,8 @@ import { VisualPlanSmokeComposition } from './VisualPlanSmoke';
 import { ThreeHeroComposition } from './ThreeHero';
 import { ContinuitySmokeCompositions } from './ContinuitySmoke';
 import { UiKitSmokeCompositions } from './UiKitSmoke';
+import { PathText, FootageThroughType } from '../../../assets/kit/typography-intelligence';
+import { MatteTransition, CoarseCutTransition, HalftoneTransition, InkTransfer } from '../../../assets/kit/transition-compositor';
 
 const palette = {
   bg: '#F4F0E8', surface: '#FFFDF8', ink: '#20252B',
@@ -40,9 +42,31 @@ const WorldsSmoke: React.FC = () => (
   </WorldGround>
 );
 
+
+const TypographyTransitionSmoke: React.FC = () => (
+  <AbsoluteFill style={{ background: '#F4F0E8', alignItems: 'center', justifyContent: 'center' }}>
+    <PathText id="smoke-path" path="M 80 180 Q 500 20 920 180" text="SHAPED TYPE" fontSize={64} fill="#20252B" />
+    <div style={{ position: 'absolute', width: 520, height: 180, top: 700 }}>
+      <FootageThroughType text="TYPE" width={520} height={180} fontSize={150}>
+        <div style={{ width: '100%', height: '100%', background: 'linear-gradient(120deg,#B96A36,#78918B)' }} />
+      </FootageThroughType>
+    </div>
+    <div style={{ position: 'absolute', inset: 0, top: 950 }}>
+      <MatteTransition at={0} duration={30} from={<div style={{ background: '#D7D0C4', width: '100%', height: '100%' }} />}
+        to={<div style={{ background: '#B96A36', width: '100%', height: '100%' }} />} />
+    </div>
+    <div style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden' }}>
+      <CoarseCutTransition at={0} duration={20} from={null} to={null} />
+      <HalftoneTransition at={0} duration={20} from={null} to={null} />
+      <InkTransfer at={0} duration={20} from={null} to={null} />
+    </div>
+  </AbsoluteFill>
+);
+
 export const WorldsSmokeRoot: React.FC = () => (
   <>
     <Composition id="WorldsSmoke" component={WorldsSmoke} durationInFrames={90} fps={30} width={1080} height={1920} />
+    <Composition id="TypographyTransitionSmoke" component={TypographyTransitionSmoke} durationInFrames={60} fps={30} width={1080} height={1920} />
     <GoldenFilmComposition />
     <AudioGoldenFilmComposition />
     <MotionSpecSmokeComposition />
