@@ -11,9 +11,7 @@ V4 (V2 plans): `- Idea: <chosen> — rejected: <A>; <B>`, `- Hero moment: <shot>
 V6 (V2 plans): `- Theme: <themes.json name or custom: ...>`, `- Background: <mesh|studio|edge|grid|paper|dots|footage>`,
 `- Assets: <real logos/screens/photos>`; every brand the script SAYS must appear in Assets as its real mark, never as a
 text badge (legacy/guides/art-direction.md, Logos). `- Captions: <style> at <where>` only when the user asked (V13: off by default; never top).
-V11: `- Handoff: <object> → <object>` = the shot's hero is born from an object of the previous shot (legacy/guides/continuity.md);
-its left side must be named in the previous shot. V13: every V2 plan needs a Handoff on every shot after the first
-(the next scene is born from the previous one); `- Mode: ui-promo` also allows a cut only as `In: cut — masked: …` (hidden at the peak of a move). On PASS the continuity chain is printed.
+V11: a Handoff links a shot's hero to the previous shot. V13: V2 plans default to linked continuity (a Handoff on every later shot); Continuity: episodic — <why these independent scenes belong together> allows intentional independent scenes, each using In: cut — <why this cut is right>. UI-promo cuts must still be masked at a motion peak. On PASS, any supplied handoff chain is printed.
 V11 (V2 plans): `- Treatment: <lead>[ + <second>]` (typography, object, ui, data, environment, character, abstract,
 footage) in the header, and every Weight-3 shot plans where the eye goes: `- Attention: <first> → <second> → <payoff>`.
 V12 visual writing: `- Concepts: <kind>: <idea>; <kind>: <idea>; <kind>: <idea>` (three different kinds) + `- Chosen: <kind> — <why>`
@@ -132,6 +130,18 @@ def check(plan: str, script_lines: list[str], ids: set[str]) -> list[str]:
     if not re.search(r"^## World", plan, re.M):
         errs.append("missing '## World' header")
     v2 = bool(re.search(r"^### [^\n]*·\s*L\d", plan, re.M))
+    continuity_mode = "linked"  # backward-compatible default; episodic must be explicit
+    if v2:
+        raw_continuity = re.search(r"^- Continuity:[ \t]*(.*)$", plan, re.M)
+        if raw_continuity:
+            parsed_continuity = re.match(r"(linked|episodic)\b(.*)$", raw_continuity.group(1).strip())
+            if not parsed_continuity:
+                errs.append("World header: Continuity must be linked or episodic")
+            else:
+                continuity_mode = parsed_continuity.group(1)
+                rationale = parsed_continuity.group(2).strip().lstrip("—–-").strip()
+                if continuity_mode == "episodic" and not rationale:
+                    errs.append("World header: episodic Continuity needs a reason and a unifying thread (theme, sound, colour, type or rhythm)")
     for k in ("World", "Hero", "Look") + (("Mode", "Arc", "Idea", "Hero moment", "System") if v2 else ()):
         if not re.search(rf"^- {k}:\s*\S", plan, re.M):
             errs.append(f"World header: '- {k}:' missing or empty")
@@ -243,7 +253,12 @@ def check(plan: str, script_lines: list[str], ids: set[str]) -> list[str]:
                 if lost:
                     errs.append(f"{tag}: Handoff starts from '{h[0]}', which the previous shot never shows (born from an object of the previous shot)")
         elif v2 and n > 1 and not user:
-            errs.append(f"{tag}: 'Handoff:' missing (V13, every mode: the next shot is born from an object of the previous shot, legacy/guides/continuity.md)")
+            if continuity_mode == "episodic":
+                cut_parts = re.split(r"\s+[—–-]\s+", f.get("In", ""), maxsplit=1)
+                if mv != "cut" or len(cut_parts) < 2 or not cut_parts[1].strip():
+                    errs.append(f"{tag}: episodic shots without Handoff need 'In: cut — <why this independent scene belongs here>'")
+            else:
+                errs.append(f"{tag}: 'Handoff:' missing (linked continuity is the default; use 'Continuity: episodic — <unifying thread>' for deliberate independent scenes)")
         if not user and len([x for x in re.split(r"\s+/\s+", f.get("Depth", "")) if x.strip()]) < 3:
             errs.append(f"{tag}: Depth needs ≥ 3 layers separated by ' / '")
         t = f.get("Tests", "")
@@ -314,6 +329,12 @@ def selfcheck():
     v2 = (h2 + b2("B1", "L1", "One", "object-twist", "start") + b2("B2", "L1", "two.", "split-whole", "zoom", ho="duck → receipt")
           + b2("B3", "L2-3", "Three four! Five.", "receipt", "travel", "3", ho="duck → receipt") + "- Attention: the duck → the split → the receipt\n")
     assert check(v2, lines, ids) == [], check(v2, lines, ids)
+    episodic = v2.replace("- Mode: explainer", "- Mode: explainer\n- Continuity: episodic — independent scenes unified by a recurring sound and colour motif")
+    episodic = episodic.replace("- In: zoom", "- In: cut — a new location begins on the sound motif", 1).replace("- In: travel", "- In: cut — a separate moment contrasts the previous shot", 1)
+    episodic = episodic.replace("- Handoff: duck → receipt\n", "")
+    assert check(episodic, lines, ids) == [], check(episodic, lines, ids)
+    episodic_bad = episodic.replace("Continuity: episodic — independent scenes unified by a recurring sound and colour motif", "Continuity: episodic")
+    assert any("episodic Continuity needs a reason" in x for x in check(episodic_bad, lines, ids))
     e = " | ".join(check(v2.replace("rejected: a chart; a quiz", "rejected: a chart").replace("· shutter ·", "·").replace("- Weight: 2", "- Weight: 3"), lines, ids))
     for s in ("rejected: <A>; <B>", "ONE blur grammar", "3 shots are Weight 3 (max 1"):
         assert s in e, (s, e)
