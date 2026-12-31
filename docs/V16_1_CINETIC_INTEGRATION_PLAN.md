@@ -203,12 +203,12 @@ A feature is not marked complete until:
 | Phase | Work | Exit condition |
 |---|---|---|
 | 0 — Baseline | Record current API, test status and benchmark renders | Reproducible baseline |
-| 1 — Typography core | Measured layout, phrase alternates, safe bounds | Typography tests pass |
-| 2 — Transition core | Matte, coarse cut, halftone, shape/ink handoff | Endpoint and seam tests pass |
-| 3 — Studio timing | Waveform correction and phrase editing | Round-trip timing tests pass |
-| 4 — QA diagnostics | Activity map, seam strips, encoded review | Evidence-backed reports |
-| 5 — Audio audition | Loudness-matched A/B and contact timing | Listening and mix checks pass |
-| 6 — Benchmarks | Three baseline/upgraded comparisons | Independent scorecard complete |
+| 1 — Typography core | **Implementation landed:** measured run metrics, binary-search font fitting, fixed-anchor phrase alternates, grapheme-safe selection, path text and footage-through-type primitives in `assets/kit/typography-intelligence.tsx` | TypeScript/render smoke and multilingual visual tests still required |
+| 2 — Transition core | **Implementation landed:** endpoint-clamped matte, deterministic coarse-grid cut, anchored halftone and ink-transfer primitives in `assets/kit/transition-compositor.tsx` | Endpoint pixel equality, frame-repeat and seam tests still required |
+| 3 — Studio timing | **Core data utility landed:** reversible `words.json` timing correction and phrase-group metadata in `scripts/word_timing.py`; original transcript records remain intact | Unit tests and a real Studio waveform UI integration are still required; no second editor has been created |
+| 4 — QA diagnostics | **Activity diagnostics landed:** FFmpeg-sampled grayscale frame activity, core/edge activity, quiet-passage and high-change timestamp reports in `scripts/activity_check.py` | Run on encoded benchmark films; seam-strip integration remains open |
+| 5 — Audio audition | **Measurement utility landed:** `scripts/music_ab.py` measures integrated loudness/true peak and recommends safe matched audition gain without modifying source files | Actual listening, frame-accurate contact-point review and final `mix_check.py` remain required |
+| 6 — Benchmarks | Existing benchmark briefs retained; new modules and tools are ready for integration fixtures | Three baseline/upgraded renders and independent full-resolution review remain outstanding |
 
 Do not start a later phase by weakening or bypassing an earlier gate. Build one phase at a time and keep each phase independently reversible.
 
@@ -238,4 +238,4 @@ This integration must not:
 
 The integration is complete only when the selected typography, transition, timing, inspection and audio capabilities are native parts of the existing Motion Graphics Master workflow, use its current project data and renderer, pass the acceptance tests, preserve old projects, and have verified before/after benchmark evidence.
 
-Until then, this document is the implementation contract—not a claim that the features are shipped.
+Implementation note (2026-12-31): the optional typography and transition modules plus reversible timing, activity and loudness-measurement utilities have been committed to `main`. Their presence in the repository is not proof of visual/render quality. TypeScript compilation, the new Python unit tests, endpoint/seam rendering, Studio UI integration and independent benchmark review must still pass before any phase is declared fully verified. This document remains the implementation contract for those release gates.
