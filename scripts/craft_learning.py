@@ -121,8 +121,11 @@ def decide(data: dict, ident: str, outcome: str, reason: str) -> dict:
     if outcome == "accepted":
         if x["scope"] != "craft":
             raise ValueError("only craft-scoped learnings may be accepted for cross-project reuse")
-        if not x["evidence"] or not any(t["arm"] == "baseline" for t in x["tests"]) or not any(t["arm"] == "candidate" for t in x["tests"]):
-            raise ValueError("acceptance requires evidence and both baseline and candidate test arms")
+        if not any(e["kind"] == "human_review" for e in x["evidence"]):
+            raise ValueError("acceptance requires at least one human_review evidence item")
+        paired = {t["brief"] for t in x["tests"] if t["arm"] == "baseline"} & {t["brief"] for t in x["tests"] if t["arm"] == "candidate"}
+        if len(paired) < 2:
+            raise ValueError("acceptance requires baseline and candidate results on at least two independent briefs")
     x["status"] = outcome
     x["decision"] = {"outcome":outcome,"reason":reason.strip(),"date":str(date.today()),"approved_by":"maintainer"}
     return x
@@ -151,8 +154,11 @@ def selfcheck() -> None:
         attach(data,x["id"],"human_review","brief-a","Title is obscured at 00:04","00:04")
         record_test(data,x["id"],"brief-a","baseline","Overlap observed")
         record_test(data,x["id"],"brief-a","candidate","No overlap; hierarchy preserved")
+        record_test(data,x["id"],"brief-b","baseline","Same collision on a second brief")
+        record_test(data,x["id"],"brief-b","candidate","Clear hierarchy on second brief")
         assert x["status"] == "tested"
-        decide(data,x["id"],"accepted","Human review confirms clearer hierarchy")
+        attach(data,x["id"],"human_review","brief-b","Independent reviewer confirms improved reading order")
+        decide(data,x["id"],"accepted","Human review confirms clearer hierarchy across two briefs")
         atomic_save(p / "taste/craft-learnings.json",data)
         reread = load(p / "taste/craft-learnings.json")
         assert reread["learnings"][0]["status"] == "accepted"
@@ -176,7 +182,7 @@ def main(argv=None) -> int:
     ap.add_argument("--selfcheck",action="store_true")
     sub=ap.add_subparsers(dest="cmd")
     a=sub.add_parser("add"); a.add_argument("--domain",required=True,choices=sorted(DOMAINS)); a.add_argument("--scope",required=True,choices=sorted(SCOPES)); a.add_argument("--trigger",required=True); a.add_argument("--action",required=True); a.add_argument("--why",required=True); a.add_argument("--confidence",type=float,default=.35)
-    e=sub.add_parser("evidence"); e.add_argument("id"); e.add_argument("--kind",required=True,choices=sorted(EVIDENCE_KINDS)); e.add_argument("--project",required=True); e.add_argument("--observation",required=True); e.add_argument("--location",default="")
+    e=sub.add_parser("evidence"); e.add_argument("id"); e.add_argument("--kind",required=True,choices=sorted(EVIDENCE_KINDS)); e.add_argument("--film",required=True); e.add_argument("--observation",required=True); e.add_argument("--location",default="")
     t=sub.add_parser("test"); t.add_argument("id"); t.add_argument("--brief",required=True); t.add_argument("--arm",required=True,choices=sorted(ARMS)); t.add_argument("--result",required=True)
     d=sub.add_parser("decide"); d.add_argument("id"); d.add_argument("--outcome",required=True,choices=["accepted","rejected","deferred"]); d.add_argument("--reason",required=True)
     sub.add_parser("list"); sub.add_parser("propose")
@@ -190,7 +196,7 @@ def main(argv=None) -> int:
         data=load(path)
         if args.cmd=="add":
             x=add(data,args.domain,args.scope,args.trigger,args.action,args.why,args.confidence)
-        elif args.cmd=="evidence": x=attach(data,args.id,args.kind,args.project,args.observation,args.location)
+        elif args.cmd=="evidence": x=attach(data,args.id,args.kind,args.film,args.observation,args.location)
         elif args.cmd=="test": x=record_test(data,args.id,args.brief,args.arm,args.result)
         elif args.cmd=="decide": x=decide(data,args.id,args.outcome,args.reason)
         elif args.cmd=="list":
