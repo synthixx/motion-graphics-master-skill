@@ -55,8 +55,8 @@ Liquid glass, clay, real 3D, a living blob, moving type and six more: `reference
 - **2D is the default.** Only for a 3D shot: `python S/film/start.py machine` says how many minutes it costs here; Blender (350 MB) only after their yes: `doctor --fix --3d`.
 
 ## Rules
-- **The user wins.** The nearest `taste/verdicts.md` (the film's folder, then its parents, else this skill's) and `python S/scripts/memory.py recall` hold what they said before: read both
-  before step 1. Never rewrite their script or re-voice their audio. Reply in their language, briefly.
+- **The user wins.** Read the nearest `taste/verdicts.md` and `python S/scripts/memory.py recall` before step 1. Never rewrite their script or re-voice their audio.
+- **Learn only from evidence.** After human review, record craft insights with `scripts/craft_learning.py`; accept cross-project lessons only after human review and baseline/candidate tests on two independent briefs. Never self-edit core skill guidance.
 - **Real things are real.** Screens, logos, people and places come from the user, `film/capture.mjs`, `film/apps.js`, `scripts/logo.py` or licensed files. No lookalike from memory, no invented
   number, review or result. A brand's marks only with the right to them; never a login, payment or security screen; never a hint that a brand takes part.
 - **Look at every frame you judge**, at full size: say what a stranger sees. Checks measure loudness, jumps and blur; only looking tells whether it is good.
