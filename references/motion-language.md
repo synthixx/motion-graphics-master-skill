@@ -136,3 +136,32 @@ A motion-language contract passes only when:
 - Stillness and holds are intentional, not automatically treated as defects.
 - Reference-derived techniques have traceable observations and have been transformed into original art direction.
 - The full encoded film supports the written direction. A polished plan or attractive contact sheet cannot substitute for watching the motion.
+
+
+## 13. The idea should belong to this subject
+
+A clever transformation is not automatically a strong concept. Before accepting an idea, find the detail that makes this exact subject worth filming.
+
+For a product or brand, inspect its:
+- distinctive action or interaction (what it actually does, not the category it belongs to)
+- unusual constraint, workflow, material or physical behaviour
+- real output or consequence that can be shown on screen
+- voice, visual identity and existing assets
+- signature shape only when it has meaning beyond a logo pun
+
+For a non-brand film, start from the subject's real mechanism, historical detail, physical property, human consequence or visual structure. Do not force a logo-shaped metaphor onto a story that has no brand.
+
+### The ownership test
+
+Ask three questions before locking the concept:
+1. If the logo and brand name were hidden, would the action or visual still communicate the subject's distinctive behaviour?
+2. If a direct competitor replaced the brand, would the same idea still fit unchanged? If yes, it may be a category idea rather than a subject-owned idea.
+3. Is the concept grounded in a real action, asset or supplied fact, or does it depend on a name pun, first association or decorative symbol?
+
+Treat this as a diagnostic, not a rigid rejection rule. A strong idea can use a logo, a familiar metaphor or a broad visual language, but the subject's real behaviour must do more than decorate it. Never invent a capability, metric, customer, screen or proof to make the idea feel specific.
+
+### Spend emphasis deliberately
+
+Give each beat a job: establish, reveal, demonstrate, turn, resolve or invite action. Decide which one or two moments deserve the strongest scale, camera, sound or material treatment. Supporting beats should make those moments clearer, not compete with them. This is an emphasis budget, not a fixed percentage or a ban on multiple peaks; the story decides the shape.
+
+The generator in scripts/ideas.py supplies possible carriers and handoffs. It is a starting-point tool, not a source of the film's central idea. Reject any deal that could be pasted unchanged into another brand's film. Derive the final concept from the subject, then use the generator only where its mechanics genuinely help.
