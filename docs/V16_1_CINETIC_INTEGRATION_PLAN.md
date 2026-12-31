@@ -163,7 +163,7 @@ Add evidence to the current QA pipeline; do not replace human review or existing
 
 ## 8. P4 — Benchmark and regression programme
 
-Use three fixed benchmark briefs and keep the inputs versioned:
+Use the existing benchmark harness and keep the inputs versioned. The extended integration tests are now specified in `benchmark/briefs/07-typography-transition.md` and `benchmark/briefs/08-audio-timing-qa.md`; retain the original documentary, promo and explainer baselines too.
 - **Product launch:** 15 seconds; real UI; typographic transformation; two designed handoffs.
 - **Narrated explainer:** 30 seconds; supplied voice; word timing; footage-through-type; one evidence-led comparison.
 - **Talking-head edit:** 20 seconds; supplied footage; pause removal; captions; B-roll; music and SFX.
@@ -208,7 +208,7 @@ A feature is not marked complete until:
 | 3 — Studio timing | **Core data utility landed:** reversible `words.json` timing correction and phrase-group metadata in `scripts/word_timing.py`; original transcript records remain intact | Unit tests and a real Studio waveform UI integration are still required; no second editor has been created |
 | 4 — QA diagnostics | **Activity diagnostics landed:** FFmpeg-sampled grayscale frame activity, core/edge activity, quiet-passage and high-change timestamp reports in `scripts/activity_check.py` | Run on encoded benchmark films; seam-strip integration remains open |
 | 5 — Audio audition | **Measurement utility landed:** `scripts/music_ab.py` measures integrated loudness/true peak and recommends safe matched audition gain without modifying source files | Actual listening, frame-accurate contact-point review and final `mix_check.py` remain required |
-| 6 — Benchmarks | Existing benchmark briefs retained; new modules and tools are ready for integration fixtures | Three baseline/upgraded renders and independent full-resolution review remain outstanding |
+| 6 — Benchmarks | Added two focused briefs and a reviewer scorecard to the existing blind-review harness | Baseline/upgraded renders, supplied audio fixtures and independent full-resolution review remain outstanding |
 
 Do not start a later phase by weakening or bypassing an earlier gate. Build one phase at a time and keep each phase independently reversible.
 
@@ -238,4 +238,4 @@ This integration must not:
 
 The integration is complete only when the selected typography, transition, timing, inspection and audio capabilities are native parts of the existing Motion Graphics Master workflow, use its current project data and renderer, pass the acceptance tests, preserve old projects, and have verified before/after benchmark evidence.
 
-Implementation note (2026-12-31): the optional typography and transition modules plus reversible timing, activity and loudness-measurement utilities have been committed to `main`. Their presence in the repository is not proof of visual/render quality. TypeScript compilation, the new Python unit tests, endpoint/seam rendering, Studio UI integration and independent benchmark review must still pass before any phase is declared fully verified. This document remains the implementation contract for those release gates.
+Implementation note (2026-12-31): the optional typography and transition modules plus reversible timing, activity and loudness-measurement utilities have been committed to `main`. Their presence in the repository is not proof of visual/render quality. GitHub Actions initially exposed a TypeScript SVG typing issue, an overlong skill instruction file and two incorrect test expectations; fixes have been pushed. The corrected workflow is running. Typecheck has passed in the latest smoke job, but complete CI, encoded render verification, Studio UI integration and independent benchmark review remain outstanding. This document remains the implementation contract for those release gates.
