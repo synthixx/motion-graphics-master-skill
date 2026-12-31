@@ -122,3 +122,34 @@ For any meaningful claim that a new direction rule improves output:
 - Keep code/package CI, skill-discovery checks, instruction-following checks and human visual preference as separate evidence layers.
 
 Three pairs are a minimum exploratory signal, not statistical proof. Repeat on independent briefs and reviewers before generalizing. If the candidate only improves one style or one subject, keep the learning scoped to that context. A new rule must not be promoted from a single attractive film.
+
+
+## Blind review utility
+
+After rendering the same brief for each arm, arrange files as:
+
+\`\`\`text
+runs/
+  none/01-documentary.mp4
+  old/01-documentary.mp4
+  new/01-documentary.mp4
+  none/02-promo.mp4
+  old/02-promo.mp4
+  new/02-promo.mp4
+\`\`\`
+
+Build the review page:
+
+\`\`\`bash
+python benchmark/blind_review.py runs -o review
+\`\`\`
+
+Open review/blind.html. Candidate labels are shuffled per brief and video files are copied under anonymous labels. Do not open review/key.json until the reviewer has submitted their choices. The page synchronizes playback, seeking and speed; frame-step buttons use the probed frame rate. All candidates start muted, and Listen auditions one soundtrack at a time. A warning appears if dimensions, frame rates or durations differ; normalize these before judging where possible.
+
+Paste the copied results into results.md, then resolve the anonymous labels:
+
+\`\`\`bash
+python benchmark/blind_review.py --score review results.md
+\`\`\`
+
+The review tool is a convenience, not a judge. A person must watch the complete encoded films and write timestamped reasons. Do not treat a browser control, script score or metadata match as proof of visual quality.
