@@ -15,8 +15,7 @@ Same model, same effort, a fresh session per film, the same voice file and `word
 the motion graphics differ). Record the minutes each film took.
 
 ## Briefs
-Three films (`briefs/`): `01-documentary.md` (a 30–40 s history Short, 9:16), `02-promo.md` (a 15 s app promo,
-16:9, music only), `03-explainer.md` (a 45–60 s how-it-works, 16:9). Paste the brief as the whole prompt.
+The core comparison uses `01-documentary.md` (history Short), `02-promo.md` (app promo), and `03-explainer.md` (how-it-works). Extended craft tests are `07-typography-transition.md` (measured type, path text, footage-through-type and designed handoffs) and `08-audio-timing-qa.md` (real word timing, phrase groups, music A/B and encoded-frame review). Paste each brief as the whole prompt and supply identical source assets to every arm.
 
 Bias check (plan only, no build, ~2 min each): give each arm these five one-liners and read only the plans. A version
 that answers all five with the same world, devices and pace has a template bias, whatever its films look like.
@@ -61,3 +60,20 @@ V11 is tagged `v11.0` only after this benchmark is won (`docs/V11_MASTER_PLAN.md
 - **Visual writing:** `plan_check.py` PASS with no cliché WARN. "Use your computer for you" is SHOWN, with a pointer
   moving on its own and a task completing, never a robot next to a laptop. Real logos only where one exists (`logo.py`).
 - **Repair:** `repair.py` reaches CLEAN in at most 2 rounds, and its ledger ships with the film.
+
+
+## Selective integration scorecard
+
+For the two extended briefs, score each blind film from 1–5 on each dimension and record one evidence-based reason. Do not let automated metrics replace listening or full-resolution viewing.
+
+| Dimension | What the reviewer checks |
+|---|---|
+| Typography | shaping, legibility, hierarchy, spacing, stable anchors and safe areas |
+| Motion | purposeful movement, continuity, easing, no accidental jumps or crawl |
+| Transitions | seam cleanliness, compositional logic, no gratuitous effects |
+| Timing | word/phrase alignment, rhythm, intentional holds and pauses |
+| Audio | fair music audition, speech clarity, true peak and sound-to-picture timing |
+| Story | clear idea, readable progression and memorable ending |
+| Technical | correct dimensions, duration, frame rate, export integrity and reproducibility |
+
+Do not declare a winner until the reviewer has watched every candidate with sound. The two new briefs are test specifications; they do not imply benchmark renders have already been produced.
