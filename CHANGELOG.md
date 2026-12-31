@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-31 — Selective typography, transitions and editorial tooling
+
+- Added optional Unicode/grapheme-aware typography primitives: measured text metrics, deterministic font fitting, fixed-anchor phrase layouts, SVG path lettering and footage-through-type.
+- Added frame-pure matte, coarse-grid, halftone and ink-transfer scene transitions. Existing renderer and projects remain unchanged unless a scene opts in.
+- Added reversible word-timing edits and phrase-group metadata for the existing `words.json` data.
+- Added encoded-frame activity diagnostics and matched-loudness music candidate measurement. Both report evidence; neither changes source media or makes artistic decisions.
+- Added a Remotion smoke composition and CI typecheck/render coverage for the new visual primitives, plus Python unit-test discovery for the new utilities.
+- Verification is pending GitHub Actions. Do not treat the features as production-verified until CI and the full benchmark/review gates pass.
+
 Notable user-facing changes are recorded here. Versions and dates are added only when a release is actually cut.
 
 ## v16.1.0 (no reference? The skill brings one)
