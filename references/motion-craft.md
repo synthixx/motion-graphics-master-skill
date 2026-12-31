@@ -180,3 +180,17 @@ Use the simplest motion law that communicates the idea. Respect reduced-motion n
 ## Learning protocol
 
 When a motion treatment succeeds or fails, record the specific frame/time, object, parameter values, intended cause and observed result in the craft-learning ledger. Compare baseline and candidate on the same brief. Do not generalize a parameter set from one object or one brand to all future work.
+
+
+## Record a craft learning (after review)
+
+Use the companion ledger for a concrete lesson that is more nuanced than a remembered failure guard. Keep the record in the film/project folder, never in the skill repository:
+
+\`\`\`sh
+python S/scripts/craft_learning.py --project <film> add --domain composition --scope craft --trigger "A moving subject crosses the title" --action "Reserve a clear travel corridor" --why "Protect the reading order"
+python S/scripts/craft_learning.py --project <film> evidence CL-0001 --kind human_review --film brief-a --observation "The title remains readable"
+python S/scripts/craft_learning.py --project <film> test CL-0001 --brief brief-a --arm baseline --result "Title is obscured"
+python S/scripts/craft_learning.py --project <film> test CL-0001 --brief brief-a --arm candidate --result "Travel corridor preserves reading order"
+\`\`\`
+
+For a general craft lesson, repeat the baseline/candidate comparison on a second independent brief, attach human-review evidence, then use \`decide CL-0001 --outcome accepted --reason "..."\`. Acceptance is intentionally strict. Project and brand preferences remain scoped and cannot be promoted as universal craft rules. \`propose\` creates a review-only proposal; it never edits \`SKILL.md\` or references.
