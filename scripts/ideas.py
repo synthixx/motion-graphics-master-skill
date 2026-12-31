@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""ideas.py: deal a fresh motion idea for a film: one carrier object handed from shot to shot, a camera that changes
-direction every shot, beats for every shot and a look (V13 motion language, rules 1-3 in our own words).
+"""ideas.py: deal a fresh motion idea for a film: one optional carrier object handed from shot to shot, a camera that changes
+direction every shot, beats for every shot and a look (linked-film continuity only; use when a carrier chain serves the story).
 usage: python ideas.py [--shots 6] [--seed N] [--look "dark neon"] [--deals 3]
        python ideas.py --worlds 3 --material "invoices, a receipt printer" [-p <film>]     style worlds, compared with your last three films
        python ideas.py --count 6        how many different films the vocabulary can deal for 6 shots (lower bound)
        python ideas.py --selfcheck
 A deal is a starting point, not a plan: keep what fits the story, swap what does not, then write plan.md
-(`- Handoff:` / `- Camera:` lines paste straight in). A user's visual prompt beats any deal (--look keeps theirs).
+(`- Handoff:` / `- Camera:` lines paste straight in). A user's visual prompt beats any deal (--look keeps theirs). For episodic continuity, skip this carrier-chain generator and design each scene from the brief.
 Rules every deal obeys: the next shot starts from the object the last one ended on; no transform or camera move twice
 in a row; never the same camera axis twice in a row; sideways pans ≤ 35 % of the shots (depth_check: not a scroll).
 A world is six choices: ground, material, type, camera, law of motion, sound. The eight here all sit in the
