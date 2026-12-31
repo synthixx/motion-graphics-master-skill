@@ -73,7 +73,7 @@ Advanced typography, scene transitions, word timing, audio audition and encoded-
 
 ## More, when a page is not enough
 `references/film-engine.md` (how to draw and move: API, parts, real interface on a 3D stage, real apps, 3D, repairs) · `motion-craft.md` (how strong product films, long ones and liquid glass work) · `saas-video.md` (software films) · `script.md` · `motion-language.md` · `sound.md` ·
-`taste.md` (what looks AI-made) · `style-profile.md` (learn a look from references) · `references/art-direction-intelligence.md` (subject-led original visual direction, composition, type, materials and motion). · `docs/V16_1_CINETIC_INTEGRATION_PLAN.md` (selective typography, compositing, timing, QA and audio upgrades; existing workflow and engine stay in place).
+`taste.md` (what looks AI-made) · `style-profile.md` (learn a look from references) · `references/art-direction-intelligence.md` (subject-led original visual direction, composition, type, materials and motion) · `references/motion-physics.md` (damped spring, inertia, temporal hierarchy and continuity). · `docs/V16_1_CINETIC_INTEGRATION_PLAN.md` (selective typography, compositing, timing, QA and audio upgrades; existing workflow and engine stay in place).
 
 ## When something is missing
 | Missing | Do instead |
