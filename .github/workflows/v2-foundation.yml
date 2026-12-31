@@ -112,6 +112,11 @@ jobs:
         run: |
           test -s out/worlds-smoke.mp4
           ffprobe -v error -show_entries stream=codec_type,width,height -show_entries format=duration -of json out/worlds-smoke.mp4
+      - name: Render typography and transition smoke composition
+        run: |
+          npx remotion render src/index.ts TypographyTransitionSmoke out/typography-transition-smoke.mp4 --codec=h264 --scale=0.25
+          test -s out/typography-transition-smoke.mp4
+          ffprobe -v error -show_entries stream=codec_type,width,height -show_entries format=duration -of json out/typography-transition-smoke.mp4
       - name: Render 35-second golden visual benchmark
         run: |
           npx remotion render src/index.ts GoldenFilm out/golden-film.mp4 --codec=h264 --scale=0.5
