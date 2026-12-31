@@ -76,3 +76,63 @@ visuals were bad. Never again:
 4. **Fill the frame.** One idea per scene, but the hero visual takes about two thirds of the height; text is large.
 5. **Gates inform, they do not steer.** Fix the picture, never the parameter that trips a gate. Look at a contact sheet
    of real frames before writing "acceptable"; if it looks weak, say so and redo it.
+
+
+## 11. Direct a motion language, not a preset
+
+Before choosing individual curves, describe the film's motion identity in plain language. This is a project-level contract for coherence, not a command to use one easing curve or one transition everywhere.
+
+Record:
+- **Emotional intent:** two or three precise qualities the audience should feel. Avoid vague stacks such as "modern, premium, dynamic".
+- **Energy arc:** where the film is quiet, builds, peaks, releases and rests. A short film need not use every stage.
+- **Motion hierarchy:** Hero (the idea the eye must follow), Support (the elements that clarify or react), Texture (ambient movement that never competes). Some shots should intentionally have no texture.
+- **Motion grammar:** the recurring spatial logic, timing vocabulary, material response, camera behaviour and transition logic that make the film feel authored as one piece.
+- **Exceptions:** any deliberate break from that grammar, with the story or physical cause that justifies it.
+
+Do not force a single easing family, base duration, stagger interval or transition family across the entire film. A heavy object, a flexible membrane, a word, a camera and a light field do not share the same motion law. Use consistent visual authorship while choosing the curve and timing from the action's cause, weight, emotional intent and reading need. A new curve is allowed when it earns its place.
+
+### Shot direction notes
+
+For each shot, write intent before implementation:
+1. Purpose: what changes in the viewer's understanding or feeling?
+2. Hero: what is the one focal subject, and what action makes the beat readable?
+3. Support: what reacts, follows through, counters or yields?
+4. Texture: what remains alive in the environment, if anything?
+5. Camera: what spatial fact does the move reveal?
+6. Handoff: what visual, spatial, semantic or audio anchor connects to the next shot?
+7. Sound: which event deserves a transient, beat or silence?
+8. Rest: where does the viewer get time to understand the result?
+
+If the frame has two competing heroes, simplify or choreograph them into separate beats. If everything moves at once, hold an anchor or sequence the actions. If a shot is meant to feel explosive, do not sterilize it to satisfy a calm-motion preset; if it is meant to feel precise, do not add bounce as decoration.
+
+## 12. Learn from references without copying them
+
+Use references to discover a technique, not to outsource the art direction. When the brief needs outside inspiration, study a small set of genuinely different references selected for the specific problem (for example: one for typography, one for material/light, one for camera or choreography).
+
+For every reference:
+- Inspect the original moving work at normal speed, not only its thumbnail, prompt, poster or generated description.
+- Record the time range and the observable behaviour: what moves, what stays, what changes, how the camera behaves, how the transition works and what the viewer notices.
+- Separate **observed** facts from **inferred** implementation. A video rarely proves which shader, renderer, keyframe curve or tool created it.
+- Identify one transferable technique and why it serves this film's message.
+- Explicitly exclude the source's logo, characters, copy, exact layout, palette and shot sequence unless the user owns or has licensed those assets and explicitly requests their use.
+
+Combine techniques from different references into a new composition anchored in the user's brief, real assets and brand. Do not make a collage of references or reproduce one creator's work with changed colours. If only a still or an unreliable description is available, say so and keep technical claims tentative.
+
+Before accepting a reference-derived technique, ask:
+- Does it make the story clearer or the motion more expressive?
+- Does it fit the subject's material, scale and emotional intent?
+- Can it be recomposed into a distinctly original visual?
+- Does it remain legible at the actual delivery size and aspect ratio?
+- Does it survive full-speed playback, not just a selected still?
+
+Record the source, timestamp, observation, inference, adopted technique and original transformation in the project's reference notes. A reference prompt is a hypothesis, not a specification and not proof of how the original was built.
+
+### Direction quality gate
+
+A motion-language contract passes only when:
+- Every shot has one clear purpose and a readable focal hierarchy.
+- Comparable actions feel related, while different physical causes are allowed to move differently.
+- The energy arc has contrast; intensity is not held at maximum throughout.
+- Stillness and holds are intentional, not automatically treated as defects.
+- Reference-derived techniques have traceable observations and have been transformed into original art direction.
+- The full encoded film supports the written direction. A polished plan or attractive contact sheet cannot substitute for watching the motion.
