@@ -322,3 +322,44 @@ python S/scripts/media_review.py --project <film> list
 A further inspection of Synthixx `references/sound.md`, `scripts/audio_assets.py` and `scripts/score.py` confirms substantial existing sound infrastructure: voice-first measured timing, word-aligned ducking, licensed/recorded SFX, sync-point offsets, event-specific cue policy, mix/loudness checks, and a video rhythm analyser that already measures frame-difference motion and candidate cut points. Therefore a second generic motion/cut detector would duplicate existing capability.
 
 **Decision:** no new detector has been added. The next Sound Design increment must target a demonstrated gap after comparing the current cue/event schema with rendered-output verification. External moment detection is only a candidate for a read-only cross-check, and only if it catches meaningful events that Synthixx's current analysis misses. Preserve the established project-specific sound direction; external density/volume heuristics are not universal defaults.
+
+
+## Verification and research addendum — 2027-01-01
+
+### CI failure root cause and correction
+
+The failed Python self-check runs were inspected at the job-log level. The failing assertion was not in the new media-review implementation: `tests/test_skill_md.py::test_small_enough_to_read_every_time` enforces a maximum 9,000-byte `SKILL.md`. The optional-extension paragraph had pushed the file above that budget (9,374 bytes). The optional-tool description was shortened without changing the seven-step workflow, renderer, or feature behaviour. The current `SKILL.md` is 8,978 bytes, leaving 22 bytes of headroom.
+
+The MediaPicker unit tests completed successfully in run 53173980838. In the failed runs, the Remotion smoke job, TypeScript check, MP4 smoke render, golden fixture render, continuity fixture, UI-kit fixture and resumable-render checks all passed; the Python job reached the test suite and ran 494 tests, with the single size-budget assertion failing. The new size-fix commits have fresh CI runs pending; do not treat them as passed until their runs finish.
+
+### Track D — Taste Genome source audit
+
+Reviewed the public Taste Genome skill page and its disclosed `genome.py` workflow (MIT; updated 2026-11-21): it extracts per-video duration, cut rate, first-motion timing, motion energy, colour, face/text presence, loudness and BPM, then compares top-third and bottom-third videos using medians, rank correlation and effect size.
+
+Two implementation cautions matter before any port:
+- The skill documentation says 8 videos are needed for hints, but the visible script's hard gate checks fewer than 4 before exiting while its error message says 8. Synthixx should enforce its documented sample policy itself rather than inheriting that inconsistency.
+- The output's suggested ranges are associations, not causes. Small or mixed-format samples, viral outliers, collabs and paid distribution can dominate results.
+
+**Decision:** no Taste Genome code copied and no style rules auto-generated. Synthixx already has a more conservative craft-learning ledger requiring human review and paired baseline/candidate results on at least two independent briefs before cross-project acceptance. The appropriate next taste increment is a read-only dataset audit (matched-file count, platform/format grouping, missing metric coverage, outlier flags and sample reliability) before any performance-to-style interpretation. Keep project/brand direction separate from global craft lessons.
+
+Source: https://qiyas.cc/ai-skills/taste-genome/
+
+### Track E — Bloodmotion current compatibility correction
+
+A fresh read of the current public Bloodmotion README shows its support story has advanced beyond the earlier source snapshot. It now documents Windows 10/11 x86-64 installation, Linux x86-64/arm64 and macOS 15+ Apple silicon; it also states that ordinary rendering does not require a GPU. The README lists WebGL on macOS, WebGPU outside Linux x86-64, Intel Macs and Windows arm64 as current limitations. Its benchmark figures and Chrome-fidelity numbers are upstream-reported claims, not independent Synthixx results.
+
+This updates the platform assumptions only; it does not change the architecture decision. Bloodmotion remains a separate renderer with a distinct HTML/CSS/SVG/canvas/WebGL/GSAP runtime and native dependencies. The README's Windows support makes a controlled Windows 10 x86-64 feasibility test plausible, but no compatibility, speed or output parity is yet established for Synthixx compositions.
+
+**Next isolated test:** on a disposable fixture, install the pinned release, run `doctor`, render the same simple time-addressable composition with Remotion and Bloodmotion, compare exact frame timestamps, fonts/shaping, crop/alpha, frame pixels, audio sync and output duration; repeat after changing one early frame to test cache invalidation. Do not add a production dependency or migration path until results are repeatable.
+
+Sources: https://github.com/bikinmotion/bloodmotion and https://github.com/bikinmotion/bloodmotion/blob/dev/NOTICE.md
+
+### Updated track status
+
+| Track | Current state | Next evidence gate |
+|---|---|---|
+| Animation | Research plan and brief 17 committed; renderer CI fixtures pass, but creative baseline/candidate renders for briefs 10, 14 and 17 are not yet reviewed | Render paired creative films and complete blind human review |
+| MediaPicker | Fingerprinted shot-slot review ledger and tests committed | Candidate-fit measurements/contact-sheet review remain optional follow-up; confirm all latest CI runs |
+| Sound design | Existing analysis and cue/mix systems audited; duplicate detector intentionally not built | Identify a rendered-output verification gap before adding code |
+| Taste | Taste Genome source audited; no code imported | Build read-only dataset quality/confounder report only if a real user dataset is available |
+| Bloodmotion | Current platform claims rechecked; isolated Windows feasibility path identified | Run pinned-release parity fixture; no production integration |
