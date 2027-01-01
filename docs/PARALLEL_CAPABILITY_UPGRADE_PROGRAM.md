@@ -235,3 +235,61 @@ Next research should inspect the actual renderer implementation, parser/DOM/CSS 
 ### Cross-track conclusion
 
 The strongest common lesson across these sources is a disciplined observe → measure → inspect → select → verify workflow. Synthixx already has several of these foundations. The next work should close the exact gaps (candidate fit scoring, explicit human approval, visual-moment-to-cue mapping, personal style evidence and alternate-engine proof) rather than importing duplicate scripts, fixed creative rules or whole runtimes.
+
+## Source-level implementation audit (2027-01-01)
+
+This section records actual source files inspected after the initial skill-level comparison. It distinguishes transferable methods from code that should not be imported.
+
+### Track B — MediaPicker implementation findings
+
+Inspected EditAtlas skills/media-picker/scripts/measure.py, look.py, and references/fit-guide.md (Apache-2.0 repository).
+
+- measure.py uses ffprobe/FFmpeg and Python numeric/image tooling to measure duration, crop retention, scale-up, shake, pan speed, internal cuts, brightness/colour, stable stretches, and audio characteristics. It writes structured asset data and frame sheets.
+- look.py creates timestamped contact sheets and stores human observations against a file fingerprint, so notes can survive copies but become stale when the underlying media changes.
+- The fit guide makes a crucial distinction: measurements cannot establish semantic shot fit or emotional/music fit. A human must inspect the actual frames and listen.
+- It also asks for a shot-slot brief before selection: what line/shot it covers, must-show content, mood/place/season, target frame and duration, plus exclusions.
+
+**Transfer decision:** Do not import the external scripts wholesale. Synthixx already owns provider search, candidate sheets, rights and route manifests. Build an additive shot-slot review layer on the existing candidate/manifest format. The strongest gap is not another search API: it is a durable per-candidate inspection record with measured crop/technical suitability, human semantic verdict, rejection reason, selected slot and source fingerprint. Keep automated fit as evidence, never an auto-approval.
+
+### Track C — Sound implementation findings
+
+Inspected EditAtlas skills/sound-design/scripts/moments.py, check.py, and references/taste.md.
+
+- moments.py uses low-resolution frame differences and scene-cut detection to propose cut, motion and landing moments, then creates frame sheets for visual inspection. Its own documentation says soft motion can be missed and camera movement can be over-reported.
+- check.py contains waveform-based cue-position verification and frequency-band audibility checks. It is a useful example of verifying the rendered result rather than trusting planned cue timestamps.
+- The taste reference describes density, sound families, role levels, sync anchors and mono checks as observed heuristics, not universal creative laws. Those numerical ranges must not become Synthixx defaults without project-specific listening tests.
+
+**Transfer decision:** Prototype visual-moment suggestions as optional diagnostics, not automatic SFX placement. Compare suggested moments with Synthixx's existing event-frame cues and renderer output. Reuse the principle of rendered-cue verification only where it adds coverage to current sound checks. Human listening remains mandatory for emotional fit; silence remains valid.
+
+### Track D — Taste-genome implementation findings
+
+Inspected Qiyas skills/taste-genome/scripts/genome.py.
+
+- Extracts measurable video features such as cut rate, shot duration, first cut/motion, motion energy, colour, contrast, face/text presence, loudness and estimated tempo.
+- Compares those features with user-supplied performance metrics and reports top-third/bottom-third differences, effect sizes and rank correlations.
+- Its own reliability guidance says fewer than 8 matched videos are weak hints, 8–19 are hints, and 20+ are more usable. These are not causal conclusions; format, topic, audience, distribution and sample selection can confound results.
+
+**Transfer decision:** Do not turn a small creator sample into a prescriptive style profile. If a Synthixx taste-genome experiment is built, require a user-owned dataset, record sample size and missing fields, keep performance metrics separate, report correlations as hypotheses, and never let extracted ranges override the brief or human art direction. Existing craft-learning acceptance rules (paired baseline/candidate tests plus human review) remain the stronger gate for global craft lessons.
+
+### Track E — Bloodmotion source inspection
+
+Inspected Bloodmotion dev source files including app/render.blood, app/stage.blood, app/package.blood, and the repository tree.
+
+- This is a distinct compiled engine/package, not a drop-in Remotion helper. The render path coordinates multiple draw processes, piece-based output, caching/reuse of earlier pieces, audio extraction/mux-related work and GPU fallback.
+- The package depends on the Blood language runtime and native/FFI-backed modules including DOM, JS VM, graphics, media, H.264 and sound. That is a meaningful build/runtime and maintenance boundary.
+- The renderer source includes font-pack discovery and explicit fallback behaviour; font availability and shaping fidelity therefore need dedicated tests, not assumptions.
+- The current source inspection does not establish cross-platform compatibility, output parity, cache correctness for Synthixx projects, or a performance advantage on the user's hardware.
+
+**Transfer decision:** Keep Bloodmotion isolated. Next validation is a minimal fixture matrix: install/build reproducibility, HTML/CSS/SVG feature coverage, font shaping, image/video asset loading, absolute-time determinism, audio sync/mux, cache invalidation, CPU/GPU fallback, and visual comparison against the same Remotion composition. No production adapter or renderer switch until these pass on supported target hardware.
+
+### Current implementation priorities
+
+| Track | Evidence-backed gap | Next build unit | Gate |
+|---|---|---|---|
+| Media | No durable per-slot human review/fingerprint record integrated with current manifest | Optional shot-slot review schema + validator/report | Existing media selfchecks and rights tests remain green |
+| Sound | Visual moment proposals not mapped into Synthixx cue workflow | Read-only moment-analysis prototype/report | False-positive/false-negative review; no automatic cue insertion |
+| Taste | No controlled dataset-to-style hypothesis report | Dataset quality + sample-size/confounder report prototype | Never auto-apply style rules; human acceptance remains required |
+| Bloodmotion | Runtime and output compatibility unproven | Minimal build/fixture feasibility matrix | No production dependency or renderer migration |
+| Animation | Creative benchmark films still missing | Baseline/candidate render runs for briefs 10, 14 and 17 | Technical gates + blind human review |
+
+**Status:** source inspection complete for the files named above; implementation and creative validation remain in progress. External scripts have not been copied into the production skill.
