@@ -401,3 +401,8 @@ No video features are extracted and no creator data is sent anywhere. The audit 
 
 
 **Packaging note:** the first CI run after adding the audit exposed the Claude app's 200-file package ceiling (the package had 201 files). The audit is a maintainer/data-preflight utility rather than a runtime dependency of film creation, so it is explicitly excluded from the compact Claude-app package while remaining in the source repository. The installer package limit is preserved; no production film files were removed.
+
+
+### Benchmark harness regression coverage
+
+Added `tests/test_benchmark_blind_review.py` to invoke the existing blind-review utility selfcheck as part of the Python suite. This checks the anonymous-label/key workflow, metadata warning behaviour and review controls as a regression test. It validates the review tool only; it does not generate creative films or replace the human review gate.
