@@ -65,7 +65,7 @@ Liquid glass, clay, real 3D, a living blob, moving type and six more: `reference
 
 ## Optional extensions
 
-Optional tools: typography, transitions, word timing, audio audition and frame diagnostics (see `docs/V16_1_CINETIC_INTEGRATION_PLAN.md`). For B-roll review, run `python S/scripts/media_review.py --help`; human approvals are hash-bound and do not replace `media.py` rights checks.
+Optional tools: `docs/V16_1_CINETIC_INTEGRATION_PLAN.md`. B-roll review: `python S/scripts/media_review.py --help`; approvals are hash-bound, rights stay in `media.py`.
 
 ## Other roads
 - A film folder without `brief.md` is an older film: it works as before, without steps. Its format: `references/film-spec.md`.
