@@ -400,7 +400,7 @@ No video features are extracted and no creator data is sent anywhere. The audit 
 | Bloodmotion | Separate-engine feasibility remains unproven | Run pinned build on disposable Windows fixture; no production dependency |
 
 
-**Packaging note:** the first CI run after adding the audit exposed the Claude app's 200-file package ceiling (the package had 201 files). The audit is a maintainer/data-preflight utility rather than a runtime dependency of film creation, so it is explicitly excluded from the compact Claude-app package while remaining in the source repository. The installer package limit is preserved; no production film files were removed.
+**Packaging note (superseded):** the initial package builder imposed a 200-file ceiling and omitted the audit utility. That ceiling is not treated as a product constraint: the installer now retains `scripts/taste_dataset_audit.py` and no longer rejects complete packages based on a fixed file count. If a specific host rejects an archive, handle that as a host-specific delivery issue rather than deleting skill capabilities.
 
 
 ### Benchmark harness regression coverage
