@@ -65,7 +65,7 @@ Liquid glass, clay, real 3D, a living blob, moving type and six more: `reference
 
 ## Optional extensions
 
-Advanced typography, scene transitions, word timing, audio audition and encoded-frame diagnostics are opt-in tools documented in `docs/V16_1_CINETIC_INTEGRATION_PLAN.md`. For B-roll decisions, use `python S/scripts/media_review.py --project <film> add --file public/video/clip.mp4 --slot S2 --status approved --reason "Matches the line" --observation "Subject remains clear in the target crop"` to store a human shot-slot decision tied to the exact asset hash. `check` warns when an approved asset changes; this does not replace `media.py` rights checks.
+Advanced typography, transitions, word timing, audio audition and encoded-frame diagnostics are opt-in (see `docs/V16_1_CINETIC_INTEGRATION_PLAN.md`). Optional B-roll review: `python S/scripts/media_review.py --help`. Reviews are human decisions tied to asset hashes; stale approvals are warned about. This does not replace `media.py` rights checks.
 
 ## Other roads
 - A film folder without `brief.md` is an older film: it works as before, without steps. Its format: `references/film-spec.md`.
