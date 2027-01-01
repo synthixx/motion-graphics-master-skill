@@ -60,7 +60,7 @@ def copy_payload(source_root: Path, staged: Path) -> None:
 
 PACK_LIMIT = 200  # the Claude app refuses a skill with more files, or with a .zip inside
 PACK_LEAVES_OUT = ("gallery", "docs", "agents", "examples", "film/parts", "film/shots", "film/karak", "film/styles", "film/stage-demo", "film/studio-v16", "film/barish/plate_lane.py", "film/barish/CREDITS.md", "film/barish/spec.md", "film/barish/film.mjs", "film/barish/cues.json", "legacy/README.md", "film/package-lock.json",
-                   "scripts/install_skill.py", "scripts/moves_catalog.py", "scripts/shot_find.py", "references/creator-raw-motion-edit.md", "references/saas-video.md", "references/film-spec.md", "schemas/critic-report.schema.json", "schemas/reference-grammar.schema.json", "scripts/reference_grammar.py", "scripts/a11y_check.py", "scripts/bar_check.py", "scripts/fill_check.py", "scripts/locale_check.py", "scripts/theme_check.py")
+                   "scripts/install_skill.py", "scripts/moves_catalog.py", "scripts/shot_find.py", "references/creator-raw-motion-edit.md", "references/saas-video.md", "references/film-spec.md", "schemas/critic-report.schema.json", "schemas/reference-grammar.schema.json", "scripts/reference_grammar.py", "scripts/a11y_check.py", "scripts/bar_check.py", "scripts/fill_check.py", "scripts/locale_check.py", "scripts/theme_check.py", "scripts/taste_dataset_audit.py")
 PACK_BUNDLES = ("assets/kit/moves", "assets/template")  # source text only; new_project.py writes the files back out
 
 
