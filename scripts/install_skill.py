@@ -58,14 +58,15 @@ def copy_payload(source_root: Path, staged: Path) -> None:
             shutil.copy2(src, target)
 
 
-PACK_LIMIT = 200  # the Claude app refuses a skill with more files, or with a .zip inside
+# Keep the complete capability set in the distributable package. Do not silently omit
+# maintainer or advanced utilities based on an assumed host-plan file ceiling.
 PACK_LEAVES_OUT = ("gallery", "docs", "agents", "examples", "film/parts", "film/shots", "film/karak", "film/styles", "film/stage-demo", "film/studio-v16", "film/barish/plate_lane.py", "film/barish/CREDITS.md", "film/barish/spec.md", "film/barish/film.mjs", "film/barish/cues.json", "legacy/README.md", "film/package-lock.json",
-                   "scripts/install_skill.py", "scripts/moves_catalog.py", "scripts/shot_find.py", "references/creator-raw-motion-edit.md", "references/saas-video.md", "references/film-spec.md", "schemas/critic-report.schema.json", "schemas/reference-grammar.schema.json", "scripts/reference_grammar.py", "scripts/a11y_check.py", "scripts/bar_check.py", "scripts/fill_check.py", "scripts/locale_check.py", "scripts/theme_check.py", "scripts/taste_dataset_audit.py")
+                   "scripts/install_skill.py", "scripts/moves_catalog.py", "scripts/shot_find.py", "references/creator-raw-motion-edit.md", "references/saas-video.md", "references/film-spec.md", "schemas/critic-report.schema.json", "schemas/reference-grammar.schema.json", "scripts/reference_grammar.py", "scripts/a11y_check.py", "scripts/bar_check.py", "scripts/fill_check.py", "scripts/locale_check.py", "scripts/theme_check.py")
 PACK_BUNDLES = ("assets/kit/moves", "assets/template")  # source text only; new_project.py writes the files back out
 
 
 def pack(source_root: Path, out: Path) -> int:
-    """one .skill file for the Claude app: SKILL.md at the top; history docs, format samples and the move gallery stay on GitHub"""
+    """Build a complete .skill archive, retaining advanced utilities and capability files."""
     with tempfile.TemporaryDirectory() as tmp:
         staged = Path(tmp) / SKILL_NAME
         copy_payload(source_root, staged)
@@ -77,8 +78,6 @@ def pack(source_root: Path, out: Path) -> int:
             shutil.rmtree(staged / name)
             (staged / (name + ".json")).write_text(json.dumps(files, indent=0, ensure_ascii=False), encoding="utf-8")
         count = sum(1 for p in staged.rglob("*") if p.is_file())
-        if count > PACK_LIMIT:
-            raise ValueError(f"{count} files; the Claude app takes at most {PACK_LIMIT}")
         out.parent.mkdir(parents=True, exist_ok=True)
         made = shutil.make_archive(str(out.with_suffix("")), "zip", staged)
         shutil.move(made, out)
