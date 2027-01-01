@@ -49,6 +49,14 @@ jobs:
           npx remotion render src/FormationRoot.tsx FormationChoreographySmoke out/formation-choreography-smoke.mp4 --codec=h264 --scale=0.25
           test -s out/formation-choreography-smoke.mp4
           ffprobe -v error -show_entries stream=codec_type,width,height,r_frame_rate -show_entries format=duration -of json out/formation-choreography-smoke.mp4 | tee out/formation-choreography-smoke-probe.json
+          python3 -c 'import json; d=json.load(open("out/formation-choreography-smoke-probe.json")); s=d["streams"][0]; assert s["codec_type"]=="video" and s["width"]==480 and s["height"]==270 and s["r_frame_rate"]=="60/1", s; assert abs(float(d["format"]["duration"])-10.0)<0.1, d["format"]'
+          # Render frames out of order, then repeat one frame. Pixel-identical output
+          # verifies absolute-frame seeking for this fixture, not creative quality.
+          npx remotion still src/FormationRoot.tsx FormationChoreographySmoke out/frame-90-a.png --frame=90 --scale=0.25
+          npx remotion still src/FormationRoot.tsx FormationChoreographySmoke out/frame-30.png --frame=30 --scale=0.25
+          npx remotion still src/FormationRoot.tsx FormationChoreographySmoke out/frame-90-b.png --frame=90 --scale=0.25
+          sha256sum out/frame-90-a.png out/frame-90-b.png
+          cmp out/frame-90-a.png out/frame-90-b.png
           ffmpeg -y -i out/formation-choreography-smoke.mp4 -vf "fps=1/2,scale=240:-1,tile=5x1" -frames:v 1 out/formation-choreography-smoke-sheet.jpg
           test -s out/formation-choreography-smoke-sheet.jpg
       - name: Upload technical fixture evidence
