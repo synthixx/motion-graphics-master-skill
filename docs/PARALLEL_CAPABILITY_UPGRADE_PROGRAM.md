@@ -406,3 +406,10 @@ No video features are extracted and no creator data is sent anywhere. The audit 
 ### Benchmark harness regression coverage
 
 Added `tests/test_benchmark_blind_review.py` to invoke the existing blind-review utility selfcheck as part of the Python suite. This checks the anonymous-label/key workflow, metadata warning behaviour and review controls as a regression test. It validates the review tool only; it does not generate creative films or replace the human review gate.
+
+
+## Packaging policy correction and verification (2027-01-01)
+
+The fixed 200-file limit was an assumed Claude app packaging constraint, not a verified universal Agent Skills limit and not a valid reason to omit capability. The package builder no longer rejects a complete archive based on that ceiling and no longer excludes `scripts/taste_dataset_audit.py` from the distributable. The installer selfcheck now builds a real `.skill` archive and inspects its contents, asserting that the taste dataset audit and hash-bound media review utility are present while the installer itself remains excluded as maintainer tooling. A host-specific upload rejection, if encountered, must be recorded against that exact host and version; it must not silently shrink the core package.
+
+The root `SKILL.md` remains within its separate 9,000-byte instruction-read budget. This is an instruction-file quality/test constraint, not an archive file-count limit.
