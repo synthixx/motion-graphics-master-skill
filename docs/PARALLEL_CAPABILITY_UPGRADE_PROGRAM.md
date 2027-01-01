@@ -161,3 +161,77 @@ At the end of the program, consolidate only the still-open items into one sequen
 - Taste guidance and independent critique already exist. Research must improve originality and decision quality rather than adding more generic rules.
 - Bloodmotion is a research candidate only. Compatibility and comparative output have not yet been established.
 - The craft-learning utility exists in the repository; its tests, package inclusion and full lifecycle must be verified before calling that track complete.
+
+
+## Source-level research notes added during parallel execution
+
+The following source files were inspected directly. These are research findings, not integrations.
+
+### EditAtlas MediaPicker — Apache-2.0
+
+Source: [skills/media-picker/SKILL.md](https://github.com/EditAtlas/skills/blob/main/skills/media-picker/SKILL.md), version 0.5.1, source blob `8eb18fe5a61bbef9c0b9a71528fdbe0d312b0eef`.
+
+Useful ideas:
+- Search results remain candidates until each sheet is inspected against the exact shot slot.
+- Use 3–5 candidates per slot, with a written brief describing shot/line, visible subject, mood, place/season, target frame, duration and exclusions.
+- Measure video crop safety, shake, resolution and frame content before approval.
+- Preserve a human-readable asset decision record, including why rejected options were dropped and credits.
+- Do not place B-roll against guessed voice timings; use measured word timestamps.
+- Ask for listening/approval for music because numeric analysis cannot establish emotional fit.
+
+Synthixx already has Openverse/NASA/Pexels search, a contact sheet, media manifest, rights checks and credits. The likely upgrade is not another search wrapper: it is shot-slot matching, candidate measurement, explicit visual inspection/approval, and transparent rejection reasons.
+
+Cautions:
+- EditAtlas is marked beta and requires Python 3.9+, numpy, Pillow, FFmpeg/ffprobe and its own tools/network workflow.
+- Its own skill states telemetry sends skill name/version, success/error and duration; do not import telemetry or external tool calls into Synthixx without explicit review.
+- Never copy its provider terms or licence assumptions into Synthixx. Keep Synthixx's own source-by-source rights manifest.
+
+### EditAtlas Sound Design — Apache-2.0
+
+Source: [skills/sound-design/SKILL.md](https://github.com/EditAtlas/skills/blob/main/skills/sound-design/SKILL.md), version 0.7.2, source blob `890da857eadcd10f287c86d722bac65783d84795`.
+
+Useful ideas:
+- Inspect the finished film first and locate cuts, motion starts/peaks and landings, then open frame sheets to correct false positives.
+- Build a cue list from visible events, not from a generic SFX-per-shot rule.
+- Measure sound candidates and use waveform/spectrogram sheets; keep human listening explicit.
+- Separate original voice/music handling from added SFX and preserve the original mix when appropriate.
+- Produce resolved cue reports and verify sync, holes, loudness and mono compatibility.
+
+Synthixx already has event-frame SFX, recorded/CC0 assets, music A/B, mix checks and rights manifests. Investigate a visual-moment detector and sound-candidate inspection as additive diagnostics; do not duplicate or replace existing audio routing.
+
+Cautions:
+- A detected motion event is only a cue candidate. Pixel-difference detection can miss soft movement and over-report camera shake.
+- Automated analysis cannot claim that a sound feels right. Keep human listening and a quiet/no-SFX option.
+- External SFX downloads require hash/provenance and licence verification before commercial use.
+
+### Qiyas Motion Sound Design and Taste Genome
+
+Sources:
+- [motion-sound-design](https://github.com/qiyascc/ai-skills/tree/main/skills/motion-sound-design), blob `c5e11b01f374469ae5764aecf41c82b7c93a53c1`.
+- [taste-genome](https://github.com/qiyascc/ai-skills/tree/main/skills/taste-genome), blob `25254933e1919e34eff921ac7bb02aa7338ca5b5`.
+- [motion-story-director](https://github.com/qiyascc/ai-skills/tree/main/skills/motion-story-director), blob `325ed468c73ff0bd81b3cd38024fa01a61b60132`.
+
+Transferable ideas:
+- Sound choices should follow emotional intent and actual visual events; beat grids are optional when music has no stable beat.
+- A sound taxonomy and cue schema can help maintain consistent intent, but one sound per event is not a universal law.
+- Creator-style analysis should compare a meaningful sample of the same platform/format and use saves, shares and watch-time metrics rather than views alone.
+- Report sample size and confounders; correlations become hypotheses for future tests, not causal rules.
+- Frame-exact plans can improve implementation handoff, but rigid spines, always-moving cameras, fixed event density and universal beat snapping must not become Synthixx defaults.
+
+### Taste Skill — MIT, scope mismatch
+
+Source: [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill), README source blob `b531a7e27119de216ea8c9e31c7df67a3638ca67`, release described as 2.6.
+
+The repository is primarily a frontend/web design skill: it selects layouts, copy and styles, then checks browser output. Relevant process ideas include visual reference use, a style selector, actual browser inspection, responsive phone layouts and finished examples. Its frontend-specific design system and browser tooling are not a direct motion-design fit. Transfer the review discipline and reference-led direction process only where it maps to film frames; do not import its package or treat website screenshots as motion evidence.
+
+### Bloodmotion — Apache-2.0, separate engine
+
+Source: [bikinmotion/bloodmotion](https://github.com/bikinmotion/bloodmotion), README source blob `2e202fa70e2568b34a7131f7ed2a8dfebe15366e`, default branch reported as `dev` in the source listing.
+
+The README describes a browserless HTML/CSS/SVG/canvas/WebGL/GSAP renderer with CLI checks, review snapshots, JSON reports, and changed-frame rerendering. It also documents explicit unsupported cases, including WebGL on macOS, WebGPU on most platforms, Intel Macs and Windows ARM64. Its speed and Chrome-fidelity figures are upstream-reported benchmark claims, not independently reproduced Synthixx results.
+
+Next research should inspect the actual renderer implementation, parser/DOM/CSS support, animation evaluation, font shaping, asset loading, audio mux, cache invalidation, snapshot review and test fixtures. Run a minimal local fixture only after recording platform/build prerequisites. A narrow optional adapter may be worth testing, but current Remotion remains the production baseline.
+
+### Cross-track conclusion
+
+The strongest common lesson across these sources is a disciplined observe → measure → inspect → select → verify workflow. Synthixx already has several of these foundations. The next work should close the exact gaps (candidate fit scoring, explicit human approval, visual-moment-to-cue mapping, personal style evidence and alternate-engine proof) rather than importing duplicate scripts, fixed creative rules or whole runtimes.
