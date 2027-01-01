@@ -7,7 +7,6 @@ import shutil
 import sys
 import tempfile
 import zipfile
-import zipfile
 from pathlib import Path
 
 SKILL_NAME = "motion-graphics-master"
