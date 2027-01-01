@@ -398,3 +398,6 @@ No video features are extracted and no creator data is sent anywhere. The audit 
 | Sound | Existing cue and mix analysis audited | Build rendered cue-verification only if current output checks show a measurable gap |
 | MediaPicker | Human shot-slot decisions are hash-bound | Add crop/technical candidate measurements only when tied to current media pipeline |
 | Bloodmotion | Separate-engine feasibility remains unproven | Run pinned build on disposable Windows fixture; no production dependency |
+
+
+**Packaging note:** the first CI run after adding the audit exposed the Claude app's 200-file package ceiling (the package had 201 files). The audit is a maintainer/data-preflight utility rather than a runtime dependency of film creation, so it is explicitly excluded from the compact Claude-app package while remaining in the source repository. The installer package limit is preserved; no production film files were removed.
