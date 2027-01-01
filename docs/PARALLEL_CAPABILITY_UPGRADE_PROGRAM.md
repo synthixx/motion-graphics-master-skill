@@ -316,3 +316,9 @@ python S/scripts/media_review.py --project <film> list
 ```
 
 **Boundary:** this first increment captures the human decision and staleness, not automated crop/shot measurements. It does not modify `media.json` or replace licence checks. Candidate-fit measurement and a reviewed contact-sheet workflow remain separate follow-up work.
+
+## Track C implementation overlap check
+
+A further inspection of Synthixx `references/sound.md`, `scripts/audio_assets.py` and `scripts/score.py` confirms substantial existing sound infrastructure: voice-first measured timing, word-aligned ducking, licensed/recorded SFX, sync-point offsets, event-specific cue policy, mix/loudness checks, and a video rhythm analyser that already measures frame-difference motion and candidate cut points. Therefore a second generic motion/cut detector would duplicate existing capability.
+
+**Decision:** no new detector has been added. The next Sound Design increment must target a demonstrated gap after comparing the current cue/event schema with rendered-output verification. External moment detection is only a candidate for a read-only cross-check, and only if it catches meaningful events that Synthixx's current analysis misses. Preserve the established project-specific sound direction; external density/volume heuristics are not universal defaults.
