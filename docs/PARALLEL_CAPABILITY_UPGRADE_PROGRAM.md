@@ -293,3 +293,26 @@ Inspected Bloodmotion dev source files including app/render.blood, app/stage.blo
 | Animation | Creative benchmark films still missing | Baseline/candidate render runs for briefs 10, 14 and 17 | Technical gates + blind human review |
 
 **Status:** source inspection complete for the files named above; implementation and creative validation remain in progress. External scripts have not been copied into the production skill.
+
+## Track B build increment — fingerprinted shot-slot review
+
+**Implemented:** `scripts/media_review.py` and `tests/test_media_review.py` (commits a3f8e93 and 2ad9be2).
+
+This additive review ledger is separate from the existing `media.json` rights manifest. It records project-relative asset path, shot/block slot, optional candidate ID, human decision, reason, visible observations, timestamp and SHA-256 of the reviewed bytes.
+
+- `approved` requires at least one explicit visual observation.
+- `rejected` requires a reason; rejection does not imply a rights problem.
+- `needs_review` remains a visible warning.
+- Replacing or re-encoding the media invalidates the old approval via fingerprint mismatch.
+- Path traversal and missing assets are rejected.
+- Records are updated by (asset, slot), avoiding duplicate decisions.
+- No external package, provider call, automatic semantic score or automatic approval.
+
+Example:
+```bash
+python S/scripts/media_review.py --project <film> add --file public/video/clip.mp4 --slot S2 --status approved --reason "Matches the narration" --observation "Subject remains clear in target crop"
+python S/scripts/media_review.py --project <film> check
+python S/scripts/media_review.py --project <film> list
+```
+
+**Boundary:** this first increment captures the human decision and staleness, not automated crop/shot measurements. It does not modify `media.json` or replace licence checks. Candidate-fit measurement and a reviewed contact-sheet workflow remain separate follow-up work.
