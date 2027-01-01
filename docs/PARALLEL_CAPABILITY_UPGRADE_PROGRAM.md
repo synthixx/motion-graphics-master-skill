@@ -363,3 +363,38 @@ Sources: https://github.com/bikinmotion/bloodmotion and https://github.com/bikin
 | Sound design | Existing analysis and cue/mix systems audited; duplicate detector intentionally not built | Identify a rendered-output verification gap before adding code |
 | Taste | Taste Genome source audited; no code imported | Build read-only dataset quality/confounder report only if a real user dataset is available |
 | Bloodmotion | Current platform claims rechecked; isolated Windows feasibility path identified | Run pinned-release parity fixture; no production integration |
+
+
+## Track D build increment — read-only Taste dataset audit
+
+**Implemented:** `scripts/taste_dataset_audit.py` and `tests/test_taste_dataset_audit.py`.
+
+Usage:
+```bash
+python S/scripts/taste_dataset_audit.py metrics.csv
+python S/scripts/taste_dataset_audit.py metrics.csv --json taste/audit.json --markdown taste/audit.md
+```
+
+Input CSV requires `file,platform,format`; optional numeric metrics are `views,saves,shares,avg_watch_pct,follows`.
+
+The report:
+- separates platform and format groups rather than mixing unlike videos;
+- reports metric coverage, missing/invalid values and medians;
+- flags duplicate file rows and incomplete records;
+- flags IQR outliers for manual inspection without removing records;
+- labels sample bands as source-derived hints, not statistical guarantees;
+- explicitly prohibits causal claims, automatic ranking and style recommendations.
+
+No video features are extracted and no creator data is sent anywhere. The audit is read-only; it neither edits the CSV nor the craft-learning ledger. It is a preflight gate only. Actual performance-to-style analysis remains out of scope until a real, user-authorized, sufficiently comparable dataset is supplied and reviewed.
+
+**Tests added:** platform/format separation, duplicate and missing-value reporting, invalid numeric handling, outlier retention, required-header validation and non-causal reporting. CI is the verification gate; do not claim it passed until the new run completes.
+
+### Updated status
+
+| Track | Current state | Next gate |
+|---|---|---|
+| Taste | Read-only dataset preflight implemented; no style rules generated | Run on an owner-supplied dataset; review comparability and missing metrics |
+| Animation | Blind A/B/C review utility already exists; creative films not yet generated | Use identical source assets and prompts for baseline/current/candidate arms, then blind-review 10, 14 and 17 |
+| Sound | Existing cue and mix analysis audited | Build rendered cue-verification only if current output checks show a measurable gap |
+| MediaPicker | Human shot-slot decisions are hash-bound | Add crop/technical candidate measurements only when tied to current media pipeline |
+| Bloodmotion | Separate-engine feasibility remains unproven | Run pinned build on disposable Windows fixture; no production dependency |
