@@ -6,6 +6,7 @@ import json
 import shutil
 import sys
 import tempfile
+import zipfile
 from pathlib import Path
 
 SKILL_NAME = "motion-graphics-master"
@@ -167,6 +168,15 @@ def selfcheck() -> int:
         assert backup2 != backup and backup.is_dir() and backup2.is_dir()
         install_to(source, claude)
         assert (claude / "SKILL.md").is_file()
+        # The distributable archive must retain advanced utilities; no arbitrary
+        # file-count ceiling may silently drop capabilities.
+        archive = base / "motion-graphics-master.skill"
+        packaged_count = pack(source, archive)
+        assert archive.is_file() and packaged_count > 0
+        with zipfile.ZipFile(archive) as zf:
+            names = set(zf.namelist())
+            assert "scripts/taste_dataset_audit.py" in names
+            assert "scripts/media_review.py" in names
     print("PASS install_skill.py selfcheck (paths, curated payload, storymotion exclusion, safe update)")
     return 0
 
