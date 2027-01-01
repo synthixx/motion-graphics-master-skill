@@ -7,6 +7,7 @@ import shutil
 import sys
 import tempfile
 import zipfile
+import zipfile
 from pathlib import Path
 
 SKILL_NAME = "motion-graphics-master"
@@ -168,6 +169,15 @@ def selfcheck() -> int:
         assert backup2 != backup and backup.is_dir() and backup2.is_dir()
         install_to(source, claude)
         assert (claude / "SKILL.md").is_file()
+        archive = base / "complete.skill"
+        count = pack(source, archive)
+        assert count > 0 and archive.is_file()
+        with zipfile.ZipFile(archive) as z:
+            names = set(z.namelist())
+            assert "SKILL.md" in names
+            assert "scripts/taste_dataset_audit.py" in names
+            assert "scripts/media_review.py" in names
+            assert "scripts/install_skill.py" not in names  # installer is not runtime capability
         # The distributable archive must retain advanced utilities; no arbitrary
         # file-count ceiling may silently drop capabilities.
         archive = base / "motion-graphics-master.skill"
