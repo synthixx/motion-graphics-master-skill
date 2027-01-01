@@ -1,0 +1,63 @@
+name: Formation choreography R&D
+
+on:
+  pull_request:
+    paths:
+      - "assets/kit/formation-choreography.ts"
+      - "tests/remotion-worlds-smoke/**"
+      - ".github/workflows/formation-choreography-rnd.yml"
+  push:
+    branches:
+      - "r-and-d/**"
+    paths:
+      - "assets/kit/formation-choreography.ts"
+      - "tests/remotion-worlds-smoke/**"
+      - ".github/workflows/formation-choreography-rnd.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  formation-rnd:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install pinned Remotion dependencies
+        working-directory: tests/remotion-worlds-smoke
+        run: npm install --no-audit --no-fund
+      - name: Link shared dependencies
+        working-directory: tests/remotion-worlds-smoke
+        run: ln -s "$GITHUB_WORKSPACE/tests/remotion-worlds-smoke/node_modules" "$GITHUB_WORKSPACE/node_modules"
+      - name: Typecheck fixture and candidate helper
+        working-directory: tests/remotion-worlds-smoke
+        run: npm run typecheck
+      - name: Verify deterministic formation math
+        working-directory: tests/remotion-worlds-smoke
+        run: node formation-selfcheck.mjs
+      - name: Ensure Remotion browser
+        working-directory: tests/remotion-worlds-smoke
+        run: npx remotion browser ensure
+      - name: Install FFmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Render isolated formation fixture
+        working-directory: tests/remotion-worlds-smoke
+        run: |
+          npx remotion render src/FormationRoot.tsx FormationChoreographySmoke out/formation-choreography-smoke.mp4 --codec=h264 --scale=0.25
+          test -s out/formation-choreography-smoke.mp4
+          ffprobe -v error -show_entries stream=codec_type,width,height,r_frame_rate -show_entries format=duration -of json out/formation-choreography-smoke.mp4 | tee out/formation-choreography-smoke-probe.json
+          ffmpeg -y -i out/formation-choreography-smoke.mp4 -vf "fps=1/2,scale=240:-1,tile=5x1" -frames:v 1 out/formation-choreography-smoke-sheet.jpg
+          test -s out/formation-choreography-smoke-sheet.jpg
+      - name: Upload technical fixture evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: formation-choreography-rnd-fixture
+          path: |
+            tests/remotion-worlds-smoke/out/formation-choreography-smoke.mp4
+            tests/remotion-worlds-smoke/out/formation-choreography-smoke-probe.json
+            tests/remotion-worlds-smoke/out/formation-choreography-smoke-sheet.jpg
+          if-no-files-found: error
+          retention-days: 14
