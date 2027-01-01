@@ -8,6 +8,27 @@ Improve the quality, expressive range, physical credibility and repeatability of
 
 This phase is about animation craft, not adding more effects. A motion system is better only when it helps a viewer understand an action, feel its weight or intention, follow the story, or experience a more memorable visual idea.
 
+## 1A. External research and transfer decisions
+
+The following projects were inspected as research inputs. Their complete workflows are not being installed into Synthixx.
+
+| Research source | Useful technique to investigate | Boundary |
+|---|---|---|
+| [Awesome Video — motion reference](https://github.com/awesome-video-skills/awesome-video-skills/blob/main/skills/awesome-video/references/motion.md) | Action verbs before curves; easing by role; overlap; camera/depth reasoning; impact followed by a hold | Its numeric timing suggestions are examples, not universal timing laws |
+| [Qiyas AI Skills — motion story director](https://github.com/qiyascc/ai-skills/tree/main/skills/motion-story-director) | Motion-story spines, hero continuity, beat-level direction and original visual metaphors | Do not turn example spines into reusable templates |
+| [Motionmaxxing](https://github.com/Tejashmakwana/motionmaxxing) | Measured motion precedents, timing vocabulary and explicit limitations documentation | Treat its corpus measurements as hypotheses; its own documentation notes genre skew and incomplete validation |
+| [Open Design — motion design](https://github.com/nexu-io/open-design/tree/main/skills/motion-design) | Beat maps, keyframe-first planning and reference-video observation | Its production runtime/host contract is not a reason to replace Synthixx's renderer |
+| [LottieFiles motion design skill](https://github.com/LottieFiles/motion-design-skill) | Animation principles and timing/easing vocabulary | Primarily UI/micro-interaction scope; not a cinematic film workflow |
+
+### Transfer method
+
+For each borrowed idea:
+1. Name the exact motion problem it solves.
+2. Separate the source's visible result from its inferred implementation.
+3. Re-express the technique using the existing Synthixx renderer.
+4. Add a test that can falsify the hypothesis.
+5. Compare rendered output with baseline before promoting it.
+
 ## Guardrails
 
 - Preserve the existing `film/` renderer, Remotion workflow, `storymotion/`, templates, CLI, project format and existing motion helpers.
