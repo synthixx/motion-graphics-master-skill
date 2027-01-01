@@ -286,7 +286,7 @@ Inspected Bloodmotion dev source files including app/render.blood, app/stage.blo
 
 | Track | Evidence-backed gap | Next build unit | Gate |
 |---|---|---|---|
-| Media | No durable per-slot human review/fingerprint record integrated with current manifest | Optional shot-slot review schema + validator/report | Existing media selfchecks and rights tests remain green |
+| Media | Fingerprinted per-slot human review ledger implemented; CLI and regression tests exist. Actual human review decisions and candidate-fit measurements remain separate evidence gaps | Run review workflow on real project assets; add crop/technical measurements only if they improve current selection workflow | Existing media selfchecks, rights tests and fingerprint-staleness checks remain green |
 | Sound | Visual moment proposals not mapped into Synthixx cue workflow | Read-only moment-analysis prototype/report | False-positive/false-negative review; no automatic cue insertion |
 | Taste | No controlled dataset-to-style hypothesis report | Dataset quality + sample-size/confounder report prototype | Never auto-apply style rules; human acceptance remains required |
 | Bloodmotion | Runtime and output compatibility unproven | Minimal build/fixture feasibility matrix | No production dependency or renderer migration |
@@ -328,9 +328,9 @@ A further inspection of Synthixx `references/sound.md`, `scripts/audio_assets.py
 
 ### CI failure root cause and correction
 
-The failed Python self-check runs were inspected at the job-log level. The failing assertion was not in the new media-review implementation: `tests/test_skill_md.py::test_small_enough_to_read_every_time` enforces a maximum 9,000-byte `SKILL.md`. The optional-extension paragraph had pushed the file above that budget (9,374 bytes). The optional-tool description was shortened without changing the seven-step workflow, renderer, or feature behaviour. The current `SKILL.md` is 8,978 bytes, leaving 22 bytes of headroom.
+The failed Python self-check runs were inspected at the job-log level. The failing assertion was not in the new media-review implementation: `tests/test_skill_md.py::test_small_enough_to_read_every_time` enforces a maximum 9,000-byte `SKILL.md`. The optional-extension paragraph had pushed the file above that budget (9,374 bytes). The optional-tool description was shortened without changing the seven-step workflow, renderer, or feature behaviour. The current `SKILL.md` remains below the separate 9,000-byte instruction-read budget; check its live size before making further edits rather than relying on this historical byte count.
 
-The MediaPicker unit tests completed successfully in run 53173980838. In the failed runs, the Remotion smoke job, TypeScript check, MP4 smoke render, golden fixture render, continuity fixture, UI-kit fixture and resumable-render checks all passed; the Python job reached the test suite and ran 494 tests, with the single size-budget assertion failing. The new size-fix commits have fresh CI runs pending; do not treat them as passed until their runs finish.
+The MediaPicker unit tests completed successfully in run 53173980838. In the failed runs, the Remotion smoke job, TypeScript check, MP4 smoke render, golden fixture render, continuity fixture, UI-kit fixture and resumable-render checks all passed; the Python job reached the test suite and ran 494 tests, with the single size-budget assertion failing. The earlier 9,000-byte `SKILL.md` failure was resolved by shortening the optional-extension paragraph without changing the seven-step workflow. Subsequent workflow runs #53180182663 and #53180201309 passed. The later installer duplicate-import cleanup is also verified: run #53181996228 (workflow run #336) completed successfully. The current file remains under the independent 9,000-byte instruction-read budget; this is unrelated to package file count.
 
 ### Track D — Taste Genome source audit
 
@@ -359,7 +359,7 @@ Sources: https://github.com/bikinmotion/bloodmotion and https://github.com/bikin
 | Track | Current state | Next evidence gate |
 |---|---|---|
 | Animation | Research plan and brief 17 committed; renderer CI fixtures pass, but creative baseline/candidate renders for briefs 10, 14 and 17 are not yet reviewed | Render paired creative films and complete blind human review |
-| MediaPicker | Fingerprinted shot-slot review ledger and tests committed | Candidate-fit measurements/contact-sheet review remain optional follow-up; confirm all latest CI runs |
+| MediaPicker | Fingerprinted shot-slot review ledger and tests committed; latest CI run #336 passed | Candidate-fit measurements/contact-sheet review remain optional follow-up; collect real human review records before claiming selection quality gains |
 | Sound design | Existing analysis and cue/mix systems audited; duplicate detector intentionally not built | Identify a rendered-output verification gap before adding code |
 | Taste | Taste Genome source audited; no code imported | Build read-only dataset quality/confounder report only if a real user dataset is available |
 | Bloodmotion | Current platform claims rechecked; isolated Windows feasibility path identified | Run pinned-release parity fixture; no production integration |
